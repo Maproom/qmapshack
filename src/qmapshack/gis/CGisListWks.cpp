@@ -471,18 +471,7 @@ QAction* CGisListWks::addSortAction(const char* id, QObject* parent, QActionGrou
   return action;
 }
 
-QList<QAction*> CGisListWks::shortcutActions() const {
-  return {actionShowOnMap,     actionHideFrMap,      actionSortByTime,   actionSortByName,    actionSortByRating,
-          actionFilterProject, actionAutoSave,       actionUserFocusPrj, actionAutoSyncToDev, actionSave,
-          actionSaveAs,        actionSaveAsStrict,   actionSyncWksDev,   actionSyncDB,        actionCloseProj,
-          actionSyncDevWks,    actionEditDetails,    actionTagItem,      actionCopyItem,      actionDelete,
-          actionFocusTrk,      actionRangeTrk,       actionEditTrk,      actionReverseTrk,    actionCombineTrk,
-          actionEleWptTrk,     actionCopyTrkWithWpt, actionToRoute,      actionToArea,        actionNogoTrk,
-          actionBubbleWpt,     actionMoveWpt,        actionProjWpt,      actionEditRadiusWpt, actionDelRadiusWpt,
-          actionCopyCoordWpt,  actionFocusRte,       actionCalcRte,      actionResetRte,      actionEditRte,
-          actionReverseRte,    actionRte2Trk,        actionEditArea,     actionNogoArea,      actionRteFromWpt,
-          actionEditPrxWpt,    actionChangeIconWpt};
-}
+QList<QAction*> CGisListWks::shortcutActions() const { return actions(); }
 
 /** @return true if @p target is a project or an item on a device; only the device itself takes a drop */
 static bool isOnDevice(const QTreeWidgetItem* target) {

@@ -1486,6 +1486,24 @@ Questo filtro è progettato per rilevare e nascondere i nodi che soddisfano ques
     </message>
 </context>
 <context>
+    <name>CFolderProbe</name>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="164"/>
+        <source>Folders do not respond</source>
+        <translation>Le cartelle non rispondono</translation>
+    </message>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="169"/>
+        <source>A folder that responds again is loaded by itself. If it stays unavailable, remove it where you set it up.</source>
+        <translation>Una cartella che torna a rispondere viene caricata automaticamente. Se resta irraggiungibile, rimuovila là dove l&apos;hai configurata.</translation>
+    </message>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="173"/>
+        <source>These folders do not respond and are skipped:</source>
+        <translation>Queste cartelle non rispondono e vengono saltate:</translation>
+    </message>
+</context>
+<context>
     <name>CGarminMarine</name>
     <message>
         <location filename="../map/garmin/CGarminMarine.cpp" line="515"/>
@@ -8925,6 +8943,14 @@ Annullato su richiesta dell&apos;utente.
         <location filename="../helpers/CShortcutSetupDialog.cpp" line="127"/>
         <source>The shortcut &apos;%1&apos; is already assigned to &apos;%2&apos;. Do you want to reassign it to &apos;%3&apos;?</source>
         <translation type="unfinished">La scorciatoia &apos;%1&apos; è già assegnata a &apos;%2&apos;. Vuoi riassegnarla a &apos;%3&apos;?</translation>
+    </message>
+</context>
+<context>
+    <name>CSingleInstanceProxy</name>
+    <message>
+        <location filename="../CSingleInstanceProxy.cpp" line="72"/>
+        <source>Another QMapShack is still running but does not answer. Try again later.</source>
+        <translation>Un&apos;altra istanza di QMapShack è ancora in esecuzione ma non risponde. Riprova più tardi.</translation>
     </message>
 </context>
 <context>

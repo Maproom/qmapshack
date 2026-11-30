@@ -22,6 +22,7 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
+#include "helpers/CFolderProbe.h"
 #include "helpers/CFolderWatcher.h"
 #include "helpers/CSettings.h"
 #include "misc.h"
@@ -201,6 +202,9 @@ void CPoiDraw::buildPoiList() {
   poiList->clear();
 
   for (const QString& path : std::as_const(poiPaths)) {
+    if (!CFolderProbe::isDir(path)) {
+      continue;
+    }
     QDir dir(path);
     // find available maps
     const QStringList& files = dir.entryList(supportedFormats, QDir::Files | QDir::Readable, QDir::Name);

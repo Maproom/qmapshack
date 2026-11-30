@@ -451,6 +451,12 @@ folders' files as seen, so it is called only where every view rescans (`setupXPa
 A builder writing into a watched folder never shows half a result under a watched name: Create Routino Database builds
 in a `QTemporaryDir` inside the target, the VRT Builder as `<name>.vrt.part`. Qt's inotify folder mask has no
 `IN_MODIFY`, so a file overwritten in place is noticed only at the next start.
+**A folder that does not respond (hung network share) must not block the GUI thread**: the watcher, each folder listing,
+`resolvedPath()` and a map's or DEM's file go through `CFolderProbe::isDir()` first (5 s, detached thread); a hung
+folder counts as missing and is named once in a message box. A folder that answers the probe and hangs right after
+still blocks the listing that follows: accepted. A thread blocked in such a call keeps the quit process alive and its
+instance lock held (Linux: even against SIGKILL); a second start that gets no answer then says so. Test with a FUSE
+folder (`python3-fuse`) whose `getattr` sleeps.
 `QFileSystemWatcher` never adds a missing path and drops a folder once it is removed or unmounted; `updateWatch()`
 re-adds against `watcher.directories()` and a timer checks missing folders until they appear. A configured mount
 point stays an empty folder while unmounted, so its mount is not noticed. Test mounts without root through FUSE:

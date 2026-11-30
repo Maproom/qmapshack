@@ -29,6 +29,7 @@
 #include "gis/rte/CGisItemRte.h"
 #include "gis/rte/router/CRouterSetup.h"
 #include "gis/rte/router/routino/CRouterRoutinoPathSetup.h"
+#include "helpers/CFolderProbe.h"
 #include "helpers/CProgressDialog.h"
 #include "helpers/CSettings.h"
 #include "misc.h"
@@ -255,6 +256,9 @@ void CRouterRoutino::buildDatabaseList() {
   IAppSetup* setup = IAppSetup::getPlatformInstance();
 
   for (const QString& path : std::as_const(dbPaths)) {
+    if (!CFolderProbe::isDir(path)) {
+      continue;
+    }
     QDir dir(path);
     const QStringList& filenames =
         dir.entryList(QStringList("*segments.mem"), QDir::Files | QDir::Readable, QDir::Name);

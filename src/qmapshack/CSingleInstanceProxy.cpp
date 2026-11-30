@@ -18,6 +18,7 @@
 
 #include "CSingleInstanceProxy.h"
 
+#include <QMessageBox>
 #include <QtNetwork>
 
 #include "CMainWindow.h"
@@ -32,14 +33,15 @@ CSingleInstanceProxy::CSingleInstanceProxy(const QStringList filenames) {
   // setting lock failed -> secondary instance
   if (!IAppSetup::getPlatformInstance()->setLock()) {
     bool ok = false;
+    bool answered = false;
     QLocalSocket socket;
     socket.connectToServer(serverName);
     if (socket.waitForConnected(1000)) {
       // Another instance is already running. In that case
       // the list of files to open is sent to the primary instance.
-      // And this secondary instance will be closed imediately.
+      // And this secondary instance will be closed immediately.
 
-      // send full path names 
+      // send full path names
       QStringList paths;
       for (const QString& filename : filenames) {
         const QString& path = QFileInfo(filename).absoluteFilePath();
@@ -56,6 +58,7 @@ CSingleInstanceProxy::CSingleInstanceProxy(const QStringList filenames) {
       // wait for confirmation
       socket.waitForReadyRead(3000);
       QByteArray recvData = socket.readAll();
+      answered = !recvData.isEmpty();
       QDataStream recvDataStream(recvData);
       recvDataStream >> ok;
     }
@@ -63,6 +66,14 @@ CSingleInstanceProxy::CSingleInstanceProxy(const QStringList filenames) {
 
     qDebug() << "Sent parameters to primary instance. Result" << ok;
     qDebug() << "There can only be one. Exit.";
+    // A primary still building its main window answers false; one that does not answer at all is stuck.
+    if (!answered) {
+      QMessageBox::critical(nullptr, "QMapShack",
+                            QCoreApplication::translate("CSingleInstanceProxy",
+                                                        "Another QMapShack is still running but does not answer. Try "
+                                                        "again later."));
+      exit(1);
+    }
     exit(0);
   }
 

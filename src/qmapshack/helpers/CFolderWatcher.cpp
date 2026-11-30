@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFileInfo>
 
+#include "helpers/CFolderProbe.h"
 #include "helpers/CProgressDialog.h"
 
 namespace {
@@ -41,6 +42,7 @@ CFolderWatcher::CFolderWatcher(const QStringList& nameFilters, QObject* parent)
 
 void CFolderWatcher::setPaths(const QStringList& newPaths) {
   configured = newPaths;
+  qDebug() << "Checking folders" << configured;
   updateWatch();
   // A poll still running keeps going: a copy may not be finished yet.
   known = snapshot(nameFilters);
@@ -51,7 +53,7 @@ bool CFolderWatcher::updateWatch() {
   bool missing = false;
   for (const QString& path : std::as_const(configured)) {
     const QFileInfo fi(path);
-    if (!fi.isDir()) {
+    if (!CFolderProbe::isDir(path)) {
       missing = true;
     } else if (!existing.contains(fi.absoluteFilePath())) {
       existing << fi.absoluteFilePath();
@@ -127,6 +129,9 @@ void CFolderWatcher::slotPoll() {
 QStringList CFolderWatcher::snapshot(const QStringList& filters) const {
   QStringList entries;
   for (const QString& path : paths) {
+    if (!CFolderProbe::isDir(path)) {
+      continue;
+    }
     const QDir dir(path);
     const QStringList& names = dir.entryList(filters, QDir::Files | QDir::Readable, QDir::Name);
     for (const QString& name : names) {

@@ -26,6 +26,7 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/surface/CSurfaceDb.h"
 #include "gis/trk/surface/CSurfaceDbBuilder.h"
+#include "helpers/CFolderProbe.h"
 #include "helpers/CSettings.h"
 #include "misc.h"
 #include "setup/IAppSetup.h"
@@ -115,6 +116,9 @@ void CSurfaceDbManager::rescan() {
       continue;
     }
     scanned << path;
+    if (!CFolderProbe::isDir(path)) {
+      continue;
+    }
 
     const QDir dir(path);
     const QStringList files = dir.entryList({"*." + CSurfaceDbBuilder::suffix()}, QDir::Files, QDir::Name);

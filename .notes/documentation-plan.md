@@ -41,26 +41,36 @@ Worst case, all wiki pages (96 pages, 630 images). `git gc`, then `git count-obj
 
 ## Steps
 
-1. Test branch `docs-html-test`: F1, search, index and dark mode on each OS.
-2. Merge the help change and the `doc` target.
-3. Packaging is the package maintainers' job, not this plan's.
-4. Done: `release.py` builds only QMapTool's help from the wiki.
-5. Pages Action.
-6. Style guide: wthaem's draft as a PR. The term is image, not picture.
-7. Done: the quick start, twelve pages in English and German (`quickstart-plan.md`). Link to the wiki for what is not
-   written yet.
-8. Concept pages: concepts, data preparation, workspace and database.
-9. Freeze the wiki with pointers to the new pages. Convert its index entries for pages that are carried over.
+1. Merge the help change and the `doc` target.
+2. Packaging is the package maintainers' job, not this plan's.
+3. Done: `release.py` builds only QMapTool's help from the wiki.
+4. Done: Pages Action (`.github/workflows/pages.yml`).
+5. Done: the quick start, twelve pages in English, German, Spanish and Italian. Link to the wiki for what is not
+   written yet. How a page is made: `src/qmapshack/shoot/CLAUDE.md`.
+6. Concept pages: concepts, data preparation, workspace and database. Material in the Spanish wiki guide
+   (`~/projects/QMapShack_Wiki/DocQuickStartSpanish.md`): the `CARTO` folder layout (l. 84–157), building a VRT, DEM
+   online vs local, database folder colors (l. 453–457), map views (l. 301–359).
 
 ## Open
 
-- Windows and macOS are not tested.
 - QMapTool keeps its wiki-built `QMTHelp.qch`: move it, or leave it?
 - The user interface mixes title case (Load GIS Data) and sentence case (Add empty project) and uses
   `...`; the style guide wants `…`, and the pages follow the user interface. Move the user interface to
   sentence case and `…`?
-- Translations: `translation-plan.md`.
-- `src/qmapshack/doc/QMSHelp.*` can go once the new help replaces it.
+- Future pages (Oliver):
+  - Where to find DEM data and maps and how to bring them into a usable format; link it from the quick start's DEM
+    and vector map pages.
+  - One chapter per GIS item (waypoint, track, route, area). To cover: a moved waypoint keeps its elevation
+    (`setPosition()`), the on-map bar's eighth button takes it from the DEM; an active project (row button,
+    `setUserFocus()`) takes new items without the project dialog (`selectProject(false)`).
+  - Troubleshooting, linked from the quick start. First entry: a broken workspace is fixed by deleting `workspace.db`
+    (`CGisListWks.cpp:109`, in `userDataPath()`: `~/.config/QLandkarte/` on Linux and Windows, `AppLocalDataLocation`
+    on macOS; Windows and macOS paths unchecked).
+- Translations are behind English: `check_translations.py` lists every quick start page in `de`, `es` and `it`.
+- `check_pages.py` checks word rules in English only; German ones would need German word lists, reviewed by Oliver.
+- Furo ships no catalogs; its labels come from `doc/locales/<lang>/LC_MESSAGES/sphinx.po`, its icon tooltips stay
+  English.
+- `src/qmapshack/doc/QMSHelp.*` is referenced nowhere and can be deleted.
 - Keeping the images current costs too much. The help cards (QMS-1330) made the left dock column 18 px narrower
   and changed 65 of 89 images per language, most of them only by a shifted map or a crop that no longer fits.
   Whether an image is taken again is a judgement: the subject can keep its texts and controls and still change

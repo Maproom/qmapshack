@@ -250,6 +250,34 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   ensure_ascii=False)`, empty containers on two lines, a trailing newline.
 - **Output is UTF-8** (`CLogHandler`); decode it as such, not in the console code page.
 
+## Making a documentation page
+
+1. Goal first, as topics for the reader; Oliver reviews it. Check each behaviour in code or in a trial shot before
+   writing it; mark what is unchecked.
+2. English text section by section, then the shots, then each translation: text, shot files copied from English,
+   images taken in that language.
+3. Mark in the image what the text names (frame, disc, cursor, arrow); a menu entry is highlighted (`active`), never
+   framed. One image per list item.
+4. An action is a list item holding a right-aligned `{image}` of the detail it names: at most 300 px wide, no wider
+   than its content, as low as its marks allow (`doc/_static/qms-layout.css`). An image too wide to sit beside its
+   text goes below it (`:class: below-right`). No images in table cells.
+5. Scenarios and shot entries may be written by hand; a person must still be able to take, switch to and re-record
+   them in the shot tool.
+6. A translation takes UI labels from `qmapshack_<lang>.ts`, the English label where an entry is untranslated, and
+   Qt's key names from `qtbase_<lang>.qm` (Umschalt, Hoch, Herunter, Strg). Product and service names stay
+   untranslated. German `.ini`s store the view name `Ansicht 1`.
+7. Bases of pages 2 on store `Views\<key>\scales=1` (Square), as getting the built-in maps sets it
+   (`CMapList::slotMapHonk()`); zoom indices are then Square's: 17 levels, 0 the closest, 6 ≈ 10 m/px, 7 ≈ 19 m/px.
+8. From page 6 on, a base copies page 6's `[MainWindow] state`: every panel on the left as two tab stacks
+   (Workspace|Routing|Realtime over Maps|DEM|Database|POI, Realtime and POI closed, Maps shown), dock area at its
+   minimum width (cut tab labels accepted), toolbar at the top. Pages 1–5 keep the default layout. The default
+   fixture's DEM is on with hillshading: the page fixture's `dem` part is not `EMPTY`, the base carries the default
+   `shots.ini`'s `dem2` keys (opacity 20).
+9. Check: `check_pages.py`, `check_translations.py`, `shots.py [--lang <lang>] unused`, `generate_html.py`, the page
+   in a browser or a headless Chrome screenshot (`google-chrome --headless=new --screenshot`).
+10. Terms: "save button" / "Speichern-Knopf", "change indicator" / "Änderungsanzeige". MyST anchors keep umlauts
+    (`#höhen-aus-dem-dem`).
+
 ## Updating the images after a code change
 
 1. `shots.py --lang <lang> -o <scratch> replay`, en and de one after the other: two `shots.py` at once can take

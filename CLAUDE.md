@@ -795,9 +795,8 @@ Loaded when files there are touched; read them before working on the subsystem f
 
 ### Documentation
 
-`.notes/documentation-plan.md`: generated HTML in `doc/html/` replaces `QMSHelp.qch`.
-`.notes/quickstart-plan.md`: how a documentation page is made, and its open checks. Read it before a new page.
-`.notes/translation-plan.md`: translated documentation, German first; read it first when resuming.
+`.notes/documentation-plan.md`: the documentation in `doc/html/`, its open work and future pages. How a page is made:
+`src/qmapshack/shoot/CLAUDE.md`, "Making a documentation page".
 
 Analysed designs live in `.notes/`, each wanting its own branch. De-freeze one by pointing at the
 file.

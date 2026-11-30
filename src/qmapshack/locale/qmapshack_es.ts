@@ -1483,6 +1483,24 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
     </message>
 </context>
 <context>
+    <name>CFolderProbe</name>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="164"/>
+        <source>Folders do not respond</source>
+        <translation>Las carpetas no responden</translation>
+    </message>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="169"/>
+        <source>A folder that responds again is loaded by itself. If it stays unavailable, remove it where you set it up.</source>
+        <translation>Una carpeta que vuelve a responder se carga por sí sola. Si sigue sin estar disponible, quítela allí donde la configuró.</translation>
+    </message>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="173"/>
+        <source>These folders do not respond and are skipped:</source>
+        <translation>Estas carpetas no responden y se omiten:</translation>
+    </message>
+</context>
+<context>
     <name>CGarminMarine</name>
     <message>
         <location filename="../map/garmin/CGarminMarine.cpp" line="515"/>
@@ -8960,6 +8978,14 @@ Cancelado a petición del usuario.
         <location filename="../helpers/CShortcutSetupDialog.cpp" line="127"/>
         <source>The shortcut &apos;%1&apos; is already assigned to &apos;%2&apos;. Do you want to reassign it to &apos;%3&apos;?</source>
         <translation type="unfinished">El atajo de teclado &apos;%1&apos; ya está asignado a &apos;%2&apos;. ¿Quieres reasignarlo a &apos;%3&apos;?</translation>
+    </message>
+</context>
+<context>
+    <name>CSingleInstanceProxy</name>
+    <message>
+        <location filename="../CSingleInstanceProxy.cpp" line="72"/>
+        <source>Another QMapShack is still running but does not answer. Try again later.</source>
+        <translation>Otro QMapShack sigue en ejecución pero no responde. Inténtelo de nuevo más tarde.</translation>
     </message>
 </context>
 <context>

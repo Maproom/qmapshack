@@ -1461,6 +1461,24 @@ You can modify both parameters to customize the behavior of the filter. For the 
     </message>
 </context>
 <context>
+    <name>CFolderProbe</name>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="164"/>
+        <source>Folders do not respond</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="169"/>
+        <source>A folder that responds again is loaded by itself. If it stays unavailable, remove it where you set it up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../helpers/CFolderProbe.cpp" line="173"/>
+        <source>These folders do not respond and are skipped:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CGarminTyp</name>
     <message>
         <location filename="../map/garmin/CGarminTyp.cpp" line="426"/>
@@ -8559,6 +8577,14 @@ Canceled by user&apos;s request.
     <message>
         <location filename="../helpers/CShortcutSetupDialog.cpp" line="127"/>
         <source>The shortcut &apos;%1&apos; is already assigned to &apos;%2&apos;. Do you want to reassign it to &apos;%3&apos;?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CSingleInstanceProxy</name>
+    <message>
+        <location filename="../CSingleInstanceProxy.cpp" line="72"/>
+        <source>Another QMapShack is still running but does not answer. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

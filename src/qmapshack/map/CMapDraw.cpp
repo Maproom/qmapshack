@@ -23,6 +23,7 @@
 
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
+#include "helpers/CFolderProbe.h"
 #include "helpers/CFolderWatcher.h"
 #include "helpers/CSettings.h"
 #include "map/CMapItem.h"
@@ -305,14 +306,26 @@ void CMapDraw::loadMapList(QSettings& cfg) {
   // A map belongs to a registered path if both resolve to the same directory. Resolve the
   // registered paths right here: a path that could not be resolved when it was read from the
   // configuration must not lose its maps once it is back.
+  // Each folder is resolved once per load: a share answering again in between would resolve both sides differently.
+  QHash<QString, QString> resolvedOnce;
+  auto resolve = [&resolvedOnce](const QString& path) {
+    const QString& key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    if (!resolvedOnce.contains(key)) {
+      resolvedOnce.insert(key, resolvedPath(path));
+    }
+    return resolvedOnce.value(key);
+  };
   QSet<QString> registeredPaths;
   for (const QString& path : std::as_const(mapPaths)) {
-    registeredPaths << resolvedPath(path);
+    registeredPaths << resolve(path);
   }
 
   // create a temp list of all maps in the paths
   QMap<QString, CMapItem*> mapsFound;
   for (const QString& path : std::as_const(mapPaths)) {
+    if (!CFolderProbe::isDir(path)) {
+      continue;
+    }
     QDir dir(path);
 
     // find available maps
@@ -347,7 +360,7 @@ void CMapDraw::loadMapList(QSettings& cfg) {
     // If the map path is not part of the map paths list also delete
     // the file as it is no longer part of the used maps.
     QFileInfo fi(map->getFilename());
-    if (key != map->getKey() || !registeredPaths.contains(resolvedPath(fi.absolutePath()))) {
+    if (key != map->getKey() || !registeredPaths.contains(resolve(fi.absolutePath()))) {
       delete map;
       continue;
     }

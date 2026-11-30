@@ -191,6 +191,7 @@ set( SRCS
     helpers/COverviewAdvisory.cpp
     helpers/CGdalZip.cpp
     helpers/CFolderWatcher.cpp
+    helpers/CFolderProbe.cpp
     helpers/CInputDialog.cpp
     helpers/CLimit.cpp
     helpers/CLinksDialog.cpp
@@ -605,6 +606,7 @@ set( HDRS
     helpers/COverviewAdvisory.h
     helpers/CGdalZip.h
     helpers/CFolderWatcher.h
+    helpers/CFolderProbe.h
     gis/search/CSearch.h
     helpers/CInputDialog.h
     helpers/CLimit.h

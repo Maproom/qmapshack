@@ -24,6 +24,7 @@
 #include "dem/CDemVRT.h"
 #include "dem/CDemWCS.h"
 #include "dem/IDemProp.h"
+#include "helpers/CFolderProbe.h"
 #include "map/CMapItemDelegate.h"
 #include "misc.h"
 
@@ -50,7 +51,7 @@ void CDemItem::setFilename(const QString& name, const QString& fallbackKey) {
   filename = name;
 
   QFile f(filename);
-  if (f.exists() && f.open(QIODevice::ReadOnly)) {
+  if (CFolderProbe::isDir(QFileInfo(filename).absolutePath()) && f.exists() && f.open(QIODevice::ReadOnly)) {
     QByteArray header = f.read(4096);
     f.close();
 
@@ -109,7 +110,7 @@ void CDemItem::loadConfig(QSettings& cfg, bool triggerActivation) {
   configToShadowConfig(cfg);
   cfg.endGroup();
 
-  if (!QFile::exists(filename)) {
+  if (!CFolderProbe::isDir(QFileInfo(filename).absolutePath()) || !QFile::exists(filename)) {
     setStatus(eStatus::Missing);
     return;
   } else if (noShadowConfig()) {

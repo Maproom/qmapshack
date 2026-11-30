@@ -28,6 +28,7 @@
 #include <initializer_list>
 
 #include "CMainWindow.h"
+#include "helpers/CFolderProbe.h"
 
 #define QMS_DELETE(p) \
   delete p;           \
@@ -80,16 +81,19 @@ inline QString cleanPath(const QString& path) { return path.isEmpty() ? path : Q
    link (`/var` vs. `/private/var` on macOS) or by their Unicode normalization (NFC vs. NFD
    on macOS). Resolving both sides removes all three differences.
 
-   A path that does not exist - an unplugged drive - cannot be resolved and is only cleaned.
-   Both sides of a comparison have to be resolved at the same time therefore. Else a path
-   that became resolvable in between will no longer match.
+   A folder that does not exist or does not respond - an unplugged drive, a hung network share -
+   cannot be resolved and is only cleaned. Both sides of a comparison have to be resolved at the same time therefore.
+   Else a path that became resolvable in between will no longer match.
 
-   @param path  the path to resolve
-   @return the resolved path, or the cleaned path if it does not exist (yet)
+   @param path  the folder to resolve
+   @return the resolved path, or the cleaned path if it does not exist (yet) or does not respond
  */
 inline QString resolvedPath(const QString& path) {
   if (path.isEmpty()) {
     return path;
+  }
+  if (!CFolderProbe::isDir(path)) {
+    return QDir::cleanPath(path);
   }
   const QString& resolved = QFileInfo(path).canonicalFilePath();
   return resolved.isEmpty() ? QDir::cleanPath(path) : resolved;

@@ -21,6 +21,7 @@
 #include <QtGui>
 #include <QtWidgets>
 
+#include "helpers/CFolderProbe.h"
 #include "map/CMapDraw.h"
 #include "map/CMapGEMF.h"
 #include "map/CMapIMG.h"
@@ -57,7 +58,7 @@ void CMapItem::setFilename(const QString& name, const QString& fallbackKey) {
   filename = name;
 
   QFile f(filename);
-  if (f.exists() && f.open(QIODevice::ReadOnly)) {
+  if (CFolderProbe::isDir(QFileInfo(filename).absolutePath()) && f.exists() && f.open(QIODevice::ReadOnly)) {
     QCryptographicHash md5(QCryptographicHash::Md5);
     md5.addData(f.read(4096));
     key = md5.result().toHex();
@@ -110,7 +111,7 @@ void CMapItem::loadConfig(QSettings& cfg, bool triggerActivation) {
   configToShadowConfig(cfg);
   cfg.endGroup();
 
-  if (!QFile::exists(filename)) {
+  if (!CFolderProbe::isDir(QFileInfo(filename).absolutePath()) || !QFile::exists(filename)) {
     setStatus(IMapItem::eStatus::Missing);
     return;
   } else if (noShadowConfig()) {

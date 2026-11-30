@@ -28,6 +28,7 @@
 #include "dem/CDemVRT.h"
 #include "dem/IDem.h"
 #include "gis/IGisLine.h"
+#include "helpers/CFolderProbe.h"
 #include "helpers/CFolderWatcher.h"
 #include "helpers/CSettings.h"
 #include "misc.h"
@@ -188,14 +189,26 @@ void CDemDraw::loadDemList(QSettings& cfg) {
   // A DEM belongs to a registered path if both resolve to the same directory. Resolve the
   // registered paths right here: a path that could not be resolved when it was read from the
   // configuration must not lose its DEM once it is back.
+  // Each folder is resolved once per load: a share answering again in between would resolve both sides differently.
+  QHash<QString, QString> resolvedOnce;
+  auto resolve = [&resolvedOnce](const QString& path) {
+    const QString& key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    if (!resolvedOnce.contains(key)) {
+      resolvedOnce.insert(key, resolvedPath(path));
+    }
+    return resolvedOnce.value(key);
+  };
   QSet<QString> registeredPaths;
   for (const QString& path : std::as_const(demPaths)) {
-    registeredPaths << resolvedPath(path);
+    registeredPaths << resolve(path);
   }
 
   // create a temp list of all dems in the paths
   QMap<QString, CDemItem*> demsFound;
   for (const QString& path : std::as_const(demPaths)) {
+    if (!CFolderProbe::isDir(path)) {
+      continue;
+    }
     QDir dir(path);
 
     // find available dems
@@ -235,8 +248,7 @@ void CDemDraw::loadDemList(QSettings& cfg) {
     // If neither the long nor short key matches, the content changed.
     // If the dem path is not part of the dem paths list also delete it.
     QFileInfo fi(dem->getFilename());
-    if ((key != dem->getKey() && key != dem->getShortKey()) ||
-        !registeredPaths.contains(resolvedPath(fi.absolutePath()))) {
+    if ((key != dem->getKey() && key != dem->getShortKey()) || !registeredPaths.contains(resolve(fi.absolutePath()))) {
       delete dem;
       continue;
     }

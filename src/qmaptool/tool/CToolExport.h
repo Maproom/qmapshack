@@ -48,8 +48,10 @@ class CToolExport : public IToolGui, public ITool, private Ui::IToolExport {
 
   void buildCmdFinalJnx(QList<CShellCmd>& cmds);
   void buildCmdFinalRmap(QList<CShellCmd>& cmds);
+  void buildCmdFinalImg(QList<CShellCmd>& cmds);
 
-  enum type_e { eTypeJnx = 0, eTypeRmap = 1 };
+  /** the index of comboExport and stackedWidget; stored in the settings */
+  enum type_e { eTypeJnx = 0, eTypeRmap = 1, eTypeImg = 2 };
 
   QStringList inputFiles;
 };

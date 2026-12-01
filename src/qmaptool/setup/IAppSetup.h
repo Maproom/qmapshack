@@ -97,6 +97,12 @@ class IAppSetup : public QObject {
                                                  : "";
   }
 
+  QString getQmtmap2img() const {
+    return QFile::exists(pathQmtmap2imgOverride) ? pathQmtmap2imgOverride
+           : QFile::exists(pathQmtmap2img)       ? pathQmtmap2img
+                                                 : "";
+  }
+
   void setGdaladdoOverride(const QString& path) {
     pathGdaladdoOverride = path;
     emit sigSetupChanged();
@@ -124,6 +130,11 @@ class IAppSetup : public QObject {
 
   void setQmtmap2jnxOverride(const QString& path) {
     pathQmtmap2jnxOverride = path;
+    emit sigSetupChanged();
+  }
+
+  void setQmtmap2imgOverride(const QString& path) {
+    pathQmtmap2imgOverride = path;
     emit sigSetupChanged();
   }
 
@@ -157,6 +168,11 @@ class IAppSetup : public QObject {
     emit sigSetupChanged();
   }
 
+  void resetQmtmap2imgOverride() {
+    pathQmtmap2imgOverride.clear();
+    emit sigSetupChanged();
+  }
+
   bool isGdaladdoOverride() const { return !pathGdaladdoOverride.isEmpty(); }
 
   bool isGdaltranslateOverride() const { return !pathGdaltranslateOverride.isEmpty(); }
@@ -168,6 +184,8 @@ class IAppSetup : public QObject {
   bool isQmtrgb2pctOverride() const { return !pathQmtrgb2pctOverride.isEmpty(); }
 
   bool isQmtmap2jnxOverride() const { return !pathQmtmap2jnxOverride.isEmpty(); }
+
+  bool isQmtmap2imgOverride() const { return !pathQmtmap2imgOverride.isEmpty(); }
 
  signals:
   void sigSetupChanged();
@@ -207,6 +225,7 @@ class IAppSetup : public QObject {
   QString pathGdalbuildvrt;
   QString pathQmtrgb2pct;
   QString pathQmtmap2jnx;
+  QString pathQmtmap2img;
 
   QString pathGdaladdoOverride;
   QString pathGdaltranslateOverride;
@@ -214,6 +233,7 @@ class IAppSetup : public QObject {
   QString pathGdalbuildvrtOverride;
   QString pathQmtrgb2pctOverride;
   QString pathQmtmap2jnxOverride;
+  QString pathQmtmap2imgOverride;
 };
 
 #endif  // IAPPSETUP_H

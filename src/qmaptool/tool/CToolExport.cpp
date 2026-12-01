@@ -30,6 +30,8 @@ CToolExport::CToolExport(QWidget* parent) : IToolGui(parent) {
   setObjectName(tr("Export Maps"));
 
   CUiTheme::markLabel(labelNoMap2jnx, CUiTheme::Role::eError);
+  CUiTheme::markLabel(labelNoMap2img, CUiTheme::Role::eError);
+  CUiTheme::markLabel(labelImgOneMap, CUiTheme::Role::eWarn);
   lineTragetFile->addAction(actionTargetFilename, QLineEdit::TrailingPosition);
 
   labelHelp->setText(
@@ -52,6 +54,9 @@ CToolExport::CToolExport(QWidget* parent) : IToolGui(parent) {
   connect(actionTargetFilename, &QAction::triggered, this, &CToolExport::slotSelectFilename);
   connect(comboExport, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), stackedWidget,
           &QStackedWidget::setCurrentIndex);
+  connect(comboExport, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
+          &CToolExport::slotSomethingChanged);
+  connect(pageGarminImg, &CToolExportImg::sigChanged, this, &CToolExport::slotSomethingChanged);
 
   connect(pushStart, &QPushButton::clicked, this, &CToolExport::slotStart);
   connect(pushCancel, &QPushButton::clicked, &CShell::self(), &CShell::slotCancel);
@@ -65,6 +70,7 @@ CToolExport::CToolExport(QWidget* parent) : IToolGui(parent) {
 
   comboExport->setCurrentIndex(cfg.value("current", 0).toInt());
   lineTragetFile->setText(cfg.value("targetFile", "").toString());
+  pageGarminImg->loadSettings(cfg);
   cfg.endGroup();
 }
 
@@ -75,15 +81,11 @@ CToolExport::~CToolExport() {
   itemTree->saveSettings(cfg);
   cfg.setValue("current", comboExport->currentIndex());
   cfg.setValue("targetFile", lineTragetFile->text());
+  pageGarminImg->saveSettings(cfg);
   cfg.endGroup();
 }
 
-void CToolExport::setupChanged() {
-  bool hasMap2jnx = !IAppSetup::self().getQmtmap2jnx().isEmpty();
-  labelNoMap2jnx->setVisible(!hasMap2jnx);
-
-  frame->setVisible(hasMap2jnx);
-}
+void CToolExport::setupChanged() { slotSomethingChanged(); }
 
 void CToolExport::slotMapSelectionChanged() {
   CMainWindow::self().getCanvas()->slotTriggerCompleteUpdate(CCanvas::eRedrawAll);
@@ -91,14 +93,31 @@ void CToolExport::slotMapSelectionChanged() {
 }
 
 void CToolExport::slotSomethingChanged() {
-  bool ok = true;
+  const qint32 type = comboExport->currentIndex();
+  const bool noMap2jnx = type == eTypeJnx && IAppSetup::self().getQmtmap2jnx().isEmpty();
+  const bool noMap2img = type == eTypeImg && IAppSetup::self().getQmtmap2img().isEmpty();
+  // maps of a similar scale share a layer
+  qint32 mapCount = 0;
+  for (qint32 n = 0; n < itemTree->topLevelItemCount(); n++) {
+    mapCount += itemTree->topLevelItem(n)->childCount();
+  }
+  const bool tooManyMaps = type == eTypeImg && mapCount > 1;
+  labelNoMap2jnx->setVisible(noMap2jnx);
+  labelNoMap2img->setVisible(noMap2img);
+  labelImgOneMap->setVisible(tooManyMaps);
+
+  bool ok = type != eTypeRmap && !noMap2jnx && !noMap2img && !tooManyMaps;
   if (itemTree->topLevelItemCount() == 0) {
     ok = false;
   }
   if (lineTragetFile->text().isEmpty()) {
     ok = false;
   }
-  pushStart->setEnabled(ok);
+  if (type == eTypeImg && !pageGarminImg->isComplete()) {
+    ok = false;
+  }
+  // a running job keeps Start disabled
+  pushStart->setEnabled(ok && !pushCancel->isEnabled());
 }
 
 void CToolExport::slotSelectFilename() {
@@ -123,6 +142,10 @@ void CToolExport::buildCmdFinal(QList<CShellCmd>& cmds) {
 
     case eTypeRmap:
       buildCmdFinalRmap(cmds);
+      break;
+
+    case eTypeImg:
+      buildCmdFinalImg(cmds);
       break;
   }
 }
@@ -149,6 +172,18 @@ void CToolExport::buildCmdFinalJnx(QList<CShellCmd>& cmds) {
 
 void CToolExport::buildCmdFinalRmap(QList<CShellCmd>& cmds) {}
 
+void CToolExport::buildCmdFinalImg(QList<CShellCmd>& cmds) {
+  QString targetFile = lineTragetFile->text();
+  if (QFileInfo(targetFile).suffix().toUpper() != "IMG") {
+    targetFile += ".img";
+  }
+
+  QStringList args = pageGarminImg->getArgs();
+  args << "-o" << targetFile;
+  args += inputFiles;
+  cmds << CShellCmd(IAppSetup::self().getQmtmap2img(), args);
+}
+
 void CToolExport::slotStart() {
   inputFiles.clear();
 
@@ -163,7 +198,7 @@ void CToolExport::slotStart() {
 void CToolExport::slotFinished(qint32 id) {
   if (finished(id)) {
     itemTree->setEnabled(true);
-    pushStart->setEnabled(true);
     pushCancel->setEnabled(false);
+    slotSomethingChanged();
   }
 }

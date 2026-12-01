@@ -116,6 +116,7 @@ Section "QMapShack" QMapShack
     File Files\qmapshack.exe
     File Files\qmaptool.exe
     File Files\qmt_map2jnx.exe
+    File Files\qmt_map2img.exe
     File Files\qmt_rgb2pct.exe
     File Files\*.ico
     ;File Files\*.png

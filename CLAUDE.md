@@ -170,6 +170,8 @@ libc++, ASan).
 - **`Qt6::Core5Compat` is required, not legacy.** `QTextCodec` decodes the Garmin codepages
   (`CGarminTyp.cpp`, `IGarminStrTbl.cpp`; also `CMapJNX.cpp`) that `QStringDecoder` cannot.
 - **`CMAKE_CXX_EXTENSIONS` is left ON** — the UNIX warning set passes `-fms-extensions`.
+- **`qmt_map2img` stays free of Qt**: standard library, GDAL and PROJ only; PROJ's API directly, no `CProj`. Format
+  reference: `src/qmt_map2img/RASTER_IMG.md`.
 - `CMakePresets.json` holds three usable Linux presets; the Windows and macOS entries are untested
   stubs and the platform blocks in `CMakeLists.txt` still drive those builds. The developer-facing
   howto is `README_PRESETS.md`, linked from the README's Linux build section.

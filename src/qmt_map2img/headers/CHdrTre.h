@@ -53,7 +53,7 @@ class CHdrTre : public IHdrSubfile {
   void setNumExtPolygons(uint16_t n) { data_.polyg2_types_num = n; }
 
  protected:
-#pragma pack(1)
+#pragma pack(push, 1)
   struct data_t {
     uint24_t northbound = {0};   ///< 0x00000015 .. 0x00000017
     uint24_t eastbound = {0};    ///< 0x00000018 .. 0x0000001A
@@ -111,10 +111,6 @@ class CHdrTre : public IHdrSubfile {
     uint8_t byte0x000000C6_0x000000CE[9] = {0};
     uint32_t map_number;  ///< 0x00000CF .. 0x000000D2  // map number as hex
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
   data_t data_;
 };

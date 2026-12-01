@@ -39,7 +39,7 @@ class IHdrSubfile {
   uint64_t size_ = 0;
 
  private:
-#pragma pack(1)
+#pragma pack(push, 1)
   struct common_t {
     uint16_t size;
     char type[10];  ///< 0x00000002 .. 0x0000000B
@@ -52,10 +52,6 @@ class IHdrSubfile {
     int8_t minute;
     int8_t second;
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
   common_t common_;
 };

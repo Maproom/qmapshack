@@ -38,7 +38,7 @@ class CHdrRgn : public IHdrSubfile {
   void setRgn5(CSection& section);
 
  protected:
-#pragma pack(1)
+#pragma pack(push, 1)
   struct data_t {
     uint32_t offset1 = 0;        ///< 0x00000015 .. 0x00000018 rgn1
     uint32_t length1 = 0;        ///< 0x00000019 .. 0x0000001C
@@ -58,10 +58,6 @@ class CHdrRgn : public IHdrSubfile {
     uint32_t length2 = 0;  ///< 0x00000075 .. 0x00000078
     uint32_t unknown = 0;  ///< 0x00000079 .. 0x0000007C
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
   data_t data;
 };

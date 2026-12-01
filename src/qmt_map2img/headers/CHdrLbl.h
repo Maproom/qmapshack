@@ -73,7 +73,7 @@ class CHdrLbl : public IHdrSubfile {
   void setLbl37(CSection& section);
 
  protected:
-#pragma pack(1)
+#pragma pack(push, 1)
   struct data_t {
     uint32_t lbl1_offset = 0;    ///< 0x00000015 .. 0x00000018
     uint32_t lbl1_length = 0;    ///< 0x00000019 .. 0x0000001C
@@ -223,10 +223,6 @@ class CHdrLbl : public IHdrSubfile {
     uint16_t lbl37_rec_size = 0;  ///< 0x000000F4 .. 0x000000F5
     uint8_t byte0x000001FC_0x000001FF[4] = {0};
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
   data_t data;
 };

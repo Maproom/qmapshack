@@ -37,7 +37,7 @@ class CHdrGmp : public IHdrSubfile {
   void setLbl(const CFileLbl &lbl);
 
  protected:
-#pragma pack(1)
+#pragma pack(push, 1)
   struct data_t {
     uint8_t byte0x00000015_0x00000018[4] = {0};
     uint32_t offsetTRE = 0;
@@ -48,10 +48,6 @@ class CHdrGmp : public IHdrSubfile {
     uint32_t offsetDEM = 0;
     uint8_t byte0x00000031_0x00000034[4] = {0};
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
   data_t data;
 };

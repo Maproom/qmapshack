@@ -47,7 +47,7 @@ class CFatBlock {
   static constexpr uint32_t MAX_BLOCKS = 0xFFFE;  ///< block numbers are 16 bit, 0xFFFF marks an unused slot
   static uint32_t blocksize_;
   static uint32_t blockcount_;
-#pragma pack(1)
+#pragma pack(push, 1)
   struct data_t {
     uint8_t flag = 1;       ///< 0x00000000
     char name[8] = {0x20};  ///< 0x00000001 .. 0x00000008
@@ -58,11 +58,7 @@ class CFatBlock {
     uint8_t byte0x00000013_0x0000001F[13] = {0x00};
     uint16_t blocks[BLOCKS_PER_PART] = {0xFF};  ///< 0x00000020 .. 0x000001FF
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
   data_t data_;
   std::vector<uint16_t> blocks_;
   std::filesystem::path path_;

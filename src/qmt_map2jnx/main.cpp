@@ -15,7 +15,6 @@
 **********************************************************************************************/
 
 #include "config.h"
-#include "gis/proj_x.h"
 
 #ifdef _MSC_VER
 #define fseeko _fseeki64
@@ -26,9 +25,11 @@
 
 #include <gdal_priv.h>
 #include <math.h>
+#include <proj.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <wctype.h>
 
 #include <list>
@@ -55,6 +56,8 @@ extern "C" {
 #define JPG_BLOCK_SIZE (JNX_MAX_TILE_SIZE * JNX_MAX_TILE_SIZE)
 
 #define HEADER_BLOCK_SIZE 1024
+
+static constexpr double DEG_TO_RAD = .017453292519943296;
 
 #pragma pack(1)
 
@@ -97,7 +100,7 @@ struct jnx_tile_t {
   uint32_t offset;
 };
 
-#ifdef Q_OS_WIN64
+#ifdef _WIN64
 #pragma pack()
 #else
 #pragma pack(0)
@@ -105,12 +108,25 @@ struct jnx_tile_t {
 
 struct file_t {
   file_t() : dataset(0) { memset(colortable, 0, sizeof(colortable)); }
+  ~file_t() {
+    if (pj != nullptr) {
+      proj_destroy(pj);
+    }
+    if (ctx != nullptr) {
+      proj_context_destroy(ctx);
+    }
+  }
+  file_t(const file_t&) = delete;
+  file_t& operator=(const file_t&) = delete;
 
   bool operator<(const file_t& other) const { return xscale > other.xscale; }
 
   std::string filename;
   GDALDataset* dataset;
-  CProj proj;
+  std::string projSrc;  ///< the file's projection as GDAL reports it
+  PJ_CONTEXT* ctx = nullptr;
+  PJ* pj = nullptr;  ///< file projection to EPSG:4326, longitude first, in degrees
+  bool isSrcLatLong = false;
   uint32_t width;
   uint32_t height;
   double xscale;
@@ -158,14 +174,41 @@ static uint32_t tileBuf32Bit[JNX_MAX_TILE_SIZE * JNX_MAX_TILE_SIZE] = {0};
 /// internal jpeg buffer used by write tile.
 static std::vector<JOCTET> jpgbuf;
 
+/** @brief Set up file.pj from file.projSrc; file.pj stays null for a projection PROJ does not know. */
+static void initProj(file_t& file) {
+  file.ctx = proj_context_create();
+  if (file.ctx == nullptr) {
+    return;
+  }
+  PJ* pj = proj_create_crs_to_crs(file.ctx, file.projSrc.c_str(), "EPSG:4326", nullptr);
+  if (pj == nullptr) {
+    return;
+  }
+  file.pj = proj_normalize_for_visualization(file.ctx, pj);
+  proj_destroy(pj);
+
+  PJ* src = proj_create(file.ctx, file.projSrc.c_str());
+  file.isSrcLatLong = src != nullptr && proj_get_type(src) == PJ_TYPE_GEOGRAPHIC_2D_CRS;
+  if (src != nullptr) {
+    proj_destroy(src);
+  }
+}
+
+/** @brief Transform x/y of the file's projection to longitude/latitude in degrees. */
+static void toLonLat(const file_t& file, double& x, double& y) {
+  const PJ_COORD c = proj_trans(file.pj, PJ_FWD, proj_coord(x, y, 0, 0));
+  x = c.xy.x;
+  y = c.xy.y;
+}
+
 static void prinfFileinfo(const file_t& file) {
   printf("\n\n----------------------");
   printf("\n%s:", file.filename.c_str());
-  printf("\nprojection: %s", file.proj.getProjSrc().toLatin1().data());
+  printf("\nprojection: %s", file.projSrc.c_str());
   printf("\nwidth: %i pixel height: %i pixel", file.width, file.height);
 
   printf("\narea (top/left, bottom/right): %f %f, %f %f", file.lat1, file.lon1, file.lat2, file.lon2);
-  if (file.proj.isSrcLatLong()) {
+  if (file.isSrcLatLong) {
     printf("\nxscale: %f °/px, yscale: %f °/px", file.xscale, file.yscale);
   } else {
     printf("\nxscale: %f m/px, yscale: %f m/px", file.xscale, file.yscale);
@@ -611,7 +654,8 @@ int main(int argc, char** argv) {
     file_t& file = *f;
     file.filename = argv[i];
     file.dataset = dataset;
-    file.proj.init(dataset->GetProjectionRef(), "EPSG:4326");
+    file.projSrc = dataset->GetProjectionRef();
+    initProj(file);
     file.width = dataset->GetRasterXSize();
     file.height = dataset->GetRasterYSize();
     file.xscale = adfGeoTransform[1];
@@ -621,12 +665,12 @@ int main(int argc, char** argv) {
     file.xref2 = file.xref1 + file.width * file.xscale;
     file.yref2 = file.yref1 + file.height * file.yscale;
 
-    if (!file.proj.isValid()) {
+    if (file.pj == nullptr) {
       fprintf(stderr, "\nUnknown projection in file %s\n", argv[i]);
       exit(-1);
     }
 
-    if (file.proj.isSrcLatLong()) {
+    if (file.isSrcLatLong) {
       file.lon1 = file.xref1;
       file.lat1 = file.yref1;
       file.lon2 = file.xref2;
@@ -637,13 +681,8 @@ int main(int argc, char** argv) {
       file.lon2 = file.xref2;
       file.lat2 = file.yref2;
 
-      file.proj.transform(file.lon1, file.lat1, PJ_FWD);
-      file.proj.transform(file.lon2, file.lat2, PJ_FWD);
-
-      file.lon1 *= RAD_TO_DEG;
-      file.lat1 *= RAD_TO_DEG;
-      file.lon2 *= RAD_TO_DEG;
-      file.lat2 *= RAD_TO_DEG;
+      toLonLat(file, file.lon1, file.lat1);
+      toLonLat(file, file.lon2, file.lat2);
     }
 
     dist = distance(file.lon1 * DEG_TO_RAD, file.lat1 * DEG_TO_RAD, file.lon2 * DEG_TO_RAD, file.lat1 * DEG_TO_RAD);
@@ -848,7 +887,7 @@ int main(int argc, char** argv) {
           }
 
           jnx_tile_t& tile = tileTable[tileCnt++];
-          if (file.proj.isSrcLatLong()) {
+          if (file.isSrcLatLong) {
             double u1 = file.lon1 + xoff * file.xscale;
             double v1 = file.lat1 + yoff * file.yscale;
             double u2 = file.lon1 + (xoff + xsize) * file.xscale;
@@ -864,13 +903,13 @@ int main(int argc, char** argv) {
             double u2 = file.xref1 + (xoff + xsize) * file.xscale;
             double v2 = file.yref1 + (yoff + ysize) * file.yscale;
 
-            file.proj.transform(u1, v1, PJ_FWD);
-            file.proj.transform(u2, v2, PJ_FWD);
+            toLonLat(file, u1, v1);
+            toLonLat(file, u2, v2);
 
-            tile.left = (int32_t)((u1 * RAD_TO_DEG) * 0x7FFFFFFF / 180);
-            tile.top = (int32_t)((v1 * RAD_TO_DEG) * 0x7FFFFFFF / 180);
-            tile.right = (int32_t)((u2 * RAD_TO_DEG) * 0x7FFFFFFF / 180);
-            tile.bottom = (int32_t)((v2 * RAD_TO_DEG) * 0x7FFFFFFF / 180);
+            tile.left = (int32_t)(u1 * 0x7FFFFFFF / 180);
+            tile.top = (int32_t)(v1 * 0x7FFFFFFF / 180);
+            tile.right = (int32_t)(u2 * 0x7FFFFFFF / 180);
+            tile.bottom = (int32_t)(v2 * 0x7FFFFFFF / 180);
           }
 
           tile.width = xsize;

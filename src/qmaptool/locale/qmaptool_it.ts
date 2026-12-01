@@ -663,6 +663,85 @@ Annullato su richiesta dell&apos;utente.
     </message>
 </context>
 <context>
+    <name>CToolExportImg</name>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="26"/>
+        <source>required</source>
+        <translation>obbligatorio</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="30"/>
+        <source>default: 1</source>
+        <translation>predefinito: 1</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="31"/>
+        <location filename="../tool/export/CToolExportImg.cpp" line="32"/>
+        <source>default: the description</source>
+        <translation>predefinito: la descrizione</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="33"/>
+        <source>default: empty</source>
+        <translation>predefinito: vuoto</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="34"/>
+        <source>default: none</source>
+        <translation>predefinito: nessuno</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="35"/>
+        <source>default: 20</source>
+        <translation>predefinito: 20</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="53"/>
+        <source>The map&apos;s name. The device lists the map by it in its map list. At most 50 characters.</source>
+        <translation>Il nome della mappa. Con questo nome il dispositivo elenca la mappa nel suo elenco delle mappe. Al massimo 50 caratteri.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="56"/>
+        <source>The number of the map&apos;s first tile, 8 digits; a large map has several tiles, numbered on from this one. Every map on a device needs numbers of its own: maps whose numbers overlap get in each other&apos;s way.</source>
+        <translation>Il numero del primo riquadro della mappa, 8 cifre; una mappa grande ha più riquadri, numerati a partire da questo. Ogni mappa su un dispositivo ha bisogno di numeri propri: mappe i cui numeri si sovrappongono si ostacolano a vicenda.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="59"/>
+        <source>Identifies the map on the device, 1 to 65535. Every map on a device needs a family ID of its own.</source>
+        <translation>Identifica la mappa sul dispositivo, da 1 a 65535. Ogni mappa su un dispositivo ha bisogno di un proprio ID famiglia.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="61"/>
+        <source>Product within the family, 1 to 65535. Stored in the map; where a device shows or uses it is not known.</source>
+        <translation>Prodotto all&apos;interno della famiglia, da 1 a 65535. Memorizzato nella mappa; non è noto dove un dispositivo lo mostri o lo usi.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="64"/>
+        <source>Name of the map family. Stored in the map; where a device shows it is not known.</source>
+        <translation>Nome della famiglia di mappe. Memorizzato nella mappa; non è noto dove un dispositivo lo mostri.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="66"/>
+        <source>Name of the map series. Stored in the map; where a device shows it is not known.</source>
+        <translation>Nome della serie di mappe. Memorizzato nella mappa; non è noto dove un dispositivo lo mostri.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="68"/>
+        <source>Name of the area the map covers. Stored in the map; where a device shows it is not known.</source>
+        <translation>Nome dell&apos;area coperta dalla mappa. Memorizzato nella mappa; non è noto dove un dispositivo lo mostri.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="70"/>
+        <source>Copyright notice. Stored in the map; where a device shows it is not known.</source>
+        <translation>Nota di copyright. Memorizzata nella mappa; non è noto dove un dispositivo la mostri.</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/CToolExportImg.cpp" line="72"/>
+        <source>0 to 255. Where maps overlap, the one with the higher value is drawn on top.</source>
+        <translation>Da 0 a 255. Dove le mappe si sovrappongono, viene disegnata sopra quella con il valore più alto.</translation>
+    </message>
+</context>
+<context>
     <name>CToolGrid</name>
     <message>
         <location filename="../tool/CToolGrid.cpp" line="36"/>
@@ -1530,6 +1609,11 @@ o
         <translation>qmt_map2jnx:</translation>
     </message>
     <message>
+        <location filename="../setup/ISetupExtTools.ui" line="286"/>
+        <source>qmt_map2img</source>
+        <translation>qmt_map2img</translation>
+    </message>
+    <message>
         <location filename="../setup/ISetupExtTools.ui" line="288"/>
         <location filename="../../../build/src/qmaptool/ui_ISetupExtTools.h" line="299"/>
         <source>&lt;b&gt;Note:&lt;/b&gt; Usually QMapTool should detect all external tools by itself. If it does not, it&apos;s a bad setup and you should fix the PATH variable of your system. You can setup the paths manually, too, if you know what you are doing. But please keep in mind that GDAL needs a proper environment setup to function properly. If it&apos;s not setup properly you might get results but these can be off grid.</source>
@@ -1778,10 +1862,20 @@ o
         <translation type="unfinished">TwoNav Raster (*.rmap)</translation>
     </message>
     <message>
+        <location filename="../tool/IToolExport.ui" line="93"/>
+        <source>Garmin IMG (*.img)</source>
+        <translation>Garmin IMG (*.img)</translation>
+    </message>
+    <message>
         <location filename="../tool/IToolExport.ui" line="101"/>
         <location filename="../../../build/src/qmaptool/ui_IToolExport.h" line="180"/>
         <source>not implemented yet</source>
         <translation type="unfinished">non ancora implementato</translation>
+    </message>
+    <message>
+        <location filename="../tool/IToolExport.ui" line="118"/>
+        <source>Garmin IMG takes exactly one map. Remove the others from the list.</source>
+        <translation>Garmin IMG accetta esattamente una mappa. Rimuovi le altre dall&apos;elenco.</translation>
     </message>
     <message>
         <location filename="../tool/IToolExport.ui" line="112"/>
@@ -1808,10 +1902,73 @@ o
         <translation type="unfinished">&quot;qmt_map2jnx&quot; non trovato. Controlla la configurazione!</translation>
     </message>
     <message>
+        <location filename="../tool/IToolExport.ui" line="196"/>
+        <source>No &quot;qmt_map2img&quot; found. Please check setup!</source>
+        <translation>&quot;qmt_map2img&quot; non trovato. Controlla la configurazione!</translation>
+    </message>
+    <message>
         <location filename="../tool/IToolExport.ui" line="184"/>
         <location filename="../../../build/src/qmaptool/ui_IToolExport.h" line="174"/>
         <source>Target Filename</source>
         <translation type="unfinished">Nome file di destinazione</translation>
+    </message>
+</context>
+<context>
+    <name>IToolExportImg</name>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="14"/>
+        <source>Form</source>
+        <translation>Scheda</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="35"/>
+        <source>Garmin IMG</source>
+        <translation>Garmin IMG</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="50"/>
+        <source>Description</source>
+        <translation>Descrizione</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="63"/>
+        <source>Map ID</source>
+        <translation>ID mappa</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="76"/>
+        <source>Family ID</source>
+        <translation>ID famiglia</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="89"/>
+        <source>Product ID</source>
+        <translation>ID prodotto</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="102"/>
+        <source>Family name</source>
+        <translation>Nome famiglia</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="115"/>
+        <source>Series name</source>
+        <translation>Nome serie</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="128"/>
+        <source>Area name</source>
+        <translation>Nome area</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="141"/>
+        <source>Copyright notice</source>
+        <translation>Nota di copyright</translation>
+    </message>
+    <message>
+        <location filename="../tool/export/IToolExportImg.ui" line="154"/>
+        <source>Draw priority</source>
+        <translation>Priorità di disegno</translation>
     </message>
 </context>
 <context>

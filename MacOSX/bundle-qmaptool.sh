@@ -122,6 +122,7 @@ function copyExtTools {
     # only used by QMapTool
     cp -v $BUILD_BIN_DIR/qmt_rgb2pct            $BUILD_BUNDLE_RES_BIN_DIR
     cp -v $BUILD_BIN_DIR/qmt_map2jnx            $BUILD_BUNDLE_RES_BIN_DIR
+    cp -v $BUILD_BIN_DIR/qmt_map2img            $BUILD_BUNDLE_RES_BIN_DIR
 }
 
 

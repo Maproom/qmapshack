@@ -88,6 +88,7 @@ rem Copy QMapShack Files -------------------------------------------
 copy %QMSI_BUILD_PATH%\bin\Release\qmapshack.exe
 copy %QMSI_BUILD_PATH%\bin\Release\qmaptool.exe
 copy %QMSI_BUILD_PATH%\bin\Release\qmt_map2jnx.exe
+copy %QMSI_BUILD_PATH%\bin\Release\qmt_map2img.exe
 copy %QMSI_BUILD_PATH%\bin\Release\qmt_rgb2pct.exe
 
 xcopy %QMSI_BUILD_PATH%\src\qmapshack\*.qm translations /S 

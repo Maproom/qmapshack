@@ -1,0 +1,111 @@
+.TH "QMT_MAP2IMG" "1" "Dec 2026" "" ""
+.SH "NAME"
+qmt_map2img - convert a raster map to a Garmin IMG file
+.br
+
+.SH "SYNOPSIS"
+qmt_map2img [options] <raster>
+.br
+
+.SH "DESCRIPTION"
+\fBqmt_map2img\fR is a helper utility for qmaptool(1) to encode a raster map
+into a Garmin IMG file with the map as JPEG tiles.
+.PP
+The raster is any file GDAL reads, either one 8 bit band with a colour table
+or gray values, or red, green, blue and optionally alpha bands (other bands
+are ignored). A raster in a projection other than EPSG:4326 or EPSG:3857 is
+reprojected to EPSG:3857. It is cut into subfiles of 5120 x 5120 px, at most
+1000, and those into tiles of 256 x 256 px. Tiles are cut to the pixels with
+map; pixels without map (outside the raster, NoData, alpha 0) are black.
+Tiles of one colour are left out.
+
+.SH "OPTIONS"
+\fB-o, --output\fR <file>
+.br
+	IMG file to write, replaced if it exists. Required.
+.br
+
+\fB-j\fR <threads>
+.br
+	Subfiles encoded in parallel; 1 runs single threaded. Default: one per CPU core
+.br
+
+\fB--tmpdir\fR <dir>
+.br
+	Existing folder for the working folder <raster name>_XXXXXX, which is
+	removed at the end. Default: the system's temporary folder
+.br
+
+\fB--keep\fR
+.br
+	Keep the working folder (subfiles and MPS file).
+.br
+
+\fB-h, --help\fR
+.br
+	Show the help.
+.br
+
+\fB-v, --version\fR
+.br
+	Show the version.
+.br
+
+.SH "MAP OPTIONS"
+Values as --option=value or --option value; text is stored in codepage 1252.
+.br
+
+\fB-n, --mapname\fR <number>
+.br
+	Map ID of the first subfile, 8 digits; the next subfiles count up.
+	Default: longitude 3, latitude 2 and running number 3 digits
+.br
+
+\fB--description\fR <text>
+.br
+	Map name, shown in the device's map list; at most 50 characters.
+	Default: the raster's file name, cut to 50 characters
+.br
+
+\fB--family-id\fR <number>
+.br
+	Family ID, 1 to 65535. Default: 2300
+.br
+
+\fB--product-id\fR <number>
+.br
+	Product ID within the family, 1 to 65535. Default: 1
+.br
+
+\fB--family-name\fR <text>
+.br
+	Family name. Default: the description
+.br
+
+\fB--series-name\fR <text>
+.br
+	Series name. Default: the description
+.br
+
+\fB--area-name\fR <text>
+.br
+	Area name. Default: empty
+.br
+
+\fB--copyright-message\fR <text>
+.br
+	Copyright message. Default: none
+.br
+
+\fB--draw-priority\fR <number>
+.br
+	Draw priority, 0 to 255; maps with higher values are drawn on top. Default: 20
+.br
+
+.SH "SEE ALSO"
+qmt_map2jnx(1)
+.br
+
+.SH "AUTHOR"
+qmt_map2img was written and is currently maintained by Oliver Eichler \fB<oliver.eichler@gmx.de>\fR.
+.br

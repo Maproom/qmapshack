@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
       printHelp(stdout);
       return 0;
     } else if (arg == "-v" || arg == "--version") {
-      const std::string suffix = VER_SUFFIX;
+      const std::string suffix{VER_SUFFIX};
       printf("%s %s%s\n", APP_STR, VER_STR, suffix.empty() ? "" : ("." + suffix).c_str());
       return 0;
     } else if (option("-n", "--ncolors", ncolorsStr) || option("-p", "--pct", pctFilename) ||

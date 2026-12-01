@@ -37,7 +37,7 @@ class CHdrGmapsupp {
 
  protected:
   void writeSizeValues(int blockSize);
-#pragma pack(1)
+#pragma pack(push, 1)
   struct data_t {
     uint8_t xorByte = 0;  ///< 0x00000000
     uint8_t byte0x00000001_0x00000007[7] = {0};
@@ -85,11 +85,7 @@ class CHdrGmapsupp {
 
     uint32_t blocksize() const { return 1 << (e1 + e2); }
   };
-#ifdef WIN32
-#pragma pack()
-#else
-#pragma pack(0)
-#endif
+#pragma pack(pop)
 
   data_t data_;
   int numBlocks = 0;

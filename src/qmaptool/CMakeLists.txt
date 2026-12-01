@@ -49,6 +49,7 @@ set( SRCS
     setup/CSetupExtTools.cpp
     setup/IAppSetup.cpp
     tool/export/CToolExportJnx.cpp
+    tool/export/CToolExportImg.cpp
     tool/CToolAddOverview.cpp
     tool/CToolBox.cpp
     tool/CToolCutMap.cpp
@@ -122,6 +123,7 @@ set( HDRS
     setup/CSetupExtTools.h
     setup/IAppSetup.h
     tool/export/CToolExportJnx.h
+    tool/export/CToolExportImg.h
     tool/CToolAddOverview.h
     tool/CToolBox.h
     tool/CToolCutMap.h
@@ -170,6 +172,7 @@ set( UIS
     overlay/refmap/IProjWizard.ui
     setup/ISetupExtTools.ui
     tool/export/IToolExportJnx.ui
+    tool/export/IToolExportImg.ui
     tool/IToolAddOverview.ui
     tool/IToolCutMap.ui
     tool/IToolExport.ui

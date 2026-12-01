@@ -88,6 +88,11 @@
           <string>TwoNav Raster (*.rmap)</string>
          </property>
         </item>
+        <item>
+         <property name="text">
+          <string>Garmin IMG (*.img)</string>
+         </property>
+        </item>
        </widget>
       </item>
       <item>
@@ -104,6 +109,17 @@
           </item>
          </layout>
         </widget>
+        <widget class="CToolExportImg" name="pageGarminImg"/>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelImgOneMap">
+        <property name="text">
+         <string>Garmin IMG takes exactly one map. Remove the others from the list.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
        </widget>
       </item>
       <item>
@@ -174,6 +190,13 @@
      </property>
     </widget>
    </item>
+   <item>
+    <widget class="QLabel" name="labelNoMap2img">
+     <property name="text">
+      <string>No &quot;qmt_map2img&quot; found. Please check setup!</string>
+     </property>
+    </widget>
+   </item>
   </layout>
   <action name="actionTargetFilename">
    <property name="icon">
@@ -190,6 +213,12 @@
    <class>CToolExportJnx</class>
    <extends>QWidget</extends>
    <header>tool/export/CToolExportJnx.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>CToolExportImg</class>
+   <extends>QWidget</extends>
+   <header>tool/export/CToolExportImg.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>

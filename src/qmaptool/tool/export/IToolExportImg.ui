@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>IToolExportImg</class>
+ <widget class="QWidget" name="IToolExportImg">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>400</width>
+    <height>300</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>3</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QGroupBox" name="groupBox">
+     <property name="title">
+      <string>Garmin IMG</string>
+     </property>
+     <layout class="QGridLayout" name="gridLayout">
+      <property name="topMargin">
+       <number>3</number>
+      </property>
+      <property name="bottomMargin">
+       <number>3</number>
+      </property>
+      <property name="verticalSpacing">
+       <number>3</number>
+      </property>
+      <item row="0" column="0">
+       <widget class="QLabel" name="labelDescription">
+        <property name="text">
+         <string>Description</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineDescription</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="lineDescription"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="labelMapId">
+        <property name="text">
+         <string>Map ID</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineMapId</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="lineMapId"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="labelFamilyId">
+        <property name="text">
+         <string>Family ID</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineFamilyId</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="lineFamilyId"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="labelProductId">
+        <property name="text">
+         <string>Product ID</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineProductId</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QLineEdit" name="lineProductId"/>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="labelFamilyName">
+        <property name="text">
+         <string>Family name</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineFamilyName</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QLineEdit" name="lineFamilyName"/>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="labelSeriesName">
+        <property name="text">
+         <string>Series name</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineSeriesName</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QLineEdit" name="lineSeriesName"/>
+      </item>
+      <item row="6" column="0">
+       <widget class="QLabel" name="labelAreaName">
+        <property name="text">
+         <string>Area name</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineAreaName</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="1">
+       <widget class="QLineEdit" name="lineAreaName"/>
+      </item>
+      <item row="7" column="0">
+       <widget class="QLabel" name="labelCopyright">
+        <property name="text">
+         <string>Copyright notice</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineCopyright</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="1">
+       <widget class="QLineEdit" name="lineCopyright"/>
+      </item>
+      <item row="8" column="0">
+       <widget class="QLabel" name="labelDrawPriority">
+        <property name="text">
+         <string>Draw priority</string>
+        </property>
+        <property name="buddy">
+         <cstring>lineDrawPriority</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="8" column="1">
+       <widget class="QLineEdit" name="lineDrawPriority"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

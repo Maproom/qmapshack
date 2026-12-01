@@ -41,6 +41,7 @@ CSetupExtTools::CSetupExtTools(QWidget* parent) : QDialog(parent) {
   connect(toolPathGdalbuildvrt, &QToolButton::pressed, this, slot1("gdalbuildvrt", setGdalbuildvrtOverride));
   connect(toolPathQmtrgb2pct, &QToolButton::pressed, this, slot1("qmt_rgb2pct", setQmtrgb2pctOverride));
   connect(toolPathQmtmap2jnx, &QToolButton::pressed, this, slot1("qmt_map2jnx", setQmtmap2jnxOverride));
+  connect(toolPathQmtmap2img, &QToolButton::pressed, this, slot1("qmt_map2img", setQmtmap2imgOverride));
 
   connect(toolResetGdaladdo, &QToolButton::pressed, this, slot2(resetGdaladdoOverride));
   connect(toolResetGdaltranslate, &QToolButton::pressed, this, slot2(resetGdaltranslateOverride));
@@ -48,6 +49,7 @@ CSetupExtTools::CSetupExtTools(QWidget* parent) : QDialog(parent) {
   connect(toolResetGdalbuildvrt, &QToolButton::pressed, this, slot2(resetGdalbuildvrtOverride));
   connect(toolResetQmtrgb2pct, &QToolButton::pressed, this, slot2(resetQmtrgb2pctOverride));
   connect(toolResetQmtmap2jnx, &QToolButton::pressed, this, slot2(resetQmtmap2jnxOverride));
+  connect(toolResetQmtmap2img, &QToolButton::pressed, this, slot2(resetQmtmap2imgOverride));
 }
 
 void CSetupExtTools::setupGui() {
@@ -58,6 +60,7 @@ void CSetupExtTools::setupGui() {
   const QString& gdalbuildvrt = setup.getGdalbuildvrt();
   const QString& qmtrgb2pct = setup.getQmtrgb2pct();
   const QString& qmtmap2jnx = setup.getQmtmap2jnx();
+  const QString& qmtmap2img = setup.getQmtmap2img();
 
   const QString notFound = CUiTheme::spanBold(CUiTheme::Role::eError, tr("not found"));
 
@@ -67,6 +70,7 @@ void CSetupExtTools::setupGui() {
   labelPathGdalbuildvrt->setText(gdalbuildvrt.isEmpty() ? notFound : gdalbuildvrt);
   labelPathQmtrgb2pct->setText(qmtrgb2pct.isEmpty() ? notFound : qmtrgb2pct);
   labelPathQmtmap2jnx->setText(qmtmap2jnx.isEmpty() ? notFound : qmtmap2jnx);
+  labelPathQmtmap2img->setText(qmtmap2img.isEmpty() ? notFound : qmtmap2img);
 
   toolResetGdaladdo->setEnabled(setup.isGdaladdoOverride());
   toolResetGdaltranslate->setEnabled(setup.isGdaltranslateOverride());
@@ -74,6 +78,7 @@ void CSetupExtTools::setupGui() {
   toolResetGdalbuildvrt->setEnabled(setup.isGdalbuildvrtOverride());
   toolResetQmtrgb2pct->setEnabled(setup.isQmtrgb2pctOverride());
   toolResetQmtmap2jnx->setEnabled(setup.isQmtmap2jnxOverride());
+  toolResetQmtmap2img->setEnabled(setup.isQmtmap2imgOverride());
 }
 
 void CSetupExtTools::slotSetPathXOverride(const QString& name, fSetPath setPath) {

@@ -93,7 +93,6 @@ copy %QMSI_BUILD_PATH%\bin\Release\qmt_rgb2pct.exe
 
 xcopy %QMSI_BUILD_PATH%\src\qmapshack\*.qm translations /S 
 xcopy %QMSI_BUILD_PATH%\src\qmaptool\*.qm translations /S 
-xcopy %QMSI_BUILD_PATH%\src\qmt_rgb2pct\*.qm translations /S 
 
 copy ..\*.ico
 

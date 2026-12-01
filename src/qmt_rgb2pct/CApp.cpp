@@ -21,24 +21,13 @@
 #include <gdal_alg.h>
 #include <gdal_priv.h>
 
-#include <iostream>
+#include <cstdio>
+#include <filesystem>
+#include <stdexcept>
+#include <vector>
 
-const GDALColorEntry CApp::noColor = {255, 255, 255, 0};
-
-void printStdoutQString(const QString& str) {
-  QByteArray array = str.toUtf8();
-  printf("%s", array.data());
-  printf("\n");
-}
-
-void printStderrQString(const QString& str) {
-  QByteArray array = str.toUtf8();
-  fprintf(stderr, "%s", array.data());
-  fprintf(stderr, "\n");
-}
-
-CApp::CApp(qint32 ncolors, const QString& pctFilename, const QString& sctFilename, const QString& srcFilename,
-           const QString& tarFilename)
+CApp::CApp(int32_t ncolors, const std::string& pctFilename, const std::string& sctFilename,
+           const std::string& srcFilename, const std::string& tarFilename)
     : ncolors(ncolors),
       pctFilename(pctFilename),
       sctFilename(sctFilename),
@@ -47,29 +36,30 @@ CApp::CApp(qint32 ncolors, const QString& pctFilename, const QString& sctFilenam
   GDALAllRegister();
 }
 
-qint32 CApp::exec() {
-  qint32 res = 0;
+int32_t CApp::exec() {
+  int32_t res = 0;
   GDALColorTable* ct = nullptr;
   GDALDataset* dsSrc = nullptr;
   try {
-    dsSrc = (GDALDataset*)GDALOpenShared(srcFilename.toUtf8(), GA_ReadOnly);
+    dsSrc = (GDALDataset*)GDALOpenShared(srcFilename.c_str(), GA_ReadOnly);
     if (dsSrc == nullptr) {
-      throw tr("Failed to open source file.");
+      throw std::runtime_error("Failed to open source file.");
     }
 
     if (dsSrc->GetRasterCount() < 3 || dsSrc->GetRasterCount() > 4) {
-      throw tr("Raster band count of source file must be either 3 or 4.");
+      throw std::runtime_error("Raster band count of source file must be either 3 or 4.");
     }
 
-    if (QFile(tarFilename).exists()) {
-      QFile::remove(tarFilename);
+    if (!tarFilename.empty()) {
+      std::error_code ec;
+      std::filesystem::remove(tarFilename, ec);
     }
 
     ct = createColorTable(ncolors, pctFilename, dsSrc);
     saveColorTable(ct, sctFilename);
     ditherMap(dsSrc, tarFilename, ct);
-  } catch (const QString& msg) {
-    printStderrQString(msg);
+  } catch (const std::exception& e) {
+    fprintf(stderr, "%s\n", e.what());
     res = -1;
   }
 
@@ -78,65 +68,61 @@ qint32 CApp::exec() {
   return res;
 }
 
-GDALColorTable* CApp::createColorTable(qint32 ncolors, const QString& pctFilename, GDALDataset* dataset) {
-  GDALColorTable* ct = nullptr;
-  try {
-    if (pctFilename.isEmpty()) {
-      ct = (GDALColorTable*)GDALCreateColorTable(GPI_RGB);
+GDALColorTable* CApp::createColorTable(int32_t ncolors, const std::string& pctFilename, GDALDataset* dataset) {
+  if (pctFilename.empty()) {
+    GDALColorTable* ct = (GDALColorTable*)GDALCreateColorTable(GPI_RGB);
 
-      printStdoutQString(tr("Calculate optimal color table from source file"));
+    printf("Calculate optimal color table from source file\n");
 
-      int ok = GDALComputeMedianCutPCT(dataset->GetRasterBand(1), dataset->GetRasterBand(2), dataset->GetRasterBand(3),
-                                       nullptr, ncolors, ct, GDALTermProgress, 0);
+    int ok = GDALComputeMedianCutPCT(dataset->GetRasterBand(1), dataset->GetRasterBand(2), dataset->GetRasterBand(3),
+                                     nullptr, ncolors, ct, GDALTermProgress, 0);
 
-      if (ok != CE_None) {
-        throw tr("Failed to create color table.");
-      }
-    } else {
-      GDALDataset* dsPct = (GDALDataset*)GDALOpenShared(pctFilename.toUtf8(), GA_ReadOnly);
-      if (dsPct == nullptr) {
-        throw tr("Failed to open file with palette.");
-      }
-
-      GDALRasterBand* band = (GDALRasterBand*)dsPct->GetRasterBand(1);
-
-      if ((dsPct->GetRasterCount() != 1) || (band->GetColorInterpretation() != GCI_PaletteIndex)) {
-        GDALClose(dsPct);
-        throw tr("Palette file does not have a single band with a color table");
-      }
-
-      int ok = 0;
-      band->GetNoDataValue(&ok);
-
-      if (ok || band->GetColorTable()->GetColorEntryCount() > 255) {
-        GDALClose(dsPct);
-        throw tr("The color table must not contain a \"no data\" value and it's size must not exceed 255 colors.");
-      }
-
-      ct = dsPct->GetRasterBand(1)->GetColorTable()->Clone();
+    if (ok != CE_None) {
+      delete ct;
+      throw std::runtime_error("Failed to create color table.");
     }
-  } catch (const QString& msg) {
-    delete ct;
-    throw msg;
+    return ct;
   }
+
+  GDALDataset* dsPct = (GDALDataset*)GDALOpenShared(pctFilename.c_str(), GA_ReadOnly);
+  if (dsPct == nullptr) {
+    throw std::runtime_error("Failed to open file with palette.");
+  }
+
+  GDALRasterBand* band = dsPct->GetRasterBand(1);
+
+  if ((dsPct->GetRasterCount() != 1) || (band->GetColorInterpretation() != GCI_PaletteIndex)) {
+    GDALClose(dsPct);
+    throw std::runtime_error("Palette file does not have a single band with a color table");
+  }
+
+  int ok = 0;
+  band->GetNoDataValue(&ok);
+
+  if (ok || band->GetColorTable()->GetColorEntryCount() > 255) {
+    GDALClose(dsPct);
+    throw std::runtime_error(
+        "The color table must not contain a \"no data\" value and it's size must not exceed 255 colors.");
+  }
+
+  GDALColorTable* ct = band->GetColorTable()->Clone();
+  GDALClose(dsPct);
   return ct;
 }
 
-void CApp::saveColorTable(GDALColorTable* ct, QString& sctFilename) {
-  if (sctFilename.isEmpty()) {
+void CApp::saveColorTable(GDALColorTable* ct, std::string sctFilename) {
+  if (sctFilename.empty()) {
     return;
   }
 
-  if (!sctFilename.endsWith(".vrt")) {
+  if (!sctFilename.ends_with(".vrt")) {
     sctFilename += ".vrt";
   }
 
-  QByteArray buf = sctFilename.toUtf8();
-  printStdoutQString(tr("Save color table to: %1").arg(buf.data()));
+  printf("Save color table to: %s\n", sctFilename.c_str());
 
-  GDALDriverManager* drvman = GetGDALDriverManager();
-  GDALDriver* driver = drvman->GetDriverByName("VRT");
-  GDALDataset* dataset = driver->Create(sctFilename.toUtf8(), 1, 1, 1, GDT_Byte, {});
+  GDALDriver* driver = GetGDALDriverManager()->GetDriverByName("VRT");
+  GDALDataset* dataset = driver->Create(sctFilename.c_str(), 1, 1, 1, GDT_Byte, {});
 
   dataset->GetRasterBand(1)->SetColorInterpretation(GCI_PaletteIndex);
   dataset->GetRasterBand(1)->SetColorTable(ct);
@@ -145,28 +131,23 @@ void CApp::saveColorTable(GDALColorTable* ct, QString& sctFilename) {
   GDALClose(dataset);
 }
 
-void CApp::ditherMap(GDALDataset* dsSrc, const QString& tarFilename, GDALColorTable* ct) {
-  if (tarFilename.isEmpty()) {
+void CApp::ditherMap(GDALDataset* dsSrc, const std::string& tarFilename, GDALColorTable* ct) {
+  if (tarFilename.empty()) {
     return;
   }
 
-  qint32 xsize = dsSrc->GetRasterBand(1)->GetXSize();
-  qint32 ysize = dsSrc->GetRasterBand(1)->GetYSize();
+  const int32_t xsize = dsSrc->GetRasterBand(1)->GetXSize();
+  const int32_t ysize = dsSrc->GetRasterBand(1)->GetYSize();
 
-  GDALDriverManager* drvman = nullptr;
-  GDALDriver* driver = nullptr;
-  GDALDataset* dataset = nullptr;
+  const char* cargs[] = {"TILED=YES", "COMPRESS=LZW", nullptr};
+  GDALDriver* driver = GetGDALDriverManager()->GetDriverByName("GTiff");
+  GDALDataset* dataset = driver->Create(tarFilename.c_str(), xsize, ysize, 1, GDT_Byte, (char**)cargs);
+
+  if (dataset == nullptr) {
+    throw std::runtime_error("Failed to create target file.");
+  }
 
   try {
-    const char* cargs[] = {"TILED=YES", "COMPRESS=LZW", 0};
-    drvman = GetGDALDriverManager();
-    driver = drvman->GetDriverByName("GTiff");
-    dataset = driver->Create(tarFilename.toUtf8(), xsize, ysize, 1, GDT_Byte, (char**)cargs);
-
-    if (dataset == nullptr) {
-      throw tr("Failed to create target file.");
-    }
-
     dataset->GetRasterBand(1)->SetColorTable(ct);
     dataset->GetRasterBand(1)->SetNoDataValue(ct->GetColorEntryCount());
     dataset->SetProjection(dsSrc->GetProjectionRef());
@@ -175,52 +156,50 @@ void CApp::ditherMap(GDALDataset* dsSrc, const QString& tarFilename, GDALColorTa
     dsSrc->GetGeoTransform(adfGeoTransform);
     dataset->SetGeoTransform(adfGeoTransform);
 
-    printStdoutQString(tr("Dither source file to target file"));
+    printf("Dither source file to target file\n");
     int res = GDALDitherRGB2PCT(dsSrc->GetRasterBand(1), dsSrc->GetRasterBand(2), dsSrc->GetRasterBand(3),
                                 dataset->GetRasterBand(1), ct, GDALTermProgress, 0);
     if (res != CE_None) {
-      throw tr("Failed to dither file.");
+      throw std::runtime_error("Failed to dither file.");
     }
 
-    if (dsSrc->GetRasterCount() == 3) {
-      return;
-    }
+    if (dsSrc->GetRasterCount() == 4) {
+      GDALRasterBand* alpha = dsSrc->GetRasterBand(4);
+      GDALRasterBand* band = dataset->GetRasterBand(1);
 
-    GDALRasterBand* alpha = dsSrc->GetRasterBand(4);
-    GDALRasterBand* band = dataset->GetRasterBand(1);
+      std::vector<uint8_t> buffer1(xsize, 0);
+      std::vector<uint8_t> buffer2(xsize, 0);
 
-    QByteArray buffer1(xsize, 0);
-    QByteArray buffer2(xsize, 0);
+      const uint8_t nodata = band->GetNoDataValue();
+      printf("Apply alpha channel as no data value to target file\n");
+      for (int y = 0; y < ysize; y++) {
+        GDALTermProgress(double(xsize * y) / (xsize * ysize), 0, 0);
+        res = alpha->RasterIO(GF_Read, 0, y, xsize, 1, buffer1.data(), xsize, 1, GDT_Byte, 0, 0);
+        if (res != CE_None) {
+          throw std::runtime_error("Failed to read from alpha channel.");
+        }
 
-    quint8 nodata = band->GetNoDataValue();
-    printStdoutQString(tr("Apply alpha channel as no data value to target file"));
-    for (int y = 0; y < ysize; y++) {
-      GDALTermProgress(double(xsize * y) / (xsize * ysize), 0, 0);
-      res = alpha->RasterIO(GF_Read, 0, y, xsize, 1, buffer1.data(), xsize, 1, GDT_Byte, 0, 0);
-      if (res != CE_None) {
-        throw tr("Failed to read from alpha channel.");
-      }
+        res = band->RasterIO(GF_Read, 0, y, xsize, 1, buffer2.data(), xsize, 1, GDT_Byte, 0, 0);
+        if (res != CE_None) {
+          throw std::runtime_error("Failed to read from target file.");
+        }
 
-      res = band->RasterIO(GF_Read, 0, y, xsize, 1, buffer2.data(), xsize, 1, GDT_Byte, 0, 0);
-      if (res != CE_None) {
-        throw tr("Failed to read from target file.");
-      }
+        for (int x = 0; x < xsize; x++) {
+          if (buffer1[x] != 0xFF) {
+            buffer2[x] = nodata;
+          }
+        }
 
-      for (int x = 0; x < xsize; x++) {
-        if (buffer1[x] != char(0xFF)) {
-          buffer2[x] = nodata;
+        res = band->RasterIO(GF_Write, 0, y, xsize, 1, buffer2.data(), xsize, 1, GDT_Byte, 0, 0);
+        if (res != CE_None) {
+          throw std::runtime_error("Failed to write to target file.");
         }
       }
-
-      res = band->RasterIO(GF_Write, 0, y, xsize, 1, buffer2.data(), xsize, 1, GDT_Byte, 0, 0);
-      if (res != CE_None) {
-        throw tr("Failed to write to target file.");
-      }
+      GDALTermProgress(1.0, 0, 0);
     }
-    GDALTermProgress(1.0, 0, 0);
-  } catch (const QString& msg) {
+  } catch (...) {
     GDALClose(dataset);
-    throw msg;
+    throw;
   }
 
   dataset->FlushCache();

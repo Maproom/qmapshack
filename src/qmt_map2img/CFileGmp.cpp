@@ -51,9 +51,9 @@ CFileGmp::CFileGmp(const std::string& name) : name(name), tre(name) {
 
 void CFileGmp::addCopyright(const std::string& str) { tre.addCopyright(lbl.addLabel(str)); }
 
-CSubdiv& CFileGmp::addSubdiv(uint8_t maplevel, double northbound, double eastbound, double southbound,
+CSubdiv& CFileGmp::addSubdiv(uint8_t zoom, uint8_t bits, double northbound, double eastbound, double southbound,
                              double westbound) {
-  return tre.addSubdiv(maplevel, northbound, eastbound, southbound, westbound);
+  return tre.addSubdiv(zoom, bits, northbound, eastbound, southbound, westbound);
 }
 
 void CFileGmp::addTile(const std::string& path, double northbound, double eastbound, double southbound,

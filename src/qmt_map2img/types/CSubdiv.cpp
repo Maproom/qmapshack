@@ -31,7 +31,7 @@ CSubdiv::CSubdiv(const CMapLevel& maplevel, uint16_t n, double northbound, doubl
       southbound_(southbound),
       westbound_(westbound),
       zoom_(maplevel.zoom()),
-      shift_(maplevel.zoom()),
+      shift_(24 - maplevel.bits()),
       n_(n)
 
 {

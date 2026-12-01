@@ -61,3 +61,20 @@ Stop BaseCamp and Xephyr by PID, then `WINEPREFIX=~/wine/basecamp/prefix wineser
 - It draws nothing for line types 0x30/0x31 and ignores a gmap of family 6357; use standard types and other FIDs.
 - Most 0x2fxx POIs show only zoomed in (50 m bar). Hover shows a POI's or line's TYP name.
 - mkgmap exits without a message on a POI subtype above 0x1f and on a line bitmap of more than two colours.
+
+## Raster IMG maps (`qmt_map2img`)
+
+mkgmap does not read a GMP tile, so a raster map gets a placeholder gmap and its GMPs go in afterwards:
+
+1. Per subfile a `.mp` with one 0x4b polygon over the subfile's bounds and the raster's levels (`Levels=`, `Level0=`
+   … as `qmt_map2img` prints them, top level empty); mkgmap ignores the `.mp`'s `ID`, so pass
+   `--mapname=<subfile ID>` before each file.
+2. `java -jar mkgmap.jar --family-id=<FID> --tdbfile --overview-mapname=<n> --overview-levels=4:<top bits> --mapname=… a.mp …`
+   (no `--gmapi`: it fails on these inputs). Checked for four levels only.
+3. Lay out `<name>.gmap/` by hand: `Info.xml` (`BaseMap` `<n>`, `TDB` `<n>.tdb`, `Directory` `Product1`),
+   `Product1/<n>.tdb`, the overview's TRE/RGN/LBL in `Product1/<n>/`, each raster GMP (from `qmt_map2img --keep`) in
+   `Product1/<subfile ID>/<subfile ID>.GMP`.
+
+BaseCamp hides a raster where the overview map takes over, whatever the raster's levels: a zoom-out test shows the
+overview's levels, not the encoder's. Corner waypoints in a GPX check the position.
+A test raster must have 8-bit bands: ImageMagick writes 16-bit unless given `-depth 8`.

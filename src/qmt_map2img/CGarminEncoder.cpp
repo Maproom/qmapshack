@@ -265,6 +265,18 @@ void CGarminEncoder::splitIntoTiles() {
     throw CException("Longitude and latitude lines are not straight in " + filename);
   }
 
+  // ground m/px at the centre latitude: 22 bits at 1.8345 m/px, as Garmin's raster maps
+  const double pixelDeg = std::abs(_ref2.x - _ref1.x) / xsize_px;
+  const double latCentre = (_ref1.y + _ref4.y) / 2 * std::numbers::pi / 180.0;
+  const double pixelM = pixelDeg * std::numbers::pi / 180.0 * 6371010.0 * std::cos(latCentre);
+  bitsCoarsest = uint8_t(std::clamp(22 - int(std::lround(std::log2(pixelM / 1.8345))), 4, 24));
+  // a subfile's half extent must fit the subdivision's 15-bit width and the 16-bit deltas
+  const double pixelDegMax = std::max(pixelDeg, std::abs(_ref4.y - _ref1.y) / ysize_px);
+  const int bitsFit = int(std::floor(std::log2(0x7fff * 360.0 / (XSIZE_SUPER_TILE / 2 * pixelDegMax))));
+  bitsFinest = uint8_t(std::clamp(std::min(bitsCoarsest + 2, bitsFit), 4, 24));
+  bitsCoarsest = std::min(bitsCoarsest, bitsFinest);
+  print("Levels with %d to %d bits, an empty top level with %d bits\n", bitsFinest, bitsCoarsest, bitsCoarsest - 1);
+
   // ------- export tiles ---------------
   uint32_t xoff = 0;
   uint32_t yoff = 0;
@@ -410,8 +422,9 @@ void CGarminEncoder::exportSubfileTile(uint32_t xoff, uint32_t yoff, uint32_t xs
     // an empty top level above the levels holding the tiles
     // numbers only: adding a level re-sorts the levels and invalidates references to subdivisions
     std::vector<CSubdiv::number_t> levelNumbers;
-    for (uint8_t zoom : {3, 2, 1, 0}) {
-      levelNumbers.push_back(gmpFile.addSubdiv(zoom, ref1.y, ref2.x, ref2.y, ref1.x).number());
+    for (int zoom = bitsFinest - bitsCoarsest + 1; zoom >= 0; --zoom) {
+      levelNumbers.push_back(
+          gmpFile.addSubdiv(uint8_t(zoom), uint8_t(bitsFinest - zoom), ref1.y, ref2.x, ref2.y, ref1.x).number());
     }
     for (size_t i = 0; i + 1 < levelNumbers.size(); ++i) {
       gmpFile.subdivByNumber(levelNumbers[i]).setNext(levelNumbers[i + 1]);

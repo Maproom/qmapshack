@@ -38,7 +38,8 @@ class CFileGmp {
 
   void addCopyright(const std::string& str);
   void setDrawPriority(uint8_t priority) { tre.setDrawPriority(priority); }
-  CSubdiv& addSubdiv(uint8_t maplevel, double northbound, double eastbound, double southbound, double westbound);
+  CSubdiv& addSubdiv(uint8_t zoom, uint8_t bits, double northbound, double eastbound, double southbound,
+                     double westbound);
   CSubdiv& subdivByNumber(CSubdiv::number_t number) { return tre.subdivByNumber(number); }
   const std::string& getName() const { return name; }
   int32_t storedTiles() const { return tiles.size(); }

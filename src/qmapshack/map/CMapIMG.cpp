@@ -59,49 +59,6 @@ constexpr qreal kLabelMaxBend = 30.0;
 /// Street names this close [deg] to vertical keep the direction of their line; all others read left to right.
 constexpr qreal kLabelVertical = 10.0;
 
-// Build a copy of @p img tiled horizontally to @p width pixels as an *owning*
-// premultiplied BLImage. Unlike a create_from_data() view, the result owns its pixels,
-// so Blend2D keeps them alive until the queued blit is rasterised — required once the
-// rendering context renders asynchronously/multithreaded. Returns an empty image on
-// failure.
-static inline BLImage img2line(const BLImage& img, int width) {
-  BLImageData src;
-  BLImage newImage;
-  const int height = img.height();
-  if (width < 1 || height < 1 || img.get_data(&src) != BL_SUCCESS ||
-      newImage.create(width, height, BL_FORMAT_PRGB32) != BL_SUCCESS) {
-    return newImage;
-  }
-
-  BLImageData dst;
-  if (newImage.make_mutable(&dst) != BL_SUCCESS) {
-    return BLImage();
-  }
-
-  // A BLImage row may be padded, so stepping rows and copying one tile are two different
-  // lengths - unlike QImage's ARGB32 bytesPerLine(), which is always exactly width * 4.
-  const qsizetype bpl_src = static_cast<qsizetype>(src.stride);
-  const qsizetype tileBytes = static_cast<qsizetype>(img.width()) * 4;
-  const qsizetype bpl_dst = static_cast<qsizetype>(dst.stride);
-  const qsizetype rowBytes = static_cast<qsizetype>(width) * 4;  // tightly packed destination row (ARGB32)
-  const uchar* const srcBase = static_cast<const uchar*>(src.pixel_data);
-  uchar* const dstBase = static_cast<uchar*>(dst.pixel_data);
-
-  for (int i = 0; i < height; ++i) {
-    const uchar* srcBits = srcBase + bpl_src * i;
-    uchar* dstBits = dstBase + bpl_dst * i;
-
-    qsizetype bytesToCopy = rowBytes;
-    while (bytesToCopy > 0) {
-      const qsizetype chunk = qMin(bytesToCopy, tileBytes);
-      memcpy(dstBits, srcBits, static_cast<size_t>(chunk));
-      dstBits += chunk;
-      bytesToCopy -= chunk;
-    }
-  }
-  return newImage;
-}
-
 static inline bool isCluttered(QVector<QRectF>& rectPois, const QRectF& rect) {
   for (const QRectF& rectPoi : rectPois) {
     if (rect.intersects(rectPoi)) {
@@ -335,6 +292,113 @@ void blitIcon(BLContext& ctx, double x, double y, const BLImage& img) {
 void blitBullet(BLContext& ctx, double x, double y) {
   static const BLImage bullet = toOwnedBLImage(QImage(":/icons/8x8/bullet_blue.png"));
   blitIcon(ctx, x, y, bullet);
+}
+
+/// Largest turn between two segments joined on their bisector [cos of the turn]; sharper ones are cut square.
+constexpr qreal kMinMiterCos = -0.5;
+/// Overlap [px] of two quads on a bisector, so their antialiased edges leave no seam.
+constexpr qreal kSeamOverlap = 1.0;
+
+/**
+   @brief Draw a TYP line bitmap along @p poly as one band: the bitmap repeats along the line, row 0 on its left.
+
+   Each segment is a quad filled with the bitmap as a pattern that continues the previous segment's phase. Quads
+   meet on the bisector of their joint, overlapping by kSeamOverlap; a sharp joint or one too close to a neighbour is
+   cut square and its outer wedge filled with the incoming segment's pattern. Sample the pattern with
+   `BL_PATTERN_QUALITY_NEAREST`: a TYP bitmap's pixels are opaque or transparent, and only interpolated
+   semi-transparent ones would darken where the quads overlap.
+
+   @param dst the context to draw into
+   @param poly the line in pixel coordinates
+   @param pixmap the TYP bitmap
+ */
+void drawBitmapLine(BLContext& dst, const QPolygonF& poly, const BLImage& pixmap) {
+  const qreal w = pixmap.width();
+  const qreal half = pixmap.height() / 2.0;
+  if (w < 1 || half <= 0) {
+    return;
+  }
+
+  // vertices without zero-length segments, the direction of each segment and its length
+  QVector<QPointF> pts;
+  pts.reserve(poly.size());
+  for (const QPointF& p : poly) {
+    if (pts.isEmpty() || QLineF(pts.last(), p).length() >= 0.5) {
+      pts << p;
+    }
+  }
+  const qsizetype nSeg = pts.size() - 1;
+  if (nSeg < 1) {
+    return;
+  }
+  QVector<QPointF> dir(nSeg);
+  QVector<qreal> len(nSeg);
+  for (qsizetype i = 0; i < nSeg; ++i) {
+    const QPointF d = pts.at(i + 1) - pts.at(i);
+    const qreal l = std::hypot(d.x(), d.y());
+    len[i] = l;
+    dir[i] = d / l;
+  }
+  const auto normal = [&](qsizetype i) { return QPointF(-dir.at(i).y(), dir.at(i).x()); };
+
+  // for each inner vertex j: the offset of the band's +normal edge from the vertex, or null for a square cut
+  QVector<QPointF> miter(nSeg + 1);
+  QVector<bool> square(nSeg + 1, true);
+  for (qsizetype j = 1; j < nSeg; ++j) {
+    const qreal cosTurn = QPointF::dotProduct(dir.at(j - 1), dir.at(j));
+    if (cosTurn < kMinMiterCos) {
+      continue;
+    }
+    QPointF m = normal(j - 1) + normal(j);
+    m /= std::hypot(m.x(), m.y());
+    const qreal cosHalf = QPointF::dotProduct(m, normal(j));
+    // the bisector cuts this far into each segment on the inner side
+    const qreal inset = half * std::sqrt(qMax(0.0, 1.0 - cosHalf * cosHalf)) / cosHalf;
+    if (inset > 0.5 * qMin(len.at(j - 1), len.at(j))) {
+      continue;
+    }
+    miter[j] = m * (half / cosHalf);
+    square[j] = false;
+  }
+
+  BLPattern pattern(pixmap, BL_EXTEND_MODE_REPEAT_X_PAD_Y);
+  qreal phase = 0;  // arc length at the segment's start, modulo the bitmap width
+  for (qsizetype i = 0; i < nSeg; ++i) {
+    const QPointF& p = pts.at(i);
+    const QPointF& d = dir.at(i);
+    const QPointF n = normal(i);
+
+    // bitmap (x, y) -> p + (x - phase) * d + (y - half) * n
+    const QPointF origin = p - phase * d - half * n;
+    pattern.set_transform(BLMatrix2D(d.x(), d.y(), n.x(), n.y(), origin.x(), origin.y()));
+    dst.set_fill_style(pattern);
+
+    const QPointF startOff = square.at(i) ? n * half : miter.at(i);
+    const QPointF endOff = square.at(i + 1) ? n * half : miter.at(i + 1);
+    const QPointF startSeam = square.at(i) ? QPointF() : -kSeamOverlap * d;
+    const QPointF endSeam = square.at(i + 1) ? QPointF() : kSeamOverlap * d;
+    const QPointF& q = pts.at(i + 1);
+    const BLPoint quad[4] = {
+        {p.x() - startOff.x() + startSeam.x(), p.y() - startOff.y() + startSeam.y()},
+        {q.x() - endOff.x() + endSeam.x(), q.y() - endOff.y() + endSeam.y()},
+        {q.x() + endOff.x() + endSeam.x(), q.y() + endOff.y() + endSeam.y()},
+        {p.x() + startOff.x() + startSeam.x(), p.y() + startOff.y() + startSeam.y()},
+    };
+    dst.fill_polygon(quad, 4);
+
+    // square cut at the end: the gap on the outer side, in this segment's pattern
+    if (i + 1 < nSeg && square.at(i + 1)) {
+      const QPointF& dn = dir.at(i + 1);
+      const qreal cross = d.x() * dn.y() - d.y() * dn.x();
+      const qreal side = cross > 0 ? -1.0 : 1.0;  // the outer side, in units of the normal
+      const QPointF a = q + side * half * n;
+      const QPointF b = q + side * half * normal(i + 1);
+      const BLPoint wedge[3] = {{q.x(), q.y()}, {a.x(), a.y()}, {b.x(), b.y()}};
+      dst.fill_polygon(wedge, 3);
+    }
+
+    phase = std::fmod(phase + len.at(i), w);
+  }
 }
 
 /// Render a non-solid QBrush into a small premultiplied tile usable as a repeating
@@ -1144,9 +1208,6 @@ void CMapIMG::drawPolylines(BLContext& ctx, polytype_t& lines, const QPointF& sc
   font.setPointSize(9);
   font.setBold(false);
 
-  QVector<qreal> lengths;
-  lengths.reserve(100);
-
   // the lines by type and family: key (family << 32) | type
   QHash<quint64, QList<quint32> > dict;
   for (int i = 0; i < lines.count(); ++i) {
@@ -1174,8 +1235,9 @@ void CMapIMG::drawPolylines(BLContext& ctx, polytype_t& lines, const QPointF& sc
 
       if (property.hasPixmap) {
         const BLImage& pixmap = night ? property.imgNight : property.imgDay;
-        const qreal h = pixmap.height();
 
+        ctx.save();
+        ctx.set_pattern_quality(BL_PATTERN_QUALITY_NEAREST);
         for (quint32 idx : indices) {
           CGarminPolygon& item = lines[idx];
           QPolygonF& poly = item.pixel;
@@ -1186,22 +1248,6 @@ void CMapIMG::drawPolylines(BLContext& ctx, polytype_t& lines, const QPointF& sc
           }
 
           map->convertRad2Px(poly);
-
-          lengths.resize(0);
-          lengths.reserve(size);
-
-          qreal u1 = poly[0].x();
-          qreal v1 = poly[0].y();
-          for (int i = 1; i < size; ++i) {
-            qreal u2 = poly[i].x();
-            qreal v2 = poly[i].y();
-
-            qreal segLength = qSqrt((u2 - u1) * (u2 - u1) + (v2 - v1) * (v2 - v1));
-            lengths << segLength;
-
-            u1 = u2;
-            v1 = v2;
-          }
 
           if (scale.x() < kLineLabelThreshold && property.labelType != CGarminTyp::eNone) {
             QFont f(font);
@@ -1219,31 +1265,9 @@ void CMapIMG::drawPolylines(BLContext& ctx, polytype_t& lines, const QPointF& sc
                         scale.x() >= kShortLabelThreshold);
           }
 
-          // Lay the pixmap along each straight segment of the polyline. The arc-length
-          // breakpoints used to coincide with the polyline vertices, so we can index
-          // the vertices directly instead of re-walking a QPainterPath.
-          for (int i = 0; i + 1 < size; ++i) {
-            const qreal segLength = lengths.at(i);
-            if (segLength < 1.0) {
-              continue;
-            }
-
-            const QPointF& p1 = poly[i];
-            const QPointF& p2 = poly[i + 1];
-            const double angle = std::atan2(p2.y() - p1.y(), p2.x() - p1.x());
-
-            const BLImage seg = img2line(pixmap, static_cast<int>(segLength));
-            if (seg.is_empty()) {
-              continue;
-            }
-
-            ctx.save();
-            ctx.translate(p1.x(), p1.y());
-            ctx.rotate(angle);
-            ctx.blit_image(BLPoint(0.0, -h / 2.0), seg);
-            ctx.restore();
-          }
+          drawBitmapLine(ctx, poly, pixmap);
         }
+        ctx.restore();
       } else {
         // First run: the background (border) line for bordered types, otherwise the
         // line itself. Either way the labels are collected here.

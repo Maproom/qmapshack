@@ -21,35 +21,31 @@
 
 #include <gdal.h>
 
-#include <QtCore>
+#include <cstdint>
+#include <string>
 
 class GDALColorTable;
 class GDALDataset;
 
+/** Converts an RGB(A) raster into one band with a colour table. */
 class CApp {
-  Q_DECLARE_TR_FUNCTIONS(CApp)
  public:
-  CApp(qint32 ncolors, const QString& pctFilename, const QString& sctFilename, const QString& srcFilename,
-       const QString& tarFilename);
+  CApp(int32_t ncolors, const std::string& pctFilename, const std::string& sctFilename, const std::string& srcFilename,
+       const std::string& tarFilename);
   virtual ~CApp() = default;
 
-  qint32 exec();
+  int32_t exec();
 
  private:
-  static GDALColorTable* createColorTable(qint32 ncolors, const QString& pctFilename, GDALDataset* dataset);
-  static void saveColorTable(GDALColorTable* ct, QString& sctFilename);
-  static void ditherMap(GDALDataset* dsSrc, const QString& tarFilename, GDALColorTable* ct);
+  static GDALColorTable* createColorTable(int32_t ncolors, const std::string& pctFilename, GDALDataset* dataset);
+  static void saveColorTable(GDALColorTable* ct, std::string sctFilename);
+  static void ditherMap(GDALDataset* dsSrc, const std::string& tarFilename, GDALColorTable* ct);
 
-  qint32 ncolors = 0;
-  QString pctFilename;
-  QString sctFilename;
-  QString srcFilename;
-  QString tarFilename;
-
-  static const GDALColorEntry noColor;
+  int32_t ncolors = 0;
+  std::string pctFilename;
+  std::string sctFilename;
+  std::string srcFilename;
+  std::string tarFilename;
 };
-
-void printStdoutQString(const QString& str);
-void printStderrQString(const QString& str);
 
 #endif  // CAPP_H

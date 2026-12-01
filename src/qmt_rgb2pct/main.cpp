@@ -16,118 +16,121 @@
 
 **********************************************************************************************/
 
-#include <QtCore>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
 
 #include "CApp.h"
 #include "version.h"
 
-#ifdef Q_OS_MACOS
-static QDir getApplicationDir(QString subdir) {
-  QDir appDir(QCoreApplication::applicationDirPath());
-  appDir.cdUp();
-  appDir.cd(subdir);
-  return appDir;
-}
-#endif
-static void prepareTranslator(QString translationPath, QString translationPrefix) {
-  QString locale = QLocale::system().name();
-  QDir dir(translationPath);
-  if (!QFile::exists(dir.absoluteFilePath(translationPrefix + locale))) {
-    locale = locale.left(2);
-  }
-
-  QCoreApplication* app = (QCoreApplication*)QCoreApplication::instance();
-  QTranslator* qtTranslator = new QTranslator(app);
-
-  if (qtTranslator->load(translationPrefix + locale, translationPath)) {
-    app->installTranslator(qtTranslator);
-  }
+static void printHelp(FILE* out) {
+  fprintf(out, "Usage: " APP_STR
+               " [options] source target\n"
+               "\n"
+               "Convert a map file with RGBA color coding to a color palette coding.\n"
+               "\n"
+               "Options:\n"
+               "  -h, --help              Displays help on commandline options.\n"
+               "  -v, --version           Displays version information.\n"
+               "  -n, --ncolors <number>  Number of colors. (default: 255)\n"
+               "  -p, --pct <filename>    Input palette file for color table (*.vrt)\n"
+               "  -s, --sct <filename>    Save color table to palette file (*.vrt)\n"
+               "\n"
+               "Arguments:\n"
+               "  source                  Source file.\n"
+               "  target                  Target file.\n");
 }
 
-static void loadTranslations() {
-#if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD) || defined(__FreeBSD_kernel__) || defined(__GNU__) || \
-    defined(Q_OS_CYGWIN)
-  QString resourceDir = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
-  QString translationPath = QCoreApplication::applicationDirPath();
-  static const QRegularExpression re("bin$");
-  translationPath.replace(re, "share/" APP_STR "/translations");
-  prepareTranslator(resourceDir, "qtbase_");
-  prepareTranslator(translationPath, APP_STR "_");
-#endif
+/** @brief A command line that cannot be parsed: print @p msg, exit with 1. */
+[[noreturn]] static void parseError(const std::string& msg) {
+  fprintf(stderr, "%s\n", msg.c_str());
+  exit(1);
+}
 
-#ifdef Q_OS_MACOS
-  static QString relTranslationDir = "Resources/translations";  // app
-  QString translationPath = getApplicationDir(relTranslationDir).absolutePath();
-  prepareTranslator(translationPath, "qtbase_");
-  prepareTranslator(translationPath, APP_STR "_");
-#endif
-
-#ifdef Q_OS_WIN
-  QString apppath = QCoreApplication::applicationDirPath();
-  apppath = apppath.replace("/", "\\");
-  QString appResourceDir = QString("%1\\translations").arg(apppath).toUtf8();
-  prepareTranslator(appResourceDir, "qtbase_");
-  prepareTranslator(appResourceDir, APP_STR "_");
-#endif
+/** @brief Print @p msg framed by empty lines and the help, then exit with -1. */
+[[noreturn]] static void fail(const std::string& msg) {
+  if (!msg.empty()) {
+    fprintf(stderr, "\n%s\n\n", msg.c_str());
+  }
+  printHelp(stdout);
+  exit(-1);
 }
 
 int main(int argc, char** argv) {
-  QCoreApplication app(argc, argv);
-  QCoreApplication::setApplicationName(APP_STR);
-  QCoreApplication::setApplicationVersion(VER_STR);
-  if (QString(VER_SUFFIX).isEmpty()) {
-    QCoreApplication::setApplicationVersion(VER_STR);
-  } else {
-    QCoreApplication::setApplicationVersion(VER_STR "." VER_SUFFIX);
+  std::string ncolorsStr = "255";
+  std::string pctFilename;
+  std::string sctFilename;
+  std::vector<std::string> positional;
+  bool endOfOptions = false;
+
+  for (int i = 1; i < argc; i++) {
+    const std::string arg = argv[i];
+    if (endOfOptions) {
+      positional.push_back(arg);
+      continue;
+    }
+
+    // value of an option: "-n 16", "-n16", "-n=16", "--ncolors 16", "--ncolors=16"
+    auto option = [&](const char* shortName, const char* longName, std::string& value) {
+      const std::string s = shortName;
+      const std::string l = longName;
+      std::string inlineValue;
+      if (arg == s || arg == l) {
+        if (i + 1 >= argc) {
+          parseError("Missing value after '" + arg + "'.");
+        }
+        value = argv[++i];
+        return true;
+      }
+      if (arg.rfind(l + "=", 0) == 0) {
+        value = arg.substr(l.size() + 1);
+        return true;
+      }
+      if (arg.size() > s.size() && arg.rfind(s, 0) == 0 && arg[1] != '-') {
+        value = arg.substr(arg[s.size()] == '=' ? s.size() + 1 : s.size());
+        return true;
+      }
+      return false;
+    };
+
+    if (arg == "--") {
+      endOfOptions = true;
+    } else if (arg == "-h" || arg == "--help") {
+      printHelp(stdout);
+      return 0;
+    } else if (arg == "-v" || arg == "--version") {
+      const std::string suffix = VER_SUFFIX;
+      printf("%s %s%s\n", APP_STR, VER_STR, suffix.empty() ? "" : ("." + suffix).c_str());
+      return 0;
+    } else if (option("-n", "--ncolors", ncolorsStr) || option("-p", "--pct", pctFilename) ||
+               option("-s", "--sct", sctFilename)) {
+      continue;
+    } else if (arg.size() > 1 && arg[0] == '-') {
+      parseError("Unknown option '" + arg + "'.");
+    } else {
+      positional.push_back(arg);
+    }
   }
 
-  loadTranslations();
-
-  QCommandLineParser parser;
-  parser.setApplicationDescription(
-      QCoreApplication::translate("main", "\nConvert a map file with RGBA color coding to a color palette coding."));
-  parser.addHelpOption();
-  parser.addVersionOption();
-  parser.addPositionalArgument("source", QCoreApplication::translate("main", "Source file."));
-  parser.addPositionalArgument("target", QCoreApplication::translate("main", "Target file."));
-
-  parser.addOptions({
-      {{"n", "ncolors"}, QCoreApplication::translate("main", "Number of colors. (default: 255)"), "number", "255"},
-      {{"p", "pct"}, QCoreApplication::translate("main", "Input palette file for color table (*.vrt)"), "filename", ""},
-      {{"s", "sct"}, QCoreApplication::translate("main", "Save color table to palette file (*.vrt)"), "filename", ""},
-  });
-
-  // Process the actual command line arguments given by the user
-  parser.process(app);
-
-  if (parser.positionalArguments().count() == 1 && parser.value("sct").isEmpty()) {
-    printStderrQString("");
-    printStderrQString(QCoreApplication::translate("main", "There must be a source and destination file."));
-    printStderrQString("");
-    parser.showHelp(-1);
+  if (positional.size() == 1 && sctFilename.empty()) {
+    fail("There must be a source and destination file.");
   }
 
-  if (parser.positionalArguments().isEmpty()) {
-    parser.showHelp(-1);
+  if (positional.empty()) {
+    fail("");
   }
 
-  QString srcFilename = parser.positionalArguments()[0];
-  QString tarFilename;
-  if (parser.positionalArguments().count() > 1) {
-    tarFilename = parser.positionalArguments()[1];
-  }
+  const std::string& srcFilename = positional[0];
+  const std::string tarFilename = positional.size() > 1 ? positional[1] : "";
 
-  bool ok = false;
-  const qint32 ncolors = parser.value("ncolors").toInt(&ok);
-  if (!ok || ncolors > 255) {
-    printStderrQString("");
-    printStderrQString(QCoreApplication::translate("main", "--ncolors must be an integer value less than 256"));
-    printStderrQString("");
-    parser.showHelp(-1);
+  // digits only, as std::stoi would also take a sign, spaces and trailing text
+  const bool isNumber =
+      !ncolorsStr.empty() && ncolorsStr.size() <= 3 && ncolorsStr.find_first_not_of("0123456789") == std::string::npos;
+  const int32_t ncolors = isNumber ? std::stoi(ncolorsStr) : 0;
+  if (ncolors < 1 || ncolors > 255) {
+    fail("--ncolors must be an integer value from 1 to 255");
   }
-
-  QString pctFilename = parser.value("pct");
-  QString sctFilename = parser.value("sct");
 
   CApp theApp(ncolors, pctFilename, sctFilename, srcFilename, tarFilename);
   return theApp.exec();

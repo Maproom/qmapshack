@@ -178,7 +178,6 @@ Section "QMapShack/QMapTool" QMapShack
   SetOutPath "$INSTDIR\translations"
     File Files\translations\qmapshack_*.qm
     File Files\translations\qmaptool_*.qm
-    File Files\translations\qmt_rgb2pct_*.qm
 
   SetOutPath "$INSTDIR\doc\HTML"
     File Files\doc\HTML\QMTHelp.qch

@@ -172,8 +172,9 @@ libc++, ASan).
 - **`Qt6::Core5Compat` is required, not legacy.** `QTextCodec` decodes the Garmin codepages
   (`CGarminTyp.cpp`, `IGarminStrTbl.cpp`; also `CMapJNX.cpp`) that `QStringDecoder` cannot.
 - **`CMAKE_CXX_EXTENSIONS` is left ON** — the UNIX warning set passes `-fms-extensions`.
-- **`qmt_map2img` stays free of Qt**: standard library, GDAL and PROJ only; PROJ's API directly, no `CProj`. Format
-  reference: `src/qmt_map2img/RASTER_IMG.md`.
+- **The command line tools `qmt_map2img`, `qmt_map2jnx` and `qmt_rgb2pct` stay free of Qt**: standard library, GDAL,
+  PROJ, libjpeg; PROJ's API directly, no `CProj`; messages in English, no catalogs. IMG format reference:
+  `src/qmt_map2img/RASTER_IMG.md`.
 - `CMakePresets.json` holds three usable Linux presets; the Windows and macOS entries are untested
   stubs and the platform blocks in `CMakeLists.txt` still drive those builds. The developer-facing
   howto is `README_PRESETS.md`, linked from the README's Linux build section.
@@ -183,8 +184,7 @@ libc++, ASan).
 - **The application catalog is the gate** (`IAppSetup::prepareTranslators()`): without
   `<appPrefix><locale>.qm` Qt's own strings are English too. The desktop installs a Qt catalog before
   the app runs, so the untranslated branch installs `CSourceTextTranslator`, which answers every
-  lookup with the source text and wins as the newest translator. One copy per app; `qmt_rgb2pct`
-  keeps its own two-liner.
+  lookup with the source text and wins as the newest translator. One copy per app.
 - **A desktop integration translates its own strings by `LANGUAGE`** while the platform plugin loads
   (KDE's button labels come from `kwidgetsaddons6_qt.qm`). So `IAppSetup::exportLocaleEnv()`, first
   in `main()`, puts `--locale` into `LANGUAGE`, parsing argv by hand.
@@ -802,6 +802,10 @@ Loaded when files there are touched; read them before working on the subsystem f
 ---
 
 ## Open work
+
+### Command line tools
+
+A deep review of `qmt_map2img`, `qmt_map2jnx` and `qmt_rgb2pct` as a whole; so far only their changes were reviewed.
 
 ### Documentation
 

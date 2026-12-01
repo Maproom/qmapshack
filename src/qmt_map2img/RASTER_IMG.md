@@ -118,14 +118,19 @@ Copyright strings (`\0` terminated) follow the GMP header and the TRE header. A 
 
 ## 3. Levels and subdivisions
 
-The raster is cut into subfiles and each subfile into JPEG tiles of at most 256 × 256 px. A subfile has four levels:
+The raster is cut into subfiles and each subfile into JPEG tiles of at most 256 × 256 px. A subfile has two to four
+levels, c being the bits of the coarsest level with tiles:
 
 | Zoom | Bits | Content |
 |---|---|---|
-| 3 | 21 | empty, inherited flag set |
-| 2 | 22 | all tiles |
-| 1 | 23 | all tiles |
-| 0 | 24 | all tiles |
+| top | c − 1 | empty, inherited flag set |
+| … | c … min(c + 2, 24) | all tiles, one level per bit |
+| 0 | min(c + 2, 24) | all tiles |
+
+`c = 22 − round(log2(R / 1.8345 m))`, clamped to 4 … 24, R being the ground distance of one pixel along a row at the
+raster's centre latitude (sphere of radius 6371010 m). This is the coarsest level of Garmin's raster maps for that
+resolution; they add finer levels up to 24 bits, which BaseCamp draws no differently. Level 0 has at most the bits at
+which half a subfile's width or height still fits 0x7fff map units (a polar raster in EPSG:4326).
 
 Each level holds one subdivision covering the whole subfile. A level's shift is `24 - bits`.
 

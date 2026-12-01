@@ -49,7 +49,8 @@ class CFileTre {
 
   void addCopyright(uint32_t offset) { tre3.add(offset); }
 
-  CSubdiv& addSubdiv(uint8_t zoom, double northbound, double eastbound, double southbound, double westbound);
+  CSubdiv& addSubdiv(uint8_t zoom, uint8_t bits, double northbound, double eastbound, double southbound,
+                     double westbound);
 
   void setMapNumber(const std::string& str) { hdrTre.setMapId(str); }
   void setDrawPriority(uint8_t priority) { hdrTre.setDrawPriority(priority); }

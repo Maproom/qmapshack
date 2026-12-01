@@ -52,7 +52,7 @@ src/
   entry with only `filename` and `isActive` stays unused (`CMapItem::noShadowConfig()`); copy another map's keys.
 - **IMG support ends where Garmin devices end**: nothing they cannot load (e.g. a gmapsupp over 4 GB, FAT32).
 - **Garmin's own rendering is the reference for IMG maps**: BaseCamp under Wine, set up in `~/wine/basecamp`;
-  how to run and rebuild it: `.notes/basecamp-wine.md`.
+  how to run and rebuild it: `.notes/basecamp-wine.md`. What works in BaseCamp works on devices; no separate device check.
 - **Syntax-check changed files**: `.notes/syntax-check.sh <file.cpp>...` (each file's command from
   `ninja -t compdb` with `-fsyntax-only`; a header is checked through a `.cpp`). Catches shadowing and stale identifiers; not
   moc, AUTOUIC, linking, or anything inside `#if defined(Q_OS_WIN32)`.
@@ -216,7 +216,8 @@ those in) or guard the block with `// clang-format off` as `CMainWindow.cpp` doe
 - **Every control-flow block requires braces**, including single-statement bodies.
 - **No preprocessor switches unless unavoidable.** A deprecation that goes away with the next minimum Qt version
   stays a warning.
-- **Platform-specific code (`#pragma pack`, Windows branches) is not changed without a build on that platform.**
+- **Platform-specific code (`#pragma pack`, Windows branches) is not changed without a build on that platform**: when
+  none is here, the fix is committed on the ticket branch and the reporter builds it.
 - **Doc comments are `/** */` doxygen blocks** (`@brief`, `@param`, `@return`); inline member docs
   are `/**< */`; plain `//` for non-doxygen annotations.
 - **Comments state the fact needed to understand the code — one terse line.** Explain a non-obvious

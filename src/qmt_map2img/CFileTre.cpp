@@ -24,8 +24,9 @@
 
 CFileTre::CFileTre(const std::string& mapNumber) : mapId(toUInt(mapNumber)), tre4(2), tre5(2), tre6(3) {}
 
-CSubdiv& CFileTre::addSubdiv(uint8_t zoom, double northbound, double eastbound, double southbound, double westbound) {
-  CMapLevel& maplevel = tre1.maplevel(zoom);
+CSubdiv& CFileTre::addSubdiv(uint8_t zoom, uint8_t bits, double northbound, double eastbound, double southbound,
+                             double westbound) {
+  CMapLevel& maplevel = tre1.maplevel(zoom, bits);
   maplevel.subdivs().push_back(CSubdiv(maplevel, ++cntSubdiv_, northbound, eastbound, southbound, westbound));
 
   northbound_ = std::max(northbound_, northbound);

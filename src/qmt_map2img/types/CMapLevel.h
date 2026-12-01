@@ -33,6 +33,7 @@ class CMapLevel {
   std::vector<CSubdiv>& subdivs() { return subdivs_; }
 
   uint8_t zoom() const { return zoom_; }
+  uint8_t bits() const { return bits_; }
 
   bool operator<(const CMapLevel& m) const { return m.zoom() < zoom_; }
 

@@ -100,4 +100,7 @@ class CGarminEncoder {
   CPointF ref2;
   CPointF ref3;
   CPointF ref4;
+
+  uint8_t bitsFinest = 24;   /**< bits of level 0; each further level one bit fewer */
+  uint8_t bitsCoarsest = 22; /**< bits of the coarsest level with tiles; an empty level above */
 };

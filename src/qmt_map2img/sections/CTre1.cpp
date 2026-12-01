@@ -22,18 +22,18 @@
 
 CTre1::CTre1() {}
 
-CMapLevel& CTre1::maplevel(uint8_t zoom) {
+CMapLevel& CTre1::maplevel(uint8_t zoom, uint8_t bits) {
   for (CMapLevel& maplevel : maplevels_) {
     if (maplevel.zoom() == zoom) {
       return maplevel;
     }
   }
 
-  maplevels_.push_back(CMapLevel(zoom, 24 - zoom));
+  maplevels_.push_back(CMapLevel(zoom, bits));
 
   std::sort(maplevels_.begin(), maplevels_.end());
 
-  return maplevel(zoom);
+  return maplevel(zoom, bits);
 }
 
 void CTre1::write(std::ostream& file) {

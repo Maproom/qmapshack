@@ -30,7 +30,8 @@ class CTre1 : public ISection {
   CTre1();
   virtual ~CTre1() = default;
 
-  CMapLevel& maplevel(uint8_t zoom);
+  /** @brief The level with this zoom; created with bits if missing. */
+  CMapLevel& maplevel(uint8_t zoom, uint8_t bits);
   void write(std::ostream& file) override;
 
   std::vector<CMapLevel>& maplevels() { return maplevels_; }

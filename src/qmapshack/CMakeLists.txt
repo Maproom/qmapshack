@@ -19,6 +19,7 @@ set( SRCS
     canvas/CCanvas.cpp
     canvas/CCanvasSetup.cpp
     canvas/CCanvasSelect.cpp
+    canvas/CMapInfoBox.cpp
     canvas/IDrawContext.cpp
     canvas/IDrawObject.cpp
     dem/CDemDraw.cpp
@@ -435,6 +436,7 @@ set( HDRS
     canvas/CCanvas.h
     canvas/CCanvasSetup.h
     canvas/CCanvasSelect.h
+    canvas/CMapInfoBox.h
     canvas/IDrawContext.h
     canvas/IDrawObject.h
     dem/CDemDraw.h

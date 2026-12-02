@@ -23,6 +23,7 @@
 
 #include "CMainWindow.h"
 #include "canvas/CCanvasSetup.h"
+#include "canvas/CMapInfoBox.h"
 #include "dem/CDemDraw.h"
 #include "dem/CDemVRT.h"
 #include "gis/CGisDraw.h"
@@ -190,6 +191,8 @@ CCanvas::CCanvas(QWidget* parent, const QString& storedKey) : QWidget(parent) {
   labelTrackInfo = new QLabel(this);
   labelTrackInfo->setAutoFillBackground(true);
   labelTrackInfo->hide();
+
+  mapInfoBox = new CMapInfoBox(this);
 
   connect(map, &CMapDraw::sigStartThread, mapLoadIndicator, &QLabel::show);
   connect(map, &CMapDraw::sigStopThread, mapLoadIndicator, &QLabel::hide);
@@ -568,6 +571,7 @@ void CCanvas::changeEvent(QEvent* e) {
 }
 
 void CCanvas::resizeEvent(QResizeEvent* e) {
+  mapInfoBox->hide();
   slotUpdateDrawContextViewport();
 
   QWidget::resizeEvent(e);
@@ -653,6 +657,9 @@ void CCanvas::paintEvent(QPaintEvent*) {
 }
 
 void CCanvas::mousePressEvent(QMouseEvent* e) {
+  timerToolTip->stop();
+  mapInfoBox->hide();
+
   if (labelHelp->isVisible()) {
     return;
   }
@@ -739,12 +746,15 @@ void CCanvas::leaveEvent(QEvent*) {
   }
 
   timerToolTip->stop();
+  mapInfoBox->hide();
 
   setMouseTracking(false);
 }
 
 void CCanvas::keyPressEvent(QKeyEvent* e) {
   //    qDebug() << Qt::hex << e->key();
+  timerToolTip->stop();
+  mapInfoBox->hide();
   bool doUpdate = true;
 
   switch (e->key()) {
@@ -891,8 +901,7 @@ void CCanvas::slotToolTip() {
       return;
     }
   }
-  QPoint p = mapToGlobal(posToolTip + QPoint(32, 0));
-  QToolTip::showText(p, str, this);
+  mapInfoBox->showAt(posToolTip, str);
 }
 
 template <class T>
@@ -1069,6 +1078,7 @@ void CCanvas::moveTo(const QPointF& newFocus) {
 }
 
 void CCanvas::moveMap(const QPointF& delta) {
+  mapInfoBox->hide();
   map->convertRad2Px(posFocus);
   posFocus -= delta;
   map->convertPx2Rad(posFocus);
@@ -1122,7 +1132,7 @@ void CCanvas::displayInfo(const QPoint& px) {
     timerToolTip->stop();
     timerToolTip->start(500);
   }
-  QToolTip::hideText();
+  mapInfoBox->hide();
 }
 
 void CCanvas::findPoiCloseBy(const QPoint& px, QSet<IPoiItem>& poiItems, QList<QPointF>& posPoiHighlight) const {
@@ -1178,6 +1188,7 @@ void CCanvas::getSlopeAt(const QPolygonF& pos, QPolygonF& slope) const { return 
 void CCanvas::getElevationAt(SGisLine& line) const { return dem->getElevationAt(line); }
 
 void CCanvas::setZoom(bool in, redraw_e& needsRedraw) {
+  mapInfoBox->hide();
   map->zoom(in, needsRedraw);
   const QList<IDrawContext*>& allContext = allDrawContext.mid(1);
   for (IDrawContext* context : allContext) {

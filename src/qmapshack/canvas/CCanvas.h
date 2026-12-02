@@ -53,6 +53,7 @@ class QTimer;
 class QMovie;
 class QLabel;
 class QTextBrowser;
+class CMapInfoBox;
 class IPlot;
 struct SGisLine;
 struct IPoiItem;
@@ -337,6 +338,8 @@ class CCanvas : public QWidget {
   QTimer* timerToolTip;
   /// the position of the tool tip
   QPoint posToolTip;
+  /// shows the map's and POIs' info at posToolTip
+  CMapInfoBox* mapInfoBox;
 
   /// load indicator for maps
   QMovie* loadIndicator1;

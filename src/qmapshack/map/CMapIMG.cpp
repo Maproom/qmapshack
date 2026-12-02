@@ -454,7 +454,7 @@ BLPath qPathToBLPath(const QPainterPath& pp) {
 }
 
 /// Width of the white halo around label glyphs, in logical pixels.
-constexpr double kLabelHalo = 2.0;
+constexpr qreal kLabelHalo = 2.0;
 
 /// The coloured glyph outline plus a pre-built white halo (the outline stroked round,
 /// kLabelHalo to each side). Both are tessellated once and cached; drawing is then two path fills.
@@ -1772,13 +1772,13 @@ void CMapIMG::drawText(BLContext& ctx) {
     placed << outline;
 
     // place the string letter by letter, each turned to its stretch of the line
-    const int size = qMin(text.size(), glyphIds.size());
+    const qsizetype size = qMin(text.size(), glyphIds.size());
     qreal percent2 = offset / length;
     point2 = path.pointAtPercent(percent2);
 
     QVector<QPointF> origins(size);
     QVector<qreal> angles(size);
-    for (int i = 0; i < size; ++i) {
+    for (qsizetype i = 0; i < size; ++i) {
       percent2 = (offset + advances[i]) / length;
 
       point1 = point2;
@@ -1794,7 +1794,7 @@ void CMapIMG::drawText(BLContext& ctx) {
     // all halos before any letter, so no halo covers its neighbour letter
     for (const bool letters : {false, true}) {
       ctx.set_fill_style(letters ? fill : halo);
-      for (int i = 0; i < size; ++i) {
+      for (qsizetype i = 0; i < size; ++i) {
         const GlyphPaths& gp = glyphPathsFor(fg, glyphIds[i]);
         ctx.save();
         ctx.translate(origins[i].x(), origins[i].y());
@@ -1891,41 +1891,51 @@ void CMapIMG::drawShield(BLContext& ctx, const textpath_t& textpath, QList<QPain
 
 void CMapIMG::getToolTip(const QPoint& px, QString& infotext) const /* override */
 {
-  QString str;
+  QList<info_t> infos;
+  getInfoPoints(points, px, infos);
+  getInfoPoints(pois, px, infos);
+  getInfoPolylines(px, infos);
+  // areas only when nothing closer has a name or a text
+  const auto tells = [](const info_t& info) {
+    return !info.heading.isEmpty() || std::any_of(info.lines.cbegin(), info.lines.cend(),
+                                                  [](const QString& line) { return !line.isEmpty() && line != "-"; });
+  };
+  if (std::none_of(infos.cbegin(), infos.cend(), tells)) {
+    getInfoPolygons(px, infos);
+  }
 
-  // Append every value of a dict as newline-separated lines, skipping the "-" placeholder and repeats.
-  QStringList appended;
-  const auto appendValues = [&str, &appended](const QMultiMap<QString, QString>& dict) {
-    for (const QString& value : dict.values()) {
-      if (value == "-" || appended.contains(value)) {
+  // one block per object: its type's name in bold, then its texts, each once; a block shown before is skipped
+  QStringList blocks;
+  for (const info_t& info : std::as_const(infos)) {
+    QStringList shown;
+    QStringList lines;
+    for (const QString& line : info.lines) {
+      if (line.isEmpty() || line == "-" || shown.contains(line)) {
         continue;
       }
-      appended << value;
-      if (!str.isEmpty()) {
-        str += "\n";
-      }
-      str += value;
+      shown << line;
+      lines << line.toHtmlEscaped();
     }
-  };
-
-  QMultiMap<QString, QString> dict;
-  getInfoPoints(points, px, dict);
-  getInfoPoints(pois, px, dict);
-  getInfoPolylines(px, dict);
-  appendValues(dict);
-
-  // Fall back to polygon (area) info only when nothing closer was found.
-  if (str.isEmpty()) {
-    dict.clear();
-    getInfoPolygons(px, dict);
-    appendValues(dict);
+    // a type without a name gives no heading; a block with neither heading nor text is left out
+    if (info.heading.isEmpty() && lines.isEmpty()) {
+      continue;
+    }
+    QStringList parts;
+    if (!info.heading.isEmpty()) {
+      parts << "<b>" + info.heading.toHtmlEscaped() + "</b>";
+    }
+    parts << lines;
+    const QString block = parts.join("<br>");
+    if (!blocks.contains(block)) {
+      blocks << block;
+    }
+  }
+  if (blocks.isEmpty()) {
+    return;
   }
 
-  if (!infotext.isEmpty() && !str.isEmpty()) {
-    infotext += "\n" + str;
-  } else {
-    infotext += str;
-  }
+  QString str = "<p style='margin:0'>" + blocks.join("</p><p style='margin:6px 0 0 0'>") + "</p>";
+  infotext += infotext.isEmpty() ? str : "<hr>" + str;
 }
 
 void CMapIMG::findPOICloseBy(const QPoint& pt, IPoiItem& poi) const /*override;*/
@@ -1966,34 +1976,28 @@ void CMapIMG::findPOICloseBy(const QPoint& pt, IPoiItem& poi) const /*override;*
   }
 }
 
-void CMapIMG::getInfoPoints(const pointtype_t& points, const QPoint& pt, QMultiMap<QString, QString>& dict) const {
+void CMapIMG::getInfoPoints(const pointtype_t& points, const QPoint& pt, QList<info_t>& infos) const {
   for (const CGarminPoint& point : points) {
     QPoint x = pt - QPoint(point.pos.x(), point.pos.y());
     if (x.manhattanLength() < 10) {
-      // the label and marine data; the type's name when neither gives a text
-      const QString text = point.getInfoText();
-      if (!text.isEmpty()) {
-        dict.insert(tr("Point of Interest"), text);
-      } else {
-        const auto& pointProperties = styleOf(point.family).pointProperties;
-        if (pointProperties.contains(point.type)) {
-          const CGarminTyp::point_property& property = pointProperties[point.type];
-          dict.insert(tr("Point of Interest"), CGarminTyp::name(property.strings, property.firstLanguage, typLanguage));
-        } else {
-          dict.insert(tr("Point of Interest"), QString(" (%1)").arg(point.type, 2, 16, QChar('0')));
-        }
+      // the type's name above the label and marine data
+      QString heading;
+      const auto& pointProperties = styleOf(point.family).pointProperties;
+      if (pointProperties.contains(point.type)) {
+        const CGarminTyp::point_property& property = pointProperties[point.type];
+        heading = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
       }
+      infos << info_t{heading, point.getInfoText().split('\n')};
     }
   }
 }
 
-void CMapIMG::getInfoPolylines(const QPoint& pt, QMultiMap<QString, QString>& dict) const {
+void CMapIMG::getInfoPolylines(const QPoint& pt, QList<info_t>& infos) const {
   PJ_UV p1, p2;         // the two points of the polyline close to pt
   qreal u;              // ratio u the tangent point will divide d_p1_p2
   qreal shortest = 20;  // shortest distance so far
 
   QPointF resPt = pt;
-  QString key;
   QStringList value;
   QStringList shown;  // labels of the lines in value
   quint32 type = 0;
@@ -2061,16 +2065,20 @@ void CMapIMG::getInfoPolylines(const QPoint& pt, QMultiMap<QString, QString>& di
   }
 
   const CGarminTyp::polyline_property& property = styleOf(family).polylineProperties[type];
-  key = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
-  if (key.isEmpty()) {
-    key = tr("Unknown");
-  }
-  dict.insert(key + QString("(%1)").arg(type, 2, 16, QChar('0')), value.join("\n"));
+  infos << info_t{CGarminTyp::name(property.strings, property.firstLanguage, typLanguage),
+                  value.join("\n").split('\n')};
 
   //    pt = resPt.toPoint();
 }
 
-void CMapIMG::getInfoPolygons(const QPoint& pt, QMultiMap<QString, QString>& dict) const {
+void CMapIMG::getInfoPolygons(const QPoint& pt, QList<info_t>& infos) const {
+  // an area under pt: its block and its place in the draw order, higher drawn first, beneath
+  struct hit_t {
+    info_t info;
+    quint32 type;
+    qsizetype rank;
+  };
+  QList<hit_t> hits;
   PJ_UV p1, p2;  // the two points of the polyline close to pt
   const qreal x = pt.x();
   const qreal y = pt.y();
@@ -2093,20 +2101,39 @@ void CMapIMG::getInfoPolygons(const QPoint& pt, QMultiMap<QString, QString>& dic
       }
 
       if (c) {
-        const QString marine = line.getMarineText(false);
+        const CGarminTyp::polygon_property& property = styleOf(line.family).polygonProperties[line.type];
+        const QString typName = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
+        QStringList lines;
         if (line.labels.size()) {
-          const QString name = IGarminStrTbl::displayText(line.labels).simplified();
-          dict.insert(tr("Area"), marine.isEmpty() ? name : name + "\n" + marine);
-        } else if (!marine.isEmpty()) {
-          dict.insert(tr("Area"), marine);
-        } else {
-          const CGarminTyp::polygon_property& property = styleOf(line.family).polygonProperties[line.type];
-          const QString& typName = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
-          if (!typName.isEmpty()) {
-            dict.insert(tr("Area"), typName);
-          }
+          lines << IGarminStrTbl::displayText(line.labels).simplified();
+        }
+        const QString marine = line.getMarineText(false);
+        if (!marine.isEmpty()) {
+          lines << marine.split('\n');
+        }
+        // the draw order drawPolygons() uses; a type outside it is not drawn
+        const qsizetype rank = base.polygonDrawOrder.indexOf(line.type);
+        if (rank >= 0) {
+          hits << hit_t{{typName, lines}, line.type, rank};
         }
       }
+    }
+  }
+
+  // on top first: a lower rank is drawn later, and of one type the area loaded last
+  std::reverse(hits.begin(), hits.end());
+  std::stable_sort(hits.begin(), hits.end(), [](const hit_t& a, const hit_t& b) { return a.rank < b.rank; });
+
+  // An area without a text tells something only if it refines another area beneath it; the map's
+  // background (0x4b) is none.
+  const auto refines = [&hits](const hit_t& hit) {
+    return std::any_of(hits.cbegin(), hits.cend(),
+                       [&hit](const hit_t& other) { return other.type != 0x4b && other.rank > hit.rank; });
+  };
+
+  for (const hit_t& hit : std::as_const(hits)) {
+    if (!hit.info.lines.isEmpty() || (!hit.info.heading.isEmpty() && hit.type != 0x4b && refines(hit))) {
+      infos << hit.info;
     }
   }
 }

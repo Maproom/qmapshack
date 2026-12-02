@@ -105,9 +105,15 @@ class CMapIMG : public IMap {
   void collectText(const CGarminPolygon& item, const QPolygonF& line, const QFont& font, const QColor& color,
                    bool shortName);
 
-  void getInfoPoints(const pointtype_t& points, const QPoint& pt, QMultiMap<QString, QString>& dict) const;
-  void getInfoPolylines(const QPoint& pt, QMultiMap<QString, QString>& dict) const;
-  void getInfoPolygons(const QPoint& pt, QMultiMap<QString, QString>& dict) const;
+  /** One object under the cursor: its type's name and its texts. */
+  struct info_t {
+    QString heading;
+    QStringList lines;
+  };
+
+  void getInfoPoints(const pointtype_t& points, const QPoint& pt, QList<info_t>& infos) const;
+  void getInfoPolylines(const QPoint& pt, QList<info_t>& infos) const;
+  void getInfoPolygons(const QPoint& pt, QList<info_t>& infos) const;
 
   /** The styles of one TYP on top of the built-in ones. */
   struct style_t {

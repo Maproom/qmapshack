@@ -9,6 +9,7 @@ V1.XX.X
 [QMS-1388] Fix: qmt_rgb2pct and qmt_map2img fail to build with MSVC
 [QMS-1390] qmt_map2img: map levels follow the map's resolution
 [QMS-1392] Garmin maps: clean up IMG rendering
+[QMS-1394] Fix: Bold text of checked menu entries is cut off
 
 V1.22.0
 [QMS-1217] Documentation mode: take the manual's pictures from QMapShack itself

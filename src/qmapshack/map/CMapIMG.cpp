@@ -59,13 +59,16 @@ constexpr qreal kLabelMaxBend = 30.0;
 /// Street names this close [deg] to vertical keep the direction of their line; all others read left to right.
 constexpr qreal kLabelVertical = 10.0;
 
-static inline bool isCluttered(QVector<QRectF>& rectPois, const QRectF& rect) {
+/** True if @p rect overlaps an icon in @p rectPois; else it is added there, unless @p claim is false. */
+static inline bool isCluttered(QVector<QRectF>& rectPois, const QRectF& rect, bool claim = true) {
   for (const QRectF& rectPoi : rectPois) {
     if (rect.intersects(rectPoi)) {
       return true;
     }
   }
-  rectPois << rect;
+  if (claim) {
+    rectPois << rect;
+  }
   return false;
 }
 
@@ -1566,8 +1569,10 @@ void CMapIMG::drawPoints(BLContext& ctx, pointtype_t& pts, QVector<QRectF>& rect
     const QSizeF size(icon.width(), icon.height());
     const QRectF area(pt->pos - QPointF(size.width() / 2, size.height() / 2), size);
 
-    if (isCluttered(rectPois, area)) {
-      if (size.width() <= 8 && size.height() <= 8) {
+    // an icon of up to 8x8 px is drawn even where cluttered, and blocks no other
+    const bool small = size.width() <= 8 && size.height() <= 8;
+    if (isCluttered(rectPois, area, !small)) {
+      if (small) {
         blitIcon(ctx, pt->pos.x() - (size.width() / 2), pt->pos.y() - (size.height() / 2), icon);
       } else {
         blitBullet(ctx, pt->pos.x() - 4, pt->pos.y() - 4);
@@ -1665,8 +1670,10 @@ void CMapIMG::drawPois(BLContext& ctx, pointtype_t& pts, QVector<QRectF>& rectPo
     const QSizeF size(icon.width(), icon.height());
     const QRectF area(pt.pos - QPointF(size.width() / 2, size.height() / 2), size);
 
-    if (isCluttered(rectPois, area)) {
-      if (size.width() <= 8 && size.height() <= 8) {
+    // an icon of up to 8x8 px is drawn even where cluttered, and blocks no other
+    const bool small = size.width() <= 8 && size.height() <= 8;
+    if (isCluttered(rectPois, area, !small)) {
+      if (small) {
         blitIcon(ctx, pt.pos.x() - (size.width() / 2), pt.pos.y() - (size.height() / 2), icon);
       } else {
         blitBullet(ctx, pt.pos.x() - 4, pt.pos.y() - 4);

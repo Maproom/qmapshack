@@ -134,8 +134,6 @@ void CQmsStyle::drawControl(ControlElement element, const QStyleOption* option, 
   QStyleOptionMenuItem bolder(*item);
   bolder.font.setBold(true);
   bolder.fontMetrics = QFontMetrics(bolder.font);
-  // The shortcut column is sized for the normal font; sizeFromContents() reserved the difference.
-  bolder.reservedShortcutWidth += boldExtraWidth(item->font, menuShortcut(item));
   QProxyStyle::drawControl(element, &bolder, painter, widget);
 
   QRect bar = item->rect;

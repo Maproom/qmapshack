@@ -1886,12 +1886,14 @@ void CMapIMG::getToolTip(const QPoint& px, QString& infotext) const /* override 
 {
   QString str;
 
-  // Append every value of a dict (skipping the "-" placeholder) as newline-separated lines.
-  const auto appendValues = [&str](const QMultiMap<QString, QString>& dict) {
+  // Append every value of a dict as newline-separated lines, skipping the "-" placeholder and repeats.
+  QStringList appended;
+  const auto appendValues = [&str, &appended](const QMultiMap<QString, QString>& dict) {
     for (const QString& value : dict.values()) {
-      if (value == "-") {
+      if (value == "-" || appended.contains(value)) {
         continue;
       }
+      appended << value;
       if (!str.isEmpty()) {
         str += "\n";
       }
@@ -1986,6 +1988,7 @@ void CMapIMG::getInfoPolylines(const QPoint& pt, QMultiMap<QString, QString>& di
   QPointF resPt = pt;
   QString key;
   QStringList value;
+  QStringList shown;  // labels of the lines in value
   quint32 type = 0;
   quint16 family = 0;
 
@@ -2027,7 +2030,8 @@ void CMapIMG::getInfoPolylines(const QPoint& pt, QMultiMap<QString, QString>& di
         type = line.type;
         family = line.family;
         value.clear();
-        const QString text = line.getInfoText();
+        shown.clear();
+        const QString text = line.getInfoText(shown);
         value << (text.isEmpty() ? QString("-") : text);
 
         resPt.setX(x);
@@ -2035,7 +2039,7 @@ void CMapIMG::getInfoPolylines(const QPoint& pt, QMultiMap<QString, QString>& di
         shortest = distance;
         found = true;
       } else if (distance == shortest) {
-        const QString text = line.getInfoText();
+        const QString text = line.getInfoText(shown);
         if (!text.isEmpty()) {
           value << text;
         }

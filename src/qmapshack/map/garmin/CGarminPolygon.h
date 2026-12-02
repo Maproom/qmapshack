@@ -51,6 +51,14 @@ class CGarminPolygon {
   QString getShortText() const;
   /** All labels, as listed in the map's info: a road can have up to 4. A marine line adds its depth or height. */
   QString getInfoText() const;
+  /**
+     @brief getInfoText() without the labels another one or @p shown already holds as whole words.
+     @param shown  labels already in the tooltip; receives this line's labels
+     @return the text; empty if every label is shown already and there is no marine text
+   */
+  QString getInfoText(QStringList& shown) const;
+  /** @p texts without those another of them or one of @p shown holds as whole words; the first of equal ones stays. */
+  static QStringList withoutRepeats(const QStringList& texts, const QStringList& shown);
   /** Depth or height of a marine line (@p line) or area from its extra data, "Depth: 10 m"; empty if none. */
   QString getMarineText(bool line) const;
 

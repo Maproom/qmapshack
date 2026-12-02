@@ -19,6 +19,7 @@
 #include "theme/CQmsStyle.h"
 
 #include <QApplication>
+#include <QFontMetrics>
 #include <QFontMetricsF>
 #include <QPainter>
 #include <QStyleFactory>
@@ -132,6 +133,7 @@ void CQmsStyle::drawControl(ControlElement element, const QStyleOption* option, 
   // Weight, not only colour, carries the state - the same rule the icons follow.
   QStyleOptionMenuItem bolder(*item);
   bolder.font.setBold(true);
+  bolder.fontMetrics = QFontMetrics(bolder.font);
   // The shortcut column is sized for the normal font; sizeFromContents() reserved the difference.
   bolder.reservedShortcutWidth += boldExtraWidth(item->font, menuShortcut(item));
   QProxyStyle::drawControl(element, &bolder, painter, widget);

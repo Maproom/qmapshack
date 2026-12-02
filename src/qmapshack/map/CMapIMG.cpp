@@ -1591,7 +1591,7 @@ void CMapIMG::drawPoints(BLContext& ctx, pointtype_t& pts, QVector<QRectF>& rect
 }
 
 void CMapIMG::drawLightSectors(BLContext& ctx, const pointtype_t& pts) {
-  // arcs at 0.2 nm, as mkgmap stores no light radius; white drawn yellow as on multicoloured charts
+  // one radius for all arcs, whatever the sector's range (IHO S-4 B-470); white drawn yellow as on multicoloured charts
   constexpr qreal kRadius = 0.2 * 1852.0;  // [m]
   static const QRgb colours[8] = {0, 0xff0000, 0x00ff00, 0xffff00, 0x0000ff, 0xffff00, 0xee82ee, 0xffc200};
   static const QVector<double> kLimitDash = {4.0, 4.0};

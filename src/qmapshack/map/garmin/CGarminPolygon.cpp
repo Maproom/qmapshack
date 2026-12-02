@@ -26,6 +26,8 @@
 
 #include <assert.h>
 
+#include <algorithm>
+
 #include "CGarminMarine.h"
 #include "CGarminPoint.h"
 #include "Garmin.h"
@@ -438,25 +440,61 @@ QString CGarminPolygon::getShortText() const {
 }
 
 QString CGarminPolygon::getInfoText() const {
-  QString text;
+  QStringList shown;
+  return getInfoText(shown);
+}
+
+QString CGarminPolygon::getInfoText(QStringList& shown) const {
+  QStringList texts;
   if (labels.size() < 2) {
-    text = getLabelText();
+    const QString t = getLabelText();
+    if (!t.isEmpty()) {
+      texts << t;
+    }
   } else {
-    QStringList texts;
     for (const QString& label : labels) {
       const QString t = IGarminStrTbl::displayText(label).simplified();
       if (!t.isEmpty()) {
         texts << t;
       }
     }
-    text = texts.join(", ");
   }
+  texts = withoutRepeats(texts, shown);
+  shown << texts;
+  const QString text = texts.join(", ");
 
   const QString marine = getMarineText(true);
   if (marine.isEmpty()) {
     return text;
   }
   return text.isEmpty() ? marine : text + "\n" + marine;
+}
+
+/** True if @p part is in @p text with no letter or digit right before or after it. */
+static bool containsWords(const QString& text, const QString& part) {
+  for (qsizetype i = text.indexOf(part); i >= 0; i = text.indexOf(part, i + 1)) {
+    const qsizetype end = i + part.size();
+    if ((i == 0 || !text[i - 1].isLetterOrNumber()) && (end == text.size() || !text[end].isLetterOrNumber())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+QStringList CGarminPolygon::withoutRepeats(const QStringList& texts, const QStringList& shown) {
+  QStringList result;
+  for (qsizetype i = 0; i < texts.size(); ++i) {
+    const QString& text = texts[i];
+    bool repeated = std::any_of(shown.begin(), shown.end(), [&](const QString& s) { return containsWords(s, text); });
+    for (qsizetype j = 0; j < texts.size() && !repeated; ++j) {
+      const QString& other = texts[j];
+      repeated = (other == text) ? j < i : (j != i && containsWords(other, text));
+    }
+    if (!repeated) {
+      result << text;
+    }
+  }
+  return result;
 }
 
 QString CGarminPolygon::getMarineText(bool line) const {

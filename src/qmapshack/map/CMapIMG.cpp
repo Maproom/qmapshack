@@ -450,8 +450,11 @@ BLPath qPathToBLPath(const QPainterPath& pp) {
   return path;
 }
 
-/// The coloured glyph outline plus a pre-built white halo (the glyph unioned with its eight
-/// ±1 px neighbours). Both are tessellated once and cached; drawing is then two path fills.
+/// Width of the white halo around label glyphs, in logical pixels.
+constexpr double kLabelHalo = 2.0;
+
+/// The coloured glyph outline plus a pre-built white halo (the outline stroked round,
+/// kLabelHalo to each side). Both are tessellated once and cached; drawing is then two path fills.
 struct GlyphPaths {
   BLPath glyph;
   BLPath halo;
@@ -490,17 +493,17 @@ FontGlyphs& fontGlyphsFor(const QFont& font) {
 }
 
 /// Fetch (building on first use) the cached outline + halo for a single glyph. The halo is
-/// the union of the glyph shifted by its eight ±1 px neighbours, filled once under non-zero
-/// winding — visually identical to eight separate offset draws but a single rasterisation.
+/// the outline's round stroke, filled under non-zero winding; the glyph fill covers its inside.
 const GlyphPaths& glyphPathsFor(FontGlyphs& fg, quint32 glyphIndex) {
   auto it = fg.glyphs.find(glyphIndex);
   if (it == fg.glyphs.end()) {
     GlyphPaths gp;
     gp.glyph = qPathToBLPath(fg.raw.pathForGlyph(glyphIndex));
-    static const BLPoint offsets[8] = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
-    for (const BLPoint& o : offsets) {
-      gp.halo.add_path(gp.glyph, o);
-    }
+    BLStrokeOptions stroke;
+    stroke.width = 2 * kLabelHalo;
+    stroke.join = BL_STROKE_JOIN_ROUND;
+    stroke.set_caps(BL_STROKE_CAP_ROUND);
+    gp.halo.add_stroked_path(gp.glyph, stroke, bl_default_approximation_options);
     it = fg.glyphs.insert(glyphIndex, gp);
   }
   return it.value();
@@ -530,7 +533,7 @@ GlyphPaths buildTextRun(FontGlyphs& fg, const QString& text) {
 }
 
 /// Fill @p gp's white halo then its coloured glyph(s) at @p base — two path fills. Callers
-/// must have selected BL_FILL_RULE_NON_ZERO (the halo union relies on it).
+/// must have selected BL_FILL_RULE_NON_ZERO (the stroked halo relies on it).
 void fillGlyphRun(BLContext& ctx, const GlyphPaths& gp, const BLPoint& base, BLRgba32 fill, BLRgba32 halo) {
   ctx.set_fill_style(halo);
   ctx.fill_path(base, gp.halo);
@@ -1680,7 +1683,7 @@ void CMapIMG::drawPois(BLContext& ctx, pointtype_t& pts, QVector<QRectF>& rectPo
 }
 
 void CMapIMG::drawLabels(BLContext& ctx, const QVector<strlbl_t>& lbls) {
-  // See drawText(): non-zero winding for glyph outlines and the unioned halo.
+  // See drawText(): non-zero winding for glyph outlines and the stroked halo.
   ctx.set_fill_rule(BL_FILL_RULE_NON_ZERO);
 
   const BLRgba32 halo = toBLColor(Qt::white);
@@ -1695,7 +1698,7 @@ void CMapIMG::drawLabels(BLContext& ctx, const QVector<strlbl_t>& lbls) {
 
 void CMapIMG::drawText(BLContext& ctx) {
   // Glyph outlines want non-zero winding (drawPolygons leaves the context on even-odd), and
-  // the cached halo is a union of offset copies that only fills correctly under non-zero.
+  // the cached halo is a stroke that only fills correctly under non-zero.
   ctx.set_fill_rule(BL_FILL_RULE_NON_ZERO);
 
   // outlines of the street names placed so far
@@ -1761,34 +1764,38 @@ void CMapIMG::drawText(BLContext& ctx) {
     }
     placed << outline;
 
-    // draw string letter by letter and adjust angle
-    const int size = text.size();
+    // place the string letter by letter, each turned to its stretch of the line
+    const int size = qMin(text.size(), glyphIds.size());
     qreal percent2 = offset / length;
     point2 = path.pointAtPercent(percent2);
 
+    QVector<QPointF> origins(size);
+    QVector<qreal> angles(size);
     for (int i = 0; i < size; ++i) {
-      // percent1 = percent2;
       percent2 = (offset + advances[i]) / length;
 
       point1 = point2;
       point2 = path.pointAtPercent(percent2);
 
-      // BLContext::rotate() takes radians; atan2() also resolves the quadrant the old
-      // qAtan()+180 fix-up handled by hand.
-      const qreal angle = std::atan2(point2.y() - point1.y(), point2.x() - point1.x());
-
-      ctx.save();
-      ctx.translate(point1.x(), point1.y());
-      ctx.rotate(angle);
-      ctx.translate(0, baselineShift);
-
-      if (i < glyphIds.size()) {
-        fillGlyphRun(ctx, glyphPathsFor(fg, glyphIds[i]), BLPoint(0, 0), fill, halo);
-      }
-
-      ctx.restore();
+      origins[i] = point1;
+      // BLContext::rotate() takes radians
+      angles[i] = std::atan2(point2.y() - point1.y(), point2.x() - point1.x());
 
       offset += advances[i];
+    }
+
+    // all halos before any letter, so no halo covers its neighbour letter
+    for (const bool letters : {false, true}) {
+      ctx.set_fill_style(letters ? fill : halo);
+      for (int i = 0; i < size; ++i) {
+        const GlyphPaths& gp = glyphPathsFor(fg, glyphIds[i]);
+        ctx.save();
+        ctx.translate(origins[i].x(), origins[i].y());
+        ctx.rotate(angles[i]);
+        ctx.translate(0, baselineShift);
+        ctx.fill_path(letters ? gp.glyph : gp.halo);
+        ctx.restore();
+      }
     }
   }
 }

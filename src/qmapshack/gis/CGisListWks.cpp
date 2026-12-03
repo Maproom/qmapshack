@@ -1611,7 +1611,7 @@ void CGisListWks::slotDeleteProject() {
   const QList<QTreeWidgetItem*>& items = actionItems();
   for (QTreeWidgetItem* item : items) {
     IGisProject* project = dynamic_cast<IGisProject*>(item);
-    if (nullptr != project) {
+    if (nullptr != project && project->isOnDevice()) {
       // the question's event loop delivers an unplug
       IDevice::CRunningCall call(dynamic_cast<IDevice*>(project->parent()));
       {

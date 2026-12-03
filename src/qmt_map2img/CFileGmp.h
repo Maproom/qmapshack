@@ -42,7 +42,7 @@ class CFileGmp {
                      double westbound);
   CSubdiv& subdivByNumber(CSubdiv::number_t number) { return tre.subdivByNumber(number); }
   const std::string& getName() const { return name; }
-  int32_t storedTiles() const { return tiles.size(); }
+  int32_t storedTiles() const { return static_cast<int32_t>(tiles.size()); }
   void addTile(const std::string& path, double northbound, double eastbound, double southbound, double westbound,
                const std::vector<int16_t>& subdivNumbers);
 

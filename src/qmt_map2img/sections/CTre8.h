@@ -43,9 +43,9 @@ class CTre8 : public ISection {
   void addPolygon(uint32_t type, uint8_t maplevel) { polygons_[type].insert(maplevel); }
   void addPoint(uint32_t type, uint8_t maplevel) { points_[type].insert(maplevel); }
 
-  uint16_t numPolylines() const { return polylines_.size(); }
-  uint16_t numPolygons() const { return polygons_.size(); }
-  uint16_t numPoints() const { return points_.size(); }
+  uint16_t numPolylines() const { return static_cast<uint16_t>(polylines_.size()); }
+  uint16_t numPolygons() const { return static_cast<uint16_t>(polygons_.size()); }
+  uint16_t numPoints() const { return static_cast<uint16_t>(points_.size()); }
 
  private:
   std::map<uint32_t, std::set<uint8_t> > polylines_;

@@ -21,7 +21,7 @@
 CRgn4::CRgn4() {}
 
 uint32_t CRgn4::addPoints2(const bytes_t& points) {
-  uint32_t off = data_.size();
+  uint32_t off = static_cast<uint32_t>(data_.size());
   append(data_, points);
   return off;
 }

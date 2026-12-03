@@ -359,7 +359,7 @@ static uint32_t writeTile(uint32_t xsize, uint32_t ysize, uint32_t* raw_image, F
   jpeg_destroy_compress(&cinfo);
 
   // write data to output file
-  size = jpgbuf.size() - 2;
+  size = static_cast<uint32_t>(jpgbuf.size() - 2);
   fwrite(&jpgbuf[2], size, 1, fid);
 
   return size;
@@ -864,7 +864,6 @@ int main(int argc, char** argv) {
       uint32_t xoff = 0;
       uint32_t yoff = 0;
 
-      uint32_t xsize = level.tileSize;
       uint32_t ysize = level.tileSize;
 
       while (yoff < file.height) {
@@ -872,7 +871,7 @@ int main(int argc, char** argv) {
           ysize = file.height - yoff;
         }
 
-        xsize = level.tileSize;
+        uint32_t xsize = level.tileSize;
         xoff = 0;
 
         while (xoff < file.width) {

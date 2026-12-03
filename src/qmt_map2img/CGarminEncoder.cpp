@@ -589,7 +589,8 @@ void CGarminEncoder::createImage(const std::string& filename) {
     const std::string& name = path.filename().string();
     const uint32_t mapId = toUInt(name.substr(0, name.find('.')));
     put8(mps, 0x4c);
-    put16(mps, 8 + seriesName.size() + 1 + map.description.size() + 1 + map.areaName.size() + 1 + 8);
+    put16(mps,
+          static_cast<uint16_t>(8 + seriesName.size() + 1 + map.description.size() + 1 + map.areaName.size() + 1 + 8));
     put16(mps, map.productId);
     put16(mps, map.familyId);
     put32(mps, mapId);
@@ -601,13 +602,13 @@ void CGarminEncoder::createImage(const std::string& filename) {
   }
 
   put8(mps, 0x46);
-  put16(mps, 4 + familyName.size() + 1);
+  put16(mps, static_cast<uint16_t>(4 + familyName.size() + 1));
   put16(mps, map.productId);
   put16(mps, map.familyId);
   putString(familyName);
 
   put8(mps, 0x56);
-  put16(mps, familyName.size() + 2);
+  put16(mps, static_cast<uint16_t>(familyName.size() + 2));
   putString(familyName);
   put8(mps, 0);
 

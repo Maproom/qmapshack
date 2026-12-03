@@ -218,6 +218,7 @@ class CGisListWks : public QTreeWidget {
     bool prjAllVisible = true;
     bool prjAllHidden = true;
     bool prjAnyCanSave = false;
+    bool prjAnyDb = false;
     IGisProject* project = nullptr;
 
     qsizetype numItems = 0;

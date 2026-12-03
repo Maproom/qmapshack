@@ -1090,7 +1090,9 @@ void CCanvas::moveMap(const QPointF& delta) {
 }
 
 void CCanvas::zoomTo(const QRectF& rect) {
+  // a bounding box across 180° has its east end, and maybe its centre, past 180°
   posFocus = rect.center();
+  posFocus.rx() = std::remainder(posFocus.x(), 2 * M_PI);
   map->zoom(rect);
   const QList<IDrawContext*>& allContext = allDrawContext.mid(1);
   for (IDrawContext* context : allContext) {
@@ -1290,6 +1292,16 @@ void CCanvas::slotUpdateDrawContextViewport() {
   if (!setDrawContextPixelRatio(devicePixelRatio()) || !setDrawContextSize(size())) {
     timerViewport->start();
     return;
+  }
+
+  // a wider view may hold more than one world at this zoom level: the contexts zoom in
+  const int idx = map->zoom();
+  for (IDrawContext* context : std::as_const(allDrawContext)) {
+    context->zoom(idx);
+  }
+  if (map->zoom() != idx) {
+    emit sigZoom();
+    emit sigMoveAndZoom(map->zoom(), posFocus);
   }
 
   timerViewport->stop();

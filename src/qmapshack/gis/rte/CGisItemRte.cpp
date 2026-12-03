@@ -184,10 +184,10 @@ void CGisItemRte::deriveSecondaryData() {
   qreal east = -180;
   qreal south = 90;
   qreal west = 180;
+  QVector<qreal> lons;
 
   for (rtept_t& rtept : rte.pts) {
-    west = qMin(west, rtept.lon);
-    east = qMax(east, rtept.lon);
+    lons << rtept.lon;
     south = qMin(south, rtept.lat);
     north = qMax(north, rtept.lat);
 
@@ -196,8 +196,7 @@ void CGisItemRte::deriveSecondaryData() {
     rtept.fakeSubpt.ele = NOINT;
 
     for (subpt_t& subpt : rtept.subpts) {
-      west = qMin(west, subpt.lon);
-      east = qMax(east, subpt.lon);
+      lons << subpt.lon;
       south = qMin(south, subpt.lat);
       north = qMax(north, subpt.lat);
 
@@ -227,6 +226,7 @@ void CGisItemRte::deriveSecondaryData() {
     }
   }
 
+  lonRange(lons, west, east);
   boundingRect = QRectF(QPointF(west * DEG_TO_RAD, north * DEG_TO_RAD), QPointF(east * DEG_TO_RAD, south * DEG_TO_RAD));
 }
 
@@ -460,27 +460,27 @@ void CGisItemRte::drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>
   QVector<QPixmap> icons;
   QVector<QPointF> focus;
 
+  QVector<qsizetype> idxRtept;
   for (const rtept_t& rtept : std::as_const(rte.pts)) {
-    QPointF pt(rtept.lon * DEG_TO_RAD, rtept.lat * DEG_TO_RAD);
-
-    gis->convertRad2Px(pt);
-
-    line << pt;
+    idxRtept << line.size();
+    line << QPointF(rtept.lon * DEG_TO_RAD, rtept.lat * DEG_TO_RAD);
     points << 1;
     icons << rtept.icon;
     focus << rtept.focus;
 
-    blockedAreas << QRectF(pt - rtept.focus, rtept.icon.size());
     for (const subpt_t& subpt : rtept.subpts) {
-      QPointF pt(subpt.lon * DEG_TO_RAD, subpt.lat * DEG_TO_RAD);
-      gis->convertRad2Px(pt);
-      line << pt;
+      line << QPointF(subpt.lon * DEG_TO_RAD, subpt.lat * DEG_TO_RAD);
       if (subpt.type != subpt_t::eTypeNone) {
         points << 2;
       } else {
         points << 0;
       }
     }
+  }
+  // one line: a segment across 180° takes the short way
+  gis->convertRad2Px(line);
+  for (qsizetype i = 0; i < idxRtept.size(); ++i) {
+    blockedAreas << QRectF(line[idxRtept[i]] - focus[i], icons[i].size());
   }
 
   p.setPen(penBackground);

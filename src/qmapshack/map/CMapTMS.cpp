@@ -381,9 +381,6 @@ void CMapTMS::draw(IDrawContext::buffer_t& buf) /* override */
             map->emitSigCanvasUpdate();
           }
 
-          // TODO throw away drawTile and handle drawing in a sane way
-          // then we'll also get wraparound on the antimeridian
-          // (this function is ready but it's impossible with drawTile)
           QPolygonF l;
           l << fromTile({x, y}, z) << fromTile({x + 1, y}, z) << fromTile({x + 1, y + 1}, z) << fromTile({x, y + 1}, z);
           proj.transform(l, PJ_FWD);

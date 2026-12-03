@@ -518,6 +518,14 @@ class IGisItem : public IWksItem {
   const QString getRatingKeywordInfo() const;
 
  protected:
+  /**
+     @brief West and east [°] of the longitude range a line covers, each point within ±180° of its predecessor as drawn
+     @note  West is within ±180°, east may pass 180°; a line covering 360° or more gives -180° and 180°
+     @param lons          the longitudes [°] within ±180°, in the order of the line
+     @param west          set to the west end, unchanged if lons is empty
+     @param east          set to the east end, unchanged if lons is empty
+   */
+  static void lonRange(const QVector<qreal>& lons, qreal& west, qreal& east);
   /// set icon of QTreeWidgetItem
   virtual void setSymbol() = 0;
   /// read waypoint data from an XML snippet

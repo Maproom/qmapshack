@@ -1054,7 +1054,7 @@ void CMapIMG::draw(IDrawContext::buffer_t& buf) /* override */
             QPolygonF poly;
             poly << a.bottomLeft() << a.bottomRight() << a.topRight() << a.topLeft();
 
-            map->convertRad2Px(poly);
+            map->convertRad2PxShape(poly);
 
             ctx.set_stroke_width(2);
             ctx.set_stroke_style(BLRgba32(0xFFFF00FFu));  // magenta
@@ -1191,7 +1191,7 @@ void CMapIMG::drawPolygons(BLContext& ctx, polytype_t& lines) {
 
       for (const qsizetype idx : *group) {
         QPolygonF& poly = lines[idx].pixel;
-        map->convertRad2Px(poly);
+        map->convertRad2PxShape(poly);
 
         // Blend2D treats a polygon as implicitly closed, matching the closed BLPath used
         // before; stroke_polygon adds the closing edge just like QPainter::drawPolygon.
@@ -1253,7 +1253,7 @@ void CMapIMG::drawPolylines(BLContext& ctx, polytype_t& lines, const QPointF& sc
             continue;
           }
 
-          map->convertRad2Px(poly);
+          map->convertRad2PxShape(poly);
 
           if (scale.x() < kLineLabelThreshold && property.labelType != CGarminTyp::eNone) {
             QFont f(font);
@@ -1354,7 +1354,7 @@ void CMapIMG::drawMarineLines(BLContext& ctx, polytype_t& lines, const QList<qui
     if (poly.size() < 2) {
       continue;
     }
-    map->convertRad2Px(poly);
+    map->convertRad2PxShape(poly);
 
     const CGarminMarine marine = CGarminMarine::decode(item.type, CGarminMarine::Kind::eLine, item.extra);
     QRgb rgb = colours[0];
@@ -1419,7 +1419,7 @@ void CMapIMG::drawLine(BLContext& ctx, CGarminPolygon& l, bool stroke, const CGa
     return;
   }
 
-  map->convertRad2Px(poly);
+  map->convertRad2PxShape(poly);
 
   if (scale.x() < kLineLabelThreshold && property.labelType != CGarminTyp::eNone) {
     QFont f(font);

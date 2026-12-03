@@ -700,8 +700,11 @@ QString IUnit::datetime2string(const QDateTime& time, time_format_e format, cons
 QByteArray IUnit::pos2timezone(const QPointF& pos) {
   static QImage imgTimezone = QPixmap(":/pics/timezones.png").toImage();
 
-  int x = qRound(2048.0 / 360.0 * (180.0 + pos.x() * RAD_TO_DEG));
-  int y = qRound(1024.0 / 180.0 * (90.0 - pos.y() * RAD_TO_DEG));
+  // a bounding box centre across 180° has a longitude past 180°
+  const qreal lon = std::remainder(pos.x() * RAD_TO_DEG, 360.0);
+  // the image is 2048 x 1024 px: column 2048 is column 0 (180° = -180°), the poles stay on the edge rows
+  int x = qRound(2048.0 / 360.0 * (180.0 + lon)) % 2048;
+  int y = qBound(0, qRound(1024.0 / 180.0 * (90.0 - pos.y() * RAD_TO_DEG)), 1023);
 
   QRgb rgb = imgTimezone.pixel(x, y);
 

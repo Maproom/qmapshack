@@ -19,6 +19,7 @@
 #include "canvas/IDrawContext.h"
 
 #include <QtWidgets>
+#include <algorithm>
 
 #define BUFFER_BORDER 50
 
@@ -42,11 +43,75 @@ QPointF operator*(const QPointF& p1, const QPointF& p2) { return QPointF(p1.x() 
 
 QPointF operator/(const QPointF& p1, const QPointF& p2) { return QPointF(p1.x() / p2.x(), p1.y() / p2.y()); }
 
+namespace {
+/** @brief The longitude [rad] taken within ±180° of the reference. */
+qreal nearLongitude(qreal lon, qreal ref) { return ref + std::remainder(lon - ref, 2 * M_PI); }
+
+/** @brief PROJ's names of the cylindrical projection methods; x of these is linear in longitude */
+const char* const kCylindricalMethods[] = {"Popular Visualisation Pseudo Mercator",
+                                           "Mercator (variant A)",
+                                           "Mercator (variant B)",
+                                           "Mercator (variant C)",
+                                           "Equidistant Cylindrical",
+                                           "Equidistant Cylindrical (Spherical)",
+                                           "Lambert Cylindrical Equal Area",
+                                           "Lambert Cylindrical Equal Area (Spherical)",
+                                           "Miller Cylindrical",
+                                           "Gall Stereographic"};
+
+/**
+   @brief Whether the CRS repeats along x every 360° of longitude
+   @param crs   the CRS as given to PROJ
+   @param lon0  set to the central meridian [°] if it repeats
+   @return true for a geographic CRS or a cylindrical projection
+ */
+bool repeatsAlongX(const QString& crs, qreal& lon0) {
+  PJ_CONTEXT* ctx = proj_context_create();
+  PJ* pj = proj_create(ctx, crs.toLatin1());
+  bool repeats = false;
+  lon0 = 0;
+
+  // a datum shift (+towgs84) wraps the CRS itself into a bound CRS
+  if (pj != nullptr && proj_get_type(pj) == PJ_TYPE_BOUND_CRS) {
+    PJ* source = proj_get_source_crs(ctx, pj);
+    proj_destroy(pj);
+    pj = source;
+  }
+
+  const PJ_TYPE type = pj != nullptr ? proj_get_type(pj) : PJ_TYPE_UNKNOWN;
+  if (type == PJ_TYPE_GEOGRAPHIC_2D_CRS || type == PJ_TYPE_GEOGRAPHIC_3D_CRS) {
+    repeats = true;
+  } else if (type == PJ_TYPE_PROJECTED_CRS) {
+    PJ* op = proj_crs_get_coordoperation(ctx, pj);
+    const char* method = nullptr;
+    const bool cylindrical = op != nullptr && proj_coordoperation_get_method_info(ctx, op, &method, nullptr, nullptr) &&
+                             method != nullptr &&
+                             std::any_of(std::begin(kCylindricalMethods), std::end(kCylindricalMethods),
+                                         [method](const char* name) { return qstrcmp(method, name) == 0; });
+
+    const int idx = cylindrical ? proj_coordoperation_get_param_index(ctx, op, "Longitude of natural origin") : -1;
+    double value = 0;
+    double toRad = 0;
+    if (idx >= 0 && proj_coordoperation_get_param(ctx, op, idx, nullptr, nullptr, nullptr, &value, nullptr, &toRad,
+                                                  nullptr, nullptr, nullptr, nullptr)) {
+      repeats = true;
+      lon0 = value * toRad * RAD_TO_DEG;
+    }
+    proj_destroy(op);
+  }
+
+  proj_destroy(pj);
+  proj_context_destroy(ctx);
+  return repeats;
+}
+}  // namespace
+
 IDrawContext::IDrawContext(const QString& name, CCanvas::redraw_e maskRedraw, CCanvas* parent)
     : QThread(parent), canvas(parent), maskRedraw(maskRedraw) {
   setObjectName(name);
 
   IDrawContext::setScales(CCanvas::eScalesDefault);
+  setWorldWidth();
 
   zoom(5);
 
@@ -134,8 +199,62 @@ QString IDrawContext::getProjection() const { return proj.getProjSrc(); }
 QPointF IDrawContext::getScale() const { return scale * zoomFactor; }
 
 bool IDrawContext::setProjection(const QString& projStr) {
-  proj.init(projStr.toLatin1(), "EPSG:4326");
+  {
+    QMutexLocker lock(&mutex);
+    proj.init(projStr.toLatin1(), "EPSG:4326");
+    setWorldWidth();
+  }
+  zoom(zoomIndex);
   return proj.isValid();
+}
+
+void IDrawContext::setWorldWidth() {
+  worldWidth = 0;
+  centralMeridian = 0;
+  centralX = 0;
+  qreal lon0 = 0;
+  if (!proj.isValid() || !repeatsAlongX(proj.getProjSrc(), lon0)) {
+    return;
+  }
+
+  // x is linear in longitude: the width from two points 359° apart, neither on the seam
+  QPointF west((lon0 - 179.5) * DEG_TO_RAD, 0);
+  QPointF east((lon0 + 179.5) * DEG_TO_RAD, 0);
+  proj.transform(west, PJ_INV);
+  proj.transform(east, PJ_INV);
+  if (std::isfinite(west.x()) && std::isfinite(east.x())) {
+    worldWidth = (east.x() - west.x()) * 360 / 359;
+    centralMeridian = lon0 * DEG_TO_RAD;
+    centralX = (east.x() + west.x()) / 2;
+  }
+}
+
+qreal IDrawContext::nearX(qreal x, qreal ref) const {
+  if (worldWidth <= 0) {
+    return x;
+  }
+  return x + worldWidth * std::round((ref - x) / worldWidth);
+}
+
+void IDrawContext::shiftNearX(QPolygonF& poly, qreal ref) const {
+  if (worldWidth <= 0) {
+    return;
+  }
+  qreal xMin = qInf();
+  qreal xMax = -qInf();
+  for (const QPointF& pt : std::as_const(poly)) {
+    if (std::isfinite(pt.x())) {
+      xMin = qMin(xMin, pt.x());
+      xMax = qMax(xMax, pt.x());
+    }
+  }
+  if (xMin > xMax) {
+    return;
+  }
+  const qreal shift = worldWidth * std::round((ref - (xMin + xMax) / 2) / worldWidth);
+  for (QPointF& pt : poly) {
+    pt.rx() += shift;
+  }
 }
 
 void IDrawContext::setScales(const CCanvas::scales_type_e type) {
@@ -175,18 +294,22 @@ void IDrawContext::zoom(const QRectF& rect) {
     return;
   }
 
+  // east at its given longitude distance from west, also across the projection's seam
+  QPointF pt1 = rect.topLeft();
+  QPointF pt2 = rect.bottomRight();
+  convertRad2M(pt1);
+  convertRad2M(pt2);
+  pt2.rx() = nearX(pt2.x(), pt1.x() + rect.width() * worldWidth / (2 * M_PI));
+
   // zoom out from closest zoom level until a match is found
   for (int i = 0; i < zoomLevels; i++) {
     zoom(i);
-    QPointF pt1 = rect.topLeft();
-    QPointF pt2 = rect.bottomRight();
 
-    convertRad2Px(pt1);
-    convertRad2Px(pt2);
+    mutex.lock();
+    // logical pixels, so compare against the logical viewport size, not the device-pixel buffer
+    const QPointF pt = (pt2 - pt1) / (scale * zoomFactor);
+    mutex.unlock();
 
-    // convertRad2Px() yields logical pixels, so compare against the logical
-    // viewport size, not the device-pixel buffer (bufWidth/bufHeight scale with pixelRatio)
-    QPointF pt = pt2 - pt1;
     if (qAbs(pt.x()) < viewWidth && qAbs(pt.y()) < viewHeight) {
       break;
     }
@@ -202,10 +325,19 @@ void IDrawContext::zoom(bool in, CCanvas::redraw_e& needsRedraw) {
 }
 
 void IDrawContext::zoom(int idx) {
-  idx = qMax(idx, 0);
-  idx = qMin(idx, zoomLevels - 1);
-
   mutex.lock();  // --------- start serialize with thread
+
+  // at most one world wide: a wider buffer folds its corners onto each other. Not limited if even the finest level is
+  // wider (geographic: x in rad, scales in m)
+  int maxIdx = zoomLevels - 1;
+  const qreal pxWidth = bufWidth / pixelRatio * scale.x();
+  if (worldWidth > 0 && pxWidth * scales[0] <= worldWidth) {
+    while (pxWidth * scales[maxIdx] > worldWidth) {
+      --maxIdx;
+    }
+  }
+  idx = qBound(0, idx, maxIdx);
+
   if ((zoomIndex != idx) || (zoomFactor.x() != scales[idx])) {
     zoomIndex = idx;
     zoomFactor.rx() = scales[idx];
@@ -222,34 +354,7 @@ void IDrawContext::convertRad2M(QPointF& p) const {
     return;
   }
 
-  qreal y = p.y();
-  /*
-      Proj4 makes a wrap around for values outside the
-      range of -180..180°. But the draw context has no
-      turnaround. It exceeds the values. We have to
-      apply fixes in that case.
-   */
-  bool fixWest = p.x() < (-180 * DEG_TO_RAD);
-  bool fixEast = p.x() > (180 * DEG_TO_RAD);
-
   proj.transform(p, PJ_INV);
-
-  /*
-      The idea of the fix is to calculate a point
-      at the boundary with the same latitude and use it
-      as offset.
-   */
-  if (fixWest) {
-    QPointF o(-180 * DEG_TO_RAD, y);
-    convertRad2M(o);
-    p.rx() = 2 * o.x() + p.x();
-  }
-
-  if (fixEast) {
-    QPointF o(180 * DEG_TO_RAD, y);
-    convertRad2M(o);
-    p.rx() = 2 * o.x() + p.x();
-  }
 }
 
 void IDrawContext::convertM2Rad(QPointF& p) const {
@@ -279,6 +384,7 @@ void IDrawContext::convertRad2Px(QPointF& p) const {
   QPointF f = focus;
   convertRad2M(f);
   convertRad2M(p);
+  p.rx() = nearX(p.x(), f.x());
 
   p = (p - f) / (scale * zoomFactor) + center;
 
@@ -286,6 +392,14 @@ void IDrawContext::convertRad2Px(QPointF& p) const {
 }
 
 void IDrawContext::convertRad2Px(QPolygonF& poly) const {
+  // a line takes the short way across 180°: each longitude within ±180° of its predecessor
+  for (qsizetype i = 1; i < poly.size(); ++i) {
+    poly[i].rx() = nearLongitude(poly[i].x(), poly[i - 1].x());
+  }
+  convertRad2PxShape(poly);
+}
+
+void IDrawContext::convertRad2PxShape(QPolygonF& poly) const {
   if (!proj.isValid()) {
     return;
   }
@@ -295,55 +409,22 @@ void IDrawContext::convertRad2Px(QPolygonF& poly) const {
   QPointF f = focus;
   convertRad2M(f);
 
-  const int N = poly.size();
-
-  struct p_t {
-    qreal fixWest;
-    qreal fixEast;
-  };
-
-  QVector<p_t> fixes(N, {NOFLOAT, NOFLOAT});
-
-  qreal* pY = &poly.data()->ry();
-  p_t* pFix = fixes.data();
-
-  /*
-      Proj4 makes a wrap around for values outside the
-      range of -180..180°. But the draw context has no
-      turnaround. It exceeds the values. We have to
-      apply fixes in that case.
-   */
-  for (int i = 0; i < N; ++i, ++pFix, pY += 2) {
-    if (*pY < (-180 * DEG_TO_RAD)) {
-      pFix->fixWest = *pY;
-    }
-    if (*pY > (180 * DEG_TO_RAD)) {
-      pFix->fixEast = *pY;
-    }
+  QPolygonF rad;
+  if (worldWidth > 0) {
+    rad = poly;
   }
-
   proj.transform(poly, PJ_INV);
 
-  QPointF* pPt = poly.data();
-  pFix = fixes.data();
-  for (int i = 0; i < N; ++i, ++pFix, ++pPt) {
-    /*
-        The idea of the fix is to calculate a point
-        at the boundary with the same latitude and use it
-        as offset.
-     */
-    if (pFix->fixWest != NOFLOAT) {
-      QPointF o(-180 * DEG_TO_RAD, pFix->fixWest);
-      convertRad2M(o);
-      pPt->rx() = 2 * o.x() + pPt->x();
+  // x is linear in longitude, but PROJ wraps each longitude into ±180° of the central meridian: undo that
+  if (worldWidth > 0) {
+    for (qsizetype i = 0; i < poly.size(); ++i) {
+      poly[i].rx() = nearX(poly[i].x(), centralX + (rad[i].x() - centralMeridian) * worldWidth / (2 * M_PI));
     }
-    if (pFix->fixEast != NOFLOAT) {
-      QPointF o(180 * DEG_TO_RAD, pFix->fixEast);
-      convertRad2M(o);
-      pPt->rx() = 2 * o.x() + pPt->x();
-    }
+  }
+  shiftNearX(poly, f.x());
 
-    *pPt = (*pPt - f) / (scale * zoomFactor) + center;
+  for (QPointF& pt : poly) {
+    pt = (pt - f) / (scale * zoomFactor) + center;
   }
 
   mutex.unlock();  // --------- stop serialize with thread
@@ -374,21 +455,9 @@ void IDrawContext::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QPoint
   convertM2Rad(ref3);
   convertM2Rad(ref4);
 
-  // adjust west <-> east boundaries
-  if (ref1.x() > ref2.x()) {
-    if (qAbs(ref1.x()) > qAbs(ref2.x())) {
-      ref1.rx() = -2 * (180 * DEG_TO_RAD) + ref1.rx();
-    }
-    if (qAbs(ref4.x()) > qAbs(ref3.x())) {
-      ref4.rx() = -2 * (180 * DEG_TO_RAD) + ref4.rx();
-    }
-
-    if (qAbs(ref1.x()) < qAbs(ref2.x())) {
-      ref2.rx() = 2 * (180 * DEG_TO_RAD) + ref2.rx();
-    }
-    if (qAbs(ref4.x()) < qAbs(ref3.x())) {
-      ref3.rx() = 2 * (180 * DEG_TO_RAD) + ref3.rx();
-    }
+  // corners continuous in longitude around the focus, also across ±180°
+  for (QPointF* ref : {&ref1, &ref2, &ref3, &ref4}) {
+    ref->rx() = nearLongitude(ref->x(), focus.x());
   }
 
   //    qDebug() << (ref1 * RAD_TO_DEG) << (ref2 * RAD_TO_DEG) << (ref3 * RAD_TO_DEG) << (ref4 * RAD_TO_DEG);
@@ -397,8 +466,13 @@ void IDrawContext::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QPoint
   buffer_t& currentBuffer = buffer[bufIndex];
 
   // convert buffers top left reference point to local coordinate system
+  // the buffer near the focus as a whole: its corner half a buffer west of its own focus
+  QPointF bufFocus = currentBuffer.focus;
+  convertRad2M(bufFocus);
+  const qreal halfWidth = bufWidth / 2 * currentBuffer.scale.x() * currentBuffer.zoomFactor.x() / pixelRatio;
   QPointF ref = currentBuffer.ref1;
   convertRad2M(ref);
+  ref.rx() = nearX(ref.x(), nearX(bufFocus.x(), f1.x()) - halfWidth);
 
   // derive offset to show coordinate of focus right in the middle of the draw
   // context. NOTE: the draw context's coordinate system has been moved into the

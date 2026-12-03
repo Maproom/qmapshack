@@ -23,6 +23,7 @@
 #include <QtSql>
 #include <QtWidgets>
 #include <QtXml>
+#include <cmath>
 
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
@@ -758,6 +759,31 @@ const bool IGisItem::isVisible() const {
   return project->isVisible();
 }
 
+void IGisItem::lonRange(const QVector<qreal>& lons, qreal& west, qreal& east) {
+  if (lons.isEmpty()) {
+    return;
+  }
+
+  qreal lon = lons.first();
+  qreal lonMin = lon;
+  qreal lonMax = lon;
+  for (qsizetype i = 1; i < lons.size(); ++i) {
+    lon += std::remainder(lons[i] - lon, 360.0);
+    lonMin = qMin(lonMin, lon);
+    lonMax = qMax(lonMax, lon);
+  }
+
+  if (lonMax - lonMin >= 360) {
+    west = -180;
+    east = 180;
+    return;
+  }
+
+  const qreal shift = 360 * std::floor((lonMin + 180) / 360);
+  west = lonMin - shift;
+  east = lonMax - shift;
+}
+
 bool IGisItem::isVisible(const QRectF& rect, const QPolygonF& viewport, CGisDraw* gis) {
   QPolygonF tmp1;
   tmp1 << rect.topLeft();
@@ -765,17 +791,17 @@ bool IGisItem::isVisible(const QRectF& rect, const QPolygonF& viewport, CGisDraw
   tmp1 << rect.bottomRight();
   tmp1 << rect.bottomLeft();
 
-  gis->convertRad2Px(tmp1);
+  gis->convertRad2PxShape(tmp1);
 
   QPolygonF tmp2 = viewport;
-  gis->convertRad2Px(tmp2);
+  gis->convertRad2PxShape(tmp2);
 
   return tmp2.boundingRect().intersects(tmp1.boundingRect());
 }
 
 bool IGisItem::isVisible(const QPointF& point, const QPolygonF& viewport, CGisDraw* gis) {
   QPolygonF tmp2 = viewport;
-  gis->convertRad2Px(tmp2);
+  gis->convertRad2PxShape(tmp2);
 
   QPointF pt = point;
   gis->convertRad2Px(pt);

@@ -75,7 +75,7 @@ void IDrawObject::setMaxScale(qreal s) {
 void IDrawObject::drawTileLQ(const QImage& img, QPolygonF& l, QPainter& p, IDrawContext& context,
                              const CProj& proj) const {
   QPolygonF tmp = l;
-  context.convertRad2Px(l);
+  context.convertRad2PxShape(l);
 
   // adjust the tiles width and height to fit the buffer's scale
   qreal dx1 = l[0].x() - l[1].x();
@@ -161,7 +161,7 @@ void IDrawObject::drawTileHQ(const QImage& img, QPolygonF& l, QPainter& p, IDraw
   proj.transform(quads, PJ_FWD);
   // convert the lon/lat coords of the squares into pixel coords of the
   // canvas using the view's projection
-  context.convertRad2Px(quads);
+  context.convertRad2PxShape(quads);
 
   QRectF rect(0, 0, imgSize.width() / nStepsX, imgSize.height() / nStepsY);
   const qreal rw = rect.width();

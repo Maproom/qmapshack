@@ -113,7 +113,18 @@ class IDrawContext : public QThread {
      @param p             the point to convert
    */
   void convertRad2Px(QPointF& p) const;
+  /**
+     @brief Convert a line in [rad] to pixel coordinates of the viewport
+     @note  Each segment takes the short way across the projection's seam, as a track crossing 180° does
+     @param poly          the line to convert
+   */
   void convertRad2Px(QPolygonF& poly) const;
+  /**
+     @brief Convert a shape in [rad] (rectangle, tile, outline, map polygon) to pixel coordinates of the viewport
+     @note  Longitudes keep their given distance: an edge of 180° or more stays as wide
+     @param poly          the shape to convert
+   */
+  void convertRad2PxShape(QPolygonF& poly) const;
 
   /**
      @brief Check if the internal needs redraw flag is set
@@ -226,6 +237,16 @@ class IDrawContext : public QThread {
 
  private:
   void resize();
+  /** @brief Set worldWidth from the view's CRS: geographic or a cylindrical projection repeats, any other does not */
+  void setWorldWidth();
+  /** @brief x shifted by whole world widths to lie nearest ref */
+  qreal nearX(qreal x, qreal ref) const;
+  /** @brief All x [m] shifted by the same whole world widths to put the middle of their range nearest ref */
+  void shiftNearX(QPolygonF& poly, qreal ref) const;
+
+  qreal worldWidth = 0;      /**< x of the projection repeats every worldWidth (cylindrical); 0 if it does not */
+  qreal centralMeridian = 0; /**< [rad] PROJ wraps longitudes into ±180° of it; valid if worldWidth > 0 */
+  qreal centralX = 0;        /**< x of the central meridian; valid if worldWidth > 0 */
   /// the used scales and the type of scale levels
   const qreal* scales = nullptr;
   CCanvas::scales_type_e scalesType;

@@ -1291,6 +1291,7 @@ CGisListWks::action_context_t CGisListWks::actionContext() const {
       c.prjAllVisible = false;
     }
     c.prjAnyCanSave = c.prjAnyCanSave || project->canSave();
+    c.prjAnyDb = c.prjAnyDb || project->getType() == IGisProject::eTypeDb;
     allOnDevice = allOnDevice && project->isOnDevice();
     anyLostFound = anyLostFound || project->getType() == IGisProject::eTypeLostFound;
   }
@@ -1374,7 +1375,7 @@ CGisListWks::menu_e CGisListWks::updateActionState() {
   actionSaveAs->setEnabled(c.prjWks || c.prjTrash);
   actionSaveAsStrict->setEnabled(c.prjWks || c.prjTrash);
   actionCloseProj->setEnabled(c.prjTrash || (c.prjWks && !autoSync));
-  actionSyncDB->setEnabled(c.prjWks && c.projects.first()->getType() == IGisProject::eTypeDb);
+  actionSyncDB->setEnabled(c.prjWks && c.prjAnyDb);
   actionSyncWksDev->setEnabled(c.prjWks && IDevice::count() > 0 && !autoSync);
   actionSyncDevWks->setEnabled(c.prjDev && c.projects.count() == 1);
   actionAutoSyncToDev->setEnabled(oneWks && hasDeviceSupport());

@@ -567,6 +567,12 @@ divides the scale by `pixelRatio`.
 Test HiDPI paths on a normal screen with `QT_SCALE_FACTOR=2 build/bin/qmapshack`, adding
 `QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough` for fractional factors like 1.5.
 
+### Across the projection's seam
+
+The caller unwraps longitudes by meaning (line: `convertRad2Px(QPolygonF&)` chains them; rectangle, tile, outline:
+`convertRad2PxShape()` keeps them; item box: `IGisItem::lonRange()`); the context moves the result by whole
+`worldWidth` next to the focus (0 for non-cylindrical projections: nothing moves). A box's east may pass 180°.
+
 ### Applying a new viewport size
 
 A draw thread holds its buffer with the mutex unlocked, so a resize is deferred.
@@ -804,6 +810,11 @@ Loaded when files there are touched; read them before working on the subsystem f
 ---
 
 ## Open work
+
+### Antimeridian (QMS-1397)
+
+`.notes/QMS-1397-antimeridian-plan.md`: everything that breaks when the view or an item crosses 180°, the branch's
+regressions and the design. Branch `QMS-1397` (committed, not pushed); its section "Next session" says what is due.
 
 ### Command line tools
 

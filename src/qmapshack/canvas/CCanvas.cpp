@@ -1090,7 +1090,9 @@ void CCanvas::moveMap(const QPointF& delta) {
 }
 
 void CCanvas::zoomTo(const QRectF& rect) {
+  // a bounding box across 180° has its east end, and maybe its centre, past 180°
   posFocus = rect.center();
+  posFocus.rx() = std::remainder(posFocus.x(), 2 * M_PI);
   map->zoom(rect);
   const QList<IDrawContext*>& allContext = allDrawContext.mid(1);
   for (IDrawContext* context : allContext) {

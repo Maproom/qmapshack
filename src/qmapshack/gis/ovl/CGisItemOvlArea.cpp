@@ -184,14 +184,10 @@ void CGisItemOvlArea::deriveSecondaryData() {
   qreal east = -180;
   qreal south = 90;
   qreal west = 180;
+  QVector<qreal> lons;
 
   for (const pt_t& pt : std::as_const(area.pts)) {
-    if (pt.lon < west) {
-      west = pt.lon;
-    }
-    if (pt.lon > east) {
-      east = pt.lon;
-    }
+    lons << pt.lon;
     if (pt.lat < south) {
       south = pt.lat;
     }
@@ -200,6 +196,7 @@ void CGisItemOvlArea::deriveSecondaryData() {
     }
   }
 
+  lonRange(lons, west, east);
   boundingRect = QRectF(QPointF(west * DEG_TO_RAD, north * DEG_TO_RAD), QPointF(east * DEG_TO_RAD, south * DEG_TO_RAD));
 
   QPolygonF line(area.pts.size());

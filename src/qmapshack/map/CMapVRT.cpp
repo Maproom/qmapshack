@@ -440,7 +440,7 @@ void CMapVRT::drawSourceImage(QPainter& p, const sourceWindow_t& window, const Q
 void CMapVRT::drawOutline(QPainter& p) const {
   QPolygonF boundingBox;
   boundingBox << ref1 << ref2 << ref3 << ref4;
-  map->convertRad2Px(boundingBox);
+  map->convertRad2PxShape(boundingBox);
 
   p.setPen(Qt::black);
   p.setBrush(Qt::NoBrush);

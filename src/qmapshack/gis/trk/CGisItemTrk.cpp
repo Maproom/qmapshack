@@ -997,6 +997,7 @@ void CGisItemTrk::deriveSecondaryData() {
 
   // linear list of pointers to visible track points
   QVector<CTrackData::trkpt_t*> lintrk;
+  QVector<qreal> lons;
 
   for (CTrackData::trkpt_t& trkpt : trk) {
     trkpt.idxTotal = cntTotalPoints++;
@@ -1009,8 +1010,7 @@ void CGisItemTrk::deriveSecondaryData() {
     trkpt.idxVisible = cntVisiblePoints++;
     lintrk << &trkpt;
 
-    west = qMin(west, trkpt.lon);
-    east = qMax(east, trkpt.lon);
+    lons << trkpt.lon;
     south = qMin(south, trkpt.lat);
     north = qMax(north, trkpt.lat);
 
@@ -1060,6 +1060,7 @@ void CGisItemTrk::deriveSecondaryData() {
     lastTrkpt = &trkpt;
   }
 
+  lonRange(lons, west, east);
   constexpr qreal kMargin = 0.0001 * DEG_TO_RAD;  // ~5m
   boundingRect = QRectF(QPointF(west * DEG_TO_RAD - kMargin, north * DEG_TO_RAD + kMargin),
                         QPointF(east * DEG_TO_RAD + kMargin, south * DEG_TO_RAD - kMargin));

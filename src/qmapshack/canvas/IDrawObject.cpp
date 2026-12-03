@@ -75,7 +75,7 @@ void IDrawObject::setMaxScale(qreal s) {
 void IDrawObject::drawTileLQ(const QImage& img, QPolygonF& l, QPainter& p, IDrawContext& context,
                              const CProj& proj) const {
   QPolygonF tmp = l;
-  context.convertRad2Px(l);
+  context.convertRad2PxShape(l);
 
   // adjust the tiles width and height to fit the buffer's scale
   qreal dx1 = l[0].x() - l[1].x();

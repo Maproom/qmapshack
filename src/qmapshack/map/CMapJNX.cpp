@@ -301,7 +301,7 @@ void CMapJNX::draw(IDrawContext::buffer_t& buf) /* override */
     l[3].rx() = mapFile.lon1 * DEG_TO_RAD;
     l[3].ry() = mapFile.lat2 * DEG_TO_RAD;
 
-    map->convertRad2Px(l);
+    map->convertRad2PxShape(l);
 
     // finally scale, rotate and draw tile
     p.setPen(Qt::black);

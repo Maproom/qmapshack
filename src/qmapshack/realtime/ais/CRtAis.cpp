@@ -107,7 +107,7 @@ void CRtAis::drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>& blo
   }
 
   QPolygonF tmp2 = viewport;
-  rt->convertRad2Px(tmp2);
+  rt->convertRad2PxShape(tmp2);
 
   QFontMetrics fm(p.font());
 

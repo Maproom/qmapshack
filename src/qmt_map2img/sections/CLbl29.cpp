@@ -26,7 +26,7 @@
 CLbl29::CLbl29() {}
 
 std::tuple<uint32_t, uint32_t> CLbl29::add(const std::string& path) {
-  uint32_t offset = data_.size();
+  uint32_t offset = static_cast<uint32_t>(data_.size());
 
   std::ifstream tile(path, std::ios::binary);
   if (!tile) {
@@ -35,5 +35,5 @@ std::tuple<uint32_t, uint32_t> CLbl29::add(const std::string& path) {
   const bytes_t jpeg{std::istreambuf_iterator<char>(tile), std::istreambuf_iterator<char>()};
   append(data_, jpeg);
 
-  return {offset, jpeg.size()};
+  return {offset, static_cast<uint32_t>(jpeg.size())};
 }

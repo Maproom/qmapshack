@@ -37,5 +37,6 @@ class ISection {
   uint64_t offset_ = 0;
   uint64_t size_ = 0;
   uint16_t sizeRecord_ = 0;
+  /** offset() and size() refuse a section over 4 GB, so 32-bit offsets into it are safe */
   bytes_t data_;
 };

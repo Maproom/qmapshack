@@ -21,7 +21,7 @@
 CLbl28::CLbl28() { sizeRecord_ = 4; }
 
 uint32_t CLbl28::add(uint32_t offset) {
-  uint32_t index = data_.size() / sizeof(offset);
+  uint32_t index = static_cast<uint32_t>(data_.size() / sizeof(offset));
   put32(data_, offset);
   return index;
 }

@@ -21,7 +21,7 @@
 CRgn3::CRgn3() {}
 
 uint32_t CRgn3::addPolylines2(const bytes_t& polylines) {
-  uint32_t off = data_.size();
+  uint32_t off = static_cast<uint32_t>(data_.size());
   append(data_, polylines);
   return off;
 }

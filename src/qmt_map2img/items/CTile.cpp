@@ -72,7 +72,7 @@ bytes_t CTile::encode(const CSubdiv& subdiv) const {
   put16(data, deltaLat & 0xFFFF);
 
   const bytes_t outline = encodeOutline(steps, hasExtendedType());
-  int blen = outline.size();
+  int blen = static_cast<int>(outline.size());
   assert(blen > 1 && "zero length bitstream");
   assert(blen < 0x10000 && "bitstream too long");
 

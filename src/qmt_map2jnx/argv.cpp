@@ -19,8 +19,8 @@
 char* get_argv(const int index, char** argv) {
   // argv arrives as UTF-8 on every platform (the executable runs with a UTF-8 active
   // code page on Windows), so a plain copy is enough.
-  const int len = strlen(argv[index]) + 1;
+  const size_t len = strlen(argv[index]) + 1;
   char* result = (char*)calloc(len, 1);
-  strcpy(result, argv[index]);
+  memcpy(result, argv[index], len);
   return result;
 }

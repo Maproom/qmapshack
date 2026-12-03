@@ -21,7 +21,7 @@
 CRgn2::CRgn2() {}
 
 uint32_t CRgn2::addPolygons2(const bytes_t& polygons) {
-  uint32_t off = data_.size();
+  uint32_t off = static_cast<uint32_t>(data_.size());
   append(data_, polygons);
   return off;
 }

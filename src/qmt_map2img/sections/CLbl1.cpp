@@ -23,7 +23,7 @@
 CLbl1::CLbl1() {}
 
 uint32_t CLbl1::add(const std::string& str) {
-  uint32_t offset = data_.size();
+  uint32_t offset = static_cast<uint32_t>(data_.size());
   append(data_, utf8ToCp1252(str));
   data_.push_back('\0');
   return offset;

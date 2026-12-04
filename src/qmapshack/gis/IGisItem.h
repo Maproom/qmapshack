@@ -526,6 +526,12 @@ class IGisItem : public IWksItem {
      @param east          set to the east end, unchanged if lons is empty
    */
   static void lonRange(const QVector<qreal>& lons, qreal& west, qreal& east);
+  /**
+     @brief Whether an area holds a point
+     @param area   [°]; east may pass 180°
+     @param point  [°] within ±180°
+   */
+  static bool areaContains(const QRectF& area, QPointF point);
   /// set icon of QTreeWidgetItem
   virtual void setSymbol() = 0;
   /// read waypoint data from an XML snippet

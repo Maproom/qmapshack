@@ -41,6 +41,8 @@ class IMouseSelect : public IMouse {
  protected:
   void rectRad2Px(const QRectF& rectSrc, QRectF& rectTar) const;
   void rectRad2Deg(const QRectF& rectSrc, QRectF& rectTar) const;
+  /** @brief Move the selection by whole turns so that its west lies within ±180°; east may pass 180° */
+  void keepWestWithin180();
   void placeScrOpt();
 
   QPointF offset;

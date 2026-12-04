@@ -22,6 +22,7 @@
 #include <QPainterPath>
 #include <QtWidgets>
 
+#include "canvas/IDrawContext.h"
 #include "gis/CGisDraw.h"
 #include "mouse/CMouseAdapter.h"
 #include "mouse/IScrOpt.h"
@@ -34,13 +35,10 @@ IMouseSelect::~IMouseSelect() {
 }
 
 void IMouseSelect::rectRad2Px(const QRectF& rectSrc, QRectF& rectTar) const {
-  QPointF pt1 = rectSrc.topLeft();
-  QPointF pt2 = rectSrc.bottomRight();
-
-  gis->convertRad2Px(pt1);
-  gis->convertRad2Px(pt2);
-
-  rectTar = QRectF(pt1, pt2);
+  // as one shape: the corners keep their distance across 180°, wherever the focus lies
+  QPolygonF corners({rectSrc.topLeft(), rectSrc.bottomRight()});
+  gis->convertRad2PxShape(corners);
+  rectTar = QRectF(corners[0], corners[1]);
 }
 
 void IMouseSelect::rectRad2Deg(const QRectF& rectSrc, QRectF& rectTar) const {
@@ -51,6 +49,11 @@ void IMouseSelect::rectRad2Deg(const QRectF& rectSrc, QRectF& rectTar) const {
   pt2 *= RAD_TO_DEG;
 
   rectTar = QRectF(pt1, pt2);
+}
+
+void IMouseSelect::keepWestWithin180() {
+  const qreal west = qMin(rectSelection.left(), rectSelection.right());
+  rectSelection.translate(std::remainder(west, 2 * M_PI) - west, 0);
 }
 
 void IMouseSelect::placeScrOpt() {
@@ -148,18 +151,12 @@ void IMouseSelect::mouseDragged(const QPoint& start, const QPoint& last, const Q
     case eStateInitial: {
       QPointF pos(end);
       gis->convertPx2Rad(pos);
+      pos.rx() = IDrawContext::nearLongitude(pos.x(), posInitial.x());
 
-      if (pos.x() < posInitial.x()) {
-        rectSelection.setLeft(pos.x());
-      } else {
-        rectSelection.setRight(pos.x());
-      }
-
-      if (pos.y() < posInitial.y()) {
-        rectSelection.setBottom(pos.y());
-      } else {
-        rectSelection.setTop(pos.y());
-      }
+      // from the start point each time: the start stays where it was, the rectangle may move by a whole turn
+      rectSelection = QRectF(QPointF(qMin(pos.x(), posInitial.x()), qMax(pos.y(), posInitial.y())),
+                             QPointF(qMax(pos.x(), posInitial.x()), qMin(pos.y(), posInitial.y())));
+      keepWestWithin180();
 
       canvas->update();
       break;
@@ -168,6 +165,8 @@ void IMouseSelect::mouseDragged(const QPoint& start, const QPoint& last, const Q
     case eStateResize: {
       QPointF pos = end - offset;
       gis->convertPx2Rad(pos);
+      const bool west = corner == eCornerTopLeft || corner == eCornerBottomLeft;
+      pos.rx() = IDrawContext::nearLongitude(pos.x(), west ? rectSelection.left() : rectSelection.right());
       switch (corner) {
         case eCornerTopLeft:
           rectSelection.setTopLeft(pos);
@@ -185,6 +184,7 @@ void IMouseSelect::mouseDragged(const QPoint& start, const QPoint& last, const Q
           rectSelection.setBottomRight(pos);
           break;
       }
+      keepWestWithin180();
 
       canvas->update();
       break;
@@ -231,13 +231,8 @@ void IMouseSelect::mouseMoved(const QPoint& pos) {
 
 void IMouseSelect::dragFinished(const QPoint& pos) {
   if (!rectSelection.isNull()) {
-    QPointF pt1 = rectSelection.topLeft();
-    QPointF pt2 = rectSelection.bottomRight();
-
-    gis->convertRad2Px(pt1);
-    gis->convertRad2Px(pt2);
-
-    QRectF rectSel(pt1, pt2);
+    QRectF rectSel;
+    rectRad2Px(rectSelection, rectSel);
 
     if (rectSel.width() < 40 || rectSel.height() < 40) {
       rectSelection = QRectF();

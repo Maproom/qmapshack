@@ -809,6 +809,14 @@ bool IGisItem::isVisible(const QPointF& point, const QPolygonF& viewport, CGisDr
   return tmp2.boundingRect().contains(pt);
 }
 
+bool IGisItem::areaContains(const QRectF& area, QPointF point) {
+  // the area's east may pass 180°, the point lies within ±180°; a resize may have swapped west and east
+  if (point.x() < qMin(area.left(), area.right())) {
+    point.rx() += 360;
+  }
+  return area.contains(point);
+}
+
 bool IGisItem::isWithin(const QRectF& area, selflags_t flags, const QPolygonF& points) {
   if (points.isEmpty()) {
     return false;
@@ -816,14 +824,14 @@ bool IGisItem::isWithin(const QRectF& area, selflags_t flags, const QPolygonF& p
 
   if (flags & eSelectionExact) {
     for (const QPointF& point : points) {
-      if (!area.contains(point)) {
+      if (!areaContains(area, point)) {
         return false;
       }
     }
     return true;
   } else if (flags & eSelectionIntersect) {
     for (const QPointF& point : points) {
-      if (area.contains(point)) {
+      if (areaContains(area, point)) {
         return true;
       }
     }

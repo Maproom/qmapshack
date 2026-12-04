@@ -1125,6 +1125,8 @@ void CCanvas::convertGridPos2Str(const QPointF& pos, QString& str, bool simple) 
 
 void CCanvas::convertRad2Px(QPointF& pos) const { map->convertRad2Px(pos); }
 
+void CCanvas::convertRad2PxShape(QPolygonF& shape) const { map->convertRad2PxShape(shape); }
+
 void CCanvas::convertPx2Rad(QPointF& pos) const { map->convertPx2Rad(pos); }
 
 void CCanvas::displayInfo(const QPoint& px) {

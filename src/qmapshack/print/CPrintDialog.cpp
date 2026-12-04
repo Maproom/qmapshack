@@ -88,6 +88,13 @@ void CPrintDialog::slotGetPrinter() {
   slotUpdateMetrics();
 }
 
+QRectF CPrintDialog::rectRad2Px(const QRectF& rad) const {
+  // as one shape: the corners keep their distance across 180°, whatever the canvas' last focus
+  QPolygonF corners({rad.topLeft(), rad.bottomRight()});
+  canvas->convertRad2PxShape(corners);
+  return QRectF(corners[0], corners[1]);
+}
+
 void CPrintDialog::slotUpdateMetrics() {
   // get corner points of selected area
   QPointF pt1 = rectSelArea.topLeft();
@@ -97,12 +104,8 @@ void CPrintDialog::slotUpdateMetrics() {
   qreal mWidth = GPS_Math_Distance(pt1.x(), pt1.y(), pt2.x(), pt1.y());
   qreal mHeight = GPS_Math_Distance(pt1.x(), pt1.y(), pt1.x(), pt2.y());
 
-  // get pixel coordinates of corner points
-  canvas->convertRad2Px(pt1);
-  canvas->convertRad2Px(pt2);
-
   // the map area in [pixel]
-  rectSelAreaPixel = QRectF(pt1, pt2);
+  rectSelAreaPixel = rectRad2Px(rectSelArea);
   // the printer page in [pixel]
   rectPrinterPage = printer.pageRect(QPrinter::DevicePixel);
   // the label to show the page matrix in [pixel]
@@ -171,14 +174,8 @@ void CPrintDialog::slotPrint() {
   qreal wPage = rectPrinterPage.width();
   qreal hPage = rectPrinterPage.height();
 
-  QPointF p11 = rectSelAreaPixel.topLeft();
-  QPointF p22 = p11 + QPointF(wPage, hPage);
-
-  canvas->convertPx2Rad(p11);
-  canvas->convertPx2Rad(p22);
-
-  QPointF pxCenter0 = QRectF(p11, p22).center();
-  canvas->convertRad2Px(pxCenter0);
+  // in pixels: two corners' longitudes have no centre across 180°
+  const QPointF pxCenter0 = rectSelAreaPixel.topLeft() + QPointF(wPage, hPage) / 2;
 
   QList<QPointF> centers;
 
@@ -228,19 +225,16 @@ void CPrintDialog::slotPrint() {
 }
 
 void CPrintDialog::slotSave() {
-  QPointF pt1 = rectSelArea.topLeft();
-  QPointF pt2 = rectSelArea.bottomRight();
-
-  canvas->convertRad2Px(pt1);
-  canvas->convertRad2Px(pt2);
-
-  QRectF rect(pt1, pt2);
+  const QRectF rect = rectRad2Px(rectSelArea);
   QImage img(rect.size().toSize(), QImage::Format_ARGB32);
 
   QPainter p(&img);
   USE_ANTI_ALIASING(p, true);
 
-  canvas->print(p, rect, rectSelArea.center());
+  // the area's east may pass 180°
+  QPointF focus = rectSelArea.center();
+  focus.rx() = std::remainder(focus.x(), 2 * M_PI);
+  canvas->print(p, rect, focus);
 
   SETTINGS;
   QString path = cfg.value("Paths/lastImagePath", "./").toString();

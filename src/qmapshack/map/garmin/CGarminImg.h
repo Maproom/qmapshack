@@ -150,6 +150,14 @@ class CGarminImg {
   };
 
   explicit CGarminImg(const QString& filename);
+
+  /**
+     @brief Whether an area or point is in one of the view's longitude ranges
+     @param area      [rad]; may reach beyond ±180°
+     @param viewports the ranges within ±180° [rad]
+   */
+  static bool isInView(const QRectF& area, const QVector<QRectF>& viewports);
+  static bool isInView(const QPointF& pt, const QVector<QRectF>& viewports);
   ~CGarminImg();
 
   /**
@@ -162,7 +170,7 @@ class CGarminImg {
      @brief Decode all objects inside the viewport, each tile at its level for @p bits
 
      @param bits        the resolution to draw at, see level()
-     @param viewport    the area in [rad]
+     @param viewports   the view's longitude ranges in [rad] (IDrawContext::viewports())
      @param filter      the object kinds to decode
      @param abort       called between tiles and subdivisions; returning true stops loading
      @param polygons    receives the decoded polygons
@@ -170,7 +178,7 @@ class CGarminImg {
      @param points      receives the decoded points
      @param pois        receives the decoded indexed and extended points
    */
-  void load(quint8 bits, const QRectF& viewport, const filter_t& filter, const std::function<bool()>& abort,
+  void load(quint8 bits, const QVector<QRectF>& viewports, const filter_t& filter, const std::function<bool()>& abort,
             polytype_t& polygons, polytype_t& polylines, pointtype_t& points, pointtype_t& pois);
 
   /**
@@ -204,7 +212,7 @@ class CGarminImg {
   QString indexedPointLabel(CFileExt& file, const subfile_desc_t& subfile, const QByteArray& rgndata, quint32 number,
                             quint32 index) const;
   void loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const subfile_desc_t& subfile, const QByteArray& rgndata,
-                  const filter_t& filter, const QRectF& viewport, polytype_t& polylines, polytype_t& polygons,
+                  const filter_t& filter, const QVector<QRectF>& viewports, polytype_t& polylines, polytype_t& polygons,
                   pointtype_t& points, pointtype_t& pois);
 
 #pragma pack(1)

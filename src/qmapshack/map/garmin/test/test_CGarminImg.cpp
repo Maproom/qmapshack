@@ -254,7 +254,7 @@ quint8 readImg(const QString& path, QVector<img_object_t>& objects) {
 
   polytype_t polygons, polylines;
   pointtype_t points, pois;
-  const QRectF world(-M_PI, M_PI / 2, 2 * M_PI, -M_PI);
+  const QVector<QRectF> world = {QRectF(-M_PI, M_PI / 2, 2 * M_PI, -M_PI)};
   img.load(level.bits, world, CGarminImg::filter_t(), [] { return false; }, polygons, polylines, points, pois);
 
   for (const pointtype_t* list : {&points, &pois}) {
@@ -462,7 +462,7 @@ void test_CGarminImg::levelsAcrossTiles() {
 
   CGarminImg img(path);
   img.read();
-  const QRectF world(-M_PI, M_PI / 2, 2 * M_PI, -M_PI);
+  const QVector<QRectF> world = {QRectF(-M_PI, M_PI / 2, 2 * M_PI, -M_PI)};
   for (quint8 bits = 16; bits <= 24; ++bits) {
     polytype_t polygons, polylines;
     pointtype_t points, pois;
@@ -500,7 +500,7 @@ void test_CGarminImg::mapFamilies() {
 
   polytype_t polygons, polylines;
   pointtype_t points, pois;
-  const QRectF world(-M_PI, M_PI / 2, 2 * M_PI, -M_PI);
+  const QVector<QRectF> world = {QRectF(-M_PI, M_PI / 2, 2 * M_PI, -M_PI)};
   img.load(24, world, CGarminImg::filter_t(), [] { return false; }, polygons, polylines, points, pois);
   QMap<QString, quint16> byLabel;
   for (const CGarminPolygon& line : polylines) {
@@ -1123,7 +1123,7 @@ void test_CGarminImg::exits() {
   QVERIFY(!levels.isEmpty());
   polytype_t polygons, polylines;
   pointtype_t points, pois;
-  const QRectF world(-M_PI, M_PI / 2, 2 * M_PI, -M_PI);
+  const QVector<QRectF> world = {QRectF(-M_PI, M_PI / 2, 2 * M_PI, -M_PI)};
   img.load(levels.last().bits, world, CGarminImg::filter_t(), [] { return false; }, polygons, polylines, points, pois);
 
   // osm/exits.osm: mkgmap names an exit "<ref> <name>" and takes its description from exit_to
@@ -1189,7 +1189,7 @@ void test_CGarminImg::infoTexts() {
     img.read();
     polytype_t polygons, polylines;
     pointtype_t points, pois;
-    const QRectF world(-M_PI, M_PI / 2, 2 * M_PI, -M_PI);
+    const QVector<QRectF> world = {QRectF(-M_PI, M_PI / 2, 2 * M_PI, -M_PI)};
     img.load(
         img.getMapLevels().last().bits, world, CGarminImg::filter_t(), [] { return false; }, polygons, polylines,
         points, pois);

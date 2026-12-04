@@ -20,6 +20,7 @@
 
 #include <QtCore5Compat/QTextCodec>
 #include <QtGui>
+#include <algorithm>
 
 #include "helpers/CDraw.h"
 #include "map/CMapDraw.h"
@@ -261,16 +262,15 @@ void CMapJNX::draw(IDrawContext::buffer_t& buf) /* override */
 
   QPointF bufferScale = buf.scale * buf.zoomFactor;
 
-  qreal u1 = buf.ref1.x() * RAD_TO_DEG;
-  qreal v1 = buf.ref1.y() * RAD_TO_DEG;
-  qreal u2 = buf.ref3.x() * RAD_TO_DEG;
-  qreal v2 = buf.ref3.y() * RAD_TO_DEG;
-
-  QRectF viewport;
-  viewport.setTop(v2);
-  viewport.setRight(u2);
-  viewport.setBottom(v1);
-  viewport.setLeft(u1);
+  // the view in [°], one range each side of 180°
+  QVector<QRectF> viewports = IDrawContext::viewports(buf);
+  for (QRectF& viewport : viewports) {
+    viewport = QRectF(viewport.topLeft() * RAD_TO_DEG, viewport.bottomRight() * RAD_TO_DEG);
+  }
+  auto isVisible = [&viewports](const QRectF& area) {
+    return std::any_of(viewports.cbegin(), viewports.cend(),
+                       [&area](const QRectF& viewport) { return viewport.intersects(area); });
+  };
 
   // ----- start drawing -----
   QPainter p(&buf.image);
@@ -279,7 +279,7 @@ void CMapJNX::draw(IDrawContext::buffer_t& buf) /* override */
   p.translate(-pp);
 
   for (const file_t& mapFile : std::as_const(files)) {
-    if (!viewport.intersects(mapFile.bbox)) {
+    if (!isVisible(mapFile.bbox)) {
       continue;
     }
 
@@ -335,7 +335,7 @@ void CMapJNX::draw(IDrawContext::buffer_t& buf) /* override */
 
       const tile_t& tile = tiles[m];
 
-      if (viewport.intersects(tile.area)) {
+      if (isVisible(tile.area)) {
         QImage img;
         file.seek(tile.offset);
         file.read(pData, tile.size);

@@ -430,6 +430,28 @@ void IDrawContext::convertRad2PxShape(QPolygonF& poly) const {
   mutex.unlock();  // --------- stop serialize with thread
 }
 
+QVector<QRectF> IDrawContext::viewports(const buffer_t& buf) {
+  // the corners are continuous in longitude around the focus, also across ±180°
+  const qreal west = qMin(buf.ref1.x(), buf.ref4.x());
+  const qreal east = qMax(buf.ref2.x(), buf.ref3.x());
+  const qreal south = qMin(qMin(buf.ref1.y(), buf.ref2.y()), qMin(buf.ref3.y(), buf.ref4.y()));
+  const qreal north = qMax(qMax(buf.ref1.y(), buf.ref2.y()), qMax(buf.ref3.y(), buf.ref4.y()));
+
+  // a corner off the globe or a view round the world: all of it
+  if (!std::isfinite(west + east + south + north) || east - west >= 2 * M_PI) {
+    return {QRectF(QPointF(-M_PI, -M_PI / 2), QPointF(M_PI, M_PI / 2))};
+  }
+
+  // west within [-180°, 180°), east at its distance from west
+  const qreal shift = 2 * M_PI * std::floor((west + M_PI) / (2 * M_PI));
+  const qreal w = west - shift;
+  const qreal e = east - shift;
+  if (e <= M_PI) {
+    return {QRectF(QPointF(w, south), QPointF(e, north))};
+  }
+  return {QRectF(QPointF(w, south), QPointF(M_PI, north)), QRectF(QPointF(-M_PI, south), QPointF(e - 2 * M_PI, north))};
+}
+
 void IDrawContext::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QPointF& f) {
   if (!proj.isValid()) {
     return;

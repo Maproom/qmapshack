@@ -75,4 +75,22 @@ void IMap::convertM2Rad(QPointF& p) const { proj.transform(p, PJ_FWD); }
 
 bool IMap::findPolylineCloseBy(const QPointF&, const QPointF&, qint32, QPolygonF&) { return false; }
 
-void IMap::drawTile(const QImage& img, QPolygonF& l, QPainter& p) { drawTileLQ(img, l, p, *map, proj); }
+void IMap::drawTile(const QImage& img, QPolygonF& l, QPainter& p) {
+  // the east side east of the west side, also across 180°
+  if (l.size() == 4) {
+    l[1].rx() += l[1].x() < l[0].x() ? 2 * M_PI : 0;
+    l[2].rx() += l[2].x() < l[3].x() ? 2 * M_PI : 0;
+  }
+
+  // a tile more than 180° wide (zoom level 0) in two halves: each is placed near the focus on its own, so the tile
+  // covers the view on both sides of 180°
+  if (l.size() == 4 && qAbs(l[1].x() - l[0].x()) > M_PI) {
+    const int w = img.width() / 2;
+    QPolygonF west({l[0], (l[0] + l[1]) / 2, (l[3] + l[2]) / 2, l[3]});
+    QPolygonF east({(l[0] + l[1]) / 2, l[1], l[2], (l[3] + l[2]) / 2});
+    drawTileLQ(img.copy(0, 0, w, img.height()), west, p, *map, proj);
+    drawTileLQ(img.copy(w, 0, img.width() - w, img.height()), east, p, *map, proj);
+    return;
+  }
+  drawTileLQ(img, l, p, *map, proj);
+}

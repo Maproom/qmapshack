@@ -127,6 +127,13 @@ class IDrawContext : public QThread {
   void convertRad2PxShape(QPolygonF& poly) const;
 
   /**
+     @brief The buffer's area as at most two longitude ranges within ±180°, split at 180°
+     @param buf  the buffer
+     @return rectangles [rad], x west to east, y south to north
+   */
+  static QVector<QRectF> viewports(const buffer_t& buf);
+
+  /**
      @brief Check if the internal needs redraw flag is set
      @return intNeedsRedraw is returned
    */

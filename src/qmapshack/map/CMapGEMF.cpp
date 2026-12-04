@@ -148,19 +148,6 @@ void CMapGEMF::draw(IDrawContext::buffer_t& buf) {
   p.setOpacity(getOpacity() / 100.0);
   p.translate(-pp);
 
-  qreal x1 = qMin(buf.ref1.x(), buf.ref4.x());
-  qreal y1 = qMax(buf.ref1.y(), buf.ref2.y());
-
-  qreal x2 = qMax(buf.ref2.x(), buf.ref3.x());
-  qreal y2 = qMin(buf.ref3.y(), buf.ref4.y());
-
-  if (x1 < -180.0 * DEG_TO_RAD) {
-    x1 = -180 * DEG_TO_RAD;
-  }
-  if (x2 > 180.0 * DEG_TO_RAD) {
-    x2 = 180 * DEG_TO_RAD;
-  }
-
   QPointF s1 = buf.scale * buf.zoomFactor;
   qreal d = NOFLOAT;
   quint32 z = MAX_ZOOM_LEVEL;
@@ -175,22 +162,25 @@ void CMapGEMF::draw(IDrawContext::buffer_t& buf) {
 
   z = MAX_ZOOM_LEVEL - z;
 
-  qint32 col1 = lon2tile(x1 * RAD_TO_DEG, z) / 256;
-  qint32 col2 = lon2tile(x2 * RAD_TO_DEG, z) / 256;
-  qint32 row1 = lat2tile(y1 * RAD_TO_DEG, z) / 256;
-  qint32 row2 = lat2tile(y2 * RAD_TO_DEG, z) / 256;
-  for (qint32 row = row1; row <= row2; row++) {
-    for (qint32 col = col1; col <= col2; col++) {
-      qreal xx1 = tile2lon(col, z) * DEG_TO_RAD;
-      qreal yy1 = tile2lat(row, z) * DEG_TO_RAD;
-      qreal xx2 = tile2lon(col + 1, z) * DEG_TO_RAD;
-      qreal yy2 = tile2lat(row + 1, z) * DEG_TO_RAD;
+  // one range each side of 180°
+  for (const QRectF& viewport : IDrawContext::viewports(buf)) {
+    qint32 col1 = lon2tile(viewport.left() * RAD_TO_DEG, z) / 256;
+    qint32 col2 = lon2tile(viewport.right() * RAD_TO_DEG, z) / 256;
+    qint32 row1 = lat2tile(viewport.bottom() * RAD_TO_DEG, z) / 256;
+    qint32 row2 = lat2tile(viewport.top() * RAD_TO_DEG, z) / 256;
+    for (qint32 row = row1; row <= row2; row++) {
+      for (qint32 col = col1; col <= col2; col++) {
+        qreal xx1 = tile2lon(col, z) * DEG_TO_RAD;
+        qreal yy1 = tile2lat(row, z) * DEG_TO_RAD;
+        qreal xx2 = tile2lon(col + 1, z) * DEG_TO_RAD;
+        qreal yy2 = tile2lat(row + 1, z) * DEG_TO_RAD;
 
-      QPolygonF l;
-      l << QPointF(xx1, yy1) << QPointF(xx2, yy1) << QPointF(xx2, yy2) << QPointF(xx1, yy2);
+        QPolygonF l;
+        l << QPointF(xx1, yy1) << QPointF(xx2, yy1) << QPointF(xx2, yy2) << QPointF(xx1, yy2);
 
-      const QImage& img = getTile(col, row, z);
-      drawTile(img, l, p);
+        const QImage& img = getTile(col, row, z);
+        drawTile(img, l, p);
+      }
     }
   }
 }

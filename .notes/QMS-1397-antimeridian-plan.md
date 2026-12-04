@@ -151,14 +151,14 @@ Development tickets, each building on the viewport ranges:
 
 ## Next session
 
-State: #1413, #1399-#1403 done (PRs #1414-#1418; #1403 needed no code: zoom-to, culling and time zone came with
-#1413, run with a track centred near Tonga; TwoNav export bounds stay min/max, decided). #1404 on branch `QMS-1404`:
-`GPS_Math_Wpt_Projection()` wraps into ±180°, a waypoint's proximity box keeps east past 180°. A track picks its waypoints by their position within its
-longitude range (`lonRange()`); run: a waypoint at 179.5°W on a track 177°E-177°W is attached. Run: proximity circle
-across 180° drawn from both sides (before: culled from the east, circle missing from the west); self test `map`
-checks the projection. Not run in the app: ruler with fixed steps, "Project waypoint".
+State: #1413, #1399-#1404 done (PRs #1414-#1419; #1403 needed no code; TwoNav export bounds stay min/max, decided).
+#1405 on branch `QMS-1405`: the selection keeps west within ±180°, east may pass 180° (`IMouseSelect`); items are
+tested by `IGisItem::areaContains()`; the print dialog converts the area as one shape
+(`CCanvas::convertRad2PxShape()`): before, "-133133x760 pixel" as the dialog's canvas had not drawn yet. Run: selection
+across 180° finds track, both waypoints, both POI groups; saved image shows the area. Not run: printing (the test
+setup's PDF printer fails at `QPainter::begin()`; the default printer is a real one, never click Print with it).
 
-Open after #1404: #1405, #1406, #1407, #1411. Changelog line only when #1397 is done (decided).
+Open after #1405: #1406, #1407, #1411. Changelog line only when #1397 is done (decided).
 Routes/areas with all points at one latitude: no ticket, too artificial (decided).
 
 Test kit: `.notes/QMS-1397-test/` (untracked). Scripts and `conf.nz` hold the old scratch path

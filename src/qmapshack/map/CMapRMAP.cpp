@@ -230,6 +230,22 @@ CMapRMAP::CMapRMAP(const QString& filename, CMapDraw* parent) : IMap(eFeatVisibi
     yref2 = 90 * DEG_TO_RAD;
   }
 
+  // longlat and Mercator repeat along x: the east reference points east of the west one, also across 180°
+  if (proj.isSrcLatLong() || proj.getProjSrc().contains("+proj=merc")) {
+    QPointF west(-M_PI / 2, 0);
+    QPointF east(M_PI / 2, 0);
+    if (!proj.isSrcLatLong()) {
+      proj.transform(west, PJ_INV);
+      proj.transform(east, PJ_INV);
+    }
+    period = 2 * (east.x() - west.x());
+    for (QPointF* c : {&c1, &c2}) {
+      if (c->x() < c0.x()) {
+        c->rx() += period;
+      }
+    }
+  }
+
   xref1 = qMin(xref1, c0.x());
   xref2 = qMax(xref2, c0.x());
   xref1 = qMin(xref1, c1.x());
@@ -345,31 +361,6 @@ void CMapRMAP::draw(IDrawContext::buffer_t& buf) /* override */
 
   level_t& level = findBestLevel(bufferScale);
 
-  // convert top left and bottom right point of buffer to local coord. system
-  QPointF p1 = buf.ref1;
-  QPointF p2 = buf.ref3;
-
-  convertRad2M(p1);
-  convertRad2M(p2);
-
-  // find indices into tile buffer
-  int idxx1 = qFloor((p1.x() - xref1) / (level.xscale * tileSizeX));
-  int idxy1 = qFloor((p1.y() - yref1) / (level.yscale * tileSizeY));
-  int idxx2 = qCeil((p2.x() - xref1) / (level.xscale * tileSizeX));
-  int idxy2 = qCeil((p2.y() - yref1) / (level.yscale * tileSizeY));
-
-  idxx1 = qMax(0, idxx1);
-  idxx1 = qMin(idxx1, level.xTiles);
-
-  idxx2 = qMax(0, idxx2);
-  idxx2 = qMin(idxx2, level.xTiles);
-
-  idxy1 = qMax(0, idxy1);
-  idxy1 = qMin(idxy1, level.yTiles);
-
-  idxy2 = qMax(0, idxy2);
-  idxy2 = qMin(idxy2, level.yTiles);
-
   // ----- start drawing -----
   QPainter p(&buf.image);
   USE_ANTI_ALIASING(p, true);
@@ -382,46 +373,84 @@ void CMapRMAP::draw(IDrawContext::buffer_t& buf) /* override */
   QDataStream stream(&file);
   stream.setByteOrder(QDataStream::LittleEndian);
 
-  for (int idxy = idxy1; idxy < idxy2; idxy++) {
-    if (map->needsRedraw()) {
-      break;
+  // one longitude range each side of 180°
+  for (const QRectF& viewport : IDrawContext::viewports(buf)) {
+    // convert north-west and south-east corner of the range to local coord. system
+    QPointF p1(viewport.left(), viewport.bottom());
+    QPointF p2(viewport.right(), viewport.top());
+
+    convertRad2M(p1);
+    convertRad2M(p2);
+
+    // the range east of its west side and next to the map, also across 180°
+    if (period > 0) {
+      if (p2.x() < p1.x()) {
+        p2.rx() += period;
+      }
+      const qreal shift = period * std::round((xref1 + xref2 - p1.x() - p2.x()) / (2 * period));
+      p1.rx() += shift;
+      p2.rx() += shift;
     }
 
-    for (int idxx = idxx1; idxx < idxx2; idxx++) {
+    // find indices into tile buffer
+    int idxx1 = qFloor((p1.x() - xref1) / (level.xscale * tileSizeX));
+    int idxy1 = qFloor((p1.y() - yref1) / (level.yscale * tileSizeY));
+    int idxx2 = qCeil((p2.x() - xref1) / (level.xscale * tileSizeX));
+    int idxy2 = qCeil((p2.y() - yref1) / (level.yscale * tileSizeY));
+
+    idxx1 = qMax(0, idxx1);
+    idxx1 = qMin(idxx1, level.xTiles);
+
+    idxx2 = qMax(0, idxx2);
+    idxx2 = qMin(idxx2, level.xTiles);
+
+    idxy1 = qMax(0, idxy1);
+    idxy1 = qMin(idxy1, level.yTiles);
+
+    idxy2 = qMax(0, idxy2);
+    idxy2 = qMin(idxy2, level.yTiles);
+
+    for (int idxy = idxy1; idxy < idxy2; idxy++) {
       if (map->needsRedraw()) {
         break;
       }
 
-      quint32 tag;
-      quint32 len;
-      quint64 offset = level.getOffsetJpeg(idxx, idxy);
-      file.seek(offset);
-      stream >> tag >> len;
+      for (int idxx = idxx1; idxx < idxx2; idxx++) {
+        if (map->needsRedraw()) {
+          break;
+        }
 
-      QImage img;
-      img.load(&file, "JPG");
+        quint32 tag;
+        quint32 len;
+        quint64 offset = level.getOffsetJpeg(idxx, idxy);
+        file.seek(offset);
+        stream >> tag >> len;
 
-      if (img.isNull()) {
-        continue;
+        QImage img;
+        img.load(&file, "JPG");
+
+        if (img.isNull()) {
+          continue;
+        }
+
+        qreal imgw = img.width();
+        qreal imgh = img.height();
+
+        // derive tile's corner coordinate
+        QPolygonF l(4);
+        l[0].rx() = xref1 + idxx * tileSizeX * level.xscale;
+        l[0].ry() = yref1 + idxy * tileSizeY * level.yscale;
+        l[1].rx() = xref1 + (idxx * tileSizeX + imgw) * level.xscale;
+        l[1].ry() = yref1 + idxy * tileSizeY * level.yscale;
+        l[2].rx() = xref1 + (idxx * tileSizeX + imgw) * level.xscale;
+        l[2].ry() = yref1 + (idxy * tileSizeY + imgh) * level.yscale;
+        l[3].rx() = xref1 + idxx * tileSizeX * level.xscale;
+        l[3].ry() = yref1 + (idxy * tileSizeY + imgh) * level.yscale;
+
+        proj.transform(l, PJ_FWD);
+
+        drawTile(img, l, p);
       }
-
-      qreal imgw = img.width();
-      qreal imgh = img.height();
-
-      // derive tile's corner coordinate
-      QPolygonF l(4);
-      l[0].rx() = xref1 + idxx * tileSizeX * level.xscale;
-      l[0].ry() = yref1 + idxy * tileSizeY * level.yscale;
-      l[1].rx() = xref1 + (idxx * tileSizeX + imgw) * level.xscale;
-      l[1].ry() = yref1 + idxy * tileSizeY * level.yscale;
-      l[2].rx() = xref1 + (idxx * tileSizeX + imgw) * level.xscale;
-      l[2].ry() = yref1 + (idxy * tileSizeY + imgh) * level.yscale;
-      l[3].rx() = xref1 + idxx * tileSizeX * level.xscale;
-      l[3].ry() = yref1 + (idxy * tileSizeY + imgh) * level.yscale;
-
-      proj.transform(l, PJ_FWD);
-
-      drawTile(img, l, p);
     }
   }
 }

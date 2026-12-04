@@ -72,6 +72,8 @@ class CMapRMAP : public IMap {
   qreal xref2 = 0;
   /// reference point [m] or [°] (bottom of map)
   qreal yref2 = 0;
+  /// x of the map repeats every period (longlat, Mercator); 0 if it does not
+  qreal period = 0;
 
   QPointF scale;
 };

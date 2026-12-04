@@ -106,6 +106,11 @@ CMapWMTS::CMapWMTS(const QString& filename, CMapDraw* parent) : IMapOnline(paren
       topRight = QPointF(values[0].toDouble(), values[1].toDouble());
     }
 
+    // east of west, also across 180°
+    if (topRight.x() < bottomLeft.x()) {
+      topRight.rx() += 360;
+    }
+
     layer.boundingBox.setBottomLeft(bottomLeft);
     layer.boundingBox.setTopRight(topRight);
 
@@ -367,162 +372,165 @@ void CMapWMTS::draw(IDrawContext::buffer_t& buf) /* override */
   p.setOpacity(getOpacity() / 100.0);
   p.translate(-pp);
 
-  // calculate maximum viewport
-  qreal x1 = buf.ref1.x() < buf.ref4.x() ? buf.ref1.x() : buf.ref4.x();
-  qreal y1 = buf.ref1.y() > buf.ref2.y() ? buf.ref1.y() : buf.ref2.y();
-
-  qreal x2 = buf.ref2.x() > buf.ref3.x() ? buf.ref2.x() : buf.ref3.x();
-  qreal y2 = buf.ref3.y() < buf.ref4.y() ? buf.ref3.y() : buf.ref4.y();
-
-  if (x1 < -180.0 * DEG_TO_RAD) {
-    x1 = -180 * DEG_TO_RAD;
+  // the view as one longitude range each side of 180°
+  const QVector<QRectF> viewports = IDrawContext::viewports(buf);
+  qreal viewWidth = 0;
+  for (const QRectF& viewport : viewports) {
+    viewWidth += viewport.width();
   }
-  if (x2 > 180.0 * DEG_TO_RAD) {
-    x2 = 180 * DEG_TO_RAD;
-  }
-
-  QRectF viewport(QPointF(x1, y1) * RAD_TO_DEG, QPointF(x2, y2) * RAD_TO_DEG);
 
   // draw layers
   for (layer_t& layer : layers) {
-    if (!layer.boundingBox.intersects(viewport) || !layer.enabled) {
+    if (!layer.enabled) {
       continue;
     }
 
     const tileset_t& tileset = tilesets[layer.tileMatrixSet];
     const QMap<QString, limit_t>& limits = layer.limits;
 
-    // convert viewport to layer's coordinate system
-    QPointF pt1(x1, y1);
-    QPointF pt2(x2, y2);
-
-    tileset.proj.transform(pt1, PJ_INV);
-    tileset.proj.transform(pt2, PJ_INV);
-
-    if (tileset.proj.isSrcLatLong()) {
-      pt1 *= RAD_TO_DEG;
-      pt2 *= RAD_TO_DEG;
-    }
-
-    // search matrix ID of tile level with best matching scale
-    QString tileMatrixId;
-    QPointF s1 = (pt2 - pt1) / QPointF(buf.image.width(), buf.image.height());
-    qreal d = NOFLOAT;
-    const QStringList& keys = tileset.tilematrix.keys();
-    for (const QString& key : keys) {
-      const tilematrix_t& tilematrix = tileset.tilematrix[key];
-      // Effective ground resolution of a served tile pixel. For spec-compliant
-      // layers tileScale is 1.0 and this is just the declared pixel span. For
-      // HiDPI servers that serve tiles larger than their TileMatrixSet declares,
-      // dividing by tileScale selects a coarser matrix so the bigger tile still
-      // maps 1:1 onto the (physical) buffer pixels.
-      qreal s2 = tilematrix.scale * 0.28e-3 / layer.tileScale;
-
-      if (qAbs(s2 - s1.x()) < d) {
-        tileMatrixId = key;
-        d = qAbs(s2 - s1.x());
-      }
-    }
-
-    // get min/max col/row values for that level
-    qint32 minRow, maxRow, minCol, maxCol;
-    const tilematrix_t& tilematrix = tileset.tilematrix[tileMatrixId];
-    if (!limits.isEmpty()) {
-      if (limits.contains(tileMatrixId)) {
-        const limit_t& limit = limits[tileMatrixId];
-        minCol = limit.minTileCol;
-        maxCol = limit.maxTileCol;
-        minRow = limit.minTileRow;
-        maxRow = limit.maxTileRow;
-      } else {
-        // layer has limits but not for the selected tileMatrixId -> skip layer
+    for (const QRectF& viewport : viewports) {
+      const qreal x1 = viewport.left();
+      const qreal y1 = viewport.bottom();
+      const qreal x2 = viewport.right();
+      const qreal y2 = viewport.top();
+      // the bounding box may pass 180°: the range within ±180° meets it or its copy one turn west
+      const QRectF range(QPointF(x1, y1) * RAD_TO_DEG, QPointF(x2, y2) * RAD_TO_DEG);
+      if (!layer.boundingBox.intersects(range) && !layer.boundingBox.translated(-360, 0).intersects(range)) {
         continue;
       }
-    } else {
-      minCol = 0;
-      maxCol = tilematrix.matrixWidth;
-      minRow = 0;
-      maxRow = tilematrix.matrixHeight;
-    }
 
-    // derive range of col/row to request tiles
-    qreal xscale = tilematrix.scale * 0.28e-3;
-    qreal yscale = -tilematrix.scale * 0.28e-3;
+      // convert viewport to layer's coordinate system
+      QPointF pt1(x1, y1);
+      QPointF pt2(x2, y2);
 
-    qint32 col1 = qFloor((pt1.x() - tilematrix.topLeft.x()) / (xscale * tilematrix.tileWidth));
-    qint32 row1 = qFloor((pt1.y() - tilematrix.topLeft.y()) / (yscale * tilematrix.tileHeight));
-    qint32 col2 = qFloor((pt2.x() - tilematrix.topLeft.x()) / (xscale * tilematrix.tileWidth));
-    qint32 row2 = qFloor((pt2.y() - tilematrix.topLeft.y()) / (yscale * tilematrix.tileHeight));
+      tileset.proj.transform(pt1, PJ_INV);
+      tileset.proj.transform(pt2, PJ_INV);
 
-    if (col1 < minCol) {
-      col1 = minCol;
-    }
-    if (col1 > maxCol) {
-      col1 = maxCol;
-    }
-    if (row1 < minRow) {
-      row1 = minRow;
-    }
-    if (row1 > maxRow) {
-      row1 = maxRow;
-    }
+      if (tileset.proj.isSrcLatLong()) {
+        pt1 *= RAD_TO_DEG;
+        pt2 *= RAD_TO_DEG;
+      }
 
-    if (col2 < minCol) {
-      col2 = minCol;
-    }
-    if (col2 > maxCol) {
-      col2 = maxCol;
-    }
-    if (row2 < minRow) {
-      row2 = minRow;
-    }
-    if (row2 > maxRow) {
-      row2 = maxRow;
-    }
+      // search matrix ID of tile level with best matching scale
+      QString tileMatrixId;
+      // the range's share of the buffer width: the matrix fits the whole view, not the part one side of 180°
+      QPointF s1 = (pt2 - pt1) / QPointF(buf.image.width() * viewport.width() / viewWidth, buf.image.height());
+      qreal d = NOFLOAT;
+      const QStringList& keys = tileset.tilematrix.keys();
+      for (const QString& key : keys) {
+        const tilematrix_t& tilematrix = tileset.tilematrix[key];
+        // Effective ground resolution of a served tile pixel. For spec-compliant
+        // layers tileScale is 1.0 and this is just the declared pixel span. For
+        // HiDPI servers that serve tiles larger than their TileMatrixSet declares,
+        // dividing by tileScale selects a coarser matrix so the bigger tile still
+        // maps 1:1 onto the (physical) buffer pixels.
+        qreal s2 = tilematrix.scale * 0.28e-3 / layer.tileScale;
 
-    // start to request tiles. draw tiles in cache, queue urls of tile yet to be requested
-    for (qint32 row = row1; row <= row2; row++) {
-      for (qint32 col = col1; col <= col2; col++) {
-        QString url = layer.resourceURL;
-        url = url.replace("{TileMatrix}", tileMatrixId, Qt::CaseInsensitive);
-        url = url.replace("{TileRow}", QString::number(row), Qt::CaseInsensitive);
-        url = url.replace("{TileCol}", QString::number(col), Qt::CaseInsensitive);
+        if (qAbs(s2 - s1.x()) < d) {
+          tileMatrixId = key;
+          d = qAbs(s2 - s1.x());
+        }
+      }
 
-        if (diskCache->contains(url)) {
-          QImage img;
-          const bool isTile = diskCache->restore(url, img);
-          if (!isTile) {
-            tilesFailed++;
-          }
-
-          // Detect HiDPI servers that serve tiles larger (or smaller) than the
-          // TileWidth declared in their TileMatrixSet. Learn the real ratio from
-          // the fetched tile and request a redraw so a matching matrix is picked
-          // and the tile is drawn 1:1 to physical pixels (sharp, with the HiDPI
-          // text-size advantage on scaled displays). A hole is the cache's 256 px dummy.
-          if (isTile && tilematrix.tileWidth > 0 && img.width() != qRound(tilematrix.tileWidth * layer.tileScale)) {
-            layer.tileScale = qreal(img.width()) / tilematrix.tileWidth;
-            map->emitSigCanvasUpdate();
-          }
-
-          QPolygonF l;
-
-          qreal xx1 = col * (xscale * tilematrix.tileWidth) + tilematrix.topLeft.x();
-          qreal yy1 = row * (yscale * tilematrix.tileHeight) + tilematrix.topLeft.y();
-          qreal xx2 = (col + 1) * (xscale * tilematrix.tileWidth) + tilematrix.topLeft.x();
-          qreal yy2 = (row + 1) * (yscale * tilematrix.tileHeight) + tilematrix.topLeft.y();
-
-          l << QPointF(xx1, yy1) << QPointF(xx2, yy1) << QPointF(xx2, yy2) << QPointF(xx1, yy2);
-
-          tileset.proj.transform(l, PJ_FWD);
-
-          drawTile(img, l, p);
+      // get min/max col/row values for that level
+      qint32 minRow, maxRow, minCol, maxCol;
+      const tilematrix_t& tilematrix = tileset.tilematrix[tileMatrixId];
+      if (!limits.isEmpty()) {
+        if (limits.contains(tileMatrixId)) {
+          const limit_t& limit = limits[tileMatrixId];
+          minCol = limit.minTileCol;
+          maxCol = limit.maxTileCol;
+          minRow = limit.minTileRow;
+          maxRow = limit.maxTileRow;
         } else {
-          urlQueue << url;
+          // layer has limits but not for the selected tileMatrixId -> skip layer
+          continue;
+        }
+      } else {
+        minCol = 0;
+        maxCol = tilematrix.matrixWidth;
+        minRow = 0;
+        maxRow = tilematrix.matrixHeight;
+      }
+
+      // derive range of col/row to request tiles
+      qreal xscale = tilematrix.scale * 0.28e-3;
+      qreal yscale = -tilematrix.scale * 0.28e-3;
+
+      qint32 col1 = qFloor((pt1.x() - tilematrix.topLeft.x()) / (xscale * tilematrix.tileWidth));
+      qint32 row1 = qFloor((pt1.y() - tilematrix.topLeft.y()) / (yscale * tilematrix.tileHeight));
+      qint32 col2 = qFloor((pt2.x() - tilematrix.topLeft.x()) / (xscale * tilematrix.tileWidth));
+      qint32 row2 = qFloor((pt2.y() - tilematrix.topLeft.y()) / (yscale * tilematrix.tileHeight));
+
+      if (col1 < minCol) {
+        col1 = minCol;
+      }
+      if (col1 > maxCol) {
+        col1 = maxCol;
+      }
+      if (row1 < minRow) {
+        row1 = minRow;
+      }
+      if (row1 > maxRow) {
+        row1 = maxRow;
+      }
+
+      if (col2 < minCol) {
+        col2 = minCol;
+      }
+      if (col2 > maxCol) {
+        col2 = maxCol;
+      }
+      if (row2 < minRow) {
+        row2 = minRow;
+      }
+      if (row2 > maxRow) {
+        row2 = maxRow;
+      }
+
+      // start to request tiles. draw tiles in cache, queue urls of tile yet to be requested
+      for (qint32 row = row1; row <= row2; row++) {
+        for (qint32 col = col1; col <= col2; col++) {
+          QString url = layer.resourceURL;
+          url = url.replace("{TileMatrix}", tileMatrixId, Qt::CaseInsensitive);
+          url = url.replace("{TileRow}", QString::number(row), Qt::CaseInsensitive);
+          url = url.replace("{TileCol}", QString::number(col), Qt::CaseInsensitive);
+
+          if (diskCache->contains(url)) {
+            QImage img;
+            const bool isTile = diskCache->restore(url, img);
+            if (!isTile) {
+              tilesFailed++;
+            }
+
+            // Detect HiDPI servers that serve tiles larger (or smaller) than the
+            // TileWidth declared in their TileMatrixSet. Learn the real ratio from
+            // the fetched tile and request a redraw so a matching matrix is picked
+            // and the tile is drawn 1:1 to physical pixels (sharp, with the HiDPI
+            // text-size advantage on scaled displays). A hole is the cache's 256 px dummy.
+            if (isTile && tilematrix.tileWidth > 0 && img.width() != qRound(tilematrix.tileWidth * layer.tileScale)) {
+              layer.tileScale = qreal(img.width()) / tilematrix.tileWidth;
+              map->emitSigCanvasUpdate();
+            }
+
+            QPolygonF l;
+
+            qreal xx1 = col * (xscale * tilematrix.tileWidth) + tilematrix.topLeft.x();
+            qreal yy1 = row * (yscale * tilematrix.tileHeight) + tilematrix.topLeft.y();
+            qreal xx2 = (col + 1) * (xscale * tilematrix.tileWidth) + tilematrix.topLeft.x();
+            qreal yy2 = (row + 1) * (yscale * tilematrix.tileHeight) + tilematrix.topLeft.y();
+
+            l << QPointF(xx1, yy1) << QPointF(xx2, yy1) << QPointF(xx2, yy2) << QPointF(xx1, yy2);
+
+            tileset.proj.transform(l, PJ_FWD);
+
+            drawTile(img, l, p);
+          } else {
+            urlQueue << url;
+          }
         }
       }
     }
-
     emit sigQueueChanged();
   }
 }

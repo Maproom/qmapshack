@@ -134,6 +134,14 @@ class IDrawContext : public QThread {
   static QVector<QRectF> viewports(const buffer_t& buf);
 
   /**
+     @brief Whether the CRS repeats along x every 360° of longitude
+     @param crs   the CRS as given to PROJ
+     @param lon0  set to the central meridian [°] if it repeats
+     @return true for a geographic CRS or a cylindrical projection
+   */
+  static bool repeatsAlongX(const QString& crs, qreal& lon0);
+
+  /**
      @brief Check if the internal needs redraw flag is set
      @return intNeedsRedraw is returned
    */

@@ -151,14 +151,16 @@ Development tickets, each building on the viewport ranges:
 
 ## Next session
 
-State: #1413, #1399-#1404 done (PRs #1414-#1419; #1403 needed no code; TwoNav export bounds stay min/max, decided).
-#1405 on branch `QMS-1405`: the selection keeps west within ±180°, east may pass 180° (`IMouseSelect`); items are
-tested by `IGisItem::areaContains()`; the print dialog converts the area as one shape
-(`CCanvas::convertRad2PxShape()`): before, "-133133x760 pixel" as the dialog's canvas had not drawn yet. Run: selection
-across 180° finds track, both waypoints, both POI groups; saved image shows the area. Not run: printing (the test
-setup's PDF printer fails at `QPainter::begin()`; the default printer is a real one, never click Print with it).
+State: #1413, #1399-#1405 done (PRs #1414-#1420; #1403 needed no code; TwoNav export bounds stay min/max, decided;
+#1405 printing not run: the test setup's PDF printer fails at `QPainter::begin()`, the default printer is a real one,
+never click Print with it; dropped, decided).
+#1406 on branch `QMS-1406`: the grid knows its repeat width (`IDrawContext::worldWidthOf()`, shared with
+`setWorldWidth()`), unwraps the view corners next to the view centre and draws one lattice per side of its seam, cut
+at the seam; the seam line is labelled with its west value. Run: lat/long grid at 180° (three zooms), EPSG:3857 with
+its seam in view (before the split: lines at -19975 km), UTM 1S, both grids at 10°E. Not run: a view wider than one
+world, a non-repeating grid with its own seam in view. `drive.sh` step `cfg <sed expr>` edits the config.
 
-Open after #1405: #1406, #1407, #1411. Changelog line only when #1397 is done (decided).
+Open after #1406: #1407, #1411. Changelog line only when #1397 is done (decided).
 Routes/areas with all points at one latitude: no ticket, too artificial (decided).
 
 Test kit: `.notes/QMS-1397-test/` (untracked). Scripts and `conf.nz` hold the old scratch path

@@ -964,12 +964,8 @@ void CMapIMG::draw(IDrawContext::buffer_t& buf) /* override */
 
   quint8 bits = scale2bits(bufferScale);
 
-  qreal u1 = qMin(buf.ref1.x(), buf.ref4.x());
-  qreal u2 = qMax(buf.ref2.x(), buf.ref3.x());
-  qreal v1 = qMax(buf.ref1.y(), buf.ref2.y());
-  qreal v2 = qMin(buf.ref4.y(), buf.ref3.y());
-
-  QRectF viewport(u1, v1, u2 - u1, v2 - v1);
+  // one longitude range each side of 180°
+  const QVector<QRectF> viewports = IDrawContext::viewports(buf);
   QVector<QRectF> rectPois;
 
   polygons.clear();
@@ -1032,19 +1028,20 @@ void CMapIMG::draw(IDrawContext::buffer_t& buf) /* override */
         filter.points = getShowPOIs();
         filter.polylines = getShowPolylines();
         filter.polygons = getShowPolygons();
-        img.load(bits, viewport, filter, [this]() { return map->needsRedraw(); }, polygons, polylines, points, pois);
+        img.load(bits, viewports, filter, [this]() { return map->needsRedraw(); }, polygons, polylines, points, pois);
 #if defined(DEBUG_SHOW_SECTION_BORDERS) || defined(DEBUG_SHOW_SUBDIV_BORDERS)
         // An aborted load is drawn again; its borders would show subdivisions not loaded.
         for (const CGarminImg::subfile_desc_t& subfile : img.getSubfiles()) {
           if (map->needsRedraw()) {
             break;
           }
-          if (!subfile.area.intersects(viewport)) {
+          if (!CGarminImg::isInView(subfile.area, viewports)) {
             continue;
           }
 #ifdef DEBUG_SHOW_SECTION_BORDERS
           for (const CGarminImg::subdiv_desc_t& subdiv : subfile.subdivs) {
-            if (qint32(subdiv.level) != CGarminImg::level(subfile, bits) || !subdiv.area.intersects(viewport)) {
+            if (qint32(subdiv.level) != CGarminImg::level(subfile, bits) ||
+                !CGarminImg::isInView(subdiv.area, viewports)) {
               continue;
             }
             const QRectF& a = subdiv.area;
@@ -2153,7 +2150,11 @@ bool CMapIMG::findPolylineCloseBy(const QPointF& pt1, const QPointF& pt2, qint32
     qreal dist2 = GPS_Math_DistPointPolyline(line.pixel, pt2, threshold);
 
     if (dist1 < threshold && dist2 < threshold) {
+      // the line's longitudes may reach beyond ±180°; a track takes them within
       polyline = line.coords;
+      for (QPointF& pt : polyline) {
+        pt.rx() = std::remainder(pt.x(), 2 * M_PI);
+      }
       threshold = qMin(dist1, dist2);
     }
   }

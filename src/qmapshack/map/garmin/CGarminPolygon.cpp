@@ -156,27 +156,18 @@ quint32 CGarminPolygon::decode(qint32 iCenterLon, qint32 iCenterLat, quint32 shi
   CShiftReg sr(pData, bs_len, bx, by, extra_bit, signinfo);
   qint32 x1, y1, x = 0, y = 0;
 
-  bool isNegative = (iCenterLon >= 0x800000);
-  // first point
-  x1 = ((qint32)dLng << shift) + iCenterLon;
+  // first point; the longitude continues from the signed centre, also beyond 180°
+  x1 = ((qint32)dLng << shift) + GARMIN_SIGNED(iCenterLon);
   y1 = ((qint32)dLat << shift) + iCenterLat;
 
-  if (x1 >= 0x800000 && !isNegative) {
-    x1 = 0x7fffff;
-  }
-
-  coords << QPointF(GARMIN_RAD(x1), GARMIN_RAD(y1));
+  coords << QPointF(GARMIN_RAD_UNWRAPPED(x1), GARMIN_RAD(y1));
 
   // next points
   while (sr.get(x, y)) {
     x1 += (x << shift);
     y1 += (y << shift);
 
-    if (x1 >= 0x800000 && !isNegative) {
-      x1 = 0x7fffff;
-    }
-
-    coords << QPointF(GARMIN_RAD(x1), GARMIN_RAD(y1));
+    coords << QPointF(GARMIN_RAD_UNWRAPPED(x1), GARMIN_RAD(y1));
   }
 
   id = cnt++;
@@ -274,25 +265,16 @@ quint32 CGarminPolygon::decode2(qint32 iCenterLon, qint32 iCenterLat, quint32 sh
   CShiftReg sr(pData, bs_len, bx, by, false, signinfo);
   qint32 x1, y1, x = 0, y = 0;
 
-  bool isNegative = (iCenterLon >= 0x800000);
-  // first point
-  x1 = ((qint32)dLng << shift) + iCenterLon;
+  // first point; the longitude continues from the signed centre, also beyond 180°
+  x1 = ((qint32)dLng << shift) + GARMIN_SIGNED(iCenterLon);
   y1 = ((qint32)dLat << shift) + iCenterLat;
 
-  if (x1 >= 0x800000 && !isNegative) {
-    x1 = 0x7fffff;
-  }
-
-  coords << QPointF(GARMIN_RAD(x1), GARMIN_RAD(y1));
+  coords << QPointF(GARMIN_RAD_UNWRAPPED(x1), GARMIN_RAD(y1));
 
   // next points
   while (sr.get(x, y)) {
     x1 += (x << shift);
     y1 += (y << shift);
-
-    if (x1 >= 0x800000 && !isNegative) {
-      x1 = 0x7fffff;
-    }
 
     //        xy.u = GARMIN_RAD(x1);
     //        xy.v = GARMIN_RAD(y1);
@@ -306,7 +288,7 @@ quint32 CGarminPolygon::decode2(qint32 iCenterLon, qint32 iCenterLat, quint32 sh
     // #ifdef DEBUG_SHOW_POLY_PTS
     //        qDebug() << xy.u << xy.v << (RAD_TO_DEG * xy.u) << (RAD_TO_DEG * xy.v);
     // #endif
-    coords << QPointF(GARMIN_RAD(x1), GARMIN_RAD(y1));
+    coords << QPointF(GARMIN_RAD_UNWRAPPED(x1), GARMIN_RAD(y1));
   }
 
   if (hasV2Label) {

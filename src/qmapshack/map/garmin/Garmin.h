@@ -28,6 +28,10 @@
 #define GARMIN_DEG(x) ((x) < 0x800000 ? (qreal)(x) * 360.0 / 16777216.0 : (qreal)((x) - 0x1000000) * 360.0 / 16777216.0)
 #define GARMIN_RAD(x) \
   ((x) < 0x800000 ? (qreal)(x) * (2 * M_PI) / 16777216.0 : (qreal)((x) - 0x1000000) * (2 * M_PI) / 16777216.0)
+/// a 24 bit map unit taken as signed: west of 0° negative
+#define GARMIN_SIGNED(x) ((x) < 0x800000 ? (qint32)(x) : (qint32)(x) - 0x1000000)
+/// signed map units in [rad], not wrapped: east of 180° beyond π, so a line across 180° stays continuous
+#define GARMIN_RAD_UNWRAPPED(x) ((qreal)(x) * (2 * M_PI) / 16777216.0)
 typedef quint8 quint24[3];
 
 /**

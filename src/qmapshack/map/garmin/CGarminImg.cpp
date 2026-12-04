@@ -40,33 +40,37 @@
 
 int CFileExt::cnt = 0;
 
-static inline bool isCompletelyOutside(const QPolygonF& poly, const QRectF& viewport) {
+bool CGarminImg::isInView(const QRectF& area, const QVector<QRectF>& viewports) {
+  // the area may reach beyond ±180°, the ranges lie within: test them one world width east and west too
+  for (const QRectF& viewport : viewports) {
+    for (qreal shift : {0.0, 2 * M_PI, -2 * M_PI}) {
+      if (area.intersects(viewport.translated(shift, 0))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool CGarminImg::isInView(const QPointF& pt, const QVector<QRectF>& viewports) {
+  for (const QRectF& viewport : viewports) {
+    for (qreal shift : {0.0, 2 * M_PI, -2 * M_PI}) {
+      if (viewport.translated(shift, 0).contains(pt)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+static inline bool isCompletelyOutside(const QPolygonF& poly, const QVector<QRectF>& viewports) {
   // a line cut off by the section's end
   if (poly.isEmpty()) {
     return true;
   }
 
-  qreal north = qDegreesToRadians(-90.0);
-  qreal south = qDegreesToRadians(90.0);
-  qreal west = qDegreesToRadians(180.0);
-  qreal east = qDegreesToRadians(-180.0);
-
-  for (const QPointF& pt : poly) {
-    if (north < pt.y()) {
-      north = pt.y();
-    }
-    if (south > pt.y()) {
-      south = pt.y();
-    }
-    if (west > pt.x()) {
-      west = pt.x();
-    }
-    if (east < pt.x()) {
-      east = pt.x();
-    }
-  }
-
-  QRectF ref(west, north, east - west, south - north);
+  // the vertices' extent; it may reach beyond ±180°
+  QRectF ref = poly.boundingRect();
 
   if (ref.width() == 0) {
     ref.setWidth(0.00001);
@@ -75,7 +79,7 @@ static inline bool isCompletelyOutside(const QPolygonF& poly, const QRectF& view
     ref.setHeight(0.00001);
   }
 
-  return !viewport.intersects(ref);
+  return !CGarminImg::isInView(ref, viewports);
 }
 
 CGarminImg::CGarminImg(const QString& filename) : filename(filename) {}
@@ -394,12 +398,9 @@ void CGarminImg::readSubfileBasics(subfile_desc_t& subfile, CFileExt& file) {
   i32 = gar_ptr_load(int24_t, &pTreHdr->westbound);
   subfile.west = GARMIN_RAD(i32);
 
-  if (subfile.east == subfile.west) {
-    subfile.east = -subfile.east;
-  }
-
-  if (subfile.west > 0 && subfile.east < 0) {
-    subfile.east = -subfile.east;
+  // east of west: a tile across 180° (or round the world) reaches beyond π
+  if (subfile.east <= subfile.west) {
+    subfile.east += 2 * M_PI;
   }
 
   subfile.area = QRectF(QPointF(subfile.west, subfile.north), QPointF(subfile.east, subfile.south));
@@ -524,8 +525,9 @@ void CGarminImg::readSubfileBasics(subfile_desc_t& subfile, CFileExt& file) {
 
     subdiv->north = GARMIN_RAD(cy + height + 1);
     subdiv->south = GARMIN_RAD(cy - height);
-    subdiv->east = GARMIN_RAD(cx + width + 1);
-    subdiv->west = GARMIN_RAD(cx - width);
+    // from the signed centre, not wrapped: a subdivision across 180° reaches beyond π
+    subdiv->east = GARMIN_RAD_UNWRAPPED(GARMIN_SIGNED(cx) + width + 1);
+    subdiv->west = GARMIN_RAD_UNWRAPPED(GARMIN_SIGNED(cx) - width);
 
     subdiv->area = QRectF(QPointF(subdiv->west, subdiv->north), QPointF(subdiv->east, subdiv->south));
 
@@ -570,8 +572,9 @@ void CGarminImg::readSubfileBasics(subfile_desc_t& subfile, CFileExt& file) {
 
     subdiv->north = GARMIN_RAD(cy + height + 1);
     subdiv->south = GARMIN_RAD(cy - height);
-    subdiv->east = GARMIN_RAD(cx + width + 1);
-    subdiv->west = GARMIN_RAD(cx - width);
+    // from the signed centre, not wrapped: a subdivision across 180° reaches beyond π
+    subdiv->east = GARMIN_RAD_UNWRAPPED(GARMIN_SIGNED(cx) + width + 1);
+    subdiv->west = GARMIN_RAD_UNWRAPPED(GARMIN_SIGNED(cx) - width);
 
     subdiv->area = QRectF(QPointF(subdiv->west, subdiv->north), QPointF(subdiv->east, subdiv->south));
 
@@ -846,8 +849,9 @@ qint32 CGarminImg::level(const subfile_desc_t& subfile, quint8 bits) {
   return chosen != nullptr ? qint32(chosen->level) : -1;
 }
 
-void CGarminImg::load(quint8 bits, const QRectF& viewport, const filter_t& filter, const std::function<bool()>& abort,
-                      polytype_t& polygons, polytype_t& polylines, pointtype_t& points, pointtype_t& pois) {
+void CGarminImg::load(quint8 bits, const QVector<QRectF>& viewports, const filter_t& filter,
+                      const std::function<bool()>& abort, polytype_t& polygons, polytype_t& polylines,
+                      pointtype_t& points, pointtype_t& pois) {
 #ifndef Q_OS_WIN32
   CFileExt file(filename);
   if (!file.open(QIODevice::ReadOnly)) {
@@ -861,7 +865,7 @@ void CGarminImg::load(quint8 bits, const QRectF& viewport, const filter_t& filte
     //        qDebug() << (subfile.area.topLeft() * RAD_TO_DEG) << (subfile.area.bottomRight() * RAD_TO_DEG);
     //        qDebug() << subfile.area.intersects(viewport);
 
-    if (!subfile.area.intersects(viewport)) {
+    if (!isInView(subfile.area, viewports)) {
       continue;
     }
 
@@ -893,13 +897,13 @@ void CGarminImg::load(quint8 bits, const QRectF& viewport, const filter_t& filte
     for (const subdiv_desc_t& subdiv : subdivs) {
       // if(subdiv.level == level) qDebug() << "subdiv:" << subdiv.level << level <<  subdiv.area << viewport <<
       // subdiv.area.intersects(viewport);
-      if (qint32(subdiv.level) != tileLevel || !subdiv.area.intersects(viewport)) {
+      if (qint32(subdiv.level) != tileLevel || !isInView(subdiv.area, viewports)) {
         continue;
       }
       if (abort()) {
         break;
       }
-      loadSubDiv(file, subdiv, subfile, rgndata, filter, viewport, polylines, polygons, points, pois);
+      loadSubDiv(file, subdiv, subfile, rgndata, filter, viewports, polylines, polygons, points, pois);
     }
     for (qsizetype i = first.polygons; i < polygons.size(); ++i) {
       polygons[i].family = subfile.family;
@@ -1019,7 +1023,7 @@ QString CGarminImg::indexedPointLabel(CFileExt& file, const subfile_desc_t& subf
 }
 
 void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const subfile_desc_t& subfile,
-                            const QByteArray& rgndata, const filter_t& filter, const QRectF& viewport,
+                            const QByteArray& rgndata, const filter_t& filter, const QVector<QRectF>& viewports,
                             polytype_t& polylines, polytype_t& polygons, pointtype_t& points, pointtype_t& pois) {
   if (subdiv.rgn_start == subdiv.rgn_end && !subdiv.lengthPolygons2 && !subdiv.lengthPolylines2 &&
       !subdiv.lengthPoints2) {
@@ -1072,7 +1076,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, pData);
 
       // skip points outside our current viewport
-      if (!viewport.contains(p.pos)) {
+      if (!isInView(p.pos, viewports)) {
         continue;
       }
 
@@ -1091,7 +1095,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, pData);
 
       // skip points outside our current viewport
-      if (!viewport.contains(p.pos)) {
+      if (!isInView(p.pos, viewports)) {
         continue;
       }
 
@@ -1110,7 +1114,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, true, pData, pEnd);
 
       // skip points outside our current viewport
-      if (isCompletelyOutside(p.pixel, viewport)) {
+      if (isCompletelyOutside(p.pixel, viewports)) {
         continue;
       }
 
@@ -1135,7 +1139,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, false, pData, pEnd);
 
       // skip points outside our current viewport
-      if (isCompletelyOutside(p.pixel, viewport)) {
+      if (isCompletelyOutside(p.pixel, viewports)) {
         continue;
       }
 
@@ -1168,7 +1172,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode2(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, false, pData, pEnd);
 
       // skip points outside our current viewport
-      if (isCompletelyOutside(p.pixel, viewport)) {
+      if (isCompletelyOutside(p.pixel, viewports)) {
         continue;
       }
 
@@ -1188,7 +1192,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode2(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, true, pData, pEnd);
 
       // skip points outside our current viewport
-      if (isCompletelyOutside(p.pixel, viewport)) {
+      if (isCompletelyOutside(p.pixel, viewports)) {
         continue;
       }
 
@@ -1209,7 +1213,7 @@ void CGarminImg::loadSubDiv(CFileExt& file, const subdiv_desc_t& subdiv, const s
       pData += p.decode2(subdiv.iCenterLng, subdiv.iCenterLat, subdiv.shift, pData, pEnd);
 
       // skip points cut off by the section's end and points outside our current viewport
-      if (p.type == 0 || !viewport.contains(p.pos)) {
+      if (p.type == 0 || !isInView(p.pos, viewports)) {
         continue;
       }
 

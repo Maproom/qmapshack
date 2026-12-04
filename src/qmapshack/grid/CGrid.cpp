@@ -22,8 +22,10 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
+#include "canvas/IDrawContext.h"
 #include "helpers/CDraw.h"
 #include "map/CMapDraw.h"
+#include "units/IUnit.h"
 
 CGrid::CGrid(CMapDraw* map) : QObject(map), map(map) {}
 
@@ -76,6 +78,8 @@ void CGrid::loadConfig(QSettings& cfg) {
 void CGrid::setProjAndColor(const QString& projStr, const QColor& c) {
   color = c;
   proj.init("EPSG:4326", projStr.toLatin1());
+  qreal lon0 = 0;
+  worldWidth = IDrawContext::worldWidthOf(proj, proj.getProjTar(), PJ_FWD, lon0, centralX);
   if (!proj.isValid()) {
     QMessageBox::warning(CMainWindow::self().getBestWidgetForParent(), tr("Grid Projection..."),
                          tr("Failed to setup grid projection. Please configure a valid projection."), QMessageBox::Ok);
@@ -182,6 +186,33 @@ void CGrid::draw(QPainter& p, const QRect& rect) {
   proj.transform(btmLeft, PJ_FWD);
   proj.transform(btmRight, PJ_FWD);
 
+  // x across the seam of a repeating grid (180° for lat/long): each corner at its distance from the view's centre
+  qreal centreX = qQNaN();
+  QPointF poleNorth = NOPOINTF;
+  QPointF poleSouth = NOPOINTF;
+  if (worldWidth > 0) {
+    QPointF centre = QRectF(rect).center();
+    map->convertPx2Rad(centre);
+    proj.transform(centre, PJ_FWD);
+    if (std::isfinite(centre.x())) {
+      centreX = centre.x();
+      for (QPointF* corner : {&topLeft, &topRight, &btmLeft, &btmRight}) {
+        corner->rx() = centreX + std::remainder(corner->x() - centreX, worldWidth);
+      }
+    }
+
+    // a pole in view: every longitude is in view
+    for (QPointF* pole : {&poleNorth, &poleSouth}) {
+      QPointF px(0, pole == &poleNorth ? M_PI_2 : -M_PI_2);
+      QPointF grid = px;
+      map->convertRad2Px(px);
+      proj.transform(grid, PJ_FWD);
+      if (std::isfinite(px.x()) && std::isfinite(px.y()) && QRectF(rect).contains(px)) {
+        *pole = grid;
+      }
+    }
+  }
+
   //    qDebug() << "---";
   //    qDebug() << "topLeft " << topLeft.u  << topLeft.v;
   //    qDebug() << "topRight" << topRight.u << topRight.v;
@@ -203,27 +234,63 @@ void CGrid::draw(QPainter& p, const QRect& rect) {
   qreal yGridSpace = 1000;
   findGridSpace(leftMin, rightMax, xGridSpace, yGridSpace);
 
-  qreal xStart = qFloor(leftMin / xGridSpace) * xGridSpace;
-  qreal yStart = qCeil(topMax / yGridSpace) * yGridSpace;
+  if (poleNorth != NOPOINTF || poleSouth != NOPOINTF) {
+    const qreal mid = std::isfinite(centreX) ? centreX : centralX;
+    leftMin = mid - worldWidth / 2;
+    rightMax = mid + worldWidth / 2;
+    if (poleNorth != NOPOINTF && std::isfinite(poleNorth.y())) {
+      topMax = qMax(topMax, poleNorth.y());
+    }
+    if (poleSouth != NOPOINTF && std::isfinite(poleSouth.y())) {
+      btmMin = qMin(btmMin, poleSouth.y());
+    }
+  }
 
-  qreal x = xStart - xGridSpace;
-  qreal y = yStart + yGridSpace;
+  // float steps of the lattice land a few ulps off the seam: positions closer than this are the same
+  const qreal eps = 1e-6 * xGridSpace;
+
+  // a repeating grid: one lattice on each side of its seam, each in the grid's own coordinates, cut at the seam and
+  // half a turn from the view's centre, where the view puts a point on its other side
+  struct range_t {
+    qreal west;
+    qreal east;
+    qreal cutWest;
+    qreal cutEast;
+    qreal seam; /**< x of the seam at the west edge (the range east of the seam), NaN if none */
+  };
+  constexpr qreal kNoCut = std::numeric_limits<qreal>::infinity();
+  QVector<range_t> ranges = {{leftMin, rightMax, -kNoCut, kNoCut, qQNaN()}};
+  if (worldWidth > 0) {
+    const qreal shift = worldWidth * std::floor((leftMin - (centralX - worldWidth / 2)) / worldWidth);
+    const qreal west = leftMin - shift;
+    const qreal east = rightMax - shift;
+    const qreal seam = centralX + worldWidth / 2;
+    if (east > seam) {
+      ranges = {{west, seam, -kNoCut, seam, qQNaN()},
+                {seam - worldWidth, east - worldWidth, seam - worldWidth, kNoCut, seam - worldWidth}};
+    } else {
+      ranges = {{west, east, -kNoCut, kNoCut, qQNaN()}};
+    }
+
+    if (std::isfinite(centreX)) {
+      for (range_t& range : ranges) {
+        // the range's frame: shifted by whole turns, the east one by one more
+        const qreal c = centreX - shift - (std::isnan(range.seam) ? 0 : worldWidth);
+        range.cutWest = qMax(range.cutWest, c - worldWidth / 2);
+        range.cutEast = qMin(range.cutEast, c + worldWidth / 2);
+      }
+    }
+  }
+
+  const qreal yStart = qCeil(topMax / yGridSpace) * yGridSpace;
+  qreal yFirst = yStart + yGridSpace;
 
   if (proj.isTarLatLong()) {
-    if (y > (85 * DEG_TO_RAD)) {
-      y = (85 * DEG_TO_RAD);
+    if (yFirst > (85 * DEG_TO_RAD)) {
+      yFirst = (85 * DEG_TO_RAD);
     }
     if (btmMin < -(85 * DEG_TO_RAD - yGridSpace)) {
       btmMin = -(85 * DEG_TO_RAD - yGridSpace);
-    }
-
-    if (x > rightMax) {
-      if (qAbs(x) > qAbs(rightMax)) {
-        xStart = x = -180 * DEG_TO_RAD;
-      }
-      if (qAbs(x) < qAbs(rightMax)) {
-        rightMax = 180 * DEG_TO_RAD;
-      }
     }
   }
 
@@ -240,51 +307,69 @@ void CGrid::draw(QPainter& p, const QRect& rect) {
   qreal h = rect.height();
   qreal w = rect.width();
 
-  while (y > btmMin) {
-    while (x < rightMax) {
-      QPointF p1(x, y);
-      QPointF p2(x + xGridSpace, y);
-      QPointF p3(x + xGridSpace, y - yGridSpace);
-      QPointF p4(x, y - yGridSpace);
+  for (const range_t& range : std::as_const(ranges)) {
+    const qreal xStart = qFloor(range.west / xGridSpace) * xGridSpace;
+    qreal x = xStart - xGridSpace;
+    qreal y = yFirst;
 
-      qreal xVal = p1.x();
-      qreal yVal = p1.y();
+    while (y > btmMin) {
+      while (x < range.east) {
+        qreal x1 = x;
+        bool cut = false;
+        if (x < range.cutWest + eps) {
+          cut = x < range.cutWest - eps;
+          x1 = range.cutWest;
+        }
+        const qreal x2 = qMin(x + xGridSpace, range.cutEast);
+        if (x2 - x1 < eps) {
+          x += xGridSpace;
+          continue;
+        }
 
-      proj.transform(p1, PJ_INV);
-      proj.transform(p2, PJ_INV);
-      proj.transform(p3, PJ_INV);
-      proj.transform(p4, PJ_INV);
+        QPointF p1(x1, y);
+        QPointF p2(x2, y);
+        QPointF p3(x2, y - yGridSpace);
+        QPointF p4(x1, y - yGridSpace);
 
-      //            qDebug() << (p1 * RAD_TO_DEG) << (p2 * RAD_TO_DEG) << (p3 * RAD_TO_DEG) << (p4 * RAD_TO_DEG);
+        // no tick for a cut edge; the seam by its value west of it: 180°, not -180°
+        const bool tickX = !cut;
+        qreal xVal = worldWidth > 0 && qAbs(x1 - (centralX - worldWidth / 2)) < eps ? x1 + worldWidth : x1;
+        qreal yVal = p1.y();
 
-      map->convertRad2Px(p1);
-      map->convertRad2Px(p2);
-      map->convertRad2Px(p3);
-      map->convertRad2Px(p4);
+        proj.transform(p1, PJ_INV);
+        proj.transform(p2, PJ_INV);
+        proj.transform(p3, PJ_INV);
+        proj.transform(p4, PJ_INV);
 
-      qreal xx, yy;
-      if (calcIntersection(0, 0, w, 0, p1.x(), p1.y(), p4.x(), p4.y(), xx, yy)) {
-        horzTopTicks << val_t(xx, xVal);
+        map->convertRad2Px(p1);
+        map->convertRad2Px(p2);
+        map->convertRad2Px(p3);
+        map->convertRad2Px(p4);
+
+        qreal xx, yy;
+        if (tickX && calcIntersection(0, 0, w, 0, p1.x(), p1.y(), p4.x(), p4.y(), xx, yy)) {
+          horzTopTicks << val_t(xx, xVal);
+        }
+        if (tickX && calcIntersection(0, h, w, h, p1.x(), p1.y(), p4.x(), p4.y(), xx, yy)) {
+          horzBtmTicks << val_t(xx, xVal);
+        }
+        if (calcIntersection(0, 0, 0, h, p1.x(), p1.y(), p2.x(), p2.y(), xx, yy)) {
+          vertLftTicks << val_t(yy, yVal);
+        }
+        if (calcIntersection(w, 0, w, h, p1.x(), p1.y(), p2.x(), p2.y(), xx, yy)) {
+          vertRgtTicks << val_t(yy, yVal);
+        }
+
+        p.drawLine(p1, p2);
+        p.drawLine(p2, p3);
+        p.drawLine(p3, p4);
+        p.drawLine(p4, p1);
+
+        x += xGridSpace;
       }
-      if (calcIntersection(0, h, w, h, p1.x(), p1.y(), p4.x(), p4.y(), xx, yy)) {
-        horzBtmTicks << val_t(xx, xVal);
-      }
-      if (calcIntersection(0, 0, 0, h, p1.x(), p1.y(), p2.x(), p2.y(), xx, yy)) {
-        vertLftTicks << val_t(yy, yVal);
-      }
-      if (calcIntersection(w, 0, w, h, p1.x(), p1.y(), p2.x(), p2.y(), xx, yy)) {
-        vertRgtTicks << val_t(yy, yVal);
-      }
-
-      p.drawLine(p1, p2);
-      p.drawLine(p2, p3);
-      p.drawLine(p3, p4);
-      p.drawLine(p4, p1);
-
-      x += xGridSpace;
+      x = xStart;
+      y -= yGridSpace;
     }
-    x = xStart;
-    y -= yGridSpace;
   }
   USE_ANTI_ALIASING(p, true);
   p.restore();

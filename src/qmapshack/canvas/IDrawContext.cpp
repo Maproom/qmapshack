@@ -200,24 +200,29 @@ bool IDrawContext::setProjection(const QString& projStr) {
 }
 
 void IDrawContext::setWorldWidth() {
-  worldWidth = 0;
-  centralMeridian = 0;
-  centralX = 0;
   qreal lon0 = 0;
-  if (!proj.isValid() || !repeatsAlongX(proj.getProjSrc(), lon0)) {
-    return;
+  worldWidth = worldWidthOf(proj, proj.getProjSrc(), PJ_INV, lon0, centralX);
+  centralMeridian = worldWidth > 0 ? lon0 * DEG_TO_RAD : 0;
+}
+
+qreal IDrawContext::worldWidthOf(const CProj& proj, const QString& crs, PJ_DIRECTION dir, qreal& lon0, qreal& x0) {
+  lon0 = 0;
+  x0 = 0;
+  if (!proj.isValid() || !repeatsAlongX(crs, lon0)) {
+    return 0;
   }
 
   // x is linear in longitude: the width from two points 359° apart, neither on the seam
   QPointF west((lon0 - 179.5) * DEG_TO_RAD, 0);
   QPointF east((lon0 + 179.5) * DEG_TO_RAD, 0);
-  proj.transform(west, PJ_INV);
-  proj.transform(east, PJ_INV);
-  if (std::isfinite(west.x()) && std::isfinite(east.x())) {
-    worldWidth = (east.x() - west.x()) * 360 / 359;
-    centralMeridian = lon0 * DEG_TO_RAD;
-    centralX = (east.x() + west.x()) / 2;
+  proj.transform(west, dir);
+  proj.transform(east, dir);
+  // a CRS whose x runs west counts as not repeating
+  if (!std::isfinite(west.x()) || !std::isfinite(east.x()) || east.x() <= west.x()) {
+    return 0;
   }
+  x0 = (east.x() + west.x()) / 2;
+  return (east.x() - west.x()) * 360 / 359;
 }
 
 qreal IDrawContext::nearX(qreal x, qreal ref) const {

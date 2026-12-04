@@ -21,6 +21,7 @@
 
 #include <QColor>
 #include <QObject>
+#include <QtMath>
 
 #include "gis/proj_x.h"
 class QPainter;
@@ -53,6 +54,8 @@ class CGrid : public QObject {
   CMapDraw* map;
 
   CProj proj{"EPSG:4326", "EPSG:4326"};
+  qreal worldWidth = 2 * M_PI; /**< x of the grid repeats every worldWidth (lat/long, cylindrical); 0 if it does not */
+  qreal centralX = 0;          /**< x of the grid's central meridian; valid if worldWidth > 0 */
   QColor color = Qt::magenta;
 };
 

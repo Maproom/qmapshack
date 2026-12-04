@@ -39,8 +39,9 @@
    @brief The reader decodes every object of an mkgmap-built test map as written in its Polish-format source.
 
    The test maps come from make_fixtures.py; QMS_IMG_FIXTURES names their folder. Their search indexes
-   (*_mdr.img) hold no map tile and must be refused. Any other IMG file there, e.g. mkgmap's own test
-   tiles 63240001-3.img from https://www.mkgmap.org.uk/testinput/img/, only has to load without error.
+   (*_mdr.img) hold no map tile and must be refused. antimeridian_moved.img is antimeridian.img moved across 180°. Any
+   other IMG file there, e.g. mkgmap's own test tiles 63240001-3.img from https://www.mkgmap.org.uk/testinput/img/, only
+   has to load without error.
  */
 class test_CGarminImg : public QObject {
   Q_OBJECT
@@ -92,6 +93,7 @@ class test_CGarminImg : public QObject {
   void pointLabelBox();
   void placesRecords();
   void corruptPlaces();
+  void antimeridian();
 };
 
 namespace {
@@ -1513,6 +1515,92 @@ void test_CGarminImg::corruptPlaces() {
     }
   }
   QVERIFY(restaurant);
+}
+
+void test_CGarminImg::antimeridian() {
+  if (fixtureDir().isEmpty()) {
+    QSKIP("QMS_IMG_FIXTURES not set; build the test maps with make_fixtures.py");
+  }
+  const QString source = QDir(fixtureDir()).filePath("antimeridian.img");
+  const QString moved = QDir(fixtureDir()).filePath("antimeridian_moved.img");
+  if (!QFileInfo::exists(source) || !QFileInfo::exists(moved)) {
+    QSKIP(qPrintable("Test map not built: " + moved));
+  }
+
+  struct objects_t {
+    polytype_t polygons, polylines;
+    pointtype_t points, pois;
+  };
+  auto load = [](const QString& filename, const QVector<QRectF>& viewports) {
+    CGarminImg img(filename);
+    img.read();
+    objects_t o;
+    img.load(
+        img.getMapLevels().last().bits, viewports, CGarminImg::filter_t(), [] { return false; }, o.polygons,
+        o.polylines, o.points, o.pois);
+    return o;
+  };
+  const QVector<QRectF> world = {QRectF(-M_PI, M_PI / 2, 2 * M_PI, -M_PI)};
+  const objects_t a = load(source, world);
+  const objects_t b = load(moved, world);
+
+  // make_fixtures.py moves the map 5° east in whole map units
+  const qreal shift = std::round(5.0 * 16777216.0 / 360.0) * 2 * M_PI / 16777216.0;
+
+  // lines and polygons: every vertex 5° east, the whole object by the same amount: continued beyond ±180°, not
+  // wrapped or clamped (an object may be placed one world width west or east)
+  bool crosses = false;
+  for (auto [ours, theirs] : {std::pair{&a.polylines, &b.polylines}, std::pair{&a.polygons, &b.polygons}}) {
+    QCOMPARE(theirs->size(), ours->size());
+    QVERIFY(!ours->isEmpty());
+    for (qsizetype i = 0; i < ours->size(); ++i) {
+      const QPolygonF& p = (*ours)[i].pixel;
+      const QPolygonF& q = (*theirs)[i].pixel;
+      QCOMPARE(q.size(), p.size());
+      const qreal world = std::round((q[0].x() - p[0].x() - shift) / (2 * M_PI)) * 2 * M_PI;
+      for (qsizetype k = 0; k < p.size(); ++k) {
+        QVERIFY2(qAbs(q[k].x() - (p[k].x() + shift + world)) < 1e-9 && qAbs(q[k].y() - p[k].y()) < 1e-9,
+                 qPrintable(QString("vertex %1 of object %2: %3 -> %4").arg(k).arg(i).arg(p[k].x()).arg(q[k].x())));
+      }
+      const QRectF r = q.boundingRect();
+      crosses = crosses || (r.left() < M_PI && r.right() > M_PI) || (r.left() < -M_PI && r.right() > -M_PI);
+    }
+  }
+  QVERIFY2(crosses, "no line or polygon reaches across 180°");
+
+  // points: 5° east, taken within ±180°
+  for (auto [ours, theirs] : {std::pair{&a.points, &b.points}, std::pair{&a.pois, &b.pois}}) {
+    QCOMPARE(theirs->size(), ours->size());
+    for (qsizetype i = 0; i < ours->size(); ++i) {
+      const qreal x = std::remainder((*ours)[i].pos.x() + shift, 2 * M_PI);
+      QVERIFY(qAbs((*theirs)[i].pos.x() - x) < 1e-9);
+    }
+  }
+
+  // one longitude range of a view across 180° finds the objects reaching into it, both together each once
+  // (mp/antimeridian.mp moved: the line and the lake cross 180°, the points lie 0.1° west and east of it; "" is the
+  // tile's background)
+  auto labels = [](const objects_t& o) {
+    QStringList names;
+    for (const polytype_t* list : {&o.polygons, &o.polylines}) {
+      for (const CGarminPolygon& p : *list) {
+        names << IGarminStrTbl::displayText(p.labels);
+      }
+    }
+    for (const pointtype_t* list : {&o.points, &o.pois}) {
+      for (const CGarminPoint& p : *list) {
+        names << IGarminStrTbl::displayText(p.labels);
+      }
+    }
+    names.sort();
+    return names;
+  };
+  const QRectF west(QPointF(qDegreesToRadians(179.0), -M_PI / 2), QPointF(M_PI, M_PI / 2));
+  const QRectF east(QPointF(-M_PI, -M_PI / 2), QPointF(qDegreesToRadians(-179.0), M_PI / 2));
+  QCOMPARE(labels(load(moved, {west})), QStringList({"", "Date Line Lake", "Date Line Road", "West Point"}));
+  QCOMPARE(labels(load(moved, {east})), QStringList({"", "Date Line Lake", "Date Line Road", "East Point"}));
+  QCOMPARE(labels(load(moved, {west, east})),
+           QStringList({"", "Date Line Lake", "Date Line Road", "East Point", "West Point"}));
 }
 
 QTEST_GUILESS_MAIN(test_CGarminImg)

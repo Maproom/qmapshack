@@ -2300,6 +2300,22 @@ void checkMapPois(CHarness& h) {
       QSet<IPoiItem> pois;
       QList<QPointF> highlight;
       poiFile->findPoisIn(QRectF(QPointF(10.6190, 47.5005), QPointF(10.6210, 47.4985)), pois, highlight);
+
+      // the same area one world east and one west, and a range across 180° reaching it from the other side
+      QSet<IPoiItem> poisEast;
+      QSet<IPoiItem> poisWest;
+      QSet<IPoiItem> poisAcross;
+      poiFile->findPoisIn(QRectF(QPointF(370.6190, 47.5005), QPointF(370.6210, 47.4985)), poisEast, highlight);
+      poiFile->findPoisIn(QRectF(QPointF(-349.3810, 47.5005), QPointF(-349.3790, 47.4985)), poisWest, highlight);
+      poiFile->findPoisIn(QRectF(QPointF(-189.3810, 47.5005), QPointF(10.6210, 47.4985)), poisAcross, highlight);
+      verdict("POIs are found in a selection whose longitudes pass ±180°",
+              !pois.isEmpty() && poisEast == pois && poisWest == pois && poisAcross.contains(pois),
+              QString("%1 POIs, %2 one world east, %3 one world west, %4 from 170.6°E across 180°")
+                  .arg(pois.size())
+                  .arg(poisEast.size())
+                  .arg(poisWest.size())
+                  .arg(poisAcross.size()));
+
       QSet<QString> actionNames;
       qint32 memories = 0;
       for (const IPoiItem& poi : std::as_const(pois)) {

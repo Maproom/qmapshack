@@ -436,6 +436,22 @@ QVector<QRectF> IDrawContext::viewports(const buffer_t& buf) {
     return {QRectF(QPointF(-M_PI, -M_PI / 2), QPointF(M_PI, M_PI / 2))};
   }
 
+  return splitAt180(QRectF(QPointF(west, south), QPointF(east, north)));
+}
+
+QVector<QRectF> IDrawContext::splitAt180(const QRectF& rad) {
+  const qreal west = rad.left();
+  const qreal east = rad.right();
+  const qreal south = rad.top();
+  const qreal north = rad.bottom();
+
+  if (!std::isfinite(west + east + south + north)) {
+    return {};
+  }
+  if (east - west >= 2 * M_PI) {
+    return {QRectF(QPointF(-M_PI, south), QPointF(M_PI, north))};
+  }
+
   // west within [-180°, 180°), east at its distance from west
   const qreal shift = 2 * M_PI * std::floor((west + M_PI) / (2 * M_PI));
   const qreal w = west - shift;

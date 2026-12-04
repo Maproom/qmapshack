@@ -134,6 +134,14 @@ class IDrawContext : public QThread {
   static QVector<QRectF> viewports(const buffer_t& buf);
 
   /**
+     @brief A longitude range as at most two ranges within ±180°, split at 180°
+     @param rad  [rad], x west to east (either may pass ±180°), y south to north
+     @return rectangles [rad], x west to east, y south to north; all longitudes for a range of 360° or more, none for
+             an edge that is not finite
+   */
+  static QVector<QRectF> splitAt180(const QRectF& rad);
+
+  /**
      @brief Whether the CRS repeats along x every 360° of longitude
      @param crs   the CRS as given to PROJ
      @param lon0  set to the central meridian [°] if it repeats

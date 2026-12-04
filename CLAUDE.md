@@ -572,6 +572,7 @@ Test HiDPI paths on a normal screen with `QT_SCALE_FACTOR=2 build/bin/qmapshack`
 The caller unwraps longitudes by meaning (line: `convertRad2Px(QPolygonF&)` chains them; rectangle, tile, outline:
 `convertRad2PxShape()` keeps them; item box: `IGisItem::lonRange()`); the context moves the result by whole
 `worldWidth` next to the focus (0 for non-cylindrical projections: nothing moves). A box's east may pass 180°.
+Data is selected per range within ±180°: `IDrawContext::viewports()` for the buffer, `splitAt180()` for any other box.
 
 ### Applying a new viewport size
 

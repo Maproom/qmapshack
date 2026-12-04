@@ -20,6 +20,7 @@
 
 #include <QtWidgets>
 
+#include "canvas/IDrawContext.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CDraw.h"
 
@@ -29,6 +30,11 @@ void ITrack::save(QImage& image, const CTrackData::trkpt_t* pTrkpt) {
   if (pTrkpt != nullptr) {
     QPointF pos(pTrkpt->lon * DEG_TO_RAD, pTrkpt->lat * DEG_TO_RAD);
     proj.transform(pos, PJ_INV);
+    if (worldWidth > 0) {
+      // on the line's side of the projection's seam
+      const qreal centre = line.boundingRect().center().x();
+      pos.rx() = centre + std::remainder(pos.x() - centre, worldWidth);
+    }
 
     QPainter p(&buffer);
     USE_ANTI_ALIASING(p, true);
@@ -54,6 +60,10 @@ void ITrack::setupProjection(const QRectF& boundingBox) {
   } else {
     proj.init("EPSG:3857", "EPSG:4326");
   }
+
+  qreal lon0 = 0;
+  qreal x0 = 0;
+  worldWidth = IDrawContext::worldWidthOf(proj, proj.getProjSrc(), PJ_INV, lon0, x0);
 }
 
 void ITrack::setTrack(CGisItemTrk* track) {
@@ -93,6 +103,10 @@ void ITrack::updateData() {
   for (const QPointF& trkpt : std::as_const(coords)) {
     QPointF pt(trkpt.x(), trkpt.y());
     proj.transform(pt, PJ_INV);
+    // each point next to its predecessor: a track across the projection's seam stays whole
+    if (worldWidth > 0 && !line.isEmpty()) {
+      pt.rx() = line.last().x() + std::remainder(pt.x() - line.last().x(), worldWidth);
+    }
     line << pt;
   }
 

@@ -33,6 +33,11 @@ void CPlotTrack::setMouseFocus(qreal lon, qreal lat) {
   pos.ry() = lat * DEG_TO_RAD;
 
   proj.transform(pos, PJ_INV);
+  if (worldWidth > 0 && !line.isEmpty()) {
+    // on the line's side of the projection's seam
+    const qreal centre = line.boundingRect().center().x();
+    pos.rx() = centre + std::remainder(pos.x() - centre, worldWidth);
+  }
 
   update();
 }

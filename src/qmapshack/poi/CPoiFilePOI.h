@@ -76,6 +76,8 @@ class CPoiFilePOI : public IPoiFile {
   void getPoiIcon(QPixmap& icon, const CPoiItemPOI& poi, const QString& definingTag = "");
   bool overlapsWithIcon(const QRectF& rect) const;
   bool getPoiGroupCloseBy(const QPoint& px, poiGroup_t& poiItem) const;
+  /** @brief A range [rad] cut to the file's bounds, in [°]; west past east if they do not meet */
+  QRectF withinBounds(const QRectF& rad) const;
   bool loadPoisInSquare(const QSqlDatabase& db, quint64 categoryID, qint32 minLonM10, qint32 minLatM10);
   bool loadPoisInRow(const QSqlDatabase& db, qint32 minLonM10, qint32 maxLonM10, qint32 minLatM10);
   /** @brief Prepare a statement; false if the file cannot be read at all, then the squares stay unloaded and are

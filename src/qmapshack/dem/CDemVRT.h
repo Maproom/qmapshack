@@ -162,6 +162,8 @@ class CDemVRT : public IDem {
   QTransform trFwd;
   /// trFwd inverted: maps the dataset's CRS back to DEM pixel coordinates
   QTransform trInv;
+  /// x of the dataset repeats every periodPx [px] (geographic, cylindrical); 0 if it does not
+  qreal periodPx = 0;
 
   /// true if the current draw scale is outside the object's min/max scale; written by
   /// draw() (canvas thread), read by getElevationAt()/getSlopeAt() (caller's thread)

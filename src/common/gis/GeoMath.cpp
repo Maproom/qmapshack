@@ -33,7 +33,6 @@ pointDP::pointDP() : used(true), idx(NOIDX) {}
 
 pointDP::pointDP(const qreal& x, const qreal& y, const qreal& z) : point3D(x, y, z), used(true), idx(NOIDX) {}
 
-
 void GPS_Math_DegMinSec_To_Deg(bool sign, const qint32 d, const qint32 m, const qreal s, qreal& deg) {
   deg = qAbs(d) + qreal(m) / 60.0 + s / 3600;
   if (sign) {
@@ -411,10 +410,7 @@ QPointF GPS_Math_Wpt_Projection(const QPointF& p1, qreal distance, qreal bearing
   qreal L = Lambda - (1 - C) * f * sinAlpha *
                          (Sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
 
-  qreal Lambda2 = Lambda1 + L;
-  if (Lambda2 > PI) {
-    Lambda2 = -Lambda2 + PI;
-  }
+  const qreal Lambda2 = std::remainder(Lambda1 + L, 2 * PI);
 
   //    qreal Alpha2 = qAtan2(sinAlpha, -x);
   //    Alpha2 = (Alpha2 + 2*PI) % (2*PI); // normalise to 0..360

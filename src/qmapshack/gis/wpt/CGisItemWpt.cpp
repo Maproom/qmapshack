@@ -898,6 +898,18 @@ void CGisItemWpt::detBoundingRect() {
 
     QPointF pt1 = GPS_Math_Wpt_Projection(cent, diag, 225 * DEG_TO_RAD);
     QPointF pt2 = GPS_Math_Wpt_Projection(cent, diag, 45 * DEG_TO_RAD);
+    if (pt1 == NOPOINTF || pt2 == NOPOINTF) {
+      boundingRect = QRectF(cent, cent);
+      return;
+    }
+
+    // the corners at their longitude distance from the centre: east may pass 180°, west stays within ±180°
+    pt1.rx() = cent.x() + std::remainder(pt1.x() - cent.x(), 2 * M_PI);
+    pt2.rx() = cent.x() + std::remainder(pt2.x() - cent.x(), 2 * M_PI);
+    if (pt1.x() < -M_PI) {
+      pt1.rx() += 2 * M_PI;
+      pt2.rx() += 2 * M_PI;
+    }
 
     boundingRect = QRectF(pt1, pt2);
   }

@@ -174,6 +174,8 @@ CDemVRT::CDemVRT(const QString& filename, CDemDraw* parent, bool supportsOvervie
 
   trInv = trFwd.inverted();
 
+  periodPx = CGdalVrtUtil::periodPx(proj, trInv);
+
   // use all four corners (not just the nominally adjacent pair) since a rotated or
   // skewed geotransform can move any corner to the extreme
   const QPointF c1 = trFwd.map(QPointF(0, 0));
@@ -306,159 +308,6 @@ void CDemVRT::draw(IDrawContext::buffer_t& buf) {
     buf_scale_y = 1.0;
   }
 
-  // corners of the area we shall draw, converted from the canvas projection into the
-  // DEM's own pixel coordinate space
-  auto toDemPixel = [this](QPointF pt) {
-    proj.transform(pt, PJ_INV);
-    return trInv.map(pt);
-  };
-  const QPointF pt1 = toDemPixel(buf.ref1);
-  const QPointF pt2 = toDemPixel(buf.ref2);
-  const QPointF pt3 = toDemPixel(buf.ref3);
-  const QPointF pt4 = toDemPixel(buf.ref4);
-
-  // bounds of the area to draw in the coordinate space of the DEM
-  // use all four corners (not just the nominally adjacent pair) since a rotated
-  // geotransform or a skewing reprojection can move any corner to the extreme
-  qreal left = std::min({pt1.x(), pt2.x(), pt3.x(), pt4.x()});
-  qreal right = std::max({pt1.x(), pt2.x(), pt3.x(), pt4.x()});
-  qreal top = std::min({pt1.y(), pt2.y(), pt3.y(), pt4.y()});
-  qreal bottom = std::max({pt1.y(), pt2.y(), pt3.y(), pt4.y()});
-
-  if ((top > ysize_px) || (left > xsize_px) || (bottom < 0) || (right < 0)) {
-    // current view is entirely outside the bounds of the DEM so there is nothing to draw
-    return;
-  }
-
-  // clip bounds
-  if (left < buf_scale_x) {
-    left = buf_scale_x;
-  }
-  if (top < buf_scale_y) {
-    top = buf_scale_y;
-  }
-  if (right + buf_scale_x > xsize_px) {
-    right = xsize_px - buf_scale_x;
-  }
-  if (bottom + buf_scale_y > ysize_px) {
-    bottom = ysize_px - buf_scale_y;
-  }
-
-  // guard against degenerate/inverted bounds (e.g. extreme geotransforms or
-  // projections where the corner pairing above doesn't yield left<right/top<bottom)
-  if (right <= left || bottom <= top) {
-    return;
-  }
-
-  // the shading algorithms need a extra 1px border
-  // that border needs to be scaled as well
-  qreal x = left - buf_scale_x;
-  qreal y = top - buf_scale_y;
-  qreal w = right - left;
-  qreal h = bottom - top;
-
-  // dimensions we request from the DEM
-  qreal w_dem = w + 2.0 * buf_scale_x;
-  qreal h_dem = h + 2.0 * buf_scale_y;
-
-  // dimensions of the buffer GDAL will read into
-  quint32 w_buf = qRound(w_dem / buf_scale_x);
-  quint32 h_buf = qRound(h_dem / buf_scale_y);
-  if (w_buf < 3 || h_buf < 3) {
-    return;
-  }
-
-  COverviewAdvisory::read_deadline_t deadline{dem};
-  deadline.timer.start();
-
-  data.resize(static_cast<qsizetype>(w_buf) * h_buf);
-  {
-    QMutexLocker lock(&mutex);
-
-    // add a temporary GDAL error handler to filter out errors that are caused by intentionally aborted reads
-    // automatically removed at end of scope
-    CPLErrorHandlerPusher oCurrentHandler(
-        [](CPLErr eErrClass, CPLErrorNum errNo, const char* msg) {
-          if (errNo == CPLE_UserInterrupt || errNo == CPLE_AppDefined) {
-            return;
-          }
-          CPLDefaultErrorHandler(eErrClass, errNo, msg);
-        },
-        nullptr);
-
-    // by requesting a different size than the size of the buffer GDAL will automatically do scaling for us and use
-    // overviews
-    CPLErr err = dataset->GetRasterBand(1)->ReadRaster(data.data(), static_cast<size_t>(w_buf) * h_buf, x, y, w_dem,
-                                                       h_dem, w_buf, h_buf, GRIORA_Bilinear,
-                                                       &COverviewAdvisory::progressCallbackWithDeadline, &deadline);
-
-    if (err != CE_None) {
-      if (deadline.timedOut) {
-        advisory.onRenderTimeout(dem, this);
-      }
-      return;
-    }
-  }
-
-  quint32 w_used = w_buf - 2;
-  quint32 h_used = h_buf - 2;
-
-  // resize and wire up only the buffers for layers that are actually enabled;
-  // computeShading() skips any layer whose shading_buffers_t entry is left null
-  shading_buffers_t buffers;
-  if (doHillshading()) {
-    hillshadeBuf.resize(w_used * h_used);
-    buffers.hillshade = &hillshadeBuf;
-  }
-  if (doSlopeShading()) {
-    slopeShadeBuf.resize(w_used * h_used);
-    buffers.slopeShade = &slopeShadeBuf;
-  }
-  if (doSlopeColor()) {
-    slopeColorBuf.resize(w_used * h_used);
-    buffers.slopeColor = &slopeColorBuf;
-  }
-  if (doElevationLimit()) {
-    elevationLimitBuf.resize(w_used * h_used);
-    buffers.elevationLimit = &elevationLimitBuf;
-  }
-  if (doElevationShading()) {
-    elevationShadeBuf.resize(w_used * h_used);
-    buffers.elevationShade = &elevationShadeBuf;
-  }
-
-  // compute every enabled layer for the whole image in parallel on a 4x4 grid of chunks,
-  // blocking until either all chunks are done (true) or a fresher redraw makes the result
-  // moot (false, with whatever work was already queued left to finish in the background)
-  auto computeAllShading = [=, this]() {
-    // run the shadings in paralell on equal sized chunks
-    quint32 n_x = 4;
-    quint32 n_y = 4;
-    for (quint32 i = 0; i < n_y; ++i) {
-      for (quint32 j = 0; j < n_x; ++j) {
-        if (dem->needsRedraw()) {
-          threadPool.waitForDone();
-          return false;
-        }
-
-        quint32 step_w_buf = w_used / n_x;
-        quint32 step_h_buf = h_used / n_y;
-        quint32 x_chunk = step_w_buf * j;
-        quint32 y_chunk = step_h_buf * i;
-        quint32 w_chunk = (j == n_x - 1) ? (w_used - x_chunk) : step_w_buf;
-        quint32 h_chunk = (i == n_y - 1) ? (h_used - y_chunk) : step_h_buf;
-
-        threadPool.start([=, this]() { computeShading(data, buffers, x_chunk, y_chunk, w_used, w_chunk, h_chunk); });
-      }
-    }
-    threadPool.waitForDone();
-    return true;
-  };
-
-  if (!computeAllShading()) {
-    return;
-  }
-
   // get pixel offset of top left buffer corner
   QPointF pp = buf.ref1;
   dem->convertRad2Px(pp);
@@ -471,44 +320,219 @@ void CDemVRT::draw(IDrawContext::buffer_t& buf) {
   qreal o1 = getOpacity() / 100.0;
   qreal o2 = qMin(o1 + 0.4, 1.0);
 
-  // compute the destination rect we will draw the shadings into
-  QPointF top_left = trFwd.map(QPointF(left, top));
-  QPointF bottom_right = trFwd.map(QPointF(right, bottom));
-  proj.transform(top_left, PJ_FWD);
-  proj.transform(bottom_right, PJ_FWD);
-  dem->convertRad2Px(top_left);
-  dem->convertRad2Px(bottom_right);
-  QRectF dest(top_left, bottom_right);
+  bool drawn = false;
+  // one area each side of 180°, its corners in the DEM's own pixel coordinate space
+  for (const QPolygonF& area : CGdalVrtUtil::pixelAreas(buf, proj, trInv, periodPx, xsize_px)) {
+    const QPointF& pt1 = area[0];
+    const QPointF& pt2 = area[1];
+    const QPointF& pt3 = area[2];
+    const QPointF& pt4 = area[3];
 
-  // paint one already-computed layer into dest at the given opacity; colorTable may be
-  // null (e.g. for the alpha-only slope shading layer)
-  auto paintLayer = [&](const QVector<quint8>& layerBuf, QImage::Format format, const QVector<QRgb>* colorTable,
-                        qreal opacity) {
-    QImage img(layerBuf.constData(), w_used, h_used, w_used, format);
-    if (colorTable != nullptr) {
-      img.setColorTable(*colorTable);
+    // bounds of the area to draw in the coordinate space of the DEM
+    // use all four corners (not just the nominally adjacent pair) since a rotated
+    // geotransform or a skewing reprojection can move any corner to the extreme
+    qreal left = std::min({pt1.x(), pt2.x(), pt3.x(), pt4.x()});
+    qreal right = std::max({pt1.x(), pt2.x(), pt3.x(), pt4.x()});
+    qreal top = std::min({pt1.y(), pt2.y(), pt3.y(), pt4.y()});
+    qreal bottom = std::max({pt1.y(), pt2.y(), pt3.y(), pt4.y()});
+
+    if ((top > ysize_px) || (left > xsize_px) || (bottom < 0) || (right < 0)) {
+      // this range is entirely outside the bounds of the DEM so there is nothing to draw
+      continue;
     }
-    p.setOpacity(opacity);
-    p.drawImage(dest, img);
-  };
 
-  if (doHillshading()) {
-    paintLayer(hillshadeBuf, QImage::Format_Indexed8, &graytable, o1);
-  }
-  if (doSlopeShading()) {
-    paintLayer(slopeShadeBuf, QImage::Format_Alpha8, nullptr, o1);
-  }
-  if (doSlopeColor()) {
-    paintLayer(slopeColorBuf, QImage::Format_Indexed8, &slopetable, o2);
-  }
-  if (doElevationLimit()) {
-    paintLayer(elevationLimitBuf, QImage::Format_Indexed8, &elevationtable, o2);
-  }
-  if (doElevationShading()) {
-    paintLayer(elevationShadeBuf, QImage::Format_Indexed8, &elevationShadeTable, o1);
+    // clip bounds; at the left/right edge the border is taken from the edge column (below), so the
+    // shading reaches the edge, e.g. 180° from both sides
+    if (left < 0) {
+      left = 0;
+    }
+    if (top < buf_scale_y) {
+      top = buf_scale_y;
+    }
+    if (right > xsize_px) {
+      right = xsize_px;
+    }
+    if (bottom + buf_scale_y > ysize_px) {
+      bottom = ysize_px - buf_scale_y;
+    }
+
+    // guard against degenerate/inverted bounds (e.g. extreme geotransforms or
+    // projections where the corner pairing above doesn't yield left<right/top<bottom)
+    if (right <= left || bottom <= top) {
+      continue;
+    }
+
+    // the shading algorithms need a extra 1px border
+    // that border needs to be scaled as well
+    qreal x = left - buf_scale_x;
+    qreal y = top - buf_scale_y;
+    qreal w = right - left;
+    qreal h = bottom - top;
+
+    // dimensions we request from the DEM
+    qreal w_dem = w + 2.0 * buf_scale_x;
+    qreal h_dem = h + 2.0 * buf_scale_y;
+
+    // dimensions of the buffer GDAL will read into
+    quint32 w_buf = qRound(w_dem / buf_scale_x);
+    quint32 h_buf = qRound(h_dem / buf_scale_y);
+    if (w_buf < 3 || h_buf < 3) {
+      continue;
+    }
+
+    // a border column beyond the left/right edge is not read but repeated from the edge column
+    const quint32 padLeft = x < 0 ? 1 : 0;
+    const quint32 padRight = x + w_dem > xsize_px ? 1 : 0;
+    x += padLeft * buf_scale_x;
+    w_dem -= (padLeft + padRight) * buf_scale_x;
+    const quint32 w_read = w_buf - padLeft - padRight;
+
+    COverviewAdvisory::read_deadline_t deadline{dem};
+    deadline.timer.start();
+
+    data.resize(static_cast<qsizetype>(w_buf) * h_buf);
+    {
+      QMutexLocker lock(&mutex);
+
+      // add a temporary GDAL error handler to filter out errors that are caused by intentionally aborted reads
+      // automatically removed at end of scope
+      CPLErrorHandlerPusher oCurrentHandler(
+          [](CPLErr eErrClass, CPLErrorNum errNo, const char* msg) {
+            if (errNo == CPLE_UserInterrupt || errNo == CPLE_AppDefined) {
+              return;
+            }
+            CPLDefaultErrorHandler(eErrClass, errNo, msg);
+          },
+          nullptr);
+
+      // by requesting a different size than the size of the buffer GDAL will automatically do scaling for us and use
+      // overviews
+      CPLErr err = dataset->GetRasterBand(1)->ReadRaster(data.data(), static_cast<size_t>(w_read) * h_buf, x, y, w_dem,
+                                                         h_dem, w_read, h_buf, GRIORA_Bilinear,
+                                                         &COverviewAdvisory::progressCallbackWithDeadline, &deadline);
+
+      if (err != CE_None) {
+        if (deadline.timedOut) {
+          advisory.onRenderTimeout(dem, this);
+        }
+        return;
+      }
+    }
+
+    // spread the rows read to the full width, from the last row on, repeating the edge columns
+    if (w_read != w_buf) {
+      for (qint64 row = h_buf - 1; row >= 0; --row) {
+        float* dst = data.data() + row * w_buf;
+        std::copy_backward(data.data() + row * w_read, data.data() + (row + 1) * w_read, dst + padLeft + w_read);
+        if (padLeft != 0) {
+          dst[0] = dst[1];
+        }
+        if (padRight != 0) {
+          dst[w_buf - 1] = dst[w_buf - 2];
+        }
+      }
+    }
+
+    quint32 w_used = w_buf - 2;
+    quint32 h_used = h_buf - 2;
+
+    // resize and wire up only the buffers for layers that are actually enabled;
+    // computeShading() skips any layer whose shading_buffers_t entry is left null
+    shading_buffers_t buffers;
+    if (doHillshading()) {
+      hillshadeBuf.resize(w_used * h_used);
+      buffers.hillshade = &hillshadeBuf;
+    }
+    if (doSlopeShading()) {
+      slopeShadeBuf.resize(w_used * h_used);
+      buffers.slopeShade = &slopeShadeBuf;
+    }
+    if (doSlopeColor()) {
+      slopeColorBuf.resize(w_used * h_used);
+      buffers.slopeColor = &slopeColorBuf;
+    }
+    if (doElevationLimit()) {
+      elevationLimitBuf.resize(w_used * h_used);
+      buffers.elevationLimit = &elevationLimitBuf;
+    }
+    if (doElevationShading()) {
+      elevationShadeBuf.resize(w_used * h_used);
+      buffers.elevationShade = &elevationShadeBuf;
+    }
+
+    // compute every enabled layer for the whole image in parallel on a 4x4 grid of chunks,
+    // blocking until either all chunks are done (true) or a fresher redraw makes the result
+    // moot (false, with whatever work was already queued left to finish in the background)
+    auto computeAllShading = [=, this]() {
+      // run the shadings in paralell on equal sized chunks
+      quint32 n_x = 4;
+      quint32 n_y = 4;
+      for (quint32 i = 0; i < n_y; ++i) {
+        for (quint32 j = 0; j < n_x; ++j) {
+          if (dem->needsRedraw()) {
+            threadPool.waitForDone();
+            return false;
+          }
+
+          quint32 step_w_buf = w_used / n_x;
+          quint32 step_h_buf = h_used / n_y;
+          quint32 x_chunk = step_w_buf * j;
+          quint32 y_chunk = step_h_buf * i;
+          quint32 w_chunk = (j == n_x - 1) ? (w_used - x_chunk) : step_w_buf;
+          quint32 h_chunk = (i == n_y - 1) ? (h_used - y_chunk) : step_h_buf;
+
+          threadPool.start([=, this]() { computeShading(data, buffers, x_chunk, y_chunk, w_used, w_chunk, h_chunk); });
+        }
+      }
+      threadPool.waitForDone();
+      return true;
+    };
+
+    if (!computeAllShading()) {
+      return;
+    }
+
+    // the destination rect, its corners as one shape: east of west also across 180°
+    QPolygonF corners({trFwd.map(QPointF(left, top)), trFwd.map(QPointF(right, bottom))});
+    proj.transform(corners[0], PJ_FWD);
+    proj.transform(corners[1], PJ_FWD);
+    corners[1].rx() += corners[1].x() < corners[0].x() ? 2 * M_PI : 0;
+    dem->convertRad2PxShape(corners);
+    QRectF dest(corners[0], corners[1]);
+
+    // paint one already-computed layer into dest at the given opacity; colorTable may be
+    // null (e.g. for the alpha-only slope shading layer)
+    auto paintLayer = [&](const QVector<quint8>& layerBuf, QImage::Format format, const QVector<QRgb>* colorTable,
+                          qreal opacity) {
+      QImage img(layerBuf.constData(), w_used, h_used, w_used, format);
+      if (colorTable != nullptr) {
+        img.setColorTable(*colorTable);
+      }
+      p.setOpacity(opacity);
+      p.drawImage(dest, img);
+    };
+
+    if (doHillshading()) {
+      paintLayer(hillshadeBuf, QImage::Format_Indexed8, &graytable, o1);
+    }
+    if (doSlopeShading()) {
+      paintLayer(slopeShadeBuf, QImage::Format_Alpha8, nullptr, o1);
+    }
+    if (doSlopeColor()) {
+      paintLayer(slopeColorBuf, QImage::Format_Indexed8, &slopetable, o2);
+    }
+    if (doElevationLimit()) {
+      paintLayer(elevationLimitBuf, QImage::Format_Indexed8, &elevationtable, o2);
+    }
+    if (doElevationShading()) {
+      paintLayer(elevationShadeBuf, QImage::Format_Indexed8, &elevationShadeTable, o1);
+    }
+    drawn = true;
   }
 
-  drawElevationShadeScale(p);
+  if (drawn) {
+    drawElevationShadeScale(p);
+  }
 }
 
 void CDemVRT::drawElevationShadeScale(QPainter& p) const {

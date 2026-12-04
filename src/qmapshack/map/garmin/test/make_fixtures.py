@@ -4,7 +4,7 @@
 usage: make_fixtures.py MKGMAP_JAR OUT_DIR
 
 Each mp/<name>.mp and osm/<name>.osm becomes OUT_DIR/<name>.img and its search index OUT_DIR/<name>_mdr.img, an
-IMG file without map tiles. Each folder mp/<name>/ becomes OUT_DIR/<name>.img, a gmapsupp of its *.mp tiles, a
+IMG file without map tiles. A map named in MOVED is also written moved east, as OUT_DIR/<name>_moved.img. Each folder mp/<name>/ becomes OUT_DIR/<name>.img, a gmapsupp of its *.mp tiles, a
 <tile>.txt beside a tile as its TYP. Each typ/<name>.txt becomes OUT_DIR/<name>.typ.
 A first line "; mkgmap: <options>" passes options to mkgmap; in a folder, a tile's line applies from that tile on. An .osm
 source gives them in its first comment, "<!-- mkgmap: <options> -->", without the leading dashes: XML comments
@@ -22,6 +22,8 @@ import tempfile
 from pathlib import Path
 
 MKGMAP_RELEASE = "4924"
+# maps also written moved east by this many degrees; mkgmap cannot build data across 180°
+MOVED = {"antimeridian": 5.0}
 # mkgmap reads decimals such as Depth=5.5 in the default locale: "5.5" is 55 in German.
 JAVA = ["java", "-Duser.language=en", "-Duser.country=US", "-jar"]
 
@@ -40,6 +42,60 @@ def options(source: Path) -> list:
                 prefix = "mkgmap:"
                 return ["--" + o for o in body[len(prefix):].split()] if body.startswith(prefix) else []
     return []
+
+
+def move_east(image: Path, moved: Path, degrees: float) -> None:
+    """Copy @p image to @p moved with its tile bounds and every subdivision centre moved @p degrees east.
+
+    Objects are stored relative to their subdivision's centre, so all of them move with it. The IMG must hold one
+    tile with plain subfiles (TRE among them), as mkgmap writes it.
+    """
+    data = bytearray(image.read_bytes())
+    if data[0] != 0:
+        raise ValueError(f"{image}: XOR-coded IMG not supported")
+
+    def u16(b, o):
+        return b[o] | b[o + 1] << 8
+
+    def u32(b, o):
+        return u16(b, o) | u16(b, o + 2) << 16
+
+    block_size = 1 << (data[0x61] + data[0x62])
+    fat = []
+    o = data[0x40] * 512
+    while o + 512 <= len(data) and data[o] == 1:
+        fat.append(data[o:o + 512])
+        o += 512
+    tre = [e for e in fat[1:] if e[9:12] == b"TRE"]
+    if not tre:
+        raise ValueError(f"{image}: no TRE subfile")
+    blocks = [u16(e, 0x20 + 2 * i) for e in tre for i in range(240) if u16(e, 0x20 + 2 * i) != 0xFFFF]
+
+    def at(offset):  # file offset of a TRE offset
+        return blocks[offset // block_size] * block_size + offset % block_size
+
+    def read(offset, size):
+        return bytes(data[at(offset + i)] for i in range(size))
+
+    def add24(offset, delta):
+        b = read(offset, 3)
+        v = (b[0] | b[1] << 8 | b[2] << 16) + delta
+        for i in range(3):
+            data[at(offset + i)] = v >> (8 * i) & 0xFF
+
+    delta = round(degrees * (1 << 24) / 360)
+    add24(0x18, delta)  # east bound
+    add24(0x1E, delta)  # west bound
+    header = read(0, 0x31)
+    levels_offset, levels_size, subdivs_offset = u32(header, 0x21), u32(header, 0x25), u32(header, 0x29)
+    counts = [u16(read(levels_offset + 4 * i, 4), 2) for i in range(levels_size // 4)]
+    o = subdivs_offset
+    for level, count in enumerate(counts):
+        record = 14 if level == len(counts) - 1 else 16  # the last level has no pointer to the next one
+        for _ in range(count):
+            add24(o + 4, delta)  # centre longitude
+            o += record
+    moved.write_bytes(data)
 
 
 def run(command: list) -> subprocess.CompletedProcess:
@@ -77,6 +133,9 @@ def main() -> int:
             shutil.copyfile(images[0], out / f"{source.stem}.img")
             shutil.copyfile(index, out / f"{source.stem}_mdr.img")
         print(f"{source.stem}.img, {source.stem}_mdr.img")
+        if source.stem in MOVED:
+            move_east(out / f"{source.stem}.img", out / f"{source.stem}_moved.img", MOVED[source.stem])
+            print(f"{source.stem}_moved.img")
 
     groups = sorted(p for p in (Path(__file__).resolve().parent / "mp").iterdir() if p.is_dir() and any(p.glob("*.mp")))
     for group in groups:

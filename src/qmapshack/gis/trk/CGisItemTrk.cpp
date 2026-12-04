@@ -1172,8 +1172,7 @@ void CGisItemTrk::findWaypointsCloseBy() {
 
   qreal north = -90 * DEG_TO_RAD;
   qreal south = 90 * DEG_TO_RAD;
-  qreal west = 180 * DEG_TO_RAD;
-  qreal east = -180 * DEG_TO_RAD;
+  QVector<qreal> lons;
   QVector<pointDP> line;
   // combine all segments to a single line
   for (CTrackData::trkpt_t& pt : trk) {
@@ -1183,8 +1182,7 @@ void CGisItemTrk::findWaypointsCloseBy() {
 
     north = qMax(north, dp.y);
     south = qMin(south, dp.y);
-    west = qMin(west, dp.x);
-    east = qMax(east, dp.x);
+    lons << pt.lon;
 
     line << dp;
   }
@@ -1193,8 +1191,13 @@ void CGisItemTrk::findWaypointsCloseBy() {
     return;
   }
 
+  // the line's longitude range: east may pass 180°
+  qreal west = 0;
+  qreal east = 0;
+  lonRange(lons, west, east);
   constexpr qreal OFFSET = 0.1 * DEG_TO_RAD;
-  QRectF _boundingRect(QPointF(west - OFFSET, north + OFFSET), QPointF(east + OFFSET, south - OFFSET));
+  QRectF _boundingRect(QPointF(west * DEG_TO_RAD - OFFSET, north + OFFSET),
+                       QPointF(east * DEG_TO_RAD + OFFSET, south - OFFSET));
 
   // convert coordinates of all waypoints into meter coordinates relative to the first track point
   point3D pt0 = line[0];
@@ -1205,7 +1208,12 @@ void CGisItemTrk::findWaypointsCloseBy() {
       continue;
     }
 
-    if (!_boundingRect.contains(wpt->getBoundingRect().topLeft())) {
+    // the waypoint east of the range's west end, as the range may pass 180°
+    QPointF posRad = wpt->getPosition() * DEG_TO_RAD;
+    if (posRad.x() < _boundingRect.left()) {
+      posRad.rx() += 2 * M_PI;
+    }
+    if (!_boundingRect.contains(posRad)) {
       continue;
     }
 

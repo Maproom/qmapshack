@@ -84,6 +84,7 @@
 #include "gis/CGisListWks.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/CWksItemDelegate.h"
+#include "gis/GeoMath.h"
 #include "gis/IDBItem.h"
 #include "gis/IWksItem.h"
 #include "gis/proj_x.h"
@@ -1793,6 +1794,17 @@ void checkMap(CHarness& h) {
              [dock, main]() { return QString("%1 %2").arg(dock->isFloating()).arg(int(main->dockWidgetArea(dock))); }});
       dock->setFloating(false);
     }
+  }
+
+  {
+    // 5 km east of 179.99°E and west of 179.99°W, at 17°S: 0.047° of longitude, 0.037° beyond 180°
+    const QPointF& east =
+        GPS_Math_Wpt_Projection(QPointF(179.99, -17) * DEG_TO_RAD, 5000, 90 * DEG_TO_RAD) * RAD_TO_DEG;
+    const QPointF& west =
+        GPS_Math_Wpt_Projection(QPointF(-179.99, -17) * DEG_TO_RAD, 5000, -90 * DEG_TO_RAD) * RAD_TO_DEG;
+    verdict("a point projected across 180° lies within ±180° on the other side",
+            qAbs(east.x() + 179.963) < 0.001 && qAbs(west.x() - 179.963) < 0.001,
+            QString("east %1°, west %2°").arg(east.x(), 0, 'f', 4).arg(west.x(), 0, 'f', 4));
   }
 }
 

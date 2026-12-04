@@ -45,6 +45,8 @@ class CPrintDialog : public QDialog, private Ui::IPrintDialog {
   void slotScaleOnAllChanged(bool checked);
 
  private:
+  /** @brief The area [rad] in pixels of the dialog's canvas */
+  QRectF rectRad2Px(const QRectF& rad) const;
   void updateMetrics();
 
   type_e type;

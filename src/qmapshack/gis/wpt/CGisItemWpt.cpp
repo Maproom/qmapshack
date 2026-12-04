@@ -525,7 +525,7 @@ bool CGisItemWpt::isCloseTo(const QPointF& pos) {
 }
 
 bool CGisItemWpt::isWithin(const QRectF& area, selflags_t flags) {
-  return (flags & eSelectionWpt) ? area.contains(QPointF(wpt.lon, wpt.lat)) : false;
+  return (flags & eSelectionWpt) ? areaContains(area, QPointF(wpt.lon, wpt.lat)) : false;
 }
 
 void CGisItemWpt::gainUserFocus(bool yes) {

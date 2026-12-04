@@ -141,6 +141,9 @@ class IDrawContext : public QThread {
    */
   static QVector<QRectF> splitAt180(const QRectF& rad);
 
+  /** @brief The longitude [rad] taken within ±180° of the reference [rad] */
+  static qreal nearLongitude(qreal lon, qreal ref);
+
   /**
      @brief Whether the CRS repeats along x every 360° of longitude
      @param crs   the CRS as given to PROJ

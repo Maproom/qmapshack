@@ -44,9 +44,6 @@ QPointF operator*(const QPointF& p1, const QPointF& p2) { return QPointF(p1.x() 
 QPointF operator/(const QPointF& p1, const QPointF& p2) { return QPointF(p1.x() / p2.x(), p1.y() / p2.y()); }
 
 namespace {
-/** @brief The longitude [rad] taken within ±180° of the reference. */
-qreal nearLongitude(qreal lon, qreal ref) { return ref + std::remainder(lon - ref, 2 * M_PI); }
-
 /** @brief PROJ's names of the cylindrical projection methods; x of these is linear in longitude */
 const char* const kCylindricalMethods[] = {"Popular Visualisation Pseudo Mercator",
                                            "Mercator (variant A)",
@@ -371,6 +368,8 @@ void IDrawContext::convertPx2Rad(QPointF& p) const {
 
   mutex.unlock();  // --------- stop serialize with thread
 }
+
+qreal IDrawContext::nearLongitude(qreal lon, qreal ref) { return ref + std::remainder(lon - ref, 2 * M_PI); }
 
 void IDrawContext::convertRad2Px(QPointF& p) const {
   mutex.lock();  // --------- start serialize with thread

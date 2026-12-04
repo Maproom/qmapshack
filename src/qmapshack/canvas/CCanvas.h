@@ -75,6 +75,8 @@ class CCanvas : public QWidget {
   void setupGrid();
   void convertGridPos2Str(const QPointF& pos, QString& str, bool simple);
   void convertRad2Px(QPointF& pos) const;
+  /** @brief A shape [rad] to pixels: the points keep their longitude distance, also across 180° */
+  void convertRad2PxShape(QPolygonF& shape) const;
   void convertPx2Rad(QPointF& pos) const;
 
   void setupBackgroundColor();

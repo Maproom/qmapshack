@@ -84,7 +84,8 @@ CSurfaceAnalyzer::result_t CSurfaceAnalyzer::analyze(const QVector<point_t>& poi
         }
         const qreal f = qreal(k) / n;
         const qreal lat = p1.lat + (p2.lat - p1.lat) * f;
-        const qreal lon = p1.lon + (p2.lon - p1.lon) * f;
+        // the short way across 180°, back within ±180°
+        const qreal lon = std::remainder(p1.lon + std::remainder(p2.lon - p1.lon, 360.0) * f, 360.0);
         samples << sample_t{i, k == 0, f, d / n, get(lat, lon)};
       }
     }

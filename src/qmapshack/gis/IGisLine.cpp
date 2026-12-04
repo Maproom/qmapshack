@@ -52,17 +52,21 @@ void SGisLine::updateElevation(CDemDraw* dem) {
 }
 
 void SGisLine::updatePixel(CGisDraw* gis) {
-  for (int i = 0; i < size(); i++) {
-    IGisLine::point_t& pt = (*this)[i];
+  // as one line: each point next to its predecessor, so a segment across 180° takes the short way
+  QPolygonF line;
+  for (const IGisLine::point_t& pt : std::as_const(*this)) {
+    line << pt.coord;
+    for (const IGisLine::subpt_t& sub : pt.subpts) {
+      line << sub.coord;
+    }
+  }
+  gis->convertRad2Px(line);
 
-    pt.pixel = pt.coord;
-    gis->convertRad2Px(pt.pixel);
-
-    for (int n = 0; n < pt.subpts.size(); n++) {
-      IGisLine::subpt_t& sub = pt.subpts[n];
-
-      sub.pixel = sub.coord;
-      gis->convertRad2Px(sub.pixel);
+  qsizetype idx = 0;
+  for (IGisLine::point_t& pt : *this) {
+    pt.pixel = line[idx++];
+    for (IGisLine::subpt_t& sub : pt.subpts) {
+      sub.pixel = line[idx++];
     }
   }
 }

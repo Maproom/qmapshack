@@ -47,6 +47,7 @@ class ITrack {
   void draw();
 
   CProj proj;
+  qreal worldWidth = 0; /**< x of proj repeats every worldWidth; 0 if it does not */
 
   bool needsRedraw = true;
   CGisItemTrk* trk = nullptr;

@@ -151,25 +151,24 @@ Development tickets, each building on the viewport ranges:
 
 ## Next session
 
-State: fix and notes commits on `QMS-1413`, PR #1414; `QMS-1397-backup` (old state) may go.
-Clang-Tidy and Clazy done (only known `#pragma pack`; Clazy's `CGisItemRte.cpp:853` predates the branch).
+State: #1413, #1399, #1400 and #1401 merged into Maproom `dev` (PRs #1414-#1417). #1402 on branch `QMS-1402`, not
+committed: drawing per viewport range and `findPoisIn()` per range of an unwrapped rectangle
+(`IDrawContext::splitAt180()`). Run: Fiji POI file drawn whole with the focus at 180°, 179.95°E and 179.95°W; self test
+`map-pois` finds the fixture's POIs one world east, west and across 180°. Not run: a version 3 POI file (row
+index, none at hand); a selection across 180° in the GUI (needs #1405). Mapsforge writes `bounds` as MIN/MAX of the
+data, never across 180° (`BoundingBox` rejects west > east), so a file across 180° has near-world bounds and loads
+whole without a change.
 
-Due before the PR to Maproom `dev` (decided: PR for #1413 alone, the other development tickets on their own branches):
-1. Test maps (done, run): vector IMG from mkgmap (`gen_osm.py`; `qmt_map2img` writes NT, which QMapShack refuses),
-   JNX from `qmt_map2jnx`, outlines in `boxes.gpx`. At 175°E both sit in their outlines. One map each side of 180°
-   (mkgmap fails on ways across 180°): only the map on the focus' side is drawn, for both formats: #1399 and #1401.
-2. Panning across 180° by eye: fine so far (user, 2026-12-04).
-   Areas, routes and tracks wider than 180°: an edge always takes the short way, so the long way needs points
-   between (decided). `lonRange()` now follows the drawn line; before, the widest gap dropped such items at 0° (run).
-   Such an item is drawn once only, near the focus: half missing at 180° (run). Development ticket #1411.
-   #1403's text corrected to the drawn line's range.
-3. Changelog line: decided, only when #1397 with all sub-tickets is done; none in this PR.
-4. Routes/areas with all points at one latitude: no ticket, too artificial (decided).
+Open after #1402: #1403, #1404, #1405, #1406, #1407, #1411. Changelog line only when #1397 is done (decided).
+Routes/areas with all points at one latitude: no ticket, too artificial (decided).
 
 Test kit: `.notes/QMS-1397-test/` (untracked). Scripts and `conf.nz` hold the old scratch path
-`/tmp/claude-1000/s/816121678945/scratchpad`: copy the scripts to the new scratch folder, GPX, `conf.nz` and
-`maps/` to `<scratch>/am/`, then `sed` the old path. Xephyr `:7`, own HOME under `<scratch>/am/home`; `zoomin.sh
+`/tmp/claude-1000/s/816121678945/scratchpad`: copy the scripts to the new scratch folder, GPX, `conf.nz`,
+`maps/` and `poi/` to `<scratch>/am/`, then `sed` the old path. Xephyr `:7`, own HOME under `<scratch>/am/home`; `zoomin.sh
 <name> <lon> <lat> <zoomIndex> <steps> [file]` wheel-zooms at the centre, `view.sh <name> <lon> <lat> <zoomIndex>
 <proj> [file]` takes one shot, `zoomseq.sh <prefix> <steps>` is the ticket's NZ zoom-out. A route needs points at
-different latitudes to be drawn (`rte2.gpx`).
+different latitudes to be drawn (`rte2.gpx`). `poi/fiji.poi` is
+`tannheimer_tal.poi` moved to 180°/17.8°S with `sqlite3` (`poi_index` lon +169.452 wrapped past 180°, lat −65.318,
+`bounds` from MIN/MAX as Mapsforge writes it); `conf.nz` activates it. Categories are not stored: tick one in the POI
+dock.
 

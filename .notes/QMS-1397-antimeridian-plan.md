@@ -151,15 +151,14 @@ Development tickets, each building on the viewport ranges:
 
 ## Next session
 
-State: #1413, #1399, #1400 and #1401 merged into Maproom `dev` (PRs #1414-#1417). #1402 on branch `QMS-1402`, not
-committed: drawing per viewport range and `findPoisIn()` per range of an unwrapped rectangle
-(`IDrawContext::splitAt180()`). Run: Fiji POI file drawn whole with the focus at 180°, 179.95°E and 179.95°W; self test
-`map-pois` finds the fixture's POIs one world east, west and across 180°. Not run: a version 3 POI file (row
-index, none at hand); a selection across 180° in the GUI (needs #1405). Mapsforge writes `bounds` as MIN/MAX of the
-data, never across 180° (`BoundingBox` rejects west > east), so a file across 180° has near-world bounds and loads
-whole without a change.
+State: #1413, #1399-#1403 done (PRs #1414-#1418; #1403 needed no code: zoom-to, culling and time zone came with
+#1413, run with a track centred near Tonga; TwoNav export bounds stay min/max, decided). #1404 on branch `QMS-1404`:
+`GPS_Math_Wpt_Projection()` wraps into ±180°, a waypoint's proximity box keeps east past 180°. A track picks its waypoints by their position within its
+longitude range (`lonRange()`); run: a waypoint at 179.5°W on a track 177°E-177°W is attached. Run: proximity circle
+across 180° drawn from both sides (before: culled from the east, circle missing from the west); self test `map`
+checks the projection. Not run in the app: ruler with fixed steps, "Project waypoint".
 
-Open after #1402: #1403, #1404, #1405, #1406, #1407, #1411. Changelog line only when #1397 is done (decided).
+Open after #1404: #1405, #1406, #1407, #1411. Changelog line only when #1397 is done (decided).
 Routes/areas with all points at one latitude: no ticket, too artificial (decided).
 
 Test kit: `.notes/QMS-1397-test/` (untracked). Scripts and `conf.nz` hold the old scratch path
@@ -171,4 +170,6 @@ different latitudes to be drawn (`rte2.gpx`). `poi/fiji.poi` is
 `tannheimer_tal.poi` moved to 180°/17.8°S with `sqlite3` (`poi_index` lon +169.452 wrapped past 180°, lat −65.318,
 `bounds` from MIN/MAX as Mapsforge writes it); `conf.nz` activates it. Categories are not stored: tick one in the POI
 dock.
+`drive.sh <lon> <lat> <zoomIndex> [gpx...] < steps` is one check in one call: starts Xephyr if needed, fresh workspace,
+the steps (`x <xdotool args>`, `w <s>`, `shot <name>`, `tz <mode>`), stops the app and waits for it to end.
 

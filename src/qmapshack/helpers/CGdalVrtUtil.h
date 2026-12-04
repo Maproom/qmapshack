@@ -19,8 +19,14 @@
 #ifndef CGDALVRTUTIL_H
 #define CGDALVRTUTIL_H
 
+#include <QPolygonF>
 #include <QString>
+#include <QTransform>
+#include <QVector>
 
+#include "canvas/IDrawContext.h"
+
+class CProj;
 class GDALDataset;
 
 /**
@@ -61,6 +67,27 @@ class CGdalVrtUtil {
      GDALOpen() then reports that failure itself.
    */
   static bool isFileUtf8(const QString& filename);
+
+  /**
+     @brief The width of 360° in the dataset's pixels, if its x repeats along the longitude
+     @param proj  the dataset's projection (src: dataset CRS, dst: WGS84)
+     @param trInv maps the dataset's CRS to its pixels
+     @return the period [px], 0 if the dataset's CRS is neither geographic nor cylindrical
+   */
+  static qreal periodPx(const CProj& proj, const QTransform& trInv);
+
+  /**
+     @brief The view's area in the dataset's pixels, one per longitude range across 180°
+     @param buf      the canvas buffer being drawn
+     @param proj     the dataset's projection (src: dataset CRS, dst: WGS84)
+     @param trInv    maps the dataset's CRS to its pixels
+     @param periodPx periodPx() of the dataset; 0 takes the buffer's corners as they are
+     @param xsize_px the dataset's width [px]
+     @return the four corners of each area [px], east of west; a repeating dataset gets the area at every
+             period that overlaps it
+   */
+  static QVector<QPolygonF> pixelAreas(const IDrawContext::buffer_t& buf, const CProj& proj, const QTransform& trInv,
+                                       qreal periodPx, qint32 xsize_px);
 
   /**
      @brief Close a GDAL dataset and reset the pointer; tolerates a null dataset.

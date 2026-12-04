@@ -208,6 +208,8 @@ CMapVRT::CMapVRT(const QString& filename, CMapDraw* parent) : IMap(eFeatVisibili
 
   trInv = trFwd.inverted();
 
+  periodPx = CGdalVrtUtil::periodPx(proj, trInv);
+
   // ------- setup outline ---------------
   // ref1..ref4 outline the *original* (pre-warp) raster's true footprint, not the
   // (possibly enlarged, axis-aligned-in-target-SRS) warped VRT's pixel grid - so
@@ -265,23 +267,18 @@ void CMapVRT::fail(const QString& msg) {
   QMessageBox::warning(CMainWindow::getBestWidgetForParent(), tr("Error..."), msg);
 }
 
-bool CMapVRT::computeSourceWindow(const IDrawContext::buffer_t& buf, const QPointF& bufferScale,
+bool CMapVRT::computeSourceWindow(const IDrawContext::buffer_t& buf, const QPolygonF& area, const QPointF& bufferScale,
                                   sourceWindow_t& window) const {
   // use bufferScale (and therefore the zoom level) and the pixel scale of the map to calculate a downsampling
   // factor; <1 would mean GDAL does upscaling which is pointless
   window.bufScaleX = qMax(1.0, qAbs(bufferScale.x() / xscale) / buf.image.devicePixelRatio());
   window.bufScaleY = qMax(1.0, qAbs(bufferScale.y() / yscale) / buf.image.devicePixelRatio());
 
-  // corners of the area we shall draw, converted from the canvas projection into the
-  // map's own pixel coordinate space
-  auto toMapPixel = [this](QPointF pt) {
-    proj.transform(pt, PJ_INV);
-    return trInv.map(pt);
-  };
-  const QPointF pt1 = toMapPixel(buf.ref1);
-  const QPointF pt2 = toMapPixel(buf.ref2);
-  const QPointF pt3 = toMapPixel(buf.ref3);
-  const QPointF pt4 = toMapPixel(buf.ref4);
+  // corners of the area we shall draw in the map's own pixel coordinate space
+  const QPointF& pt1 = area[0];
+  const QPointF& pt2 = area[1];
+  const QPointF& pt3 = area[2];
+  const QPointF& pt4 = area[3];
 
   // bounds of the area to draw in the coordinate space of the map
   qreal left = std::min({pt1.x(), pt2.x(), pt3.x(), pt4.x()});
@@ -417,15 +414,19 @@ void CMapVRT::drawSourceImage(QPainter& p, const sourceWindow_t& window, const Q
   // convertRad2Px()'s affine pan/zoom - both affine, so 3 corners fully determine the
   // map; no curve-fitting/subdivision (as used for genuinely curved projections
   // elsewhere) is needed.
-  auto toScreenPx = [this](QPointF pt) {
+  auto toRad = [this](QPointF pt) {
     pt = trFwd.map(pt);
     proj.transform(pt, PJ_FWD);
-    map->convertRad2Px(pt);
     return pt;
   };
-  const QPointF s0 = toScreenPx(QPointF(window.left, window.top));
-  const QPointF s1 = toScreenPx(QPointF(window.right, window.top));
-  const QPointF s3 = toScreenPx(QPointF(window.left, window.bottom));
+  // the corners as one shape, east of west also across 180°: placed together, not each near the focus
+  QPolygonF corners({toRad(QPointF(window.left, window.top)), toRad(QPointF(window.right, window.top)),
+                     toRad(QPointF(window.left, window.bottom))});
+  corners[1].rx() += corners[1].x() < corners[0].x() ? 2 * M_PI : 0;
+  map->convertRad2PxShape(corners);
+  const QPointF& s0 = corners[0];
+  const QPointF& s1 = corners[1];
+  const QPointF& s3 = corners[2];
 
   const QTransform imgToScreen((s1.x() - s0.x()) / window.bufWidth, (s1.y() - s0.y()) / window.bufWidth,
                                (s3.x() - s0.x()) / window.bufHeight, (s3.y() - s0.y()) / window.bufHeight, s0.x(),
@@ -465,16 +466,19 @@ void CMapVRT::draw(IDrawContext::buffer_t& buf) /* override */
   p.setOpacity(getOpacity() / 100.0);
   p.translate(-pp);
 
-  sourceWindow_t window;
-  if (!isOutOfScale(bufferScale) && computeSourceWindow(buf, bufferScale, window)) {
-    COverviewAdvisory::read_deadline_t deadline{map};
-    deadline.timer.start();
+  // one area each side of 180°
+  for (const QPolygonF& area : CGdalVrtUtil::pixelAreas(buf, proj, trInv, periodPx, xsize_px)) {
+    sourceWindow_t window;
+    if (!isOutOfScale(bufferScale) && computeSourceWindow(buf, area, bufferScale, window)) {
+      COverviewAdvisory::read_deadline_t deadline{map};
+      deadline.timer.start();
 
-    const QImage img = readSourceImage(window, deadline);
-    if (!img.isNull()) {
-      drawSourceImage(p, window, img);
-    } else if (deadline.timedOut) {
-      advisory.onRenderTimeout(map, this);
+      const QImage img = readSourceImage(window, deadline);
+      if (!img.isNull()) {
+        drawSourceImage(p, window, img);
+      } else if (deadline.timedOut) {
+        advisory.onRenderTimeout(map, this);
+      }
     }
   }
 

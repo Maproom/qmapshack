@@ -58,14 +58,9 @@ const char* const kCylindricalMethods[] = {"Popular Visualisation Pseudo Mercato
                                            "Lambert Cylindrical Equal Area (Spherical)",
                                            "Miller Cylindrical",
                                            "Gall Stereographic"};
+}  // namespace
 
-/**
-   @brief Whether the CRS repeats along x every 360° of longitude
-   @param crs   the CRS as given to PROJ
-   @param lon0  set to the central meridian [°] if it repeats
-   @return true for a geographic CRS or a cylindrical projection
- */
-bool repeatsAlongX(const QString& crs, qreal& lon0) {
+bool IDrawContext::repeatsAlongX(const QString& crs, qreal& lon0) {
   PJ_CONTEXT* ctx = proj_context_create();
   PJ* pj = proj_create(ctx, crs.toLatin1());
   bool repeats = false;
@@ -104,7 +99,6 @@ bool repeatsAlongX(const QString& crs, qreal& lon0) {
   proj_context_destroy(ctx);
   return repeats;
 }
-}  // namespace
 
 IDrawContext::IDrawContext(const QString& name, CCanvas::redraw_e maskRedraw, CCanvas* parent)
     : QThread(parent), canvas(parent), maskRedraw(maskRedraw) {

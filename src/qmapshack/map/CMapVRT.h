@@ -91,14 +91,16 @@ class CMapVRT : public IMap {
 
   /**
      @brief Compute the read window draw() needs for the current view.
-     @param buf         the canvas buffer being drawn; its ref1..ref4 corners are
-                         converted into this dataset's own pixel coordinate space
+     @param buf         the canvas buffer being drawn
+     @param area        the four corners of one area of the view in this dataset's pixels
+                        (CGdalVrtUtil::pixelAreas())
      @param bufferScale buf.scale * buf.zoomFactor
      @param window      set to the clipped read window and read buffer size
      @return false if the current view does not intersect the dataset, or the
              intersection is empty after clipping (window is left unchanged)
    */
-  bool computeSourceWindow(const IDrawContext::buffer_t& buf, const QPointF& bufferScale, sourceWindow_t& window) const;
+  bool computeSourceWindow(const IDrawContext::buffer_t& buf, const QPolygonF& area, const QPointF& bufferScale,
+                           sourceWindow_t& window) const;
 
   /**
      @brief Read window from dataset into a QImage.
@@ -151,6 +153,8 @@ class CMapVRT : public IMap {
   qreal xscale = 0;
   /// scale [px/m]
   qreal yscale = 0;
+  /// x of the dataset repeats every periodPx [px] (geographic, cylindrical); 0 if it does not
+  qreal periodPx = 0;
 
   /// corners of the *original* (pre-warp) raster's true footprint, already in
   /// canvas-internal WGS84 [rad] space; drawOutline() draws these via convertRad2Px()

@@ -153,6 +153,17 @@ class IDrawContext : public QThread {
   static bool repeatsAlongX(const QString& crs, qreal& lon0);
 
   /**
+     @brief The width along x of one turn of longitude, for a CRS that repeats along x
+     @param proj  converts between [rad] and the CRS
+     @param crs   the CRS as given to PROJ
+     @param dir   the direction of proj from [rad] to the CRS
+     @param lon0  set to the central meridian [°] if it repeats
+     @param x0    set to x of the central meridian if it repeats
+     @return the width in units of the CRS; 0 if the CRS does not repeat
+   */
+  static qreal worldWidthOf(const CProj& proj, const QString& crs, PJ_DIRECTION dir, qreal& lon0, qreal& x0);
+
+  /**
      @brief Check if the internal needs redraw flag is set
      @return intNeedsRedraw is returned
    */

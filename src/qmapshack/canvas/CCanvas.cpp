@@ -1370,6 +1370,33 @@ bool CCanvas::isDrawComplete() const {
 
 qint32 CCanvas::failedTiles() const { return map->failedTiles(); }
 
+void CCanvas::setupMapImages(const QSize& size) {
+  CMainWindow::self().hideListsOf(*this);
+
+  // no track profile and no dialogs from a canvas nobody sees
+  timerTrackOnFocus->stop();
+  disconnect(map, &CMapDraw::sigOverviewAdvisory, this, &CCanvas::slotShowMapOverviewAdvisory);
+  disconnect(dem, &CDemDraw::sigOverviewAdvisory, this, &CCanvas::slotShowDemOverviewAdvisory);
+
+  // a hidden widget gets no resize event
+  resize(size);
+  slotUpdateDrawContextViewport();
+}
+
+void CCanvas::drawMaps(QPainter& p, bool redraw) {
+  p.save();
+  p.translate(width() >> 1, height() >> 1);
+  map->draw(p, redraw ? eRedrawMap : eRedrawNone, posFocus);
+  dem->draw(p, redraw ? eRedrawDem : eRedrawNone, posFocus);
+  p.restore();
+}
+
+bool CCanvas::isMapsDrawn() const { return !isMapsRunning() && !map->needsRedraw() && !dem->needsRedraw(); }
+
+bool CCanvas::isMapsRunning() const { return map->isRunning() || dem->isRunning(); }
+
+qint32 CCanvas::pendingTiles() const { return map->pendingTiles(); }
+
 void CCanvas::print(QPainter& p, const QRectF& area, const QPointF& focus, bool printScale) {
   const QSize newSize(area.size().toSize());
 

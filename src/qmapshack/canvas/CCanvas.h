@@ -197,6 +197,30 @@ class CCanvas : public QWidget {
   qint32 failedTiles() const;
 
   /**
+     @brief Prepare a canvas that is never shown to draw images of its maps
+
+     @param size   the size of the images [logical px]
+   */
+  void setupMapImages(const QSize& size);
+
+  /**
+     @brief Draw the maps and the shading of the elevation data as they are in the buffer, without any other layer
+
+     @param p        paints on an image of the size given to setupMapImages()
+     @param redraw   start to draw the maps at the current focus and zoom level into the buffer
+   */
+  void drawMaps(QPainter& p, bool redraw);
+
+  /** @return false while the maps or the shading are drawn into the buffer */
+  bool isMapsDrawn() const;
+
+  /** @return true while a thread draws maps or elevation data, saveConfig() would wait for it */
+  bool isMapsRunning() const;
+
+  /** @return tiles the active maps still wait for; blocks while any canvas draws its maps */
+  qint32 pendingTiles() const;
+
+  /**
      @brief Set a single map file to be shown on the canvas
 
      @param filename   the map's file path, can be a resource, too

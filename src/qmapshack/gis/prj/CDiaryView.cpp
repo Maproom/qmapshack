@@ -1,0 +1,234 @@
+/**********************************************************************************************
+    Copyright (C) 2026 Oliver Eichler <oliver.eichler@gmx.de>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+**********************************************************************************************/
+
+#include "gis/prj/CDiaryView.h"
+
+#include <QPrinter>
+#include <QWebEngineContextMenuRequest>
+#include <QWebEnginePage>
+#include <QWebEngineProfile>
+#include <QWebEngineSettings>
+#include <QtWidgets>
+
+#include "svgticon/CSvgtIconEngine.h"
+#include "theme/CUiTheme.h"
+
+namespace {
+constexpr qint32 kTilesDelayMs = 100;
+constexpr qint32 kImagesDelayMs = 50;
+
+constexpr char kPage[] = "qrc:/diary/diary.html";
+
+/** @brief Loads nothing but the diary and hands over every clicked link */
+class CDiaryPage : public QWebEnginePage {
+ public:
+  CDiaryPage(QWebEngineProfile* profile, CDiaryView* view) : QWebEnginePage(profile, view), view(view) {}
+
+  bool acceptNavigationRequest(const QUrl& url, NavigationType type, bool isMainFrame) override {
+    if (url == QUrl(kPage) && type != NavigationTypeLinkClicked) {
+      return isMainFrame;
+    }
+    if (type == NavigationTypeLinkClicked && url.scheme() != QUrl(kPage).scheme()) {
+      emit view->sigLinkActivated(url);
+    }
+    return false;
+  }
+
+ private:
+  CDiaryView* view;
+};
+}  // namespace
+
+CDiaryView::CDiaryView(QWidget* parent) : QWebEngineView(parent), profile(new QWebEngineProfile(this)) {
+  profile->settings()->setFontFamily(QWebEngineSettings::StandardFont, font().family());
+  setPage(new CDiaryPage(profile, this));
+  page()->setBackgroundColor(palette().color(QPalette::Base));
+  // files dropped here are for the main window
+  setAcceptDrops(false);
+
+  connect(this, &QWebEngineView::loadFinished, this, [this](bool ok) {
+    // false after each clicked link, as the page does not follow it
+    if (ok) {
+      isLoaded = true;
+      sendData();
+      slotSetFilter(filter);
+    }
+  });
+  connect(page(), &QWebEnginePage::renderProcessTerminated, this, [this]() {
+    // loaded again with the next data, not here: the data may be the reason
+    isLoaded = false;
+    isCrashed = true;
+    // with a printer printFinished() follows
+    if (isPrinting && activePrinter.isNull()) {
+      emit sigPrinted(false);
+    }
+  });
+  connect(page(), &QWebEnginePage::pdfPrintingFinished, this, [this](const QString&, bool ok) { finishPrinting(ok); });
+  connect(this, &QWebEngineView::printFinished, this, &CDiaryView::finishPrinting);
+  load(QUrl(kPage));
+
+  timerTiles.setInterval(kTilesDelayMs);
+  timerTiles.setSingleShot(true);
+  connect(&timerTiles, &QTimer::timeout, this, [this]() {
+    page()->runJavaScript("visibleTiles();", [this](const QVariant& keys) {
+      // also called when the page is deleted
+      if (!keys.toStringList().isEmpty() && isVisible() && !isPrinting) {
+        emit sigTilesNeeded(keys.toStringList());
+      }
+    });
+  });
+  connect(page(), &QWebEnginePage::scrollPositionChanged, &timerTiles, qOverload<>(&QTimer::start));
+  connect(page(), &QWebEnginePage::contentsSizeChanged, &timerTiles, qOverload<>(&QTimer::start));
+}
+
+CDiaryView::~CDiaryView() {
+  // The profile must outlive its page, but as a child of this it would be deleted first.
+  isPrinting = false;
+  delete page();
+  if (!activePrinter.isNull()) {
+    // the thread of QWebEngineView::print() still paints on it and tells nobody when it is done
+    new QSharedPointer<QPrinter>(activePrinter);
+  }
+}
+
+void CDiaryView::setData(QJsonObject data) {
+  const QPalette& pal = palette();
+  const QColor& text = pal.color(QPalette::Text);
+  const QColor& base = pal.color(QPalette::Base);
+  // a share of the text colour on the background
+  auto mixed = [&text, &base](qreal share) {
+    return QColor::fromRgbF(base.redF() + share * (text.redF() - base.redF()),
+                            base.greenF() + share * (text.greenF() - base.greenF()),
+                            base.blueF() + share * (text.blueF() - base.blueF()))
+        .name();
+  };
+
+  data["dark"] = CUiTheme::isDark();
+  data["fontSize"] = QFontInfo(font()).pixelSize();
+  data["colors"] = QJsonObject{{"window", pal.color(QPalette::Window).name()},
+                               {"base", base.name()},
+                               {"text", text.name()},
+                               {"dim", mixed(0.65)},
+                               {"line", mixed(0.2)},
+                               {"link", pal.color(QPalette::Link).name()},
+                               {"highlight", pal.color(QPalette::Highlight).name()},
+                               {"ink", CSvgtIconEngine::roleColor(CSvgtIconEngine::Role::Ink).name()},
+                               {"error", CUiTheme::foreground(CUiTheme::Role::eError).name()},
+                               {"errorBack", CUiTheme::background(CUiTheme::Role::eError).name()}};
+  page()->setBackgroundColor(base);
+
+  script = "setData(" + QString::fromUtf8(QJsonDocument(data).toJson(QJsonDocument::Compact)) + ");";
+  sendData();
+}
+
+void CDiaryView::sendData() {
+  if (isCrashed) {
+    isCrashed = false;
+    load(QUrl(kPage));
+  } else if (isLoaded && !script.isEmpty()) {
+    page()->runJavaScript(script);
+    timerTiles.start();
+  }
+}
+
+void CDiaryView::call(const QString& function, const QJsonArray& args) {
+  if (isLoaded) {
+    page()->runJavaScript(function + "(..." + QString::fromUtf8(QJsonDocument(args).toJson(QJsonDocument::Compact)) +
+                          ");");
+  }
+}
+
+void CDiaryView::refreshTiles() {
+  call("refreshTiles", {});
+  timerTiles.start();
+}
+
+void CDiaryView::startPrinting() {
+  isPrinting = true;
+  if (!isLoaded) {
+    // a crashed page does not answer
+    emit sigPrinted(false);
+    return;
+  }
+  // fills the margins of the paper
+  page()->setBackgroundColor(Qt::white);
+  call("setPrinting", {true});
+  page()->runJavaScript("visibleTiles();", [this](const QVariant& keys) {
+    // also called when the page is deleted
+    if (isPrinting) {
+      emit sigPrintTilesNeeded(keys.toStringList());
+    }
+  });
+}
+
+void CDiaryView::stopPrinting() {
+  isPrinting = false;
+  page()->setBackgroundColor(palette().color(QPalette::Base));
+  call("setPrinting", {false});
+  timerTiles.start();
+}
+
+void CDiaryView::printPage(const QSharedPointer<QPrinter>& printer) {
+  auto onImages = [this, printer](const QVariant& ready) {
+    if (!isPrinting) {
+      return;
+    }
+    if (!ready.isValid()) {
+      finishPrinting(false);
+    } else if (!ready.toBool()) {
+      QTimer::singleShot(kImagesDelayMs, this, [this, printer]() { printPage(printer); });
+    } else if (printer->outputFormat() == QPrinter::PdfFormat) {
+      page()->printToPdf(printer->outputFileName(), printer->pageLayout(), printer->pageRanges());
+    } else {
+      activePrinter = printer;
+      print(printer.get());
+    }
+  };
+  page()->runJavaScript("[...document.images].every((image) => image.complete);", onImages);
+}
+
+void CDiaryView::finishPrinting(bool ok) {
+  activePrinter.reset();
+  emit sigPrinted(ok);
+}
+
+void CDiaryView::slotSetTile(const QString& key, const QJsonObject& tile) { call("setTile", {key, tile}); }
+
+void CDiaryView::showEvent(QShowEvent* event) {
+  QWebEngineView::showEvent(event);
+  // the maps may have changed meanwhile
+  refreshTiles();
+}
+
+void CDiaryView::slotSetFilter(const QString& text) {
+  filter = text;
+  call("setFilter", {text});
+}
+
+void CDiaryView::contextMenuEvent(QContextMenuEvent* event) {
+  QMenu menu(this);
+  const QWebEngineContextMenuRequest* request = lastContextMenuRequest();
+  if (request != nullptr && !request->selectedText().isEmpty()) {
+    menu.addAction(pageAction(QWebEnginePage::Copy));
+  }
+  if (request != nullptr && request->linkUrl().isValid()) {
+    menu.addAction(pageAction(QWebEnginePage::CopyLinkToClipboard));
+  }
+  menu.addAction(pageAction(QWebEnginePage::SelectAll));
+  menu.exec(event->globalPos());
+}

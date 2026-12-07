@@ -230,7 +230,7 @@ void CGisWorkspace::slotActivityTrkByKey(const QList<IGisItem::key_t>& keys, trk
 
     QSet<IGisProject*> projects;
     for (const IGisItem::key_t& key : keys) {
-      CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+      CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
       if (trk == nullptr) {
         continue;
       }
@@ -454,6 +454,11 @@ IGisItem* CGisWorkspace::getItemByKey(const IGisItem::key_t& key) {
   return item;
 }
 
+IGisItem* CGisWorkspace::getItemToChangeByKey(const IGisItem::key_t& key) {
+  IGisItem* item = getItemByKey(key);
+  return (item == nullptr || item->isOnDevice()) ? nullptr : item;
+}
+
 void CGisWorkspace::delItemByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
   QMessageBox::StandardButtons last = QMessageBox::NoButton;
@@ -486,7 +491,7 @@ void CGisWorkspace::delItemsByKey(const QList<IGisItem::key_t>& keys) {
   QSet<IGisProject*> projectsAll;
 
   for (const IGisItem::key_t& key : keys) {
-    IGisItem* gisItem = getItemByKey(key);
+    IGisItem* gisItem = getItemToChangeByKey(key);
     if (nullptr != gisItem) {
       bool yes = false;
       IGisProject* project = dynamic_cast<IGisProject*>(gisItem->parent());
@@ -534,11 +539,6 @@ void CGisWorkspace::editItemByKey(const IGisItem::key_t& key) {
     IGisProject* project = dynamic_cast<IGisProject*>(item);
     if (nullptr != project) {
       project->editItemByKey(key);
-      continue;
-    }
-    IDevice* device = dynamic_cast<IDevice*>(item);
-    if (nullptr != device) {
-      device->editItemByKey(key);
       continue;
     }
   }
@@ -608,7 +608,7 @@ void CGisWorkspace::changeWptSymByKey(const QList<IGisItem::key_t>& keys, const 
   QSet<IGisProject*> projects;
   for (const IGisItem::key_t& key : keys) {
     PROGRESS(cnt++, break);
-    CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+    CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemToChangeByKey(key));
     if (nullptr != wpt) {
       IGisProject* project = wpt->getParentProject();
       if (!projects.contains(project)) {
@@ -639,7 +639,10 @@ void CGisWorkspace::addEleToWptTrkByKey(const QList<IGisItem::key_t>& keys) {
 
   QSet<IGisProject*> projects;
   for (const IGisItem::key_t& key : keys) {
-    IGisItem* item = dynamic_cast<IGisItem*>(getItemByKey(key));
+    IGisItem* item = getItemToChangeByKey(key);
+    if (item == nullptr) {
+      continue;
+    }
 
     IGisProject* project = item->getParentProject();
     if (!projects.contains(project)) {
@@ -677,7 +680,7 @@ void CGisWorkspace::addEleToWptTrkByKey(const QList<IGisItem::key_t>& keys) {
 void CGisWorkspace::projWptByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemToChangeByKey(key));
   if (nullptr != wpt) {
     CProjWpt dlg(*wpt, 0);
     dlg.exec();
@@ -688,12 +691,8 @@ void CGisWorkspace::projWptByKey(const IGisItem::key_t& key) {
 
 void CGisWorkspace::moveWptByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
-  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemToChangeByKey(key));
   if (nullptr != wpt) {
-    if (wpt->isOnDevice()) {
-      return;
-    }
-
     CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
     if (nullptr != canvas) {
       canvas->setMouseMoveWpt(*wpt);
@@ -703,14 +702,14 @@ void CGisWorkspace::moveWptByKey(const IGisItem::key_t& key) {
 
 void CGisWorkspace::toggleWptBubble(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
-  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemToChangeByKey(key));
   if (nullptr != wpt) {
     wpt->toggleBubble();
   }
 }
 
 void CGisWorkspace::deleteWptRadius(const IGisItem::key_t& key) {
-  IGisItem* item = getItemByKey(key);
+  IGisItem* item = getItemToChangeByKey(key);
   if (nullptr != item) {
     CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(item);
     wpt->setProximity(NOFLOAT);
@@ -719,7 +718,7 @@ void CGisWorkspace::deleteWptRadius(const IGisItem::key_t& key) {
 
 void CGisWorkspace::toggleNogoItem(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
-  IGisItem* item = getItemByKey(key);
+  IGisItem* item = getItemToChangeByKey(key);
   if (nullptr != item) {
     item->setNogo(!item->isNogo());
   }
@@ -727,12 +726,8 @@ void CGisWorkspace::toggleNogoItem(const IGisItem::key_t& key) {
 
 void CGisWorkspace::editWptRadius(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
-  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemToChangeByKey(key));
   if (nullptr != wpt) {
-    if (wpt->isOnDevice()) {
-      return;
-    }
-
     CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
     if (nullptr != canvas) {
       canvas->setMouseRadiusWpt(*wpt);
@@ -864,7 +859,7 @@ void CGisWorkspace::convertTrackToArea(const IGisItem::key_t& key) {
 void CGisWorkspace::cutTrkByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
   if (nullptr != trk && trk->cut()) {
     int res = QMessageBox::question(this, tr("Cut Track..."), tr("Do you want to delete the original track?"),
                                     QMessageBox::Ok | QMessageBox::No, QMessageBox::Ok);
@@ -879,7 +874,7 @@ void CGisWorkspace::cutTrkByKey(const IGisItem::key_t& key) {
 void CGisWorkspace::addTrkInfoByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
   if (nullptr != trk) {
     trk->addTrkPtDesc();
   }
@@ -952,7 +947,7 @@ void CGisWorkspace::colorTrkByKey(const QList<IGisItem::key_t>& keys) {
 
     QSet<IGisProject*> projects;
     for (const IGisItem::key_t& key : keys) {
-      CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+      CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
       if (trk != nullptr) {
         IGisProject* project = trk->getParentProject();
         if (!projects.contains(project)) {
@@ -973,12 +968,8 @@ void CGisWorkspace::colorTrkByKey(const QList<IGisItem::key_t>& keys) {
 void CGisWorkspace::editTrkByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
   if (nullptr != trk) {
-    if (trk->isOnDevice()) {
-      return;
-    }
-
     CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
     if (nullptr != canvas) {
       canvas->setMouseEditTrk(*trk);
@@ -989,7 +980,7 @@ void CGisWorkspace::editTrkByKey(const IGisItem::key_t& key) {
 void CGisWorkspace::rangeTrkByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+  CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
   if (nullptr != trk) {
     CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
     if (nullptr != canvas) {
@@ -1021,12 +1012,8 @@ void CGisWorkspace::copyTrkWithWptByKey(const IGisItem::key_t& key) {
 void CGisWorkspace::editRteByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemByKey(key));
+  CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemToChangeByKey(key));
   if (nullptr != rte) {
-    if (rte->isOnDevice()) {
-      return;
-    }
-
     CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
     if (nullptr != canvas) {
       canvas->setMouseEditRte(*rte);
@@ -1046,7 +1033,7 @@ void CGisWorkspace::reverseRteByKey(const IGisItem::key_t& key) {
 void CGisWorkspace::calcRteByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemByKey(key));
+  CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemToChangeByKey(key));
   if (nullptr != rte) {
     rte->calc();
   }
@@ -1055,7 +1042,7 @@ void CGisWorkspace::calcRteByKey(const IGisItem::key_t& key) {
 void CGisWorkspace::resetRteByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemByKey(key));
+  CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemToChangeByKey(key));
   if (rte != nullptr) {
     rte->reset();
   }
@@ -1064,12 +1051,8 @@ void CGisWorkspace::resetRteByKey(const IGisItem::key_t& key) {
 void CGisWorkspace::editAreaByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
 
-  CGisItemOvlArea* area = dynamic_cast<CGisItemOvlArea*>(getItemByKey(key));
+  CGisItemOvlArea* area = dynamic_cast<CGisItemOvlArea*>(getItemToChangeByKey(key));
   if (area != nullptr) {
-    if (area->isOnDevice()) {
-      return;
-    }
-
     CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
     if (canvas != nullptr) {
       canvas->setMouseEditArea(*area);
@@ -1097,7 +1080,7 @@ void CGisWorkspace::editPrxWpt(const QList<IGisItem::key_t>& keys) {
   qreal proximity = var.toDouble() / IUnit::self().baseFactor;
   bool isNoGo = dlg.optionIsChecked();
   for (const IGisItem::key_t& key : keys) {
-    CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+    CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemToChangeByKey(key));
     if (wpt != nullptr) {
       wpt->setProximity(proximity);
       if (wpt->isNogo() != isNoGo) {
@@ -1203,7 +1186,7 @@ void CGisWorkspace::tagItemsByKey(const QList<IGisItem::key_t>& keys) {
   bool firstItem = true;
   qreal rating = 0;
   for (const IGisItem::key_t& key : keys) {
-    IGisItem* gisItem = getItemByKey(key);
+    IGisItem* gisItem = getItemToChangeByKey(key);
     if (gisItem != nullptr) {
       if (firstItem) {
         commonKeywords = gisItem->getTags();

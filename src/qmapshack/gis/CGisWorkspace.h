@@ -238,6 +238,16 @@ class CGisWorkspace : public QWidget, private Ui::IGisWorkspace {
    */
   IGisItem* getItemByKey(const IGisItem::key_t& key);
 
+  /**
+     @brief Find first item with matching key to change or delete it
+
+     Items on a device must never be changed.
+
+     @param key       the item's key as it is returned from IGisItem::getKey()
+     @return nullptr if no item is found or if the item is on a device
+   */
+  IGisItem* getItemToChangeByKey(const IGisItem::key_t& key);
+
   void getItemsByKeys(const QList<IGisItem::key_t>& keys, QList<IGisItem*>& items);
 
   void getNogoAreas(QList<IGisItem*>& nogos);

@@ -42,7 +42,10 @@ CScrOptRangeTrk::CScrOptRangeTrk(const QPointF& point, CGisItemTrk* trk, IMouse*
   show();
 
   toolCopy->setDisabled(noRange);
-  toolActivity->setDisabled(noRange);
+  const bool isOnDevice = trk->isOnDevice();
+  toolActivity->setDisabled(noRange || isOnDevice);
+  toolHidePoints->setDisabled(isOnDevice);
+  toolShowPoints->setDisabled(isOnDevice);
 }
 
 CScrOptRangeTrk::~CScrOptRangeTrk() {}

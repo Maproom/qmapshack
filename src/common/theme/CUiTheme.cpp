@@ -26,7 +26,6 @@
 #include <QWidget>
 
 namespace {
-bool forceLight = false;
 
 /** @brief Role a markLabel() label was marked with, so the sweep can resolve it again. */
 constexpr char kThemeRoleProperty[] = "qmsThemeRole";
@@ -183,19 +182,7 @@ class CColorSchemePin : public QObject {
 };
 }  // namespace
 
-CUiTheme::CForceLight::CForceLight(bool active) : active(active) {
-  if (active) {
-    forceLight = true;
-  }
-}
-
-CUiTheme::CForceLight::~CForceLight() {
-  if (active) {
-    forceLight = false;
-  }
-}
-
-bool CUiTheme::isDark() { return !forceLight && paletteIsDark(); }
+bool CUiTheme::isDark() { return paletteIsDark(); }
 
 QColor CUiTheme::foreground(Role role) {
   const bool dark = isDark();

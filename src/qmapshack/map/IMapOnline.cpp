@@ -42,11 +42,9 @@ IMapOnline::~IMapOnline() {
 bool IMapOnline::httpsCheck(const QString& url) {
   if (url.startsWith("https", Qt::CaseInsensitive) && !QSslSocket::supportsSsl()) {
     QString msg =
-        tr("This map requires OpenSSL support. However due to legal restrictions in some countries "
-           "OpenSSL is not packaged with QMapShack. You can have a look at the "
-           "<a href='https://github.com/openssl/openssl/wiki/Binaries'>OpenSSL Wiki</a> "
-           "for binaries. You have to copy libcrypto-3-x64.dll and libssl-3-x64.dll into the QMapShack program "
-           "directory.");
+        tr("This map requires SSL/TLS support.\n"
+           "An SSL/TLS connection cannot be established\n"
+           "due to missing or inconsistent runtime libraries.");
     QMessageBox::critical(CMainWindow::getBestWidgetForParent(), tr("Error..."), msg, QMessageBox::Abort);
     return false;
   }

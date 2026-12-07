@@ -90,6 +90,9 @@
      </item>
      <item>
       <widget class="QToolButton" name="toolLock">
+       <property name="toolTip">
+        <string>Make all items of the project read-only or editable</string>
+       </property>
        <property name="text">
         <string>...</string>
        </property>

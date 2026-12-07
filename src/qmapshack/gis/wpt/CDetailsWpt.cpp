@@ -81,7 +81,11 @@ void CDetailsWpt::setupGui() {
 
   bool isReadOnly = wpt.isReadOnly();
 
-  toolIcon->setIcon(wpt.getIcon());
+  // the disabled button must not gray out the waypoint's icon
+  QIcon icon = wpt.getIcon();
+  icon.addPixmap(icon.pixmap(toolIcon->iconSize()), QIcon::Disabled);
+  toolIcon->setIcon(icon);
+  toolIcon->setEnabled(!isReadOnly);
   toolIcon->setObjectName(wpt.getIconName());
   toolIcon->setToolTip(tr("Select icon"));
   lineName->setReadOnly(isReadOnly);

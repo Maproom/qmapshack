@@ -62,8 +62,10 @@ CPoiDraw::CPoiDraw(CCanvas* canvas) : IDrawContext("poi", CCanvas::eRedrawPoi, c
 CPoiDraw::~CPoiDraw() { pois.removeOne(this); }
 
 void CPoiDraw::saveConfig(QSettings& cfg) {
-  // store group context for later use
-  cfgGroup = cfg.group();
+  // store group context for later use, a copy of the view in a temporary file has none
+  if (!cfg.group().isEmpty()) {
+    cfgGroup = cfg.group();
+  }
   // -------------------
   QStringList keys;
   cfg.beginGroup("poi");

@@ -14102,8 +14102,8 @@ en el que se visualiza este DEM.</translation>
     <message>
         <location filename="../gis/ovl/IDetailsOvlArea.ui" line="158"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsOvlArea.h" line="242"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Cambia el modo de sólo lectura. Es necesario abrir el candado para editar.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Cambiar el elemento a sólo lectura o editable</translation>
     </message>
     <message>
         <location filename="../gis/ovl/IDetailsOvlArea.ui" line="161"/>
@@ -14162,6 +14162,11 @@ en el que se visualiza este DEM.</translation>
 </context>
 <context>
     <name>IDetailsPrj</name>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="94"/>
+        <source>Make all items of the project read-only or editable</source>
+        <translation>Cambiar todos los elementos del proyecto a sólo lectura o editables</translation>
+    </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="14"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsPrj.h" line="132"/>
@@ -14258,8 +14263,8 @@ en el que se visualiza este DEM.</translation>
     <message>
         <location filename="../gis/rte/IDetailsRte.ui" line="180"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsRte.h" line="176"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Cambia el modo de sólo lectura. Es necesario abrir el candado para editar.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Cambiar el elemento a sólo lectura o editable</translation>
     </message>
     <message>
         <location filename="../gis/rte/IDetailsRte.ui" line="183"/>
@@ -14333,8 +14338,8 @@ en el que se visualiza este DEM.</translation>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="313"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsTrk.h" line="1068"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Cambia el modo de sólo lectura. Es necesario abrir el candado para editar el elemento.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Cambiar el elemento a sólo lectura o editable</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="316"/>
@@ -14579,8 +14584,8 @@ en el que se visualiza este DEM.</translation>
     <message>
         <location filename="../gis/wpt/IDetailsWpt.ui" line="303"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsWpt.h" line="314"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Cambia el modo de sólo lectura. Es necesario abrir el candado para editar.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Cambiar el elemento a sólo lectura o editable</translation>
     </message>
     <message>
         <location filename="../gis/wpt/IDetailsWpt.ui" line="306"/>

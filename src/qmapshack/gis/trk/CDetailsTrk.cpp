@@ -120,7 +120,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   }
 
   if (trk.isOnDevice()) {
-    toolLock->setDisabled(true);
+    toolReadOnly->setDisabled(true);
   }
 
   SETTINGS;
@@ -138,7 +138,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   connect(checkGraph2, &QCheckBox::clicked, this, &CDetailsTrk::slotShowPlots);
   connect(checkGraph3, &QCheckBox::clicked, this, &CDetailsTrk::slotShowPlots);
 
-  connect(toolLock, &QToolButton::toggled, this, &CDetailsTrk::slotChangeReadOnlyMode);
+  connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsTrk::slotChangeReadOnlyMode);
   connect(textCmtDesc, &QTextBrowser::anchorClicked, this, &CDetailsTrk::slotLinkActivated);
 
   connect(pushSetActivities, &QPushButton::clicked, this, &CDetailsTrk::slotSetActivities);
@@ -437,7 +437,7 @@ void CDetailsTrk::updateData() {
   labelInfo->setText(trk.getInfo(IGisItem::eFeatureNone));
   widgetSurface->setData(trk.getSurface());
   comboColor->setCurrentIndex(trk.getColorIdx());
-  toolLock->setChecked(isReadOnly);
+  toolReadOnly->setChecked(isReadOnly);
   labelNogo->setVisible(isNogo);
 
   lineName->setText(trk.getName());

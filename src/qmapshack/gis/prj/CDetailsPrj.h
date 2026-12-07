@@ -56,7 +56,7 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   void slotLinkActivated(const QString& link);
   void slotLinkActivated(const QUrl& url);
   void slotPrint();
-  void slotLock(bool on);
+  void slotReadOnly(bool on);
   void slotSortMode(int idx);
   void slotSetupGui();
   void slotSetScrollbar();

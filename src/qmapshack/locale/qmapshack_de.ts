@@ -14236,8 +14236,8 @@ nach der Höhe.</translation>
     <message>
         <location filename="../gis/ovl/IDetailsOvlArea.ui" line="158"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsOvlArea.h" line="242"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Den Schreibschutz ändern. Das Schloss muss offen sein um das Element zu bearbeiten.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Das Element schreibgeschützt oder bearbeitbar machen</translation>
     </message>
     <message>
         <location filename="../gis/ovl/IDetailsOvlArea.ui" line="161"/>
@@ -14296,6 +14296,11 @@ nach der Höhe.</translation>
 </context>
 <context>
     <name>IDetailsPrj</name>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="94"/>
+        <source>Make all items of the project read-only or editable</source>
+        <translation>Alle Elemente des Projekts schreibgeschützt oder bearbeitbar machen</translation>
+    </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="14"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsPrj.h" line="132"/>
@@ -14392,8 +14397,8 @@ nach der Höhe.</translation>
     <message>
         <location filename="../gis/rte/IDetailsRte.ui" line="180"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsRte.h" line="176"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Den Schreibschutz ändern. Das Schloss muss offen sein um das Element zu bearbeiten.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Das Element schreibgeschützt oder bearbeitbar machen</translation>
     </message>
     <message>
         <location filename="../gis/rte/IDetailsRte.ui" line="183"/>
@@ -14440,8 +14445,8 @@ nach der Höhe.</translation>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="313"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsTrk.h" line="1068"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Den Schreibschutz ändern. Das Schloss muss offen sein um das Element zu bearbeiten.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Das Element schreibgeschützt oder bearbeitbar machen</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="316"/>
@@ -14760,8 +14765,8 @@ nach der Höhe.</translation>
     <message>
         <location filename="../gis/wpt/IDetailsWpt.ui" line="303"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsWpt.h" line="314"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Den Schreibschutz ändern. Das Schloss muss offen sein um das Element zu bearbeiten.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Das Element schreibgeschützt oder bearbeitbar machen</translation>
     </message>
     <message>
         <location filename="../gis/wpt/IDetailsWpt.ui" line="441"/>

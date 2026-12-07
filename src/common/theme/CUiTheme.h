@@ -62,26 +62,7 @@ class CUiTheme {
     eCode,     ///< inline code and preformatted blocks in the help pages
   };
 
-  /**
-     @brief Resolve every role to its light arm while the object lives, if @p active.
-
-     For rendering onto paper, where the screen's colour scheme is irrelevant. Does not touch
-     QPalette - a colour taken from the palette needs its own paper branch. GUI thread only, and
-     does not nest: the override is a plain flag, not a counter and not thread-local.
-   */
-  class CForceLight {
-   public:
-    explicit CForceLight(bool active = true);
-    ~CForceLight();
-
-    CForceLight(const CForceLight&) = delete;
-    CForceLight& operator=(const CForceLight&) = delete;
-
-   private:
-    const bool active;
-  };
-
-  /** @brief True when the application palette is a dark one, unless a CForceLight is active. */
+  /** @brief True when the application palette is a dark one. */
   static bool isDark();
 
   /** @brief Text colour of @p role. Legible on the role's own background and on the palette's. */

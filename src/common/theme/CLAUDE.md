@@ -103,15 +103,12 @@ palette.
 - **`CDraw::text()` haloes in white.** That is for text over map tiles, where the halo is what makes
   any colour readable; on a solid themed bubble it glows. Paint there with a plain `drawText()` and
   `CMainWindow::self().getMapFont()` (`CGisItemTrk::drawLimitLabels`).
-- **Printing:** `const CUiTheme::CForceLight paperColours(printable)` in `CDetailsPrj::draw()`,
-  beside the two palette branches it completes. It does not touch `QPalette`, so palette colours
-  still need their own paper branch.
 - `CHelpBrowser` injects a `qms-theme` `<style>` after the help's own CSS; its `code, pre` rule is
   `CUiTheme::css(Role::eCode)`, whose light arm matches the help's `code` background.
 - `paletteIsDark()` is `inline` in `CUiTheme.h` so `CSvgtIconEngine::roleColor()` can share it with
   nothing to link (the plugin needs only `target_include_directories(svgticonengine PRIVATE ..)`).
   It is for that plugin and for `CUiTheme::isDark()` alone — **app code branches on
-  `CUiTheme::isDark()`**, which is the same test plus the `CForceLight` override. Never write a
+  `CUiTheme::isDark()`**. Never write a
   third copy of the threshold; it drifts silently.
 
 ## Deliberately light — do not "fix"

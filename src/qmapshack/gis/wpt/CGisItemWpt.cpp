@@ -123,6 +123,10 @@ CGisItemWpt::CGisItemWpt(const CGisItemWpt& parentWpt, IGisProject* project, int
 
   detBoundingRect();
   updateDecoration(eMarkChanged, eMarkNone);
+  if (parentWpt.isOnDevice()) {
+    // the copied history still has the read only state of the device's item
+    IGisItem::updateHistory();
+  }
 }
 
 /// used to create waypoint from GPX file
@@ -496,8 +500,13 @@ void CGisItemWpt::setImages(const QList<image_t>& imgs) {
 }
 
 void CGisItemWpt::addImage(const image_t& img) {
+  // images are collected while viewing a geocache, that is no edit by the user
+  const bool wasReadOnly = isReadOnly();
   images.append(img);
   changed(tr("Add image"), "://icons/Image.svgt");
+  if (wasReadOnly) {
+    setReadOnlyMode(true);
+  }
 }
 
 void CGisItemWpt::setTimestamp(const QDateTime& datetime) {

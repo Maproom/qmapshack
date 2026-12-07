@@ -180,7 +180,7 @@ void CDetailsGeoCache::slotCollectSpoiler() {
     return;
   }
 
-  wpt.loadHistory(0);
+  wpt.selectHistory(0);
   photoAlbum->reload(wpt.getImages());
   listHistory->setupHistory(wpt);
 

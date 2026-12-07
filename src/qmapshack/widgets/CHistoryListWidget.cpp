@@ -86,7 +86,7 @@ void CHistoryListWidget::slotSelectionChanged() {
     return;
   }
 
-  item->loadHistory(currentRow());
+  item->selectHistory(currentRow());
   item->updateDecoration(IWksItem::eMarkChanged, IWksItem::eMarkNone);
 
   emit sigChanged();

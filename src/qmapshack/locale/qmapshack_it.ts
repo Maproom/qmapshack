@@ -701,6 +701,26 @@ Per risolvere questo conflitto si può salvare una copia, forzare la versione o 
 <context>
     <name>CDetailsPrj</name>
     <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="276"/>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="276"/>
+        <source>Drawing maps...</source>
+        <translation>Disegno delle mappe...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="313"/>
+        <source>Failed to print the diary.</source>
+        <translation>Impossibile stampare il diario.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="297"/>
+        <source>Printing...</source>
+        <translation>Stampa in corso...</translation>
+    </message>
+    <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="132"/>
         <source>You want to sort waypoints along a track, but you switched off track and waypoint correlation. Do you want to switch it on again?</source>
         <translation>Si desidera ordinare i waypoint lungo una traccia, ma è stata disattivata la correlazione traccia - waypoint. Vuoi riattivarla?</translation>
@@ -1028,6 +1048,307 @@ Per risolvere questo conflitto si può salvare una copia, forzare la versione o 
         <location filename="../device/CDeviceGenericMtp.cpp" line="62"/>
         <source>Unknown MTP</source>
         <translation type="unfinished">MTP sconosciuto</translation>
+    </message>
+</context>
+<context>
+    <name>CDiaryData</name>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="250"/>
+        <source>%1 Areas</source>
+        <translation>%1 aree</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="249"/>
+        <source>%1 Routes</source>
+        <translation>%1 itinerari</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="247"/>
+        <source>%1 Tracks</source>
+        <translation>%1 tracce</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="248"/>
+        <source>%1 Waypoints</source>
+        <translation>%1 waypoint</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="394"/>
+        <source>%1 highest</source>
+        <translation>Punto più alto %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="394"/>
+        <source>%1 lowest</source>
+        <translation>Punto più basso %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="251"/>
+        <source>%1 not on any track</source>
+        <translation>%1 fuori dalle tracce</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="265"/>
+        <source>+ Comment</source>
+        <translation>+ Commento</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="264"/>
+        <source>+ Description</source>
+        <translation>+ Descrizione</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="266"/>
+        <source>+ Link</source>
+        <translation>+ Link</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="250"/>
+        <source>1 Area</source>
+        <translation>1 area</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="249"/>
+        <source>1 Route</source>
+        <translation>1 itinerario</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="247"/>
+        <source>1 Track</source>
+        <translation>1 traccia</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="248"/>
+        <source>1 Waypoint</source>
+        <translation>1 waypoint</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="464"/>
+        <source>Arrival: %1</source>
+        <translation>Arrivo: %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="236"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="291"/>
+        <source>Ascent</source>
+        <translation>Ascesa</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="244"/>
+        <source>Comment</source>
+        <translation>Commento</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="254"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="508"/>
+        <source>Created</source>
+        <translation>Creato</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="237"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="291"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="346"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="543"/>
+        <source>Descent</source>
+        <translation>Discesa</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="243"/>
+        <source>Description</source>
+        <translation>Descrizione</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="235"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="291"/>
+        <source>Distance</source>
+        <translation>Distanza</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="263"/>
+        <source>Edit all details</source>
+        <translation>Modifica tutti i dettagli</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="261"/>
+        <source>Edit comment</source>
+        <translation>Modifica commento</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="260"/>
+        <source>Edit description</source>
+        <translation>Modifica descrizione</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="259"/>
+        <source>Edit keywords</source>
+        <translation>Modifica parole chiave</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="262"/>
+        <source>Edit links</source>
+        <translation>Modifica link</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="258"/>
+        <source>Edit name</source>
+        <translation>Modifica nome</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="357"/>
+        <source>End</source>
+        <translation>Fine</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="363"/>
+        <source>Energy use cycling</source>
+        <translation>Energia usata in bicicletta</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="255"/>
+        <source>From Start</source>
+        <translation>Dalla partenza</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="496"/>
+        <source>Geocache</source>
+        <translation>Geocache</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="371"/>
+        <source>Invalid elevations!</source>
+        <translation>Quote non valide!</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="377"/>
+        <source>Invalid positions!</source>
+        <translation>Posizioni non valide!</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="380"/>
+        <source>Invalid slopes!</source>
+        <translation>Inclinazioni non valide!</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="374"/>
+        <source>Invalid timestamps!</source>
+        <translation>Data/ora non validi!</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="309"/>
+        <source>Keywords</source>
+        <translation>Parole chiave</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="504"/>
+        <source>Last found</source>
+        <translation>Ultimo ritrovamento</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="547"/>
+        <source>Last time routed</source>
+        <translation>Ultimo calcolo</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="245"/>
+        <source>Links</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="606"/>
+        <source>No activity</source>
+        <translation>Nessuna attività</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="252"/>
+        <source>No item matches the filter.</source>
+        <translation>Nessun elemento corrisponde al filtro.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="512"/>
+        <source>Pictures</source>
+        <translation>Immagini</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="359"/>
+        <source>Points</source>
+        <translation>Punti</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="493"/>
+        <source>Proximity</source>
+        <translation>Prossimità</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="305"/>
+        <source>Rating</source>
+        <translation>Valutazione</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="549"/>
+        <source>Routed with</source>
+        <translation>Calcolato con</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="256"/>
+        <source>Show all %1</source>
+        <translation>Mostra tutti (%1)</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="240"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="350"/>
+        <source>Speed moving</source>
+        <translation>Vel. in movimento</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="241"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="349"/>
+        <source>Speed total</source>
+        <translation>Vel. totale</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="354"/>
+        <source>Start</source>
+        <translation>Inizio</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="238"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="291"/>
+        <source>Time moving</source>
+        <translation>Tempo in movimento</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="239"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="291"/>
+        <location filename="../gis/prj/CDiaryData.cpp" line="348"/>
+        <source>Time total</source>
+        <translation>Tempo totale</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="255"/>
+        <source>To End</source>
+        <translation>Alla fine</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="255"/>
+        <source>To Next</source>
+        <translation>Al successivo</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="246"/>
+        <source>Total</source>
+        <translation>Totale</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="253"/>
+        <source>Waypoint</source>
+        <translation>Waypoint</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="257"/>
+        <source>no keywords</source>
+        <translation>nessuna parola chiave</translation>
     </message>
 </context>
 <context>
@@ -14127,6 +14448,26 @@ massimo per l&apos;uso dei dati DEM.</translation>
 </context>
 <context>
     <name>IDetailsPrj</name>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="78"/>
+        <source>Details</source>
+        <translation>Dettagli</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="75"/>
+        <source>Show all items with their details</source>
+        <translation>Mostra tutti gli elementi con i loro dettagli</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="43"/>
+        <source>Show only items with this text in name, description, comment or properties</source>
+        <translation>Mostra solo gli elementi con questo testo nel nome, nella descrizione, nel commento o nelle proprietà</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="46"/>
+        <source>start typing...</source>
+        <translation>inizia a digitare...</translation>
+    </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="94"/>
         <source>Make all items of the project read-only or editable</source>

@@ -12,6 +12,7 @@ V1.XX.X
 [QMS-1394] Fix: Bold text of checked menu entries is cut off
 [QMS-1396] Fix: MSVC warns about size_t conversions in qmt_map2img and qmt_map2jnx
 [QMS-1397] Fix: Map, tracks and scale bar disappear when the view reaches across the 180° meridian
+[QMS-1425] Remove the "tainted" mark, make read-only mode consistent and protect items on devices
 
 V1.22.0
 [QMS-1217] Documentation mode: take the manual's pictures from QMapShack itself

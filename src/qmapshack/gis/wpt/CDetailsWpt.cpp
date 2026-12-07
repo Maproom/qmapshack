@@ -34,7 +34,6 @@
 
 CDetailsWpt::CDetailsWpt(CGisItemWpt& wpt, QWidget* parent) : QDialog(parent), wpt(wpt) {
   setupUi(this);
-  CSvgtIcon::load(labelTainted, "://icons/Tainted.svgt");
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
   photoAlbum->hide();
 
@@ -88,8 +87,6 @@ void CDetailsWpt::setupGui() {
   lineName->setReadOnly(isReadOnly);
   lineName->setText(wpt.getName());
   labelPosition->setText(IGisItem::toLink(isReadOnly, "position", strPos, ""));
-
-  labelTainted->setVisible(wpt.isTainted());
 
   QString elevationStr = "----";
   if (wpt.getElevation() != NOINT) {

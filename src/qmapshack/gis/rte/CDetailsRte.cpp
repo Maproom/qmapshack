@@ -27,7 +27,6 @@
 
 CDetailsRte::CDetailsRte(CGisItemRte& rte, QWidget* parent) : QDialog(parent), rte(rte) {
   setupUi(this);
-  CSvgtIcon::load(labelTainted, "://icons/Tainted.svgt");
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
 
   setupGui();
@@ -54,8 +53,6 @@ void CDetailsRte::setupGui() {
 
   bool isReadOnly = rte.isReadOnly();
   setWindowTitle(rte.getName());
-
-  labelTainted->setVisible(rte.isTainted());
 
   lineName->setText(rte.getName());
   lineName->setReadOnly(isReadOnly);

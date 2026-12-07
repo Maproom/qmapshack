@@ -656,7 +656,6 @@ void CGisItemRte::setDataFromPolyline(const SGisLine& l) {
   // because this will update the current history entry several times.
   // Therefore the new entry must be in place else the updated route
   // is stored in the previous entry as well.
-  flags |= eFlagTainted;
   changed(tr("Changed route points."), "://icons/LineMove.svgt");
 
   readRouteDataFromGisLine(l);

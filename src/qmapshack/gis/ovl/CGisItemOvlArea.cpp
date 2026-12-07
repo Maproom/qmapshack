@@ -404,8 +404,6 @@ void CGisItemOvlArea::setDataFromPolyline(const SGisLine& l) {
 
   readAreaDataFromGisLine(l);
 
-  flags |= eFlagTainted;
-
   changed(tr("Changed area shape."), "://icons/AreaMove.svgt");
   updateDecoration(eMarkChanged, eMarkNone);
 }

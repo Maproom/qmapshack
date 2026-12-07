@@ -39,7 +39,6 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CClock.h"
-#include "helpers/CSettings.h"
 #include "misc.h"
 #include "units/IUnit.h"
 
@@ -304,15 +303,6 @@ void IGisItem::updateDecoration(quint32 enable, quint32 disable) {
 }
 
 void IGisItem::changed(const QString& what, const QString& icon) {
-  /*
-      If item gets changed but if it's origin is not QMapShack
-      then it is assumed to be tainted, as imported data should
-      never be changed without notice.
-   */
-  if (!(flags & eFlagCreatedInQms)) {
-    flags |= eFlagTainted;
-  }
-
   // forget all history entries after the current entry
   for (int i = history.events.size() - 1; i > history.histIdxCurrent; i--) {
     history.events.pop_back();
@@ -461,8 +451,6 @@ void IGisItem::squashHistory() {
 
 bool IGisItem::isReadOnly() const { return !(flags & eFlagWriteAllowed) || isOnDevice(); }
 
-bool IGisItem::isTainted() const { return flags & eFlagTainted; }
-
 const qint32 IGisItem::isOnDevice() const {
   IGisProject* project = getParentProject();
   if (nullptr == project) {
@@ -482,33 +470,6 @@ bool IGisItem::setReadOnlyMode(bool readOnly) {
     return true;
   }
 
-  // warn if item is external and read only
-  if (!(flags & (eFlagCreatedInQms | eFlagTainted))) {
-    SETTINGS;
-    bool doNotAsk = cfg.value("Dialog/Items/ReadOnly/doNotAsk", false).toBool();
-
-    if (isReadOnly() && !readOnly && !doNotAsk) {
-      CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
-
-      QCheckBox* checkBox = new QCheckBox(tr("Never ask again."), 0);
-      QString msg = tr("<h3>%1</h3> This element is probably read-only because it was not created within QMapShack. "
-                       "Usually you should not want to change imported data. But if you think that is ok press 'Ok'.")
-                        .arg(getName());
-      QMessageBox box(QMessageBox::Warning, tr("Read Only Mode..."), msg, QMessageBox::Ok | QMessageBox::Abort,
-                      CMainWindow::getBestWidgetForParent());
-      box.setDefaultButton(QMessageBox::Ok);
-      box.setCheckBox(checkBox);
-      int res = box.exec();
-
-      if (res != QMessageBox::Ok) {
-        return false;
-      }
-
-      cfg.setValue("Dialog/Items/ReadOnly/doNotAsk", checkBox->isChecked());
-    }
-  }
-
-  // finally change flag
   if (readOnly) {
     flags &= ~eFlagWriteAllowed;
   } else {

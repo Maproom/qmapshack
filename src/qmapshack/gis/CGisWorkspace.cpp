@@ -690,7 +690,7 @@ void CGisWorkspace::moveWptByKey(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
   CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
   if (nullptr != wpt) {
-    if (!wpt->setReadOnlyMode(false)) {
+    if (wpt->isOnDevice()) {
       return;
     }
 
@@ -729,7 +729,7 @@ void CGisWorkspace::editWptRadius(const IGisItem::key_t& key) {
   QMutexLocker lock(&IGisItem::mutexItems);
   CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
   if (nullptr != wpt) {
-    if (!wpt->setReadOnlyMode(false)) {
+    if (wpt->isOnDevice()) {
       return;
     }
 
@@ -975,7 +975,7 @@ void CGisWorkspace::editTrkByKey(const IGisItem::key_t& key) {
 
   CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
   if (nullptr != trk) {
-    if (!trk->setReadOnlyMode(false)) {
+    if (trk->isOnDevice()) {
       return;
     }
 
@@ -1023,7 +1023,7 @@ void CGisWorkspace::editRteByKey(const IGisItem::key_t& key) {
 
   CGisItemRte* rte = dynamic_cast<CGisItemRte*>(getItemByKey(key));
   if (nullptr != rte) {
-    if (!rte->setReadOnlyMode(false)) {
+    if (rte->isOnDevice()) {
       return;
     }
 
@@ -1066,7 +1066,7 @@ void CGisWorkspace::editAreaByKey(const IGisItem::key_t& key) {
 
   CGisItemOvlArea* area = dynamic_cast<CGisItemOvlArea*>(getItemByKey(key));
   if (area != nullptr) {
-    if (!area->setReadOnlyMode(false)) {
+    if (area->isOnDevice()) {
       return;
     }
 

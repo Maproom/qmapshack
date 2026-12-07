@@ -369,6 +369,12 @@ class IGisItem : public IWksItem {
   void loadHistory(int idx);
 
   /**
+     @brief Load a given state of change from the history but keep the current read only mode
+     @param idx
+   */
+  void selectHistory(int idx);
+
+  /**
      @brief Remove all history entries younger than the current selected one.
    */
   void cutHistoryAfter();
@@ -543,7 +549,7 @@ class IGisItem : public IWksItem {
   QString color2str(const QColor& color);
   /// to optimize drawing of large polylines split the line into sections that are visible
   void splitLineToViewport(const QPolygonF& line, const QRectF& extViewport, QList<QPolygonF>& lines);
-  /// call when ever you make a change to the item's data
+  /// call when ever you make a change to the item's data, makes the item editable
   virtual void changed(const QString& what, const QString& icon);
 
   void loadFromDb(quint64 id, QSqlDatabase& db);

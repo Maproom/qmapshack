@@ -69,6 +69,10 @@ CGisItemOvlArea::CGisItemOvlArea(const CGisItemOvlArea& parentArea, IGisProject*
 
   deriveSecondaryData();
   updateDecoration(eMarkChanged, eMarkNone);
+  if (parentArea.isOnDevice()) {
+    // the copied history still has the read only state of the device's item
+    IGisItem::updateHistory();
+  }
 }
 
 CGisItemOvlArea::CGisItemOvlArea(const QDomNode& xml, IGisProject* project)

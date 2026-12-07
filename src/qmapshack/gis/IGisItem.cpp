@@ -303,6 +303,8 @@ void IGisItem::updateDecoration(quint32 enable, quint32 disable) {
 }
 
 void IGisItem::changed(const QString& what, const QString& icon) {
+  flags |= eFlagWriteAllowed;
+
   // forget all history entries after the current entry
   for (int i = history.events.size() - 1; i > history.histIdxCurrent; i--) {
     history.events.pop_back();
@@ -414,6 +416,17 @@ void IGisItem::loadHistory(int idx) {
   *this << stream;
 
   history.histIdxCurrent = idx;
+}
+
+void IGisItem::selectHistory(int idx) {
+  const quint32 writeAllowed = flags & eFlagWriteAllowed;
+  loadHistory(idx);
+
+  if ((flags & eFlagWriteAllowed) != writeAllowed) {
+    flags ^= eFlagWriteAllowed;
+    // not the override of the track: its visuals are updated by the caller
+    IGisItem::updateHistory();
+  }
 }
 
 void IGisItem::cutHistoryAfter() {

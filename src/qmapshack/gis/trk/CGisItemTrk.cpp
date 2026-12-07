@@ -168,7 +168,7 @@ IGisItem::key_t CGisItemTrk::keyUserFocus;
 
 CGisItemTrk::CGisItemTrk(const QString& name, qint32 idx1, qint32 idx2, const CTrackData& srctrk, IGisProject* project)
     : IGisItem(project, eTypeTrk, NOIDX), trk(name, srctrk, idx1, idx2) {
-  flags = eFlagCreatedInQms;
+  flags = eFlagCreatedInQms | eFlagWriteAllowed;
 
   deriveSecondaryData();
   setupHistory();
@@ -200,6 +200,10 @@ CGisItemTrk::CGisItemTrk(const CGisItemTrk& parentTrk, IGisProject* project, int
 
   deriveSecondaryData();
   updateDecoration(eMarkChanged, eMarkNone);
+  if (parentTrk.isOnDevice()) {
+    // the copied history still has the read only state of the device's item
+    IGisItem::updateHistory();
+  }
 }
 
 CGisItemTrk::CGisItemTrk(const SGisLine& l, const QString& name, IGisProject* project, int idx)
@@ -1460,6 +1464,7 @@ void CGisItemTrk::reverse() {
   trk1->trk.segs.clear();
   trk1->key.clear();
   trk1->history.events.clear();
+  trk1->flags |= eFlagWriteAllowed;
 
   for (const CTrackData::trkseg_t& seg : std::as_const(trk.segs)) {
     CTrackData::trkseg_t seg1;
@@ -1501,6 +1506,7 @@ void CGisItemTrk::combine(const QList<IGisItem::key_t>& keys) {
   trk1->trk.segs.clear();
   trk1->key.clear();
   trk1->history.events.clear();
+  trk1->flags |= eFlagWriteAllowed;
 
   // copy the segments of all tracks to new track
   CGisWorkspace& gis = CGisWorkspace::self();
@@ -1547,7 +1553,7 @@ bool CGisItemTrk::adjustIndicesForRemoveOperations(qint32& idx1, qint32& idx2) {
 }
 
 void CGisItemTrk::hideSelectedPoints() {
-  if (!setReadOnlyMode(false)) {
+  if (isOnDevice()) {
     return;
   }
 
@@ -1574,7 +1580,7 @@ void CGisItemTrk::hideSelectedPoints() {
 }
 
 void CGisItemTrk::deleteSelectedPoints() {
-  if (!setReadOnlyMode(false)) {
+  if (isOnDevice()) {
     return;
   }
 
@@ -1612,7 +1618,7 @@ void CGisItemTrk::deleteSelectedPoints() {
 }
 
 void CGisItemTrk::showSelectedPoints() {
-  if (!setReadOnlyMode(false)) {
+  if (isOnDevice()) {
     return;
   }
 
@@ -2376,7 +2382,7 @@ void CGisItemTrk::setActivity(trkact_t act) {
 }
 
 void CGisItemTrk::setActivityRange(trkact_t act) {
-  if (!setReadOnlyMode(false)) {
+  if (isOnDevice()) {
     return;
   }
 

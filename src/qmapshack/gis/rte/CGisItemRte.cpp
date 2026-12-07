@@ -77,6 +77,10 @@ CGisItemRte::CGisItemRte(const CGisItemRte& parentRte, IGisProject* project, int
   setupHistory();
   deriveSecondaryData();
   updateDecoration(eMarkChanged, eMarkNone);
+  if (parentRte.isOnDevice()) {
+    // the copied history still has the read only state of the device's item
+    IGisItem::updateHistory();
+  }
 }
 
 /// used to create route from GPX file
@@ -248,6 +252,7 @@ void CGisItemRte::reverse() {
   rte1->rte.pts.clear();
   rte1->key.clear();
   rte1->history.events.clear();
+  rte1->flags |= eFlagWriteAllowed;
 
   for (rtept_t& rtept : rte.pts) {
     rtept_t rtept1 = rtept;

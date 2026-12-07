@@ -27,7 +27,7 @@
 #include "map/cache/CDiskCache.h"
 
 IMapOnline::IMapOnline(CMapDraw* parent) : IMap(eFeatVisibility | eFeatTileCache, parent) {
-  accessManager = new QNetworkAccessManager(parent->thread());
+  accessManager = new QNetworkAccessManager(this);
   connect(accessManager, &QNetworkAccessManager::finished, this, &IMapOnline::slotRequestFinished);
 
   connect(this, &IMapOnline::sigQueueChanged, this, &IMapOnline::slotQueueChanged);

@@ -100,7 +100,8 @@ bool CDiskCache::contains(const QString& key) const {
   md5.addData(key.toLatin1());
 
   QString hash = md5.result().toHex();
-  return table.contains(hash) || cache.contains(hash);
+  // the cache of another view may have removed the file
+  return cache.contains(hash) || (table.contains(hash) && dir.exists(table[hash]));
 }
 
 void CDiskCache::removeCacheFile(const QFileInfo& fileinfo) {

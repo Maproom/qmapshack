@@ -50,7 +50,6 @@ class IDevice : public IWksItem {
   void getNogoAreas(QList<IGisItem*>& nogos);
   IGisItem* getItemByKey(const IGisItem::key_t& key);
   void getItemsByKeys(const QList<IGisItem::key_t>& keys, QList<IGisItem*>& items);
-  void editItemByKey(const IGisItem::key_t& key);
 
   void drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>& blockedAreas, CGisDraw* gis);
   void drawLabel(QPainter& p, const QPolygonF& viewport, QList<QRectF>& blockedAreas, const QFontMetricsF& fm,

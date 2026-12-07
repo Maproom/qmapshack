@@ -1299,7 +1299,9 @@ void IPlot::slotContextMenu(const QPoint& point) {
     actionStopRange->setEnabled((mouseClickState != eMouseClickIdle) && !(idxSel1 == NOIDX || idxSel2 == NOIDX));
     actionPrint->setEnabled(mouseClickState != eMouseClick2nd);
     actionAddWpt->setDisabled(posMouse1 == NOPOINT);
-    actionCutTrk->setDisabled(actionStopRange->isEnabled());
+    const bool isOnDevice = trk == nullptr || trk->isOnDevice();
+    actionCutTrk->setDisabled(actionStopRange->isEnabled() || isOnDevice);
+    actionAddTrkPtInfo->setDisabled(isOnDevice);
   }
   posMouse2 = posMouse1;
 

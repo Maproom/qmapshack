@@ -462,6 +462,12 @@ QAction* CGisListWks::addSortAction(const char* id, QObject* parent, QActionGrou
   return action;
 }
 
+/** @return true if @p target is a project or an item on a device; only the device itself takes a drop */
+static bool isOnDevice(const QTreeWidgetItem* target) {
+  const IWksItem* item = dynamic_cast<const IWksItem*>(target);
+  return item != nullptr && dynamic_cast<const IDevice*>(target) == nullptr && item->isOnDevice();
+}
+
 void CGisListWks::dragMoveEvent(QDragMoveEvent* e) {
   CGisListWksEditLock lock(true, IGisItem::mutexItems);
 
@@ -469,6 +475,12 @@ void CGisListWks::dragMoveEvent(QDragMoveEvent* e) {
 
   QTreeWidgetItem* item1 = currentItem();
   QTreeWidgetItem* item2 = itemAt(e->position().toPoint());
+
+  if (isOnDevice(item2)) {
+    e->setDropAction(Qt::IgnoreAction);
+    QTreeWidget::dragMoveEvent(e);
+    return;
+  }
 
   // changing the item order is only valid for single selected items
   if (selectedItems().count() == 1) {
@@ -577,7 +589,7 @@ void CGisListWks::dropEvent(QDropEvent* e) {
   CGisListWksEditLock lock(true, IGisItem::mutexItems);
 
   const QList<QTreeWidgetItem*>& items = selectedItems();
-  if (items.isEmpty()) {
+  if (items.isEmpty() || isOnDevice(itemAt(e->position().toPoint()))) {
     return;
   }
 
@@ -1754,7 +1766,7 @@ void CGisListWks::slotActivityTrk(trkact_t act) {
     const QList<QTreeWidgetItem*>& items = selectedItems();
     for (QTreeWidgetItem* item : items) {
       CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(item);
-      if (trk) {
+      if (trk && !trk->isOnDevice()) {
         trk->setActivity(act);
       }
     }
@@ -1773,7 +1785,7 @@ void CGisListWks::slotColorTrk() {
   const QList<QTreeWidgetItem*>& items = selectedItems();
   for (QTreeWidgetItem* item : items) {
     CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(item);
-    if (trk) {
+    if (trk && !trk->isOnDevice()) {
       trk->setColor(colorIdx);
     }
   }

@@ -238,22 +238,6 @@ IGisProject* IDevice::getProjectByKey(const QString& key) {
   return nullptr;
 }
 
-void IDevice::editItemByKey(const IGisItem::key_t& key) {
-  const int N = childCount();
-  for (int n = 0; n < N; n++) {
-    IGisProject* project = dynamic_cast<IGisProject*>(child(n));
-    if (project != nullptr) {
-      project->editItemByKey(key);
-      continue;
-    }
-
-    IDevice* device = dynamic_cast<IDevice*>(child(n));
-    if (device != nullptr) {
-      device->editItemByKey(key);
-    }
-  }
-}
-
 void IDevice::insertCopyOfProject(IGisProject* project, int& lastResult) {
   CRunningCall call(this);
   IGisProject* project2 = getProjectByKey(project->getKey());

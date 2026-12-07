@@ -68,6 +68,8 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
   timerUpdateTime->setInterval(500);
   connect(timerUpdateTime, &QTimer::timeout, this, &CDetailsPrj::slotSetupGui);
 
+  comboSort->setEnabled(!prj.isOnDevice());
+
   timerUpdateTime->start();
 }
 
@@ -150,7 +152,7 @@ void CDetailsPrj::slotSetupGui() {
     toolLock->setEnabled(false);
   } else {
     toolLock->setChecked(true);
-    toolLock->setEnabled(true);
+    toolLock->setEnabled(!prj.isOnDevice());
     for (int n = 0; n < N; n++) {
       IGisItem* item = dynamic_cast<IGisItem*>(prj.child(n));
       if (item && !item->isReadOnly()) {
@@ -359,7 +361,7 @@ void CDetailsPrj::draw(QTextDocument& doc, bool printable) {
 
 void CDetailsPrj::slotSetScrollbar() {
   textDesc->verticalScrollBar()->setValue(scrollVal);
-  comboSort->setEnabled(true);
+  comboSort->setEnabled(!prj.isOnDevice());
 }
 
 void CDetailsPrj::drawInfo(QTextCursor& cursor, bool isReadOnly) {

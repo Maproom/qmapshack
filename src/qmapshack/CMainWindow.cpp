@@ -789,6 +789,22 @@ void CMainWindow::addDemList(CDemList* list) { list->addToTabWidget(tabDem); }
 
 void CMainWindow::addPoiList(CPoiList* list) { list->addToTabWidget(tabPoi); }
 
+void CMainWindow::hideListsOf(const CCanvas& canvas) {
+  auto hide = [&canvas](QTabWidget* tab, auto* type) {
+    for (int i = tab->count() - 1; i >= 0; i--) {
+      auto* list = dynamic_cast<decltype(type)>(tab->widget(i));
+      if (list != nullptr && list->getCanvasKey() == canvas.getKey()) {
+        tab->removeTab(i);
+        // a change must not be saved to the settings
+        disconnect(list, &std::remove_pointer_t<decltype(type)>::sigChanged, nullptr, nullptr);
+      }
+    }
+  };
+  hide(tabMaps, static_cast<CMapList*>(nullptr));
+  hide(tabDem, static_cast<CDemList*>(nullptr));
+  hide(tabPoi, static_cast<CPoiList*>(nullptr));
+}
+
 void CMainWindow::addWidgetToTab(QWidget* w) {
   if (tabWidget->indexOf(w) == NOIDX) {
     tabWidget->addTab(w, w->objectName().replace("&", "&&"));
@@ -1014,6 +1030,10 @@ void CMainWindow::testForNoView() {
 
 void CMainWindow::slotTabCloseRequest(int i) {
   QMutexLocker lock(&CMapItem::mutexActiveMaps);
+  if (dynamic_cast<CCanvas*>(tabWidget->widget(i)) == nullptr) {
+    // the project details wait for a thread that needs the mutex
+    lock.unlock();
+  }
 
   int current = tabWidget->currentIndex();
   // current tab is closing

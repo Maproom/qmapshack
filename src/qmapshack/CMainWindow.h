@@ -81,6 +81,8 @@ class CMainWindow : public QMainWindow, private Ui::IMainWindow {
   void addMapList(CMapList* list);
   void addDemList(CDemList* list);
   void addPoiList(CPoiList* list);
+  /** @brief Take the lists of a canvas that is never shown out of the docks and the settings */
+  void hideListsOf(const CCanvas& canvas);
   void addWidgetToTab(QWidget* w);
 
   bool isScaleVisible() const;

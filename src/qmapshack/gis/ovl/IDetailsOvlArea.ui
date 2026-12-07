@@ -109,31 +109,6 @@
       </widget>
      </item>
      <item>
-      <widget class="QSvgWidget" name="labelTainted">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>0</height>
-        </size>
-       </property>
-       <property name="maximumSize">
-        <size>
-         <width>25</width>
-         <height>25</height>
-        </size>
-       </property>
-       <property name="toolTip">
-        <string>The area was imported to QMapShack and was changed. It does not show the original data anymore. Please see history for changes. </string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QSvgWidget" name="labelNogo">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">

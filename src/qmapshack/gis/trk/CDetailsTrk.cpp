@@ -82,7 +82,6 @@ static void addFilterGroup(QTreeWidget* widget, CGisItemTrk& trk, const QString&
 
 CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDetails), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(labelTainted, "://icons/Tainted.svgt");
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
   QPixmap icon(14, 14);
   const int N = IGisItem::getColorMap().count();
@@ -434,8 +433,6 @@ void CDetailsTrk::updateData() {
   frameTrackInfo->setVisible(CMainWindow::self().isShowTrackInfoPoints());
 
   tabWidget->widget(eTabFilter)->setEnabled(!isReadOnly);
-
-  labelTainted->setVisible(trk.isTainted());
 
   labelInfo->setText(trk.getInfo(IGisItem::eFeatureNone));
   widgetSurface->setData(trk.getSurface());

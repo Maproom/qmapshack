@@ -27,7 +27,6 @@
 
 CDetailsOvlArea::CDetailsOvlArea(CGisItemOvlArea& area, QWidget* parent) : QDialog(parent), area(area) {
   setupUi(this);
-  CSvgtIcon::load(labelTainted, "://icons/Tainted.svgt");
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
 
   QPixmap icon(64, 24);
@@ -166,7 +165,6 @@ void CDetailsOvlArea::setupGui() {
   bool isNogo = area.isNogo();
   setWindowTitle(area.getName());
 
-  labelTainted->setVisible(area.isTainted());
   lineName->setText(area.getName());
   lineName->setReadOnly(isReadOnly);
 

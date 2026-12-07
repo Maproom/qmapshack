@@ -326,7 +326,6 @@ void CGisItemTrk::setDataFromPolyline(const SGisLine& l) {
 
   readTrackDataFromGisLine(l);
 
-  flags |= eFlagTainted;
   changed(tr("Changed trackpoints, sacrificed all previous data."), "://icons/LineMove.svgt");
 }
 

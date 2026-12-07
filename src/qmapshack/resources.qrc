@@ -1764,6 +1764,9 @@
         <file>map/OSM_Topo.tms</file>
         <file>map/OpenCycleMap.tms</file>
         <file>map/OpenStreetMap.tms</file>
+        <file>diary/diary.css</file>
+        <file>diary/diary.html</file>
+        <file>diary/diary.js</file>
         <file>map/WorldSat.wmts</file>
         <file>map/WorldTopo.wmts</file>
         <file>map/World.gemf</file>

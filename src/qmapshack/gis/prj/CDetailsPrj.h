@@ -20,22 +20,16 @@
 #define CDETAILSPRJ_H
 
 #include <QMutex>
-#include <QPointer>
 #include <QWidget>
 
 #include "gis/trk/CGisItemTrk.h"
 #include "ui_IDetailsPrj.h"
 
 class CDetailsPrj;
+class CDiaryTiles;
 class IGisProject;
 class CGisItemTrk;
-class CGisItemWpt;
-class CGisItemOvlArea;
-class CGisItemRte;
-class CProgressDialog;
 class QTimer;
-
-struct wpt_info_t;
 
 class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   Q_OBJECT
@@ -50,55 +44,23 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
 
  protected:
   void changeEvent(QEvent* e) override;
-  void resizeEvent(QResizeEvent* e) override;
+  void hideEvent(QHideEvent* e) override;
 
  private slots:
-  void slotLinkActivated(const QString& link);
   void slotLinkActivated(const QUrl& url);
   void slotPrint();
   void slotReadOnly(bool on);
   void slotSortMode(int idx);
   void slotSetupGui();
-  void slotSetScrollbar();
 
  private:
-  void addIcon(QTextTable* table, int col, int row, const QPixmap& icon, const QString& key, bool isReadOnly,
-               bool printable);
-  void getTrackProfile(CGisItemTrk* trk, const CTrackData::trkpt_t* pTrkpt, QImage& image);
-  void getTrackOverview(CGisItemTrk* trk, const CTrackData::trkpt_t* pTrkpt, QImage& image);
-  void draw(QTextDocument& doc, bool printable);
-  void drawInfo(QTextCursor& cursor, bool isReadOnly);
-  void drawTrackSummary(QTextCursor& cursor, const QList<CGisItemTrk*> trks, bool);
-  void drawWaypointSummary(QTextCursor& cursor, const QList<CGisItemWpt*> wpts, bool);
-  void drawByGroup(QTextCursor& cursor, QList<CGisItemTrk*>& trks, QList<CGisItemWpt*>& wpts, CProgressDialog& progress,
-                   int& n, bool printable);
-  void drawByTrack(QTextCursor& cursor, QList<CGisItemTrk*>& trks, QList<CGisItemWpt*>& wpts, CProgressDialog& progress,
-                   int& n, bool printable);
-  void drawByDetails(QTextCursor& cursor, QList<CGisItemTrk*>& trks, QList<CGisItemWpt*>& wpts,
-                     CProgressDialog& progress, int& n, bool printable);
-  void drawArea(QTextCursor& cursor, QList<CGisItemOvlArea*>& areas, CProgressDialog& progress, int& n, bool printable);
-  void drawRoute(QTextCursor& cursor, QList<CGisItemRte*>& rtes, CProgressDialog& progress, int& n, bool printable);
-
-  QList<wpt_info_t> getWptInfo(const CGisItemTrk& trk) const;
-  QString getNameAndTime(const wpt_info_t& info, const CGisItemTrk& trk) const;
-  QString getStatistics(const wpt_info_t& info) const;
-  QImage getImage(const wpt_info_t& info) const;
-
-  enum eTblCol1 { eSym1, eInfo1, eComment1, eMax1 };
-  enum eTblCol2 { eSym2, eInfo2, eData2, eComment2, eMax2 };
+  /** @param what  the path of the link: name, keywords, description or links */
+  void editProject(const QString& what);
+  /** @param what  the path of the link: description, comment, links or edit for all details */
+  void editItem(IGisItem& item, const QString& what);
 
   IGisProject& prj;
-  QTextFrameFormat fmtFrameStandard;
-  QTextFrameFormat fmtFrameTrackSummary;
-  QTextCharFormat fmtCharStandard;
-  QTextBlockFormat fmtBlockStandard;
-  QTextFrameFormat fmtFrameRoot;
-  QTextTableFormat fmtTableStandard;
-  QTextTableFormat fmtTableHidden;
-  QTextTableFormat fmtTableInfo;
-  QTextCharFormat fmtCharHeader;
-
-  int scrollVal = 0;
+  CDiaryTiles* tiles;
 
   QTimer* timerUpdateTime;
 

@@ -1,0 +1,154 @@
+/* The colours (--window, --base, ...) are set by diary.js from the application's palette. */
+* { box-sizing: border-box; }
+html { background: var(--base); }
+body { margin: 0; padding: 18px 20px; color: var(--text); line-height: 1.45;
+       container-type: inline-size; }
+a:any-link { color: var(--link); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px; }
+body > h1 { font-size: 1.9em; line-height: 1.2; margin: 0 0 8px; overflow-wrap: anywhere; }
+section > h2 { font-size: 1.25em; margin: 0; }
+section > h3, .facts h3, .text > h3 { font-size: .92em; font-weight: 400; color: var(--dim); margin: 0; }
+p.sub { margin: 0 0 10px; overflow-wrap: anywhere; }
+
+/* links to edit */
+.edit { display: inline-block; padding: 2px 4px; line-height: 1; opacity: .6; vertical-align: middle; }
+.edit:hover, .edit:focus-visible { opacity: 1; }
+.edit img { display: block; width: 14px; height: 14px; }
+a.add { display: inline-block; border: 1px dashed var(--line); border-radius: 3px; padding: 1px 9px; margin: 0 6px 6px 0;
+        color: var(--dim); text-decoration: none; }
+a.add:hover { border-color: var(--link); color: var(--link); }
+
+/* project header */
+.sums { display: flex; flex-wrap: wrap; row-gap: 12px; margin: 16px 0 0; }
+.sums > div { padding: 0 20px; border-left: 1px solid var(--line); }
+.sums > div:first-child { padding-left: 0; border: 0; }
+.sums b { display: block; font-size: 1.9em; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+.sums small { font-size: .52em; font-weight: 400; margin-left: 4px; }
+.sums span { font-size: .92em; color: var(--dim); }
+
+/* table per activity */
+.scroll { overflow-x: auto; }
+.acts { border-collapse: collapse; margin: 16px 0 0; }
+.acts th, .acts td { text-align: right; padding: 4px 0 4px 20px; white-space: nowrap; }
+.acts th { font-size: .92em; font-weight: 400; color: var(--dim); }
+.acts td { border-top: 1px solid var(--line); }
+.acts th:first-child, .acts td:first-child { text-align: left; padding-left: 0; }
+.acts td:first-child > * { vertical-align: middle; margin-right: 7px; }
+.acts i { display: inline-block; width: 4px; height: 17px; border-radius: 2px; }
+.acts tr.total td { font-weight: 700; }
+
+/* list of items */
+section { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+section:first-child { border: 0; margin: 0; padding: 0; }
+.list { margin-top: 6px; }
+.item + .item { border-top: 1px solid var(--line); }
+.head { display: flex; align-items: center; }
+.row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 110px 5.8em 5.8em 5em; gap: 12px; align-items: center;
+       flex: 1; min-width: 0; border: 0; background: none; padding: 7px 10px; text-align: left; cursor: pointer; }
+.row.waypoints { grid-template-columns: 22px minmax(0, 1fr) 5.8em; }
+.row:hover { background: var(--window); }
+.row img, .acts img, .stop > img:first-child { width: 20px; height: 20px; object-fit: contain; }
+.row .name { font-weight: 700; overflow-wrap: anywhere; }
+.sub { font-size: .92em; color: var(--dim); }
+.row .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .val { text-align: right; white-space: nowrap; }
+.row .main { font-size: 1.2em; font-weight: 700; color: var(--ink); }
+.row .main small { font-size: .7em; font-weight: 400; color: var(--dim); }
+.more { border: 1px solid var(--line); background: var(--window); border-radius: 3px; padding: 6px 14px; margin: 10px 0;
+        cursor: pointer; }
+
+/* opened item */
+.body { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 6px 20px; padding: 4px 10px 16px 44px; }
+.body.plain { display: block; padding-top: 0; padding-bottom: 10px; }
+.plain .facts:first-child { margin-top: 0; }
+/* the content is as large as the map image: scaled, it gets blurred */
+.tile { box-sizing: content-box; position: relative; width: 216px; height: 216px; border: 1px solid var(--line); border-radius: 3px;
+        overflow: hidden; }
+.tile svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile img { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; object-fit: contain; }
+.tile circle, .profile .mark { fill: none; stroke: var(--error); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tile .map { inset: 0; width: 100%; height: 100%; margin: 0; }
+.dark .tile .map { filter: brightness(.82); }
+.tile.filled .line { fill: var(--ink); fill-opacity: .14; }
+.tile path, .profile .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+                             vector-effect: non-scaling-stroke; }
+.tile .halo { stroke: #fff; stroke-width: 6; opacity: .85; }
+.tile.mapped .line { stroke: #0000d8; stroke-width: 3; }
+.profile { display: block; width: 100%; }
+.profile .line { stroke-width: 1.6; }
+.profile .area { fill: var(--ink); opacity: .14; }
+.stops { position: relative; }
+.stops i { position: absolute; width: 1px; background: var(--dim); }
+.stops img { position: absolute; width: 16px; height: 16px; margin-left: -8px; object-fit: contain; }
+.photo { display: block; max-width: 200px; max-height: 150px; border-radius: 3px; }
+.axis { display: flex; justify-content: space-between; font-size: .85em; color: var(--dim); }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 6px 12px; margin: 8px 0; }
+.facts .wide { grid-column: span 2; }
+.body .acts { margin: 4px 0 10px; }
+.body .acts th:not(:first-child), .body .acts td:not(:first-child) { padding-left: 12px; }
+.warn { display: inline-block; color: var(--error); background: var(--errorBack); font-weight: 700; border-radius: 3px;
+        padding: 1px 8px; margin: 0 8px 8px 0; }
+.text { max-width: 72ch; margin: 0 0 8px; overflow-wrap: anywhere; }
+.text p { margin: 0; }
+.text table { max-width: 100%; }
+.rich :is(h1, h2, h3, h4, h5, h6) { margin: .4em 0 .2em; }
+.spaces p, .spaces li { white-space: pre-wrap; }
+.spaces li > ul, .spaces li > ol { white-space: normal; }
+.text img { max-width: 100%; height: auto; }
+
+/* table of the stops along a track */
+.roadbook { padding: 0 10px 14px 44px; }
+.roadbook > table { border-collapse: collapse; width: 100%; }
+.roadbook > table > thead th { font-size: .92em; font-weight: 400; color: var(--dim); text-align: left; }
+.roadbook > table > * > tr > * { padding: 5px 16px 5px 0; vertical-align: top; }
+.roadbook > table > tbody > tr > td { border-top: 1px solid var(--line); white-space: nowrap; }
+.roadbook > table > tbody > tr > td:first-child { width: 100%; min-width: 14em; white-space: normal; }
+.stop { display: flex; gap: 10px; }
+.stop > * { flex: none; }
+/* a wide table in a text must not widen the roadbook: to print it, the whole page would shrink */
+.stop > div { flex: 1; min-width: 0; overflow-wrap: anywhere; contain: inline-size; }
+.stop .text > h3 { display: none; }
+.stop .text { margin: 2px 0 0; }
+.stop .photo { max-width: 110px; max-height: 80px; }
+.where { display: flex; gap: 8px; }
+.where .profile { width: 130px; }
+.where .tile { width: 56px; height: 56px; }
+
+/* filter by symbol */
+.groups { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.groups button { display: flex; gap: 5px; align-items: center; border: 1px solid var(--line); border-radius: 3px;
+                 background: var(--base); padding: 2px 8px 2px 5px; cursor: pointer; }
+.groups button:hover { background: var(--window); }
+.groups button[aria-pressed=true] { border-color: var(--highlight); box-shadow: inset 0 0 0 1px var(--highlight); }
+.groups img { width: 16px; height: 16px; object-fit: contain; }
+
+@container (max-width: 640px) {
+  .sums > div { padding: 0 12px; }
+  .sums b { font-size: 1.5em; }
+  .row { grid-template-columns: 22px minmax(0, 1fr) 5.8em 5.8em 5em; }
+  .row .opt { display: none; }
+  .roadbook { padding-left: 10px; }
+  .body { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
+}
+
+/* paper is white, whatever the theme of the application */
+@page { @bottom-right { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #555; } }
+@media print {
+  :root { --window: #fff !important; --base: #fff !important; --text: #000 !important; --dim: #555 !important;
+          --line: #bbb !important; --link: #0000c0 !important; --ink: #000080 !important; --error: #b00000 !important;
+          --errorBack: #fff !important; color-scheme: light !important; font-size: 9.5pt !important; }
+  * { -webkit-print-color-adjust: exact; }
+  body { padding: 0; }
+  .edit, .missing, .more, .groups:has([aria-pressed=true]) [aria-pressed=false] { display: none; }
+  .dark .tile .map { filter: none; }
+  .scroll { overflow: visible; }
+  .sums > div { padding: 0 9px; }
+  .sums b { font-size: 1.4em; }
+  .roadbook { padding-left: 10px; }
+  .roadbook > table > * > tr > * { padding-right: 10px; }
+  .where .profile { width: 90px; }
+  .row.waypoints .sub { white-space: normal; }
+  .head:not(:last-child), h2, .text > h3 { break-after: avoid; }
+  .head, .body, .sums, tr { break-inside: avoid; }
+}

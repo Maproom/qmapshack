@@ -79,6 +79,9 @@ set( SRCS
     gis/ovl/CGisItemOvlArea.cpp
     gis/ovl/CScrOptOvlArea.cpp
     gis/prj/CDetailsPrj.cpp
+    gis/prj/CDiaryData.cpp
+    gis/prj/CDiaryTiles.cpp
+    gis/prj/CDiaryView.cpp
     gis/prj/IGisProject.cpp
     gis/qlb/CQlbProject.cpp
     gis/qms/CQmsProject.cpp
@@ -496,6 +499,9 @@ set( HDRS
     gis/ovl/CGisItemOvlArea.h
     gis/ovl/CScrOptOvlArea.h
     gis/prj/CDetailsPrj.h
+    gis/prj/CDiaryData.h
+    gis/prj/CDiaryTiles.h
+    gis/prj/CDiaryView.h
     gis/prj/IGisProject.h
     gis/qlb/CQlbProject.h
     gis/qms/CQmsProject.h

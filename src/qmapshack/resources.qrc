@@ -1529,6 +1529,7 @@
         <file alias="icons/DeviceSync.svgt">../icons/DeviceSync.svg</file>
         <file alias="icons/Disconnected.svgt">../icons/Disconnected.svg</file>
         <file alias="icons/Down.svgt">../icons/Down.svg</file>
+        <file alias="icons/Editable.svgt">../icons/Editable.svg</file>
         <file alias="icons/EditDetails.svgt">../icons/EditDetails.svg</file>
         <file alias="icons/EditText.svgt">../icons/EditText.svg</file>
         <file alias="icons/EditView.svgt">../icons/EditView.svg</file>
@@ -1632,6 +1633,7 @@
         <file alias="icons/RatingStar.svgt">../icons/RatingStar.svg</file>
         <file alias="icons/RatingStarEmpty.svgt">../icons/RatingStarEmpty.svg</file>
         <file alias="icons/RatingStarHalf.svgt">../icons/RatingStarHalf.svg</file>
+        <file alias="icons/ReadOnly.svgt">../icons/ReadOnly.svg</file>
         <file alias="icons/Record.svgt">../icons/Record.svg</file>
         <file alias="icons/Redo.svgt">../icons/Redo.svg</file>
         <file alias="icons/RegularScreen.svgt">../icons/RegularScreen.svg</file>

@@ -84,7 +84,7 @@ class CSvgtIconEngine : public QIconEngine {
   /**
      @brief The source registered for @p mode / @p state, with a fallback.
 
-     A toggle button registers two files -- ".../UnLock.svgt" for Off and ".../Lock.svgt"
+     A toggle button registers two files -- ".../Editable.svgt" for Off and ".../ReadOnly.svgt"
      for On -- so the engine must keep BOTH and pick per request. Falls back towards
      (Normal, Off) when a combination was never registered, which is what Qt itself does.
    */

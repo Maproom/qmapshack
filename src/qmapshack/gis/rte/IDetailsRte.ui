@@ -150,17 +150,17 @@
           </widget>
          </item>
          <item>
-          <widget class="QToolButton" name="toolLock">
+          <widget class="QToolButton" name="toolReadOnly">
            <property name="toolTip">
-            <string>Toggle read only mode. You have to open the lock to edit the item.</string>
+            <string>Make the item read-only or editable</string>
            </property>
            <property name="text">
             <string>...</string>
            </property>
            <property name="icon">
             <iconset resource="../../resources.qrc">
-             <normaloff>:/icons/UnLock.svgt</normaloff>
-             <normalon>:/icons/Lock.svgt</normalon>:/icons/UnLock.svgt</iconset>
+             <normaloff>:/icons/Editable.svgt</normaloff>
+             <normalon>:/icons/ReadOnly.svgt</normalon>:/icons/Editable.svgt</iconset>
            </property>
            <property name="iconSize">
             <size>

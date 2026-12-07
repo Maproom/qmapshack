@@ -14067,8 +14067,8 @@ massimo per l&apos;uso dei dati DEM.</translation>
     <message>
         <location filename="../gis/ovl/IDetailsOvlArea.ui" line="158"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsOvlArea.h" line="242"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Attiva/disattiva la modalità di sola lettura. Clicca sul lucchetto per modificare.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Rendi l&apos;elemento di sola lettura o modificabile</translation>
     </message>
     <message>
         <location filename="../gis/ovl/IDetailsOvlArea.ui" line="161"/>
@@ -14127,6 +14127,11 @@ massimo per l&apos;uso dei dati DEM.</translation>
 </context>
 <context>
     <name>IDetailsPrj</name>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="94"/>
+        <source>Make all items of the project read-only or editable</source>
+        <translation>Rendi tutti gli elementi del progetto di sola lettura o modificabili</translation>
+    </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="14"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsPrj.h" line="132"/>
@@ -14217,8 +14222,8 @@ massimo per l&apos;uso dei dati DEM.</translation>
     <message>
         <location filename="../gis/rte/IDetailsRte.ui" line="180"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsRte.h" line="176"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Attiva/disattiva la modalità di sola lettura. Clicca sul lucchetto per modificare.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Rendi l&apos;elemento di sola lettura o modificabile</translation>
     </message>
     <message>
         <location filename="../gis/rte/IDetailsRte.ui" line="183"/>
@@ -14260,8 +14265,8 @@ massimo per l&apos;uso dei dati DEM.</translation>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="313"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsTrk.h" line="1068"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Attiva/disattiva la modalità di sola lettura. Clicca sul lucchetto per modificare.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Rendi l&apos;elemento di sola lettura o modificabile</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="316"/>
@@ -14580,8 +14585,8 @@ massimo per l&apos;uso dei dati DEM.</translation>
     <message>
         <location filename="../gis/wpt/IDetailsWpt.ui" line="303"/>
         <location filename="../../../build/src/qmapshack/ui_IDetailsWpt.h" line="314"/>
-        <source>Toggle read only mode. You have to open the lock to edit the item.</source>
-        <translation>Attiva/disattiva la modalità di sola lettura. Clicca sul lucchetto per modificare.</translation>
+        <source>Make the item read-only or editable</source>
+        <translation>Rendi l&apos;elemento di sola lettura o modificabile</translation>
     </message>
     <message>
         <location filename="../gis/wpt/IDetailsWpt.ui" line="306"/>

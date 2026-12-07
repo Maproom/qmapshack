@@ -39,7 +39,7 @@ CDetailsWpt::CDetailsWpt(CGisItemWpt& wpt, QWidget* parent) : QDialog(parent), w
 
   setupGui();
 
-  toolLock->setDisabled(wpt.isOnDevice());
+  toolReadOnly->setDisabled(wpt.isOnDevice());
 
   connect(labelPosition, &QLabel::linkActivated, this,
           static_cast<void (CDetailsWpt::*)(const QString&)>(&CDetailsWpt::slotLinkActivated));
@@ -55,7 +55,7 @@ CDetailsWpt::CDetailsWpt(CGisItemWpt& wpt, QWidget* parent) : QDialog(parent), w
   connect(lineName, &CLineEdit::textEdited, this, &CDetailsWpt::slotNameChanged);
   connect(lineName, &CLineEdit::editingFinished, this, &CDetailsWpt::slotNameChangeFinished);
   connect(toolIcon, &QToolButton::clicked, this, &CDetailsWpt::slotChangeIcon);
-  connect(toolLock, &QToolButton::toggled, this, &CDetailsWpt::slotChangeReadOnlyMode);
+  connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsWpt::slotChangeReadOnlyMode);
 
   connect(listHistory, &CHistoryListWidget::sigChanged, this, &CDetailsWpt::setupGui);
 
@@ -119,7 +119,7 @@ void CDetailsWpt::setupGui() {
   textCmtDesc->moveCursor(QTextCursor::Start);
   textCmtDesc->ensureCursorVisible();
 
-  toolLock->setChecked(isReadOnly);
+  toolReadOnly->setChecked(isReadOnly);
   labelNogo->setVisible(wpt.isNogo());
 
   listHistory->setupHistory(wpt);

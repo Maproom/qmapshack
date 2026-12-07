@@ -52,7 +52,7 @@ CDetailsOvlArea::CDetailsOvlArea(CGisItemOvlArea& area, QWidget* parent) : QDial
   setupGui();
 
   if (area.isOnDevice()) {
-    toolLock->setDisabled(true);
+    toolReadOnly->setDisabled(true);
   }
 
   connect(comboColor, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
@@ -63,7 +63,7 @@ CDetailsOvlArea::CDetailsOvlArea(CGisItemOvlArea& area, QWidget* parent) : QDial
           &CDetailsOvlArea::slotSetStyle);
 
   connect(checkOpacity, &QCheckBox::toggled, this, &CDetailsOvlArea::slotOpacity);
-  connect(toolLock, &QToolButton::toggled, this, &CDetailsOvlArea::slotChangeReadOnlyMode);
+  connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsOvlArea::slotChangeReadOnlyMode);
   connect(textCmtDesc, &QTextBrowser::anchorClicked, this,
           static_cast<void (CDetailsOvlArea::*)(const QUrl&)>(&CDetailsOvlArea::slotLinkActivated));
   connect(lineName, &CLineEdit::textEdited, this, &CDetailsOvlArea::slotNameChanged);
@@ -206,7 +206,7 @@ void CDetailsOvlArea::setupGui() {
   treeWidget->addTopLevelItems(items);
   treeWidget->header()->resizeSections(QHeaderView::ResizeToContents);
 
-  toolLock->setChecked(isReadOnly);
+  toolReadOnly->setChecked(isReadOnly);
 
   listHistory->setupHistory(area);
 

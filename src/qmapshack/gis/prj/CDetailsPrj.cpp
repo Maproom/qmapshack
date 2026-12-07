@@ -58,7 +58,7 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
           static_cast<void (CDetailsPrj::*)(const QUrl&)>(&CDetailsPrj::slotLinkActivated));
   connect(toolPrint, &QToolButton::clicked, this, &CDetailsPrj::slotPrint);
   connect(toolReload, &QToolButton::clicked, this, &CDetailsPrj::slotSetupGui);
-  connect(toolLock, &QToolButton::clicked, this, &CDetailsPrj::slotLock);
+  connect(toolReadOnly, &QToolButton::clicked, this, &CDetailsPrj::slotReadOnly);
 
   connect(comboSort, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CDetailsPrj::slotSortMode);
@@ -148,15 +148,15 @@ void CDetailsPrj::slotSetupGui() {
 
   const int N = prj.childCount();
   if (N == 0) {
-    toolLock->setChecked(false);
-    toolLock->setEnabled(false);
+    toolReadOnly->setChecked(false);
+    toolReadOnly->setEnabled(false);
   } else {
-    toolLock->setChecked(true);
-    toolLock->setEnabled(!prj.isOnDevice());
+    toolReadOnly->setChecked(true);
+    toolReadOnly->setEnabled(!prj.isOnDevice());
     for (int n = 0; n < N; n++) {
       IGisItem* item = dynamic_cast<IGisItem*>(prj.child(n));
       if (item && !item->isReadOnly()) {
-        toolLock->setChecked(false);
+        toolReadOnly->setChecked(false);
         break;
       }
     }
@@ -262,7 +262,7 @@ void CDetailsPrj::draw(QTextDocument& doc, bool printable) {
   fmtCharHeader.setFontWeight(QFont::Bold);
   fmtCharHeader.setForeground(Qt::white);
 
-  bool isReadOnly = printable || prj.isOnDevice() || toolLock->isChecked();
+  bool isReadOnly = printable || prj.isOnDevice() || toolReadOnly->isChecked();
 
   setWindowTitle(prj.getName());
 
@@ -1075,7 +1075,7 @@ void CDetailsPrj::slotPrint() {
   slotSetupGui();
 }
 
-void CDetailsPrj::slotLock(bool on) {
+void CDetailsPrj::slotReadOnly(bool on) {
   prj.blockUpdateItems(true);
   const int N = prj.childCount();
   for (int n = 0; n < N; n++) {

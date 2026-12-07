@@ -592,7 +592,7 @@ void CGisItemWpt::drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>
 }
 
 void CGisItemWpt::drawItem(QPainter& p, const QRectF& /*viewport*/, CGisDraw* gis) {
-  if (mouseIsOverBubble && !doBubbleMove && !doBubbleSize && rectBubble.isValid() && !isReadOnly()) {
+  if (mouseIsOverBubble && !doBubbleMove && !doBubbleSize && rectBubble.isValid() && !isOnDevice()) {
     QPainterPath clip;
     clip.addRoundedRect(rectBubble, RECT_RADIUS, RECT_RADIUS);
     p.setClipPath(clip);
@@ -798,7 +798,7 @@ void CGisItemWpt::removeLinksByType(const QString& type) {
 }
 
 void CGisItemWpt::mouseMove(const QPointF& pos) {
-  if (!hasBubble() || isReadOnly()) {
+  if (!hasBubble() || isOnDevice()) {
     return;
   }
   CCanvas* canvas = CMainWindow::self().getVisibleCanvas();

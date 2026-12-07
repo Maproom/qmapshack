@@ -74,6 +74,7 @@ void CTableTrkInfo::updateData() {
     return;
   }
 
+  const bool isReadOnly = trk->isReadOnly();
   qint32 cnt = 1;
   QList<QTreeWidgetItem*> items;
   for (const CTrackData::trkpt_t& trkpt : trk->getTrackData()) {
@@ -84,7 +85,7 @@ void CTableTrkInfo::updateData() {
     QTreeWidgetItem* item = new QTreeWidgetItem();
     item->setIcon(eColNum, CDraw::number(cnt++, Qt::black));
     item->setText(eColDesc, trkpt.desc);
-    item->setFlags(item->flags() | Qt::ItemIsEditable);
+    item->setFlags(item->flags().setFlag(Qt::ItemIsEditable, !isReadOnly));
     item->setData(eColDesc, Qt::UserRole, trkpt.idxTotal);
     items << item;
   }
@@ -102,7 +103,9 @@ void CTableTrkInfo::slotContextMenu(const QPoint& point) {
   }
 
   const QList<QTreeWidgetItem*>& items = selectedItems();
-  actionEdit->setEnabled(items.count() == 1);
+  const bool isReadOnly = trk->isReadOnly();
+  actionEdit->setEnabled(!isReadOnly && items.count() == 1);
+  actionDelete->setEnabled(!isReadOnly && !items.isEmpty());
 
   const QPoint& p = mapToGlobal(point);
   menu->exec(p);

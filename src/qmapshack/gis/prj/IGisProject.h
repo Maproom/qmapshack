@@ -190,8 +190,9 @@ class IGisProject : public IWksItem {
 
   const metadata_t& getMetadata() const { return metadata; }
 
-  /// not used, stored for QMapShack up to V1.22
-  qint32 getSortingRoadbook() const { return sortingRoadbook; }
+  /// id of the setup for the project details, see CDetailsPrj; in files the field of the old roadbook mode
+  qint32 getDetailsSetup() const { return detailsSetup; }
+  void setDetailsSetup(qint32 id);
 
   sorting_folder_e getSortingFolder() const { return sortingFolder; }
 
@@ -494,7 +495,7 @@ class IGisProject : public IWksItem {
   QMap<QString, QString> extraNamespaces;
   QString nameSuffix;
 
-  qint32 sortingRoadbook = 0;
+  qint32 detailsSetup = 0;
   sorting_folder_e sortingFolder = eSortFolderTime;
 
   qint32 cntItemsByType[IGisItem::eTypeMax];

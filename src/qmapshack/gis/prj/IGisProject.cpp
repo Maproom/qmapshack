@@ -268,6 +268,16 @@ void IGisProject::setLinks(const QList<IGisItem::link_t>& links) {
   setChanged();
 }
 
+void IGisProject::setDetailsSetup(qint32 id) {
+  if (id == detailsSetup) {
+    return;
+  }
+  detailsSetup = id;
+  if (!isOnDevice()) {
+    setChanged();
+  }
+}
+
 void IGisProject::setSortingFolder(sorting_folder_e s) {
   bool changed = (s != sortingFolder);
   sortingFolder = s;

@@ -14719,8 +14719,8 @@ massimo per l&apos;uso dei dati DEM.</translation>
         <location filename="../gis/prj/IDetailsPrj.ui" line="340"/>
         <location filename="../gis/prj/IDetailsPrj.ui" line="395"/>
         <location filename="../gis/prj/IDetailsPrj.ui" line="440"/>
-        <source>Texts</source>
-        <translation>Testi</translation>
+        <source>More information</source>
+        <translation>Altre informazioni</translation>
     </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>

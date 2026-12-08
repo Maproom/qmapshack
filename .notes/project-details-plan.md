@@ -16,7 +16,7 @@ Title, date, keywords, project description and links, as today.
 | Routes | yes | facts, texts |
 | Areas | yes | facts, texts |
 
-Texts are description, comment and links. Each switch does one thing only.
+Texts ("More information") are description, comment and links. Each switch does one thing only.
 
 - **Entry:** the row is always visible, the rest expands. Not optional: map, warnings and profile of a track; map of a
   route or area; photo of a waypoint; symbol buttons above the waypoint list.

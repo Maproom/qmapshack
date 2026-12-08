@@ -14888,8 +14888,8 @@ nach der Höhe.</translation>
         <location filename="../gis/prj/IDetailsPrj.ui" line="340"/>
         <location filename="../gis/prj/IDetailsPrj.ui" line="395"/>
         <location filename="../gis/prj/IDetailsPrj.ui" line="440"/>
-        <source>Texts</source>
-        <translation>Texte</translation>
+        <source>More information</source>
+        <translation>Weitere Infos</translation>
     </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>

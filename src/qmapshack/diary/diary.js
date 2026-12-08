@@ -158,14 +158,31 @@ function activities(acts, names) {
   return `<div class="scroll"><table class="acts"><tr><th></th>${head}</tr>${rows.join('')}</table></div>`;
 }
 
-function profile(trk, height, mark) {
-  const eles = trk.profile;
+/** @return a function for the y of an elevation in the profile */
+function profileY(eles, height) {
   const min = Math.min(...eles);
   const range = Math.max(...eles) - min || 1;
-  const line = eles.map((ele, i) =>
-    `${(i / (eles.length - 1) * 100).toFixed(1)} ${(height - 2 - (ele - min) / range * (height - 5)).toFixed(1)}`);
+  return (ele) => height - 2 - (ele - min) / range * (height - 5);
+}
+
+/** @param ranges  the parts of the area with the color of an activity */
+function profile(trk, height, mark, ranges = []) {
+  const eles = trk.profile;
+  const last = eles.length - 1;
+  const y = profileY(eles, height);
+  const x = (i) => (i / last * 100).toFixed(1);
+  const point = (i, ele) => `${x(i)} ${y(ele).toFixed(1)}`;
+  const line = eles.map((ele, i) => point(i, ele));
+  // between two elevations
+  const at = (i) => point(i, eles[Math.floor(i)] + (i % 1) * (eles[Math.ceil(i)] - eles[Math.floor(i)]));
+  const areas = (ranges.length ? ranges : [[0, 1, '', '']]).map(([from, to, color, name]) => {
+    const [a, b] = [from, to].map((part) => Math.min(Math.max(part, 0), 1) * last);
+    const top = [at(a), ...line.slice(Math.floor(a) + 1, Math.ceil(b)), at(b)];
+    return `<path class="area${color ? ' act' : ''}"${color ? ` style="fill:${esc(color)}"` : ''} d="M${x(a)} ${height}L${
+      top.join('L')}L${x(b)} ${height}Z">${name ? `<title>${esc(name)}</title>` : ''}</path>`;
+  });
   return `<svg class="profile" viewBox="0 0 100 ${height}" preserveAspectRatio="none" style="height:${height}px">` +
-    `<path class="area" d="M0 ${height}L${line.join('L')}L100 ${height}Z"/><path class="line" d="M${line.join('L')}"/>` +
+    `${areas.join('')}<path class="line" d="M${line.join('L')}"/>` +
     (mark === undefined ? '</svg>' : `<path class="mark" d="M${mark * 100} 0V${height}"/></svg>`);
 }
 
@@ -182,8 +199,7 @@ function stopProfile(trk) {
   const letterHeight = hasLetters ? 16 : 0;
   const rowHeight = 18 + letterHeight;
   const height = 62;
-  const min = Math.min(...trk.profile);
-  const range = Math.max(...trk.profile) - min || 1;
+  const profileTop = profileY(trk.profile, height);
   const lastInRow = [];
   const marks = trk.stops.map((stop) => {
     const x = stop.part * 100;
@@ -198,7 +214,7 @@ function stopProfile(trk) {
   let html = '';
   for (const { stop, x, row } of marks) {
     const ele = trk.profile[Math.round(stop.part * (trk.profile.length - 1))];
-    const y = top + height - 2 - (ele - min) / range * (height - 5);
+    const y = top + profileTop(ele);
     const start = (row + 1) * rowHeight - 2;
     const name = esc(`${stopItem(stop).name}, ${stop.distance.join(' ')}`);
     const symbolTop = row * rowHeight + letterHeight;
@@ -210,7 +226,7 @@ function stopProfile(trk) {
       html += `<div title="${name}" style="left:${x}%;top:${stop.wpt ? row * rowHeight : symbolTop}px">${stopLabel(stop)}</div>`;
     }
   }
-  return `<div class="stops" style="padding-top:${top}px">${profile(trk, height)}${html}</div>`;
+  return `<div class="stops" style="padding-top:${top}px">${profile(trk, height, undefined, trk.ranges)}${html}</div>`;
 }
 
 /** Changes with the line or the stops of an item */

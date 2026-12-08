@@ -78,6 +78,7 @@ section:first-child { border: 0; margin: 0; padding: 0; }
 .profile { display: block; width: 100%; }
 .profile .line { stroke-width: 1.6; }
 .profile .area { fill: var(--ink); opacity: .14; }
+.profile .act { opacity: .3; }
 .stops { position: relative; }
 .stops i { position: absolute; width: 1px; background: var(--dim); }
 .stops > div { position: absolute; transform: translateX(-50%); }

@@ -6,7 +6,7 @@ const kFirstItems = 24;
 let data = null;
 let isPrinting = false;
 // what the user opened or closed, kept when new data arrives
-const ui = { opened: new Set(), showAll: new Set(), filter: '', group: null };
+const ui = { opened: new Set(), showAll: new Set(), filter: '', groups: new Set() };
 // the parts of the page to show, see CDetailsPrj
 let parts = new Set();
 // the maps behind the pictures by item key, and which of them are up to date
@@ -352,15 +352,17 @@ function matches(item) {
 
 /** One button for each symbol of the waypoints, the most frequent first */
 function groups(waypoints) {
-  const counts = new Map(ui.group === null ? [] : [[ui.group, 0]]);
+  // all of them: a click must not change the order
+  const counts = new Map(data.waypoints.map((wpt) => [wpt.group, 0]));
   for (const wpt of waypoints) {
-    counts.set(wpt.group, (counts.get(wpt.group) || 0) + 1);
+    counts.set(wpt.group, counts.get(wpt.group) + 1);
   }
-  if (counts.size < 2 && ui.group === null) {
+  const shown = [...counts].filter(([group, n]) => n || ui.groups.has(group));
+  if (shown.length < 2 && !ui.groups.size) {
     return '';
   }
-  return `<div class="groups">${[...counts].sort((a, b) => b[1] - a[1]).map(([group, n]) =>
-    `<button data-group="${esc(group)}" aria-pressed="${group === ui.group}">${icon(`wpt/${group}`)}<b>${n}</b> ${
+  return `<div class="groups">${shown.sort((a, b) => b[1] - a[1]).map(([group, n]) =>
+    `<button data-group="${esc(group)}" aria-pressed="${ui.groups.has(group)}">${icon(`wpt/${group}`)}<b>${n}</b> ${
       esc(group)}</button>`).join('')}</div>`;
 }
 
@@ -370,8 +372,8 @@ function section(type) {
   }
   let items = data[type].filter(matches);
   const buttons = type === 'waypoints' ? groups(items) : '';
-  if (type === 'waypoints' && ui.group !== null) {
-    items = items.filter((wpt) => wpt.group === ui.group);
+  if (type === 'waypoints' && ui.groups.size) {
+    items = items.filter((wpt) => ui.groups.has(wpt.group));
   }
   listed.push(...items.map((item) => item.key));
   if (!items.length && !buttons) {
@@ -427,7 +429,11 @@ document.addEventListener('click', (event) => {
   if (more !== undefined) {
     ui.showAll.add(more);
   } else if (group !== undefined) {
-    ui.group = group === ui.group ? null : group;
+    if (!ui.groups.delete(group)) {
+      ui.groups.add(group);
+    }
+    // a shorter list must not move the buttons
+    document.body.style.minHeight = `${window.scrollY + window.innerHeight}px`;
   } else if (!ui.opened.delete(key)) {
     ui.opened.add(key);
   }
@@ -437,11 +443,20 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// the space below a shorter list goes when it is scrolled out of view
+document.addEventListener('scroll', () => {
+  const { style } = document.body;
+  if (style.minHeight) {
+    style.minHeight = `${Math.min(parseFloat(style.minHeight), window.scrollY + window.innerHeight)}px`;
+  }
+});
+
 /** Called by CDiaryView */
 function setFilter(text) {
   const filter = text.trim().toLowerCase();
   if (filter !== ui.filter) {
     ui.filter = filter;
+    document.body.style.minHeight = '';
     draw();
     window.scrollTo(0, 0);
   }
@@ -450,6 +465,7 @@ function setFilter(text) {
 /** Called by CDiaryView */
 function setParts(...ids) {
   parts = new Set(ids);
+  document.body.style.minHeight = '';
   draw();
 }
 
@@ -467,9 +483,7 @@ function setData(newData) {
   for (const key of [...tiles.maps.keys()].filter((key) => !data.byKey.has(key))) {
     tiles.maps.delete(key);
   }
-  if (!data.waypoints.some((wpt) => wpt.group === ui.group)) {
-    ui.group = null;
-  }
+  ui.groups = new Set([...ui.groups].filter((group) => data.waypoints.some((wpt) => wpt.group === group)));
   const root = document.documentElement;
   root.lang = data.lang;
   document.title = data.name;

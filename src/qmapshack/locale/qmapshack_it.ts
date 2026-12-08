@@ -1435,6 +1435,21 @@ Per risolvere questo conflitto si può salvare una copia, forzare la versione o 
         <source>Attributes</source>
         <translation>Attributi</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="275"/>
+        <source>Elevation</source>
+        <translation>Quota</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="276"/>
+        <source>Size of the area</source>
+        <translation>Dimensione dell&apos;area</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="278"/>
+        <source>Estimated time</source>
+        <translation>Tempo stimato</translation>
+    </message>
 </context>
 <context>
     <name>CElevationDialog</name>

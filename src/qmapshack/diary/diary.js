@@ -384,11 +384,16 @@ function entry(type, item) {
   const note = open ? '' : item.geocache?.summary || plain(item.desc || item.cmt);
   const sub = [item.date, item.group, note].filter(Boolean).join(' · ');
   const small = !open && item.profile && item.profile.length ? profile(item, 26) : '';
-  const main = item.distance || item.area;
-  const values = type === 'waypoints' ? `<span class="val">${item.elevation ? value(item.elevation) : ''}</span>`
-    : `<span class="opt">${small}</span><span class="val main">${big(main)}</span>` +
-      `<span class="val">${item.ascent ? `↗ ${value(item.ascent)}<br>↘ ${value(item.descent)}` : ''}</span>` +
-      `<span class="val time">${item.time ? value(item.time) : ''}</span>`;
+  // with a tooltip
+  const labeled = (label, html) => `<span title="${esc(data.tr[label])}">${html}</span>`;
+  const values = type === 'waypoints'
+    ? `<span class="val">${item.elevation ? labeled('elevation', value(item.elevation)) : ''}</span>`
+    : `<span class="opt">${small}</span>` +
+      `<span class="val main">${item.area ? labeled('area', big(item.area)) : labeled('distance', big(item.distance))}</span>` +
+      `<span class="val">${item.ascent ? `${labeled('ascent', `↗ ${value(item.ascent)}`)}<br>${
+        labeled('descent', `↘ ${value(item.descent)}`)}` : ''}</span>` +
+      `<span class="val time">${
+        item.time ? labeled(type === 'routes' ? 'timeEstimated' : 'timeMoving', value(item.time)) : ''}</span>`;
   return `<div class="item"><div class="head"><button class="row ${type}" data-key="${esc(item.key)}" aria-expanded="${open}">${
     icon(item.icon)}<span><div class="name" dir="auto">${esc(item.name)}</div><div class="sub">${esc(sub)}</div></span>${
     values}</button>${edit(item, 'edit', data.tr.editDetails)}</div>${open ? body(type, item) : ''}${roadbook(item)}</div>`;

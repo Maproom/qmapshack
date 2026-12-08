@@ -1432,6 +1432,21 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <source>Attributes</source>
         <translation>Atributos</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="275"/>
+        <source>Elevation</source>
+        <translation>Altitud</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="276"/>
+        <source>Size of the area</source>
+        <translation>Tamaño del área</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="278"/>
+        <source>Estimated time</source>
+        <translation>Tiempo estimado</translation>
+    </message>
 </context>
 <context>
     <name>CElevationDialog</name>

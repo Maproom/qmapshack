@@ -248,7 +248,6 @@ QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly) {
                           {"waypoints", QJsonArray{tr("1 Waypoint"), tr("%1 Waypoints")}},
                           {"routes", QJsonArray{tr("1 Route"), tr("%1 Routes")}},
                           {"areas", QJsonArray{tr("1 Area"), tr("%1 Areas")}},
-                          {"offTrack", tr("%1 not on any track")},
                           {"noMatch", tr("No item matches the filter.")},
                           {"waypoint", tr("Waypoint")},
                           {"legs", QJsonArray{tr("From Start"), tr("To Next"), tr("To End")}},
@@ -290,7 +289,6 @@ QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly) {
                                     tr("Speed moving"), tr("Speed total")}},
           {"acts", acts},
           {"roadbook", prj.getSortingRoadbook() != IGisProject::eSortRoadbookNone},
-          {"roadbookDetails", prj.getSortingRoadbook() == IGisProject::eSortRoadbookTrackWithDetails},
           {"tracks", tracks},
           {"waypoints", waypoints},
           {"routes", routes},
@@ -490,13 +488,13 @@ QJsonObject CDiaryData::waypoint(const CGisItemWpt& wpt, QJsonObject& icons) {
   if (wpt.getProximity() != NOFLOAT) {
     facts << QJsonArray{tr("Proximity"), toString(distance(wpt.getProximity()))};
   }
+  QString cache;
   if (geocache.hasData) {
-    facts << QJsonArray{tr("Geocache"),
-                        QString("%1 (%2, D %3, T %4)")
-                            .arg(geocache.name, geocache.container)
-                            .arg(geocache.difficulty, 0, 'f', 1)
-                            .arg(geocache.terrain, 0, 'f', 1),
-                        true};
+    cache = QString("%1 (%2, D %3, T %4)")
+                .arg(geocache.name, geocache.container)
+                .arg(geocache.difficulty, 0, 'f', 1)
+                .arg(geocache.terrain, 0, 'f', 1);
+    facts << QJsonArray{tr("Geocache"), cache, true};
     const QDateTime& lastFound = geocache.getLastFound();
     if (lastFound.isValid()) {
       facts << QJsonArray{tr("Last found"), IUnit::datetime2string(lastFound, IUnit::eTimeFormatLong, pos), true};
@@ -521,6 +519,7 @@ QJsonObject CDiaryData::waypoint(const CGisItemWpt& wpt, QJsonObject& icons) {
 
   QJsonObject obj = item(wpt, icon, facts);
   obj["group"] = group;
+  obj["cache"] = cache;
   if (wpt.getElevation() != NOINT) {
     obj["elevation"] = elevation(wpt.getElevation());
   }

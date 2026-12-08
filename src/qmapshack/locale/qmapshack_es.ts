@@ -14852,6 +14852,11 @@ en el que se visualiza este DEM.</translation>
         <source>Reset</source>
         <translation>Restablecer</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="559"/>
+        <source>Clear Filter</source>
+        <translation>Limpiar filtro</translation>
+    </message>
 </context>
 <context>
     <name>IDetailsRte</name>

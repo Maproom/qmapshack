@@ -14986,6 +14986,11 @@ nach der Höhe.</translation>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="559"/>
+        <source>Clear Filter</source>
+        <translation>Filter zurücksetzen</translation>
+    </message>
 </context>
 <context>
     <name>IDetailsRte</name>

@@ -14817,6 +14817,11 @@ massimo per l&apos;uso dei dati DEM.</translation>
         <source>Reset</source>
         <translation>Ripristina</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="559"/>
+        <source>Clear Filter</source>
+        <translation>Cancella filtro</translation>
+    </message>
 </context>
 <context>
     <name>IDetailsRte</name>

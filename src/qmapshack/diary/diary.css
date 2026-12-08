@@ -8,7 +8,7 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px; }
 body > h1 { font-size: 1.9em; line-height: 1.2; margin: 0 0 8px; overflow-wrap: anywhere; }
 section > h2 { font-size: 1.25em; margin: 0; }
-section > h3, .facts h3, .text > h3 { font-size: .92em; font-weight: 400; color: var(--dim); margin: 0; }
+.facts h3, .text > h3 { font-size: .92em; font-weight: 400; color: var(--dim); margin: 0; }
 p.sub { margin: 0 0 10px; overflow-wrap: anywhere; }
 
 /* links to edit */
@@ -105,12 +105,14 @@ section:first-child { border: 0; margin: 0; padding: 0; }
 .roadbook > table > tbody > tr > td { border-top: 1px solid var(--line); white-space: nowrap; }
 .roadbook > table > tbody > tr > td:first-child { width: 100%; min-width: 14em; white-space: normal; }
 .stop { display: flex; gap: 10px; }
-.stop > * { flex: none; }
+.stop > img { flex: none; }
 /* a wide table in a text must not widen the roadbook: to print it, the whole page would shrink */
-.stop > div { flex: 1; min-width: 0; overflow-wrap: anywhere; contain: inline-size; }
-.stop .text > h3 { display: none; }
-.stop .text { margin: 2px 0 0; }
-.stop .photo { max-width: 110px; max-height: 80px; }
+.stop > div, .about > td > div > div { flex: 1; min-width: 0; overflow-wrap: anywhere; contain: inline-size; }
+.roadbook > table > tbody > .about > td { border-top: none; padding-top: 0; }
+.about > td > div { display: flex; gap: 14px; padding-left: 30px; }
+.about > td > div > div > .text { margin: 0; max-width: none; }
+.about > td > div > div > .text > h3 { display: none; }
+.about .photo { flex: none; align-self: flex-start; max-width: 110px; max-height: 80px; }
 .where { display: flex; gap: 8px; }
 .where .profile { width: 130px; }
 .where .tile { width: 56px; height: 56px; }
@@ -150,5 +152,5 @@ section:first-child { border: 0; margin: 0; padding: 0; }
   .where .profile { width: 90px; }
   .row.waypoints .sub { white-space: normal; }
   .head:not(:last-child), h2, .text > h3 { break-after: avoid; }
-  .head, .body, .sums, tr { break-inside: avoid; }
+  .head, .body, .sums, tr, .roadbook > table > tbody { break-inside: avoid; }
 }

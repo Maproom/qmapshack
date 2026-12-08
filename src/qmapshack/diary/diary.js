@@ -288,22 +288,25 @@ function roadbook(trk) {
   const rows = trk.stops.map((stop) => {
     const item = stopItem(stop);
     const sub = [item.elevation ? item.elevation.join(' ') : '', stop.time].filter(Boolean).join(' · ');
-    const photo = item.photo ? `<img class="photo" alt="" src="${item.photo}">` : '';
+    // of a geocache the basics only
+    const cache = item.cache ? `<div>${esc(item.cache)}</div>` : '';
+    const about = item.cache || !stop.wpt ? '' : texts(item, false);
+    const photo = item.photo && !item.cache ? `<img class="photo" alt="" src="${item.photo}">` : '';
     const legs = stop.legs.map(([length, climb]) => `<td>${esc(length)}<div class="sub">${esc(climb)}</div></td>`);
-    const details = !data.roadbookDetails ? '' : `<td><div class="where">${
-      trk.profile.length ? profile(trk, 42, stop.part) : ''}${tile(trk, stop)}</div></td>`;
-    return `<tr><td><div class="stop">${icon(item.icon)}<div><b dir="auto">${esc(item.name)}</b>${
-      edit(item, 'edit', data.tr.editDetails)}<div class="sub">${esc(sub)}</div>${
-      stop.wpt ? texts(item, false) : ''}</div>${photo}</div></td>${legs.join('')}${details}</tr>`;
+    const where = `<td><div class="where">${trk.profile.length ? profile(trk, 42, stop.part) : ''}${tile(trk, stop)}</div></td>`;
+    const below = about || photo ? `<tr class="about"><td colspan="5"><div><div>${about}</div>${photo}</div></td></tr>` : '';
+    return `<tbody><tr><td><div class="stop">${icon(item.icon)}<div><b dir="auto">${esc(item.name)}</b>${
+      edit(item, 'edit', data.tr.editDetails)}<div class="sub">${esc(sub)}</div>${cache}</div></div></td>${
+      legs.join('')}${where}</tr>${below}</tbody>`;
   });
-  const head = [data.tr.waypoint, ...data.tr.legs, ...(data.roadbookDetails ? [''] : [])];
-  return `<div class="roadbook scroll"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
-    rows.join('')}</tbody></table></div>`;
+  const head = [data.tr.waypoint, ...data.tr.legs, ''];
+  return `<div class="roadbook scroll"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>${
+    rows.join('')}</table></div>`;
 }
 
 function entry(type, item) {
   const open = ui.opened.has(item.key);
-  const note = open ? '' : plain(item.desc || item.cmt);
+  const note = open ? '' : item.cache || plain(item.desc || item.cmt);
   const sub = [item.date, item.group, note].filter(Boolean).join(' · ');
   const small = !open && item.profile && item.profile.length ? profile(item, 26) : '';
   const main = item.distance || item.area;
@@ -342,29 +345,18 @@ function groups(waypoints) {
 
 function section(type) {
   let items = data[type].filter(matches);
-  let count = items.length;
-  let intro = '';
   const buttons = type === 'waypoints' ? groups(items) : '';
-  if (type === 'waypoints' && data.waypoints.length) {
-    if (ui.group !== null) {
-      items = items.filter((wpt) => wpt.group === ui.group);
-      count = items.length;
-    } else if (data.roadbook && !ui.filter) {
-      // the others are in the tables of the tracks
-      const onTrack = new Set(data.tracks.flatMap((trk) => trk.stops.map((stop) => stop.wpt)));
-      items = items.filter((wpt) => !onTrack.has(wpt.key));
-      intro = items.length && items.length < count ? `<h3>${esc(data.tr.offTrack.replace('%1', items.length))}</h3>` : '';
-    }
-    intro = buttons + intro;
+  if (type === 'waypoints' && ui.group !== null) {
+    items = items.filter((wpt) => wpt.group === ui.group);
   }
   listed.push(...items.map((item) => item.key));
-  if ((!count && !(type === 'waypoints' && ui.group !== null)) || (isPrinting && !items.length && !buttons)) {
+  if (!items.length && !buttons) {
     return '';
   }
   const shown = isPrinting || ui.showAll.has(type) ? items : items.slice(0, kFirstItems);
   const more = shown.length === items.length ? ''
     : `<button class="more" data-more="${type}">${esc(data.tr.showAll.replace('%1', items.length))}</button>`;
-  return `<section><h2>${esc(counted(data.tr[type], count))}</h2>${intro}<div class="list">${
+  return `<section><h2>${esc(counted(data.tr[type], items.length))}</h2>${buttons}<div class="list">${
     shown.map((item) => entry(type, item)).join('')}</div>${more}</section>`;
 }
 

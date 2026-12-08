@@ -505,6 +505,11 @@ every clone of one item has the same data.
   (`qms:` asks to edit), `CDiaryTiles` draws the maps by a hidden copy of the visible map view.
 - **Texts come from untrusted files**: `rich()` in `diary.js` filters them and `draw()` inserts them as nodes. As HTML
   inside a table they could end it. CSS for the page's own tables and headings needs child selectors.
+- The page shows the parts whose ids `CDiaryView::setParts()` gets; a setup is a named list of them. Own setups are in
+  the settings, the project stores the setup's id in the field of the old roadbook mode (`IGisProject::detailsSetup`):
+  QMapShack up to V1.22 reads it, so 0 stays Diary and 1 Roadbook.
+- **The page reports by console message** (`expanded:<0|1|2>`): a script's `qms:` navigation does not reach
+  `acceptNavigationRequest()`.
 - **Before anything waits for a draw thread** (`delete` of a canvas), `CMapItem::mutexActiveMaps` must be free.
 
 ## Architecture: tree item delegates

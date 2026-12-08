@@ -365,7 +365,7 @@ QJsonObject CDiaryData::track(CGisItemTrk& trk, const IGisProject& prj, QJsonObj
                                                                    : CActivityTrk::getDescriptor(mainAct).iconSvg;
 
   // shown without the table of activities
-  QJsonArray sums{QJsonArray{tr("Descent"), toString(elevation(eleIsValid ? trk.getTotalDescent() : NOFLOAT))}};
+  QJsonArray sums;
   if (seconds > 0) {
     sums << QJsonArray{tr("Time total"), toString(duration(seconds))};
     sums << QJsonArray{tr("Speed total"), toString(speed(length, seconds))};
@@ -424,6 +424,7 @@ QJsonObject CDiaryData::track(CGisItemTrk& trk, const IGisProject& prj, QJsonObj
                     : QString();
   obj["distance"] = distance(length);
   obj["ascent"] = elevation(eleIsValid ? trk.getTotalAscent() : NOFLOAT);
+  obj["descent"] = elevation(eleIsValid ? trk.getTotalDescent() : NOFLOAT);
   obj["time"] = duration(moving);
   obj["warnings"] = warnings;
   obj["acts"] = acts;
@@ -567,13 +568,7 @@ QJsonObject CDiaryData::waypoint(const CGisItemWpt& wpt, QJsonObject& icons) {
 QJsonObject CDiaryData::route(const CGisItemRte& rte, const IGisProject& prj, QJsonObject& icons) {
   const CGisItemRte::rte_t& data = rte.getRoute();
 
-  // the other sums are 0 without a calculated route
-  const bool isRouted = data.totalDistance != NOFLOAT;
-
   QJsonArray facts;
-  if (isRouted) {
-    facts << QJsonArray{tr("Descent"), toString(elevation(data.descent))};
-  }
   if (!data.lastRoutedWith.isEmpty()) {
     facts << QJsonArray{
         tr("Last time routed"),
@@ -583,7 +578,10 @@ QJsonObject CDiaryData::route(const CGisItemRte& rte, const IGisProject& prj, QJ
 
   QJsonObject obj = item(rte, addIcon("://icons/Route.svgt", icons), facts);
   obj["distance"] = distance(data.totalDistance);
+  // the sums are 0 without a calculated route
+  const bool isRouted = data.totalDistance != NOFLOAT;
   obj["ascent"] = elevation(isRouted ? data.ascent : NOFLOAT);
+  obj["descent"] = elevation(isRouted ? data.descent : NOFLOAT);
   obj["time"] = duration(data.totalTime);
   obj["shape"] = shapeOf(rte, prj);
   return obj;

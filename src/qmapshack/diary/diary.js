@@ -387,7 +387,7 @@ function entry(type, item) {
   const main = item.distance || item.area;
   const values = type === 'waypoints' ? `<span class="val">${item.elevation ? value(item.elevation) : ''}</span>`
     : `<span class="opt">${small}</span><span class="val main">${big(main)}</span>` +
-      `<span class="val">${item.ascent ? `↗ ${value(item.ascent)}` : ''}</span>` +
+      `<span class="val">${item.ascent ? `↗ ${value(item.ascent)}<br>↘ ${value(item.descent)}` : ''}</span>` +
       `<span class="val time">${item.time ? value(item.time) : ''}</span>`;
   return `<div class="item"><div class="head"><button class="row ${type}" data-key="${esc(item.key)}" aria-expanded="${open}">${
     icon(item.icon)}<span><div class="name" dir="auto">${esc(item.name)}</div><div class="sub">${esc(sub)}</div></span>${

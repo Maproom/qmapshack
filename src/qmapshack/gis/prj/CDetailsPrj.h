@@ -54,8 +54,10 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   void slotPartsChanged();
   void slotSelectSetup(int idx);
   void slotSaveSetup();
+  void slotSaveSetupAs();
   void slotRenameSetup();
   void slotDeleteSetup();
+  void slotResetSetup();
   void slotSetupGui();
 
  private:
@@ -78,7 +80,7 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
     QString parts;
   };
 
-  /** @brief The setups that can not be changed */
+  /** @brief The built-in setups with their default parts */
   static QList<setup_t> fixedSetups();
   static QList<setup_t> loadUserSetups();
   static void saveUserSetups(const QList<setup_t>& setups);
@@ -87,6 +89,8 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
 
   /** @brief Place the groups of the contents in one row, or in two if the page is narrow */
   void arrangeContents();
+  /** @brief Save a new or changed setup and select it */
+  void saveSetup(const setup_t& setup);
   /** @brief Fill the combo box and select the setup with the id */
   void listSetups(qint32 id);
   /** @brief Mark the selected setup if the selection of parts differs */

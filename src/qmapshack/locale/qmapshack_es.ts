@@ -868,11 +868,6 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <translation>Introduzca un nombre para la configuración.</translation>
     </message>
     <message>
-        <location filename="../gis/prj/CDetailsPrj.cpp" line="501"/>
-        <source>&quot;%1&quot; can&apos;t be changed. Please enter another name.</source>
-        <translation>&quot;%1&quot; no se puede cambiar. Introduzca otro nombre.</translation>
-    </message>
-    <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="509"/>
         <source>Save setup...</source>
         <translation>Guardar configuración...</translation>
@@ -906,6 +901,16 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <location filename="../gis/prj/CDetailsPrj.cpp" line="575"/>
         <source>The roadbook needs the correlation of tracks and waypoints, which is switched off for this project. Do you want to switch it on again?</source>
         <translation>El libro de ruta necesita la correlación de tracks y waypoints, que está desactivada para este proyecto. ¿Quiere volver a activarla?</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="602"/>
+        <source>Reset setup...</source>
+        <translation>Restablecer configuración...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="603"/>
+        <source>Do you want to reset &quot;%1&quot; to its default?</source>
+        <translation>¿Quiere restablecer &quot;%1&quot; a sus valores predeterminados?</translation>
     </message>
 </context>
 <context>
@@ -14389,6 +14394,26 @@ Light comes from the northwest.</source>
         <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>
         <source>Points along the track</source>
         <translation>Puntos a lo largo del track</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="479"/>
+        <source>Save the selection in the selected setup</source>
+        <translation>Guardar la selección en la configuración seleccionada</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="482"/>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="519"/>
+        <source>Reset the selected setup to its default</source>
+        <translation>Restablecer la configuración seleccionada a sus valores predeterminados</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="522"/>
+        <source>Reset</source>
+        <translation>Restablecer</translation>
     </message>
 </context>
 <context>

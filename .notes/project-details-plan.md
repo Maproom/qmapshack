@@ -47,8 +47,8 @@ profile plot and the TCX export of projects saved with it.
 ## Controls
 
 - **Combobox:** the setups by name.
-- **"Contents" button:** a panel with the switches as checkboxes, and save, rename and delete for setups. It stays open,
-  the page changes at once. Options of a switched-off section are greyed out. Look: as
+- **"Contents" button:** a panel with the switches as checkboxes, and save, save as, rename and delete or
+  reset for setups. It stays open, the page changes at once. Options of a switched-off section are greyed out. Look: as
   the workspace setup (`ISetupWorkspace.ui`).
 - **A changed switch** leaves the saved setup alone until it is saved; the combobox shows the name with a `*`.
 - **"Details"**, not part of a setup: the page opens with all entries closed. Checked: all open, gray:
@@ -64,7 +64,8 @@ summary, -2 Geocaches, own setups a checksum of the name. Unknown setup: Diary. 
 
 ## Ready-made setups
 
-Fixed (no overwrite, no delete), names translated. "Diary" is the first start's.
+Can be changed (kept in the settings by id) and reset to the default, not renamed or deleted. Names
+translated. "Diary" is the first start's.
 
 | | Diary | Track summary | Roadbook | Geocaches |
 |---|---|---|---|---|

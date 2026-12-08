@@ -39,6 +39,8 @@ constexpr qint32 kPrintResolution = 300;
 constexpr qreal kPrintMarginMm = 15;
 
 constexpr char kKeySetups[] = "ProjectDetails/setups";
+// changed parts of the built-in setups by id
+constexpr char kKeyFixedSetup[] = "ProjectDetails/fixedSetups/%1";
 
 // The ids are stored in the projects. QMapShack up to V1.22 reads them as mode of the roadbook: 1 to 3 are on, 0 and
 // below are off. New ids have to be negative.
@@ -120,8 +122,10 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
   }
   connect(comboSetup, &QComboBox::activated, this, &CDetailsPrj::slotSelectSetup);
   connect(pushSaveSetup, &QPushButton::clicked, this, &CDetailsPrj::slotSaveSetup);
+  connect(pushSaveSetupAs, &QPushButton::clicked, this, &CDetailsPrj::slotSaveSetupAs);
   connect(pushRenameSetup, &QPushButton::clicked, this, &CDetailsPrj::slotRenameSetup);
   connect(pushDeleteSetup, &QPushButton::clicked, this, &CDetailsPrj::slotDeleteSetup);
+  connect(pushResetSetup, &QPushButton::clicked, this, &CDetailsPrj::slotResetSetup);
   connect(checkTrkRoadbook, &QCheckBox::clicked, this, [this](bool on) {
     if (on) {
       askForCorrelation();
@@ -468,7 +472,12 @@ void CDetailsPrj::saveUserSetups(const QList<setup_t>& setups) {
 }
 
 void CDetailsPrj::listSetups(qint32 id) {
-  setups = fixedSetups() + loadUserSetups();
+  setups = fixedSetups();
+  SETTINGS;
+  for (setup_t& setup : setups) {
+    setup.parts = cfg.value(QString(kKeyFixedSetup).arg(setup.id), setup.parts).toString();
+  }
+  setups += loadUserSetups();
   comboSetup->clear();
   for (const setup_t& setup : std::as_const(setups)) {
     comboSetup->addItem(setup.name, setup.id);
@@ -483,8 +492,12 @@ void CDetailsPrj::markSetup() {
     const bool isChanged = i == comboSetup->currentIndex() && isSetupChanged();
     comboSetup->setItemText(i, isChanged ? setups[i].name + " *" : setups[i].name);
   }
+  pushSaveSetup->setEnabled(isSetupChanged());
   pushRenameSetup->setEnabled(isUserSetup());
-  pushDeleteSetup->setEnabled(isUserSetup());
+  pushDeleteSetup->setVisible(isUserSetup());
+  pushResetSetup->setVisible(!isUserSetup());
+  SETTINGS;
+  pushResetSetup->setEnabled(isSetupChanged() || cfg.contains(QString(kKeyFixedSetup).arg(currentSetup().id)));
 }
 
 void CDetailsPrj::slotSelectSetup(int idx) {
@@ -503,35 +516,47 @@ QString CDetailsPrj::askSetupName(const QString& title) {
   const QList<setup_t>& fixed = fixedSetups();
   for (const setup_t& setup : fixed) {
     if (setup.name == name) {
-      QMessageBox::information(this, title, tr("\"%1\" can't be changed. Please enter another name.").arg(name));
+      QMessageBox::information(this, title, tr("\"%1\" exists already. Please enter another name.").arg(name));
       return {};
     }
   }
   return name;
 }
 
-void CDetailsPrj::slotSaveSetup() {
+void CDetailsPrj::saveSetup(const setup_t& setup) {
+  if (setup.id < kMaxUserSetup) {
+    QList<setup_t> userSetups = loadUserSetups();
+    auto it =
+        std::find_if(userSetups.begin(), userSetups.end(), [&setup](const setup_t& s) { return s.id == setup.id; });
+    if (it == userSetups.end()) {
+      userSetups << setup;
+    } else {
+      *it = setup;
+    }
+    saveUserSetups(userSetups);
+  } else {
+    SETTINGS;
+    cfg.setValue(QString(kKeyFixedSetup).arg(setup.id), setup.parts);
+  }
+  listSetups(setup.id);
+  storeSetup();
+}
+
+void CDetailsPrj::slotSaveSetup() { saveSetup({currentSetup().id, currentSetup().name, selectedParts()}); }
+
+void CDetailsPrj::slotSaveSetupAs() {
   const QString& title = tr("Save setup...");
   const QString& name = askSetupName(title);
   if (name.isEmpty()) {
     return;
   }
   const setup_t& setup = userSetup(name, selectedParts());
-  QList<setup_t> userSetups = loadUserSetups();
-  auto it = std::find_if(userSetups.begin(), userSetups.end(), [&setup](const setup_t& s) { return s.id == setup.id; });
-  if (it == userSetups.end()) {
-    userSetups << setup;
-  } else {
-    if (setup.id != currentSetup().id &&
-        QMessageBox::question(this, title, tr("\"%1\" exists already. Do you want to replace it?").arg(name)) !=
-            QMessageBox::Yes) {
-      return;
-    }
-    *it = setup;
+  if (setup.id != currentSetup().id && comboSetup->findData(setup.id) != NOIDX &&
+      QMessageBox::question(this, title, tr("\"%1\" exists already. Do you want to replace it?").arg(name)) !=
+          QMessageBox::Yes) {
+    return;
   }
-  saveUserSetups(userSetups);
-  listSetups(setup.id);
-  storeSetup();
+  saveSetup(setup);
 }
 
 void CDetailsPrj::slotRenameSetup() {
@@ -569,6 +594,19 @@ void CDetailsPrj::slotDeleteSetup() {
   userSetups.removeIf([id](const setup_t& setup) { return setup.id == id; });
   saveUserSetups(userSetups);
   listSetups(kDiary);
+  slotSelectSetup(comboSetup->currentIndex());
+}
+
+void CDetailsPrj::slotResetSetup() {
+  const qint32 id = currentSetup().id;
+  if (QMessageBox::question(this, tr("Reset setup..."),
+                            tr("Do you want to reset \"%1\" to its default?").arg(currentSetup().name)) !=
+      QMessageBox::Yes) {
+    return;
+  }
+  SETTINGS;
+  cfg.remove(QString(kKeyFixedSetup).arg(id));
+  listSetups(id);
   slotSelectSetup(comboSetup->currentIndex());
 }
 

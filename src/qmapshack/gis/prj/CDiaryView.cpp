@@ -76,6 +76,7 @@ CDiaryView::CDiaryView(QWidget* parent) : QWebEngineView(parent), profile(new QW
     // false after each clicked link, as the page does not follow it
     if (ok) {
       isLoaded = true;
+      setParts(parts);
       sendData();
       slotSetFilter(filter);
     }
@@ -169,6 +170,11 @@ void CDiaryView::call(const QString& function, const QJsonArray& args) {
 void CDiaryView::refreshTiles() {
   call("refreshTiles", {});
   timerTiles.start();
+}
+
+void CDiaryView::setParts(const QStringList& ids) {
+  parts = ids;
+  call("setParts", QJsonArray::fromStringList(ids));
 }
 
 void CDiaryView::setExpanded(bool on) { call("setExpanded", {on}); }

@@ -7,6 +7,8 @@ let data = null;
 let isPrinting = false;
 // what the user opened or closed, kept when new data arrives
 const ui = { opened: new Set(), showAll: new Set(), filter: '', group: null };
+// the parts of the page to show, see CDetailsPrj
+let parts = new Set();
 // the maps behind the pictures by item key, and which of them are up to date
 const tiles = { maps: new Map(), fresh: new Map() };
 // the formatted texts of the page being drawn, see texts()
@@ -116,22 +118,25 @@ function edit(item, what, title, text) {
     : `<a class="edit" href="${href}" title="${esc(title)}" aria-label="${esc(`${title}: ${item.name}`)}">${icon('://icons/Editable.svgt')}</a>`;
 }
 
-/** The formatted texts are added by draw(): as HTML inside of a table they could end it
-    @param isEditable  with links to edit each of the texts */
+/** A formatted text is added by draw(): as HTML inside of a table it could end it
+    @param text  HTML or the result of rich() */
+const textBlock = (head, text) => `<div class="text"><h3>${head}</h3>${
+  typeof text === 'string' ? `<div>${text}</div>` : `<div data-content="${contents.push(text) - 1}"></div>`}</div>`;
+
+/** @param isEditable  with links to edit each of the texts */
 function texts(item, isEditable) {
   const tr = data.tr;
   const isSafe = ([uri]) => uri.trim() && !/^\s*(javascript|data|vbscript|qms|qrc):/i.test(uri);
   const links = item.links.filter(([, text]) => text).map(([uri, text]) => !isSafe([uri]) ? `<span dir="auto">${esc(text)}</span>` :
     `<a href="${esc(linkTo(uri))}" title="${esc(uri)}" dir="auto">${esc(text)}</a>`).join('<br>');
-  const parts = [['description', tr.description, item.desc && rich(item.desc), tr.editDescription, tr.addDescription],
+  const kinds = [['description', tr.description, item.desc && rich(item.desc), tr.editDescription, tr.addDescription],
     ['comment', tr.comment, item.cmt && rich(item.cmt), tr.editComment, tr.addComment],
     ['links', tr.links, links, tr.editLinks, tr.addLinks]];
   let html = '';
   let missing = '';
-  for (const [what, label, text, title, add] of parts) {
+  for (const [what, label, text, title, add] of kinds) {
     if (text) {
-      html += `<div class="text"><h3>${esc(label)}${isEditable ? edit(item, what, title) : ''}</h3>${
-        typeof text === 'string' ? `<div>${text}</div>` : `<div data-content="${contents.push(text) - 1}"></div>`}</div>`;
+      html += textBlock(esc(label) + (isEditable ? edit(item, what, title) : ''), text);
     } else if (isEditable && (what !== 'comment' || item.cmt !== undefined)) {
       missing += edit(item, what, title, add);
     }
@@ -263,26 +268,42 @@ function setPrinting(on) {
   }
 }
 
-function body(item) {
+/** What only a geocache has */
+function geocache({ descs, hint, attributes }) {
+  const desc = document.createElement('div');
+  desc.append(...descs.map(rich).filter(Boolean));
+  return [[data.tr.cacheDescription, desc.hasChildNodes() && desc], [data.tr.hint, rich(hint)], [data.tr.attributes, esc(attributes)]]
+    .map(([label, text]) => (text ? textBlock(esc(label), text) : '')).join('');
+}
+
+function body(type, item) {
   let html = (item.warnings || []).map((w) => `<span class="warn">${esc(w)}</span>`).join('');
   if (item.profile && item.profile.length) {
     html += `${stopProfile(item)}<div class="axis">${item.axis.map((a) => `<span>${esc(a)}</span>`).join('')}</div>`;
   }
-  html += activities(item.acts, false);
+  const acts = parts.has('tracks.activities') ? activities(item.acts, false) : '';
+  html += acts;
   if (item.photo) {
     html += `<img class="photo" alt="" src="${item.photo}">`;
   }
-  if (item.facts.length) {
-    html += `<div class="facts">${item.facts.map(([label, text, wide]) =>
+  // the table has the sums, too
+  const facts = parts.has(`${type}.facts`) ? [...(acts ? [] : item.sums || []), ...item.facts] : [];
+  if (facts.length) {
+    html += `<div class="facts">${facts.map(([label, text, wide]) =>
       `<div${wide ? ' class="wide"' : ''}><h3>${esc(label)}</h3>${esc(text)}</div>`).join('')}</div>`;
   }
-  html += texts(item, true);
+  if (parts.has(`${type}.texts`)) {
+    html += texts(item, true);
+  }
+  if (item.geocache && parts.has('waypoints.geocache')) {
+    html += geocache(item.geocache);
+  }
   return item.shape ? `<div class="body">${tile(item)}<div>${html}</div></div>` : `<div class="body plain">${html}</div>`;
 }
 
 /** The table of the stops along the track */
 function roadbook(trk) {
-  if (!data.roadbook || !trk.stops || !trk.stops.length) {
+  if (!parts.has('tracks.roadbook') || !trk.stops || !trk.stops.length) {
     return '';
   }
   const rows = trk.stops.map((stop) => {
@@ -316,7 +337,7 @@ function entry(type, item) {
       `<span class="val time">${item.time ? value(item.time) : ''}</span>`;
   return `<div class="item"><div class="head"><button class="row ${type}" data-key="${esc(item.key)}" aria-expanded="${open}">${
     icon(item.icon)}<span><div class="name" dir="auto">${esc(item.name)}</div><div class="sub">${esc(sub)}</div></span>${
-    values}</button>${edit(item, 'edit', data.tr.editDetails)}</div>${open ? body(item) : ''}${roadbook(item)}</div>`;
+    values}</button>${edit(item, 'edit', data.tr.editDetails)}</div>${open ? body(type, item) : ''}${roadbook(item)}</div>`;
 }
 
 /** @return true if the item has the text of the filter */
@@ -344,6 +365,9 @@ function groups(waypoints) {
 }
 
 function section(type) {
+  if (!parts.has(type)) {
+    return '';
+  }
   let items = data[type].filter(matches);
   const buttons = type === 'waypoints' ? groups(items) : '';
   if (type === 'waypoints' && ui.group !== null) {
@@ -361,6 +385,9 @@ function section(type) {
 }
 
 function draw() {
+  if (!data) {
+    return;
+  }
   const y = window.scrollY;
   const active = document.activeElement;
   const focused = ['data-key', 'data-group', 'href'].filter((name) => active?.hasAttribute(name))
@@ -369,11 +396,12 @@ function draw() {
   const index = focused ? [...document.querySelectorAll(focused)].indexOf(active) : 0;
   contents = [];
   listed = [];
-  const sums = !data.tracks.length ? '' : `<div class="sums">${data.sums.map(([label, v]) =>
-    `<div><b>${big(v)}</b><span>${esc(label)}</span></div>`).join('')}</div>${activities(data.acts, true)}`;
+  const sums = !data.tracks.length || !parts.has('totals') ? '' : `<div class="sums">${data.sums.map(([label, v]) =>
+    `<div><b>${big(v)}</b><span>${esc(label)}</span></div>`).join('')}</div>`;
+  const acts = data.tracks.length && parts.has('activities') ? activities(data.acts, true) : '';
   const head = ui.filter ? '' : `<h1 dir="auto">${esc(data.name)}${edit(data, 'name', data.tr.editName)}</h1><p class="sub">${
     esc([data.time, data.keywords || data.tr.noKeywords].filter(Boolean).join(' · '))}${edit(data, 'keywords', data.tr.editKeywords)}</p>${
-    texts(data, true)}${sums}`;
+    texts(data, true)}${sums}${acts}`;
   const lists = ['tracks', 'waypoints', 'routes', 'areas'].map(section).join('');
   document.body.innerHTML = head + (lists || (ui.filter ? `<p>${esc(data.tr.noMatch)}</p>` : ''));
   for (const element of document.querySelectorAll('[data-content]')) {
@@ -419,12 +447,16 @@ function setFilter(text) {
   }
 }
 
+/** Called by CDiaryView */
+function setParts(...ids) {
+  parts = new Set(ids);
+  draw();
+}
+
 /** Called by CDiaryView: opens or closes all items in the lists */
 function setExpanded(on) {
-  if (data) {
-    listed.forEach((key) => (on ? ui.opened.add(key) : ui.opened.delete(key)));
-    draw();
-  }
+  listed.forEach((key) => (on ? ui.opened.add(key) : ui.opened.delete(key)));
+  draw();
 }
 
 /** Called by CDiaryView */

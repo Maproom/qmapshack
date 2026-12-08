@@ -19,7 +19,6 @@
 #ifndef CDETAILSPRJ_H
 #define CDETAILSPRJ_H
 
-#include <QMutex>
 #include <QWidget>
 
 #include "gis/trk/CGisItemTrk.h"
@@ -50,7 +49,7 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   void slotLinkActivated(const QUrl& url);
   void slotPrint();
   void slotReadOnly(bool on);
-  void slotSortMode(int idx);
+  void slotPartsChanged();
   void slotSetupGui();
 
  private:
@@ -59,15 +58,24 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   /** @param what  the path of the link: description, comment, links or edit for all details */
   void editItem(IGisItem& item, const QString& what);
 
+  /** @brief A part of the page and the checkable widget that switches it */
+  struct part_t {
+    QString id;
+    QWidget* widget;
+  };
+
+  /** @brief Waypoints are only found along the tracks with the correlation */
+  void askForCorrelation();
+
   IGisProject& prj;
   CDiaryTiles* tiles;
+
+  QList<part_t> parts;
 
   QTimer* timerUpdateTime;
 
   // the items on the page: all, some or none open
   Qt::CheckState expanded = Qt::Unchecked;
-
-  QMutex mutex;
 };
 
 #endif  // CDETAILSPRJ_H

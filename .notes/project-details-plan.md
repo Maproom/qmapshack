@@ -42,7 +42,7 @@ profile plot and the TCX export of projects saved with it.
 
 - **Combobox:** the setups by name.
 - **"Contents" button:** a panel with the switches as checkboxes, and save, rename and delete for setups. It stays open,
-  the page changes at once. Options of a switched-off section are greyed out, groups without items hidden. Look: as
+  the page changes at once. Options of a switched-off section are greyed out. Look: as
   the workspace setup (`ISetupWorkspace.ui`).
 - **A changed switch** leaves the saved setup alone until it is saved; the combobox shows the name with a `*`.
 - **"Details"**, not part of a setup: the page opens with all entries closed. Checked: all open, gray:

@@ -78,7 +78,12 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
   connect(toolPrint, &QToolButton::clicked, this, &CDetailsPrj::slotPrint);
   connect(toolReadOnly, &QToolButton::clicked, this, &CDetailsPrj::slotReadOnly);
 
+  lineFilter->addAction(actionClearFilter, QLineEdit::TrailingPosition);
+  connect(actionClearFilter, &QAction::triggered, lineFilter, &QLineEdit::clear);
   connect(lineFilter, &QLineEdit::textChanged, diary, &CDiaryView::slotSetFilter);
+  connect(lineFilter, &QLineEdit::textChanged, this, [this](const QString& str) {
+    actionClearFilter->setIcon(str.isEmpty() ? QIcon("://icons/Filter.svgt") : QIcon("://icons/Cancel.svgt"));
+  });
 
   connect(checkDetails, &QCheckBox::clicked, this, [this]() {
     // the box follows the page, not the click

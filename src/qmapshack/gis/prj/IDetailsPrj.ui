@@ -45,9 +45,6 @@
        <property name="placeholderText">
         <string>start typing...</string>
        </property>
-       <property name="clearButtonEnabled">
-        <bool>true</bool>
-       </property>
       </widget>
      </item>
      <item>
@@ -553,6 +550,18 @@
     </widget>
    </item>
   </layout>
+  <action name="actionClearFilter">
+   <property name="icon">
+    <iconset resource="../../resources.qrc">
+     <normaloff>:/icons/Filter.svgt</normaloff>:/icons/Filter.svgt</iconset>
+   </property>
+   <property name="text">
+    <string>Clear Filter</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>

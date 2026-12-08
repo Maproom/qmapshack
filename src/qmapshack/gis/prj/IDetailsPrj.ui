@@ -282,7 +282,7 @@
             <string>Description, comment and links</string>
            </property>
            <property name="text">
-            <string>Texts</string>
+            <string>More information</string>
            </property>
           </widget>
          </item>
@@ -347,7 +347,7 @@
             <string>Description, comment and links</string>
            </property>
            <property name="text">
-            <string>Texts</string>
+            <string>More information</string>
            </property>
           </widget>
          </item>
@@ -402,7 +402,7 @@
             <string>Description, comment and links</string>
            </property>
            <property name="text">
-            <string>Texts</string>
+            <string>More information</string>
            </property>
           </widget>
          </item>
@@ -447,7 +447,7 @@
             <string>Description, comment and links</string>
            </property>
            <property name="text">
-            <string>Texts</string>
+            <string>More information</string>
            </property>
           </widget>
          </item>

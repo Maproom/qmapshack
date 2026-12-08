@@ -14332,8 +14332,8 @@ Light comes from the northwest.</source>
         <location filename="../gis/prj/IDetailsPrj.ui" line="340"/>
         <location filename="../gis/prj/IDetailsPrj.ui" line="395"/>
         <location filename="../gis/prj/IDetailsPrj.ui" line="440"/>
-        <source>Texts</source>
-        <translation>Textos</translation>
+        <source>More information</source>
+        <translation>Más información</translation>
     </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>

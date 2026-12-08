@@ -141,7 +141,7 @@ section:first-child { border: 0; margin: 0; padding: 0; }
           --line: #bbb !important; --link: #0000c0 !important; --ink: #000080 !important; --error: #b00000 !important;
           --errorBack: #fff !important; color-scheme: light !important; font-size: 9.5pt !important; }
   * { -webkit-print-color-adjust: exact; }
-  body { padding: 0; }
+  body { padding: 0; min-height: 0 !important; }
   .edit, .missing, .more, .groups:has([aria-pressed=true]) [aria-pressed=false] { display: none; }
   .dark .tile .map { filter: none; }
   .scroll { overflow: visible; }

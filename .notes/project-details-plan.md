@@ -21,6 +21,7 @@ Texts are description, comment and links. Each switch does one thing only.
 - **Entry:** the row is always visible, the rest expands. Not optional: map, warnings and profile of a track; map of a
   route or area; photo of a waypoint; symbol buttons above the waypoint list.
 - **Track activity table off:** descent, total time and speeds go into the facts. Both off: not shown.
+- **Symbol buttons:** several at once; a click must not move them.
 - **Waypoint section:** always lists all waypoints, also those in a roadbook.
 - **Closed geocache row:** cache name, container, difficulty and terrain in place of the start of the description.
 - **Geocache details:** short and long description, hint in plain text, attributes as one line. No logs.

@@ -20,7 +20,7 @@ Texts are description, comment and links. Each switch does one thing only.
 
 - **Entry:** the row is always visible, the rest expands. Not optional: map, warnings and profile of a track; map of a
   route or area; photo of a waypoint; symbol buttons above the waypoint list.
-- **Track activity table off:** descent, total time and speeds go into the facts. Both off: not shown.
+- **Track activity table off:** total time and speeds go into the facts. Both off: not shown.
 - **Track waypoints:** waypoints and described points along an opened track, in columns row by row, each waypoint once.
   Left out with the roadbook on. On in "Diary" only.
 - **Labels:** waypoints have letters, described track points the numbers of the map view; in the profile, the list and

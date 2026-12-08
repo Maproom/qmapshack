@@ -25,6 +25,7 @@ Texts are description, comment and links. Each switch does one thing only.
   Left out with the roadbook on. On in "Diary" only.
 - **Labels:** waypoints have letters, described track points the numbers of the map view; in the profile, the list and
   the roadbook. The map of a track shows waypoint symbols only.
+- **Large profile:** the area has the colors of the activities, the default color without activity.
 - **Symbol buttons:** several at once; a click must not move them.
 - **Waypoint section:** always lists all waypoints, also those in a roadbook.
 - **Closed geocache row:** cache name, container, difficulty and terrain in place of the start of the description.

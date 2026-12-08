@@ -80,6 +80,8 @@ class CDiaryData {
   static CActivityTrk::summary_t total(const summaries_t& summaries);
   /** @brief The elevations [m] at equal distances along the track */
   static QJsonArray profile(const CGisItemTrk& trk);
+  /** @brief The parts of the track by activity: start and end [0..1], color, name; no color without activity */
+  static QJsonArray activityRanges(const CGisItemTrk& trk);
 };
 
 #endif  // CDIARYDATA_H

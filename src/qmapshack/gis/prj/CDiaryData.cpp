@@ -429,6 +429,7 @@ QJsonObject CDiaryData::track(CGisItemTrk& trk, const IGisProject& prj, QJsonObj
   obj["acts"] = acts;
   obj["sums"] = sums;
   obj["profile"] = eles;
+  obj["ranges"] = activityRanges(trk);
   obj["axis"] = axis;
   obj["shape"] = shapeOf(trk, prj);
   obj["stops"] = stops(trk, prj);
@@ -642,6 +643,35 @@ QJsonValue CDiaryData::activities(const summaries_t& summaries, QJsonObject& ico
   }
   rows << QJsonObject{{"total", true}, {"values", values(total(summaries))}};
   return rows;
+}
+
+QJsonArray CDiaryData::activityRanges(const CGisItemTrk& trk) {
+  const qreal length = trk.getTotalDistance();
+  if (length <= 0) {
+    return {};
+  }
+
+  QJsonArray ranges;
+  const CTrackData::trkpt_t* start = nullptr;
+  auto finish = [&ranges, &start, length](qreal end) {
+    const CActivityTrk::desc_t& desc = CActivityTrk::getDescriptor(start->getAct());
+    const bool isNone = desc.activity == CTrackData::trkpt_t::eAct20None;
+    ranges << QJsonArray{start->distance / length, end / length, isNone ? QString() : desc.color.name(),
+                         isNone ? tr("No activity") : desc.name};
+  };
+  for (const CTrackData::trkpt_t& pt : trk.getTrackData()) {
+    if (pt.isHidden() || (start != nullptr && pt.getAct() == start->getAct())) {
+      continue;
+    }
+    if (start != nullptr) {
+      finish(pt.distance);
+    }
+    start = &pt;
+  }
+  if (start != nullptr) {
+    finish(length);
+  }
+  return ranges;
 }
 
 QJsonArray CDiaryData::profile(const CGisItemTrk& trk) {

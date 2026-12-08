@@ -46,6 +46,7 @@ src/
   nothing was run and what would settle it. GUI steps (clicks, dialogs): run the app on `Xephyr :7` with its own
   `HOME`/`XDG_*` (`-c <conf>` replaces only the settings; the workspace database stays in `userDataPath()`, and a run
   stopped by `timeout` saves its state back into `<conf>`), drive it with `xdotool`, read `import -display :7 -window root` screenshots; stop both by PID.
+  The Xephyr window goes on the user's right monitor: `-screen <w>x<h>+<x>+<y>`, its offset from `xrandr --listmonitors`.
   QMapTool finds its helper tools (`qmt_*`, GDAL) only through `PATH` on Linux: put `build/bin` first. A second start
   hands over to a running instance and exits, so start through `bash -c '… exec qmaptool …'` to stop it by its own PID.
   A map is keyed by the MD5 of its first 4096 bytes: a swapped file needs its key renamed in the config, and an
@@ -843,6 +844,7 @@ file.
 
 - `QMS-1135-overview-restore-plan.md` — transactional rollback when a *Fix overviews* job is
   cancelled.
+- `project-details-plan.md` — project details: contents by switches and named setups instead of the sort combobox.
 - `waypoint-icon-resolution-plan.md` — 32 → 96 px waypoint icons, gated on storing `icon_t::focus`
   relative.
 

@@ -42,6 +42,9 @@ class CDiaryView : public QWebEngineView {
   /** @brief Ask for the maps behind all pictures again; the old ones stay until then */
   void refreshTiles();
 
+  /** @brief Open or close all items in the lists; sigExpanded() follows */
+  void setExpanded(bool on);
+
   /** @brief Show the page as it gets printed, with complete lists; sigPrintTilesNeeded() follows */
   void startPrinting();
   /** @brief Show the page as before startPrinting() */
@@ -58,6 +61,8 @@ class CDiaryView : public QWebEngineView {
 
  signals:
   void sigLinkActivated(const QUrl& url);
+  /** @param state  partially checked if some of the items in the lists are open */
+  void sigExpanded(Qt::CheckState state);
   /** @param keys  the items in view that need a map behind their picture */
   void sigTilesNeeded(const QStringList& keys);
   /** @param keys  all items to print that need a map behind their picture, may be empty */

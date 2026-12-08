@@ -287,6 +287,16 @@
           </widget>
          </item>
          <item>
+          <widget class="QCheckBox" name="checkTrkWaypoints">
+           <property name="toolTip">
+            <string>Points along the track</string>
+           </property>
+           <property name="text">
+            <string>Waypoints</string>
+           </property>
+          </widget>
+         </item>
+         <item>
           <widget class="QCheckBox" name="checkTrkRoadbook">
            <property name="toolTip">
             <string>Waypoints along the track with distances</string>

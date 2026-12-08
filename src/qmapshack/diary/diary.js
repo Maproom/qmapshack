@@ -172,9 +172,15 @@ function profile(trk, height, mark) {
 /** A waypoint at the track has its own entry, a described track point has not */
 const stopItem = (stop) => data.byKey.get(stop.wpt) || stop;
 
+/** The number of a track point or the letter of a waypoint, the same each time the track passes it */
+const stopLabel = (stop) => `<span class="label${stop.wpt ? '' : ' number'}">${esc(stop.label)}</span>`;
+
 /** The profile with the symbols of the stops above it */
 function stopProfile(trk) {
-  const kRow = 18; // height of a row of symbols
+  // the letters are explained in the list of the stops only
+  const hasLetters = (parts.has('tracks.waypoints') || parts.has('tracks.roadbook')) && trk.stops.some(({ wpt }) => wpt);
+  const letterHeight = hasLetters ? 16 : 0;
+  const rowHeight = 18 + letterHeight;
   const height = 62;
   const min = Math.min(...trk.profile);
   const range = Math.max(...trk.profile) - min || 1;
@@ -188,15 +194,21 @@ function stopProfile(trk) {
     lastInRow[row] = x;
     return { stop, x, row };
   });
-  const top = lastInRow.length * kRow;
+  const top = lastInRow.length * rowHeight;
   let html = '';
   for (const { stop, x, row } of marks) {
     const ele = trk.profile[Math.round(stop.part * (trk.profile.length - 1))];
     const y = top + height - 2 - (ele - min) / range * (height - 5);
-    const start = (row + 1) * kRow - 2;
+    const start = (row + 1) * rowHeight - 2;
     const name = esc(`${stopItem(stop).name}, ${stop.distance.join(' ')}`);
-    html += `<i style="left:${x}%;top:${start}px;height:${Math.max(0, y - start)}px"></i>` +
-      `<img alt="${name}" title="${name}" src="${data.icons[stopItem(stop).icon]}" style="left:${x}%;top:${row * kRow}px">`;
+    const symbolTop = row * rowHeight + letterHeight;
+    html += `<i style="left:${x}%;top:${start}px;height:${Math.max(0, y - start)}px"></i>`;
+    if (stop.wpt) {
+      html += `<img alt="${name}" title="${name}" src="${data.icons[stopItem(stop).icon]}" style="left:${x}%;top:${symbolTop}px">`;
+    }
+    if (hasLetters || !stop.wpt) {
+      html += `<div title="${name}" style="left:${x}%;top:${stop.wpt ? row * rowHeight : symbolTop}px">${stopLabel(stop)}</div>`;
+    }
   }
   return `<div class="stops" style="padding-top:${top}px">${profile(trk, height)}${html}</div>`;
 }
@@ -204,7 +216,7 @@ function stopProfile(trk) {
 /** Changes with the line or the stops of an item */
 const geometry = (item) => (item.geometry ??= JSON.stringify([item.shape, (item.stops || []).map((stop) => stop.pos)]));
 
-/** The line of an item, on its map with the symbols of its stops, or small with a mark at one of them */
+/** The line of an item, on its map with the symbols of its waypoints, or small with a mark at one of them */
 function tile(item, mark) {
   const cached = mark ? null : tiles.maps.get(item.key);
   const map = cached && cached.image && cached.geometry === geometry(item) ? cached : null;
@@ -213,6 +225,9 @@ function tile(item, mark) {
   const line = shape.length ? `${map ? `<path class="halo" d="${d}"/>` : ''}<path class="line" d="${d}"/>` : '';
   const circle = mark ? `<circle cx="${mark.pos[0]}" cy="${mark.pos[1]}" r="7"/>` : '';
   const symbols = mark || !item.stops ? '' : item.stops.map((stop, i) => {
+    if (!stop.wpt) {
+      return '';
+    }
     const [x, y] = map ? map.stops[i] : stop.pos;
     return `<img alt="" title="${esc(stopItem(stop).name)}" src="${
       data.icons[stopItem(stop).icon]}" style="left:${x}%;top:${y}%">`;
@@ -298,7 +313,36 @@ function body(type, item) {
   if (item.geocache && parts.has('waypoints.geocache')) {
     html += geocache(item.geocache);
   }
-  return item.shape ? `<div class="body">${tile(item)}<div>${html}</div></div>` : `<div class="body plain">${html}</div>`;
+  return item.shape ? `<div class="body">${tile(item)}<div>${html}</div></div>${along(item)}` : `<div class="body plain">${html}</div>`;
+}
+
+/** Letter or number, symbol, name and basic data of a stop, with more html below */
+function stopEntry(stop, times, more) {
+  const item = stopItem(stop);
+  const sub = [item.elevation ? item.elevation.join(' ') : '', ...times].filter(Boolean).join(' · ');
+  // of a geocache the basics only
+  const cache = item.geocache ? `<div>${esc(item.geocache.summary)}</div>` : '';
+  return `<div class="stop">${stopLabel(stop)}<div>${stop.wpt ? icon(item.icon) : ''}<b dir="auto">${esc(item.name)}</b>${
+    edit(item, 'edit', data.tr.editDetails)}<div class="sub">${esc(sub)}</div>${cache}${more}</div></div>`;
+}
+
+/** @return the texts and the photo of a stop; of a geocache the basics only */
+function stopAbout(stop) {
+  const item = stopItem(stop);
+  if (!stop.wpt || item.geocache) {
+    return ['', ''];
+  }
+  return [texts(item, false), item.photo ? `<img class="photo" alt="" src="${item.photo}">` : ''];
+}
+
+/** The stops along the track in columns, each waypoint once. The roadbook has them, too. */
+function along(trk) {
+  if (!trk.stops || !trk.stops.length || !parts.has('tracks.waypoints') || parts.has('tracks.roadbook')) {
+    return '';
+  }
+  const passes = [...Map.groupBy(trk.stops, (stop) => stop.wpt || stop).values()];
+  return `<div class="along">${passes.map((stops) =>
+    stopEntry(stops[0], stops.map(({ time }) => time), stopAbout(stops[0]).join(''))).join('')}</div>`;
 }
 
 /** The table of the stops along the track */
@@ -307,17 +351,11 @@ function roadbook(trk) {
     return '';
   }
   const rows = trk.stops.map((stop) => {
-    const item = stopItem(stop);
-    const sub = [item.elevation ? item.elevation.join(' ') : '', stop.time].filter(Boolean).join(' · ');
-    // of a geocache the basics only
-    const cache = item.cache ? `<div>${esc(item.cache)}</div>` : '';
-    const about = item.cache || !stop.wpt ? '' : texts(item, false);
-    const photo = item.photo && !item.cache ? `<img class="photo" alt="" src="${item.photo}">` : '';
+    const [about, photo] = stopAbout(stop);
     const legs = stop.legs.map(([length, climb]) => `<td>${esc(length)}<div class="sub">${esc(climb)}</div></td>`);
     const where = `<td><div class="where">${trk.profile.length ? profile(trk, 42, stop.part) : ''}${tile(trk, stop)}</div></td>`;
     const below = about || photo ? `<tr class="about"><td colspan="5"><div><div>${about}</div>${photo}</div></td></tr>` : '';
-    return `<tbody><tr><td><div class="stop">${icon(item.icon)}<div><b dir="auto">${esc(item.name)}</b>${
-      edit(item, 'edit', data.tr.editDetails)}<div class="sub">${esc(sub)}</div>${cache}</div></div></td>${
+    return `<tbody><tr><td>${stopEntry(stop, [stop.time], '')}</td>${
       legs.join('')}${where}</tr>${below}</tbody>`;
   });
   const head = [data.tr.waypoint, ...data.tr.legs, ''];
@@ -327,7 +365,7 @@ function roadbook(trk) {
 
 function entry(type, item) {
   const open = ui.opened.has(item.key);
-  const note = open ? '' : item.cache || plain(item.desc || item.cmt);
+  const note = open ? '' : item.geocache?.summary || plain(item.desc || item.cmt);
   const sub = [item.date, item.group, note].filter(Boolean).join(' · ');
   const small = !open && item.profile && item.profile.length ? profile(item, 26) : '';
   const main = item.distance || item.area;

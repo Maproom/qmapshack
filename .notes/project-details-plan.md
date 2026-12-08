@@ -11,7 +11,7 @@ Title, date, keywords, project description and links, as today.
 | Group | Section on/off | Options |
 |---|---|---|
 | Summary | - | totals, activity table |
-| Tracks | yes | activity table, facts, texts, roadbook |
+| Tracks | yes | activity table, facts, texts, waypoints, roadbook |
 | Waypoints | yes | facts, texts, geocache details |
 | Routes | yes | facts, texts |
 | Areas | yes | facts, texts |
@@ -21,6 +21,10 @@ Texts are description, comment and links. Each switch does one thing only.
 - **Entry:** the row is always visible, the rest expands. Not optional: map, warnings and profile of a track; map of a
   route or area; photo of a waypoint; symbol buttons above the waypoint list.
 - **Track activity table off:** descent, total time and speeds go into the facts. Both off: not shown.
+- **Track waypoints:** waypoints and described points along an opened track, in columns row by row, each waypoint once.
+  Left out with the roadbook on. On in "Diary" only.
+- **Labels:** waypoints have letters, described track points the numbers of the map view; in the profile, the list and
+  the roadbook. The map of a track shows waypoint symbols only.
 - **Symbol buttons:** several at once; a click must not move them.
 - **Waypoint section:** always lists all waypoints, also those in a roadbook.
 - **Closed geocache row:** cache name, container, difficulty and terrain in place of the start of the description.
@@ -68,6 +72,7 @@ Fixed (no overwrite, no delete), names translated. "Diary" is the first start's.
 | - activity table | x | x | | |
 | - facts | x | x | x | |
 | - texts | x | x | x | |
+| - waypoints | x | | | |
 | - roadbook | | | x | |
 | Waypoints, facts, texts | x | | | x |
 | - geocache details | | | | x |

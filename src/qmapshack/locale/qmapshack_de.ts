@@ -1399,6 +1399,21 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <source>Attributes</source>
         <translation>Attribute</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="275"/>
+        <source>Elevation</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="276"/>
+        <source>Size of the area</source>
+        <translation>Größe des Gebiets</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="278"/>
+        <source>Estimated time</source>
+        <translation>Geschätzte Zeit</translation>
+    </message>
 </context>
 <context>
     <name>CElevationDialog</name>

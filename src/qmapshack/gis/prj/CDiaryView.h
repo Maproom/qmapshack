@@ -39,6 +39,9 @@ class CDiaryView : public QWebEngineView {
    */
   void setData(QJsonObject data);
 
+  /** @brief Show only these parts of the page, see CDetailsPrj */
+  void setParts(const QStringList& ids);
+
   /** @brief Ask for the maps behind all pictures again; the old ones stay until then */
   void refreshTiles();
 
@@ -83,6 +86,7 @@ class CDiaryView : public QWebEngineView {
   // the JavaScript call with the current data
   QString script;
   QString filter;
+  QStringList parts;
   // not null while the page is printed
   QSharedPointer<QPrinter> activePrinter;
   bool isLoaded = false;

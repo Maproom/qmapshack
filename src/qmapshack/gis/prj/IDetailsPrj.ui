@@ -80,33 +80,29 @@
       </widget>
      </item>
      <item>
-      <widget class="QComboBox" name="comboSort">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
+      <widget class="QToolButton" name="toolContents">
+       <property name="toolTip">
+        <string>Choose what the page shows</string>
        </property>
-       <item>
-        <property name="text">
-         <string>Keep order of project</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Sort along track (multiple)</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Sort along track (single)</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Track with details</string>
-        </property>
-       </item>
+       <property name="text">
+        <string>Contents</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../../resources.qrc">
+         <normaloff>:/icons/Apply.svgt</normaloff>:/icons/Apply.svgt</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>22</width>
+         <height>22</height>
+        </size>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       </property>
       </widget>
      </item>
      <item>
@@ -174,6 +170,282 @@
       </widget>
      </item>
     </layout>
+   </item>
+   <item>
+    <widget class="QWidget" name="widgetContents" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QHBoxLayout" name="layoutContents">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QGroupBox" name="groupSummary">
+        <property name="title">
+         <string>Summary</string>
+        </property>
+        <layout class="QVBoxLayout" name="layoutSummary">
+         <item>
+          <widget class="QCheckBox" name="checkTotals">
+           <property name="toolTip">
+            <string>Sums of all tracks</string>
+           </property>
+           <property name="text">
+            <string>Totals</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkActivities">
+           <property name="toolTip">
+            <string>Sums of all tracks for each activity</string>
+           </property>
+           <property name="text">
+            <string>Activities</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerSummary">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupTrk">
+        <property name="title">
+         <string>Tracks</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <layout class="QVBoxLayout" name="layoutTrk">
+         <item>
+          <widget class="QCheckBox" name="checkTrkActivities">
+           <property name="toolTip">
+            <string>Sums for each activity</string>
+           </property>
+           <property name="text">
+            <string>Activities</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkTrkFacts">
+           <property name="toolTip">
+            <string>Properties like time, rating and keywords</string>
+           </property>
+           <property name="text">
+            <string>Facts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkTrkTexts">
+           <property name="toolTip">
+            <string>Description, comment and links</string>
+           </property>
+           <property name="text">
+            <string>Texts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkTrkRoadbook">
+           <property name="toolTip">
+            <string>Waypoints along the track with distances</string>
+           </property>
+           <property name="text">
+            <string>Roadbook</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerTrk">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupWpt">
+        <property name="title">
+         <string>Waypoints</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <layout class="QVBoxLayout" name="layoutWpt">
+         <item>
+          <widget class="QCheckBox" name="checkWptFacts">
+           <property name="toolTip">
+            <string>Properties like time, rating and keywords</string>
+           </property>
+           <property name="text">
+            <string>Facts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkWptTexts">
+           <property name="toolTip">
+            <string>Description, comment and links</string>
+           </property>
+           <property name="text">
+            <string>Texts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkWptGeocache">
+           <property name="toolTip">
+            <string>Description, hint and attributes of geocaches</string>
+           </property>
+           <property name="text">
+            <string>Geocache details</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerWpt">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupRte">
+        <property name="title">
+         <string>Routes</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <layout class="QVBoxLayout" name="layoutRte">
+         <item>
+          <widget class="QCheckBox" name="checkRteFacts">
+           <property name="toolTip">
+            <string>Properties like time, rating and keywords</string>
+           </property>
+           <property name="text">
+            <string>Facts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkRteTexts">
+           <property name="toolTip">
+            <string>Description, comment and links</string>
+           </property>
+           <property name="text">
+            <string>Texts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerRte">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupArea">
+        <property name="title">
+         <string>Areas</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <layout class="QVBoxLayout" name="layoutArea">
+         <item>
+          <widget class="QCheckBox" name="checkAreaFacts">
+           <property name="toolTip">
+            <string>Properties like time, rating and keywords</string>
+           </property>
+           <property name="text">
+            <string>Facts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkAreaTexts">
+           <property name="toolTip">
+            <string>Description, comment and links</string>
+           </property>
+           <property name="text">
+            <string>Texts</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerArea">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
    </item>
    <item>
     <widget class="CDiaryView" name="diary" native="true">

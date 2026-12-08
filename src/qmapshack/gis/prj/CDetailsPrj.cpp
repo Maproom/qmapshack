@@ -30,12 +30,18 @@
 #include "gis/prj/IGisProject.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CLinksDialog.h"
+#include "helpers/CSettings.h"
 #include "theme/CUiTheme.h"
 #include "widgets/CTextEditWidget.h"
 
 namespace {
 constexpr qint32 kPrintResolution = 300;
 constexpr qreal kPrintMarginMm = 15;
+
+constexpr char kKeyParts[] = "ProjectDetails/parts";
+constexpr char kDefaultParts[] =
+    "totals activities tracks tracks.activities tracks.facts tracks.texts waypoints waypoints.facts waypoints.texts "
+    "routes routes.facts routes.texts areas areas.facts areas.texts";
 }  // namespace
 
 CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
@@ -76,15 +82,48 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
     checkDetails->setCheckState(state);
   });
 
-  connect(comboSort, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
-          &CDetailsPrj::slotSortMode);
+  parts = {{"totals", checkTotals},
+           {"activities", checkActivities},
+           {"tracks", groupTrk},
+           {"tracks.activities", checkTrkActivities},
+           {"tracks.facts", checkTrkFacts},
+           {"tracks.texts", checkTrkTexts},
+           {"tracks.roadbook", checkTrkRoadbook},
+           {"waypoints", groupWpt},
+           {"waypoints.facts", checkWptFacts},
+           {"waypoints.texts", checkWptTexts},
+           {"waypoints.geocache", checkWptGeocache},
+           {"routes", groupRte},
+           {"routes.facts", checkRteFacts},
+           {"routes.texts", checkRteTexts},
+           {"areas", groupArea},
+           {"areas.facts", checkAreaFacts},
+           {"areas.texts", checkAreaTexts}};
+
+  SETTINGS;
+  const QStringList& ids = cfg.value(kKeyParts, kDefaultParts).toString().split(' ');
+  for (const part_t& part : std::as_const(parts)) {
+    part.widget->setProperty("checked", ids.contains(part.id));
+    if (QGroupBox* group = qobject_cast<QGroupBox*>(part.widget)) {
+      connect(group, &QGroupBox::clicked, this, &CDetailsPrj::slotPartsChanged);
+    } else if (QCheckBox* check = qobject_cast<QCheckBox*>(part.widget)) {
+      connect(check, &QCheckBox::clicked, this, &CDetailsPrj::slotPartsChanged);
+    }
+  }
+  diary->setParts(ids);
+  connect(checkTrkRoadbook, &QCheckBox::clicked, this, [this](bool on) {
+    if (on) {
+      askForCorrelation();
+    }
+  });
+
+  widgetContents->hide();
+  connect(toolContents, &QToolButton::toggled, widgetContents, &QWidget::setVisible);
 
   timerUpdateTime = new QTimer(this);
   timerUpdateTime->setSingleShot(true);
   timerUpdateTime->setInterval(500);
   connect(timerUpdateTime, &QTimer::timeout, this, &CDetailsPrj::slotSetupGui);
-
-  comboSort->setEnabled(!prj.isOnDevice());
 
   timerUpdateTime->start();
 }
@@ -121,32 +160,6 @@ void CDetailsPrj::slotSetupGui() {
     timerUpdateTime->start();
     return;
   }
-  if (!mutex.tryLock()) {
-    // the question about the correlation runs the event loop
-    timerUpdateTime->start();
-    return;
-  }
-
-  QSignalBlocker blocker(comboSort);
-  comboSort->setCurrentIndex(prj.getSortingRoadbook());
-  if ((prj.getSortingRoadbook() > IGisProject::eSortRoadbookNone) && !prj.doCorrelation()) {
-    blocker.unblock();
-
-    QString msg =
-        tr("You want to sort waypoints along a track, but you switched off track and waypoint correlation. Do you want "
-           "to switch it on again?");
-    int res =
-        QMessageBox::question(this, tr("Correlation..."), msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
-    if (res == QMessageBox::Yes) {
-      prj.switchOnCorrelation();
-    } else {
-      comboSort->setCurrentIndex(IGisProject::eSortRoadbookNone);
-    }
-    timerUpdateTime->start();
-
-    mutex.unlock();
-    return;
-  }
 
   const int N = prj.childCount();
   if (N == 0) {
@@ -163,7 +176,6 @@ void CDetailsPrj::slotSetupGui() {
       }
     }
   }
-  blocker.unblock();
 
   {
     CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
@@ -182,8 +194,6 @@ void CDetailsPrj::slotSetupGui() {
       }
     }
   }
-  comboSort->setEnabled(!prj.isOnDevice());
-  mutex.unlock();
 }
 
 void CDetailsPrj::slotLinkActivated(const QUrl& url) {
@@ -334,10 +344,32 @@ void CDetailsPrj::slotReadOnly(bool on) {
   slotSetupGui();
 }
 
-void CDetailsPrj::slotSortMode(int idx) {
-  comboSort->setEnabled(false);
-  prj.setSortingRoadbook(IGisProject::sorting_roadbook_e(idx));
-  slotSetupGui();
+void CDetailsPrj::slotPartsChanged() {
+  QStringList ids;
+  for (const part_t& part : std::as_const(parts)) {
+    if (part.widget->property("checked").toBool()) {
+      ids << part.id;
+    }
+  }
+  diary->setParts(ids);
+
+  SETTINGS;
+  cfg.setValue(kKeyParts, ids.join(' '));
+}
+
+void CDetailsPrj::askForCorrelation() {
+  if (prj.doCorrelation() || prj.isOnDevice()) {
+    return;
+  }
+  const QString& msg =
+      tr("The roadbook needs the correlation of tracks and waypoints, which is switched off for this project. Do you "
+         "want to switch it on again?");
+  if (QMessageBox::question(this, tr("Correlation..."), msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) ==
+      QMessageBox::Yes) {
+    prj.switchOnCorrelation();
+    prj.setChanged();
+    slotSetupGui();
+  }
 }
 
 void CDetailsPrj::updateData() {

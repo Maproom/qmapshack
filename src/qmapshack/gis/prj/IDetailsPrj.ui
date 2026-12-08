@@ -80,6 +80,19 @@
       </widget>
      </item>
      <item>
+      <widget class="QComboBox" name="comboSetup">
+       <property name="toolTip">
+        <string>Setup of the page. A * marks a changed selection.</string>
+       </property>
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+       </property>
+       <property name="minimumContentsLength">
+        <number>16</number>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QToolButton" name="toolContents">
        <property name="toolTip">
         <string>Choose what the page shows</string>
@@ -174,12 +187,12 @@
    <item>
     <widget class="QWidget" name="widgetContents" native="true">
      <property name="sizePolicy">
-      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+      <sizepolicy hsizetype="Ignored" vsizetype="Maximum">
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <layout class="QHBoxLayout" name="layoutContents">
+     <layout class="QGridLayout" name="layoutContents">
       <property name="leftMargin">
        <number>0</number>
       </property>
@@ -192,7 +205,7 @@
       <property name="bottomMargin">
        <number>0</number>
       </property>
-      <item>
+      <item row="0" column="0">
        <widget class="QGroupBox" name="groupSummary">
         <property name="title">
          <string>Summary</string>
@@ -234,7 +247,7 @@
         </layout>
        </widget>
       </item>
-      <item>
+      <item row="0" column="1">
        <widget class="QGroupBox" name="groupTrk">
         <property name="title">
          <string>Tracks</string>
@@ -299,7 +312,7 @@
         </layout>
        </widget>
       </item>
-      <item>
+      <item row="0" column="2">
        <widget class="QGroupBox" name="groupWpt">
         <property name="title">
          <string>Waypoints</string>
@@ -354,7 +367,7 @@
         </layout>
        </widget>
       </item>
-      <item>
+      <item row="0" column="3">
        <widget class="QGroupBox" name="groupRte">
         <property name="title">
          <string>Routes</string>
@@ -399,7 +412,7 @@
         </layout>
        </widget>
       </item>
-      <item>
+      <item row="0" column="4">
        <widget class="QGroupBox" name="groupArea">
         <property name="title">
          <string>Areas</string>
@@ -430,6 +443,58 @@
          </item>
          <item>
           <spacer name="spacerArea">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="0" column="5">
+       <widget class="QGroupBox" name="groupSetup">
+        <property name="title">
+         <string>Setup</string>
+        </property>
+        <layout class="QVBoxLayout" name="layoutSetup">
+         <item>
+          <widget class="QPushButton" name="pushSaveSetup">
+           <property name="toolTip">
+            <string>Save the selection under a name</string>
+           </property>
+           <property name="text">
+            <string>Save as...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushRenameSetup">
+           <property name="toolTip">
+            <string>Rename the selected setup</string>
+           </property>
+           <property name="text">
+            <string>Rename...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushDeleteSetup">
+           <property name="toolTip">
+            <string>Delete the selected setup</string>
+           </property>
+           <property name="text">
+            <string>Delete</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerSetup">
            <property name="orientation">
             <enum>Qt::Vertical</enum>
            </property>

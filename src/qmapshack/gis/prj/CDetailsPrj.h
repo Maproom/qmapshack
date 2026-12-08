@@ -44,12 +44,18 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
  protected:
   void changeEvent(QEvent* e) override;
   void hideEvent(QHideEvent* e) override;
+  void showEvent(QShowEvent* e) override;
+  void resizeEvent(QResizeEvent* e) override;
 
  private slots:
   void slotLinkActivated(const QUrl& url);
   void slotPrint();
   void slotReadOnly(bool on);
   void slotPartsChanged();
+  void slotSelectSetup(int idx);
+  void slotSaveSetup();
+  void slotRenameSetup();
+  void slotDeleteSetup();
   void slotSetupGui();
 
  private:
@@ -64,6 +70,38 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
     QWidget* widget;
   };
 
+  /** @brief A named selection of parts */
+  struct setup_t {
+    /// stored in the project
+    qint32 id;
+    QString name;
+    QString parts;
+  };
+
+  /** @brief The setups that can not be changed */
+  static QList<setup_t> fixedSetups();
+  static QList<setup_t> loadUserSetups();
+  static void saveUserSetups(const QList<setup_t>& setups);
+  /** @brief The id is a checksum of the name */
+  static setup_t userSetup(const QString& name, const QString& parts);
+
+  /** @brief Place the groups of the contents in one row, or in two if the page is narrow */
+  void arrangeContents();
+  /** @brief Fill the combo box and select the setup with the id */
+  void listSetups(qint32 id);
+  /** @brief Mark the selected setup if the selection of parts differs */
+  void markSetup();
+  const setup_t& currentSetup() const { return setups[comboSetup->currentIndex()]; }
+  bool isUserSetup() const;
+  /** @brief True if the switches differ from the selected setup */
+  bool isSetupChanged() const;
+  /** @brief The setup stored in the project */
+  qint32 projectSetup() const;
+  void storeSetup();
+  /** @return an empty string if cancelled or if a fixed setup has the name */
+  QString askSetupName(const QString& title);
+  QString selectedParts() const;
+  void selectParts(const QString& ids);
   /** @brief Waypoints are only found along the tracks with the correlation */
   void askForCorrelation();
 
@@ -71,6 +109,8 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   CDiaryTiles* tiles;
 
   QList<part_t> parts;
+  // in the order of the combo box
+  QList<setup_t> setups;
 
   QTimer* timerUpdateTime;
 

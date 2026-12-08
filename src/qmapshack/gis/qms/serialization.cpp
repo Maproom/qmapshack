@@ -905,7 +905,7 @@ QDataStream& IGisProject::operator<<(QDataStream& stream) {
     stream >> key;
   }
   if (version > 2) {
-    stream >> sortingRoadbook;
+    stream >> detailsSetup;
   }
   if (version > 3) {
     qint8 tmp;
@@ -1046,7 +1046,7 @@ QDataStream& IGisProject::operator>>(QDataStream& stream) const {
   stream << metadata.keywords;
   stream << metadata.bounds;
   stream << key;
-  stream << sortingRoadbook;
+  stream << detailsSetup;
   stream << qint8((noCorrelation ? eFlagNoCorrelation : 0) | (isAutoSave() ? eFlagAutoSave : 0) |
                   (invalidDataOk ? eFlagInvalidDataOk : 0) |
                   (isAutoSyncToDev() ? eFlagAutoSyncToDev : 0));  // collect trivial flags in one field.
@@ -1127,7 +1127,7 @@ QDataStream& CDBProject::operator<<(QDataStream& stream) {
     stream >> key;
   }
   if (version > 2) {
-    stream >> sortingRoadbook;
+    stream >> detailsSetup;
   }
   if (version > 3) {
     qint8 tmp;
@@ -1162,7 +1162,7 @@ QDataStream& CDBProject::operator>>(QDataStream& stream) const {
   stream << metadata.keywords;
   stream << metadata.bounds;
   stream << key;
-  stream << sortingRoadbook;
+  stream << detailsSetup;
   stream << qint8((noCorrelation ? eFlagNoCorrelation : 0) | (isAutoSave() ? eFlagAutoSave : 0) |
                   (invalidDataOk ? eFlagInvalidDataOk : 0) |
                   (isAutoSyncToDev() ? eFlagAutoSyncToDev : 0));  // collect trivial flags in one field.

@@ -1,6 +1,6 @@
 # Project details: contents by switches and named setups
 
-Concept agreed with the user, to be fine-tuned; no code yet. Replaces the sort combobox of `CDetailsPrj`.
+Concept agreed with the user. Replaces the sort combobox of `CDetailsPrj`.
 
 ## Always shown
 
@@ -52,8 +52,9 @@ profile plot and the TCX export of projects saved with it.
 
 ## Storage
 
-Setups and the last selection, unsaved changes included, are in QMapShack's settings. A new page starts with the last
-selection, open pages keep theirs. Nothing in the project; the `.qms` format does not change.
+The own setups are in QMapShack's settings. The project stores which setup it uses, as a number in the field of the
+old roadbook mode, so the `.qms` format does not change: 0 Diary, 1 Roadbook (2 and 3 are read as Roadbook), -1 Track
+summary, -2 Geocaches, own setups a checksum of the name. Unknown setup: Diary. Changed switches (`*`) are not stored.
 
 ## Ready-made setups
 
@@ -65,7 +66,7 @@ Fixed (no overwrite, no delete), names translated. "Diary" is the first start's.
 | Tracks | x | x | x | |
 | - activity table | x | x | | |
 | - facts | x | x | x | |
-| - texts | x | | x | |
+| - texts | x | x | x | |
 | - roadbook | | | x | |
 | Waypoints, facts, texts | x | | | x |
 | - geocache details | | | | x |

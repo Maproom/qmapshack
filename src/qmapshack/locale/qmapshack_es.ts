@@ -14807,6 +14807,11 @@ en el que se visualiza este DEM.</translation>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>
+        <source>Points along the track</source>
+        <translation>Puntos a lo largo del track</translation>
+    </message>
 </context>
 <context>
     <name>IDetailsRte</name>

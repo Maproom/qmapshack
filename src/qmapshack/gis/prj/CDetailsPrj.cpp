@@ -95,6 +95,7 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
            {"tracks.activities", checkTrkActivities},
            {"tracks.facts", checkTrkFacts},
            {"tracks.texts", checkTrkTexts},
+           {"tracks.waypoints", checkTrkWaypoints},
            {"tracks.roadbook", checkTrkRoadbook},
            {"waypoints", groupWpt},
            {"waypoints.facts", checkWptFacts},
@@ -429,7 +430,7 @@ void CDetailsPrj::storeSetup() {
 
 QList<CDetailsPrj::setup_t> CDetailsPrj::fixedSetups() {
   return {{kDiary, tr("Diary"),
-           "totals activities tracks tracks.activities tracks.facts tracks.texts "
+           "totals activities tracks tracks.activities tracks.facts tracks.texts tracks.waypoints "
            "waypoints waypoints.facts waypoints.texts routes routes.facts routes.texts areas areas.facts areas.texts"},
           {kTrackSummary, tr("Track summary"), "totals activities tracks tracks.activities tracks.facts tracks.texts"},
           {kRoadbook, tr("Roadbook"), "tracks tracks.facts tracks.texts tracks.roadbook"},

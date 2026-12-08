@@ -14772,6 +14772,11 @@ massimo per l&apos;uso dei dati DEM.</translation>
         <source>Delete</source>
         <translation>Elimina</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>
+        <source>Points along the track</source>
+        <translation>Punti lungo la traccia</translation>
+    </message>
 </context>
 <context>
     <name>IDetailsRte</name>

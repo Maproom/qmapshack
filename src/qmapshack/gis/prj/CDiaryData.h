@@ -66,10 +66,15 @@ class CDiaryData {
   static QJsonObject waypoint(const CGisItemWpt& wpt, QJsonObject& icons);
   static QJsonObject route(const CGisItemRte& rte, const IGisProject& prj, QJsonObject& icons);
   static QJsonObject area(const CGisItemOvlArea& area, const IGisProject& prj, QJsonObject& icons);
-  /** @brief The points of the track with a visible waypoint or a description */
-  static QList<const CTrackData::trkpt_t*> stopPoints(const CGisItemTrk& trk, const IGisProject& prj);
+  /** @brief A point of the track, for its waypoint or for its description */
+  struct stop_point_t {
+    const CTrackData::trkpt_t* pt;
+    bool isWaypoint;
+  };
+  /** @brief The points of the track with a visible waypoint or a description, twice with both */
+  static QList<stop_point_t> stopPoints(const CGisItemTrk& trk, const IGisProject& prj);
   /** @brief The waypoints and described points along the track */
-  static QJsonArray stops(const CGisItemTrk& trk, const IGisProject& prj, QJsonObject& icons);
+  static QJsonArray stops(const CGisItemTrk& trk, const IGisProject& prj);
   /** @brief One row per activity and the total; null with less than two activities */
   static QJsonValue activities(const summaries_t& summaries, QJsonObject& icons);
   static CActivityTrk::summary_t total(const summaries_t& summaries);

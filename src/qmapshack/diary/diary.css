@@ -48,7 +48,7 @@ section:first-child { border: 0; margin: 0; padding: 0; }
        flex: 1; min-width: 0; border: 0; background: none; padding: 7px 10px; text-align: left; cursor: pointer; }
 .row.waypoints { grid-template-columns: 22px minmax(0, 1fr) 5.8em; }
 .row:hover { background: var(--window); }
-.row img, .acts img, .stop > img:first-child { width: 20px; height: 20px; object-fit: contain; }
+.row img, .acts img { width: 20px; height: 20px; object-fit: contain; }
 .row .name { font-weight: 700; overflow-wrap: anywhere; }
 .sub { font-size: .92em; color: var(--dim); }
 .row .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -80,6 +80,7 @@ section:first-child { border: 0; margin: 0; padding: 0; }
 .profile .area { fill: var(--ink); opacity: .14; }
 .stops { position: relative; }
 .stops i { position: absolute; width: 1px; background: var(--dim); }
+.stops > div { position: absolute; transform: translateX(-50%); }
 .stops img { position: absolute; width: 16px; height: 16px; margin-left: -8px; object-fit: contain; }
 .photo { display: block; max-width: 200px; max-height: 150px; border-radius: 3px; }
 .axis { display: flex; justify-content: space-between; font-size: .85em; color: var(--dim); }
@@ -97,7 +98,20 @@ section:first-child { border: 0; margin: 0; padding: 0; }
 .spaces li > ul, .spaces li > ol { white-space: normal; }
 .text img { max-width: 100%; height: auto; }
 
-/* table of the stops along a track */
+/* the stops along a track */
+.label { display: block; flex: none; box-sizing: border-box; min-width: 22px; height: 22px; border: 1.5px solid var(--text);
+          border-radius: 11px; padding: 0 3px; background: var(--base); font-size: 12px; font-weight: 700; line-height: 19px;
+          text-align: center; }
+.label.number { background: var(--text); color: var(--base); }
+.stops .label { min-width: 15px; height: 15px; border-width: 1px; padding: 0 2px; font-size: 10px; line-height: 13px; }
+.stop > div > img:first-child { width: 18px; height: 18px; margin-right: 5px; object-fit: contain; vertical-align: -4px; }
+.along { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17em, 100%), 1fr)); gap: 12px 22px;
+         padding: 0 10px 14px 44px; }
+.along .stop { border-top: 1px solid var(--line); padding-top: 6px; }
+.along .text { margin: 2px 0 0; max-width: none; }
+:is(.along, .about) .text > h3 { display: none; }
+:is(.along, .about) .photo { max-width: 110px; max-height: 80px; }
+.along .photo { margin-top: 4px; }
 .roadbook { padding: 0 10px 14px 44px; }
 .roadbook > table { border-collapse: collapse; width: 100%; }
 .roadbook > table > thead th { font-size: .92em; font-weight: 400; color: var(--dim); text-align: left; }
@@ -105,14 +119,12 @@ section:first-child { border: 0; margin: 0; padding: 0; }
 .roadbook > table > tbody > tr > td { border-top: 1px solid var(--line); white-space: nowrap; }
 .roadbook > table > tbody > tr > td:first-child { width: 100%; min-width: 14em; white-space: normal; }
 .stop { display: flex; gap: 10px; }
-.stop > img { flex: none; }
 /* a wide table in a text must not widen the roadbook: to print it, the whole page would shrink */
 .stop > div, .about > td > div > div { flex: 1; min-width: 0; overflow-wrap: anywhere; contain: inline-size; }
 .roadbook > table > tbody > .about > td { border-top: none; padding-top: 0; }
 .about > td > div { display: flex; gap: 14px; padding-left: 30px; }
 .about > td > div > div > .text { margin: 0; max-width: none; }
-.about > td > div > div > .text > h3 { display: none; }
-.about .photo { flex: none; align-self: flex-start; max-width: 110px; max-height: 80px; }
+.about .photo { flex: none; align-self: flex-start; }
 .where { display: flex; gap: 8px; }
 .where .profile { width: 130px; }
 .where .tile { width: 56px; height: 56px; }
@@ -130,7 +142,7 @@ section:first-child { border: 0; margin: 0; padding: 0; }
   .sums b { font-size: 1.5em; }
   .row { grid-template-columns: 22px minmax(0, 1fr) 5.8em 5.8em 5em; }
   .row .opt { display: none; }
-  .roadbook { padding-left: 10px; }
+  .roadbook, .along { padding-left: 10px; }
   .body { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
 }
 
@@ -147,10 +159,10 @@ section:first-child { border: 0; margin: 0; padding: 0; }
   .scroll { overflow: visible; }
   .sums > div { padding: 0 9px; }
   .sums b { font-size: 1.4em; }
-  .roadbook { padding-left: 10px; }
+  .roadbook, .along { padding-left: 10px; }
   .roadbook > table > * > tr > * { padding-right: 10px; }
   .where .profile { width: 90px; }
   .row.waypoints .sub { white-space: normal; }
   .head:not(:last-child), h2, .text > h3 { break-after: avoid; }
-  .head, .body, .sums, tr, .roadbook > table > tbody { break-inside: avoid; }
+  .head, .body, .sums, .along .stop, tr, .roadbook > table > tbody { break-inside: avoid; }
 }

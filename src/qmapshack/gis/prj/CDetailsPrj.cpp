@@ -34,8 +34,6 @@
 #include "widgets/CTextEditWidget.h"
 
 namespace {
-// larger projects start as a list
-constexpr qint32 kMaxItemsOpened = 12;
 constexpr qint32 kPrintResolution = 300;
 constexpr qreal kPrintMarginMm = 15;
 }  // namespace
@@ -68,10 +66,15 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
 
   connect(lineFilter, &QLineEdit::textChanged, diary, &CDiaryView::slotSetFilter);
 
-  const qint32 count = prj.getItemCountByType(IGisItem::eTypeTrk) + prj.getItemCountByType(IGisItem::eTypeRte) +
-                       prj.getItemCountByType(IGisItem::eTypeOvl);
-  checkDetails->setChecked(count <= kMaxItemsOpened);
-  connect(checkDetails, &QCheckBox::toggled, this, &CDetailsPrj::slotSetupGui);
+  connect(checkDetails, &QCheckBox::clicked, this, [this]() {
+    // the box follows the page, not the click
+    checkDetails->setCheckState(expanded);
+    diary->setExpanded(expanded == Qt::Unchecked);
+  });
+  connect(diary, &CDiaryView::sigExpanded, this, [this](Qt::CheckState state) {
+    expanded = state;
+    checkDetails->setCheckState(state);
+  });
 
   connect(comboSort, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CDetailsPrj::slotSortMode);
@@ -167,7 +170,7 @@ void CDetailsPrj::slotSetupGui() {
     setWindowTitle(prj.getName());
     const bool isReadOnly = prj.isOnDevice() || toolReadOnly->isChecked();
     tiles->discard();
-    diary->setData(CDiaryData::build(prj, checkDetails->isChecked(), isReadOnly));
+    diary->setData(CDiaryData::build(prj, isReadOnly));
 
     QTabWidget* tabWidget = dynamic_cast<QTabWidget*>(parentWidget() ? parentWidget()->parentWidget() : nullptr);
     if (tabWidget) {

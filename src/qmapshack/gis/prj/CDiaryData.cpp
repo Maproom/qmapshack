@@ -210,7 +210,7 @@ QList<const CTrackData::trkpt_t*> CDiaryData::stopPoints(const CGisItemTrk& trk,
   return points;
 }
 
-QJsonObject CDiaryData::build(const IGisProject& prj, bool details, bool isReadOnly) {
+QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly) {
   QJsonObject icons;
   QJsonArray tracks, waypoints, routes, areas;
   summaries_t summaries;
@@ -251,7 +251,6 @@ QJsonObject CDiaryData::build(const IGisProject& prj, bool details, bool isReadO
                           {"offTrack", tr("%1 not on any track")},
                           {"noMatch", tr("No item matches the filter.")},
                           {"waypoint", tr("Waypoint")},
-                          {"created", tr("Created")},
                           {"legs", QJsonArray{tr("From Start"), tr("To Next"), tr("To End")}},
                           {"showAll", tr("Show all %1")},
                           {"noKeywords", tr("no keywords")},
@@ -278,7 +277,6 @@ QJsonObject CDiaryData::build(const IGisProject& prj, bool details, bool isReadO
     }
   }
   return {{"lang", QLocale().bcp47Name()},
-          {"details", details},
           {"tr", texts},
           {"paperIcons", paperIcons},
           {"name", prj.getNameEx()},

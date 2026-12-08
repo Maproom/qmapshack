@@ -64,6 +64,9 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
 
   QTimer* timerUpdateTime;
 
+  // the items on the page: all, some or none open
+  Qt::CheckState expanded = Qt::Unchecked;
+
   QMutex mutex;
 };
 

@@ -41,9 +41,8 @@ class IGisProject;
 class CDiaryData {
   Q_DECLARE_TR_FUNCTIONS(CDiaryData)
  public:
-  /** @param details  show all items opened
-      @param isReadOnly  nothing can be edited */
-  static QJsonObject build(const IGisProject& prj, bool details, bool isReadOnly);
+  /** @param isReadOnly  nothing can be edited */
+  static QJsonObject build(const IGisProject& prj, bool isReadOnly);
 
   /** @brief The line of a track, route or area and the positions of the stops along a track
 

@@ -33,6 +33,8 @@ constexpr qint32 kTilesDelayMs = 100;
 constexpr qint32 kImagesDelayMs = 50;
 
 constexpr char kPage[] = "qrc:/diary/diary.html";
+// starts the console message with the state of the items, see draw() in diary.js
+constexpr char kExpanded[] = "expanded:";
 
 /** @brief Loads nothing but the diary and hands over every clicked link */
 class CDiaryPage : public QWebEnginePage {
@@ -47,6 +49,15 @@ class CDiaryPage : public QWebEnginePage {
       emit view->sigLinkActivated(url);
     }
     return false;
+  }
+
+  void javaScriptConsoleMessage(JavaScriptConsoleMessageLevel level, const QString& message, int line,
+                                const QString& source) override {
+    if (message.startsWith(kExpanded)) {
+      emit view->sigExpanded(Qt::CheckState(message.mid(qstrlen(kExpanded)).toInt()));
+    } else {
+      QWebEnginePage::javaScriptConsoleMessage(level, message, line, source);
+    }
   }
 
  private:
@@ -94,6 +105,8 @@ CDiaryView::CDiaryView(QWidget* parent) : QWebEngineView(parent), profile(new QW
   });
   connect(page(), &QWebEnginePage::scrollPositionChanged, &timerTiles, qOverload<>(&QTimer::start));
   connect(page(), &QWebEnginePage::contentsSizeChanged, &timerTiles, qOverload<>(&QTimer::start));
+  // sent each time the page is drawn: its size stays the same while it fits into the view
+  connect(this, &CDiaryView::sigExpanded, &timerTiles, qOverload<>(&QTimer::start));
 }
 
 CDiaryView::~CDiaryView() {
@@ -157,6 +170,8 @@ void CDiaryView::refreshTiles() {
   call("refreshTiles", {});
   timerTiles.start();
 }
+
+void CDiaryView::setExpanded(bool on) { call("setExpanded", {on}); }
 
 void CDiaryView::startPrinting() {
   isPrinting = true;

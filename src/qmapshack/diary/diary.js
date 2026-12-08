@@ -6,11 +6,13 @@ const kFirstItems = 24;
 let data = null;
 let isPrinting = false;
 // what the user opened or closed, kept when new data arrives
-const ui = { toggled: new Set(), showAll: new Set(), filter: '', group: null };
+const ui = { opened: new Set(), showAll: new Set(), filter: '', group: null };
 // the maps behind the pictures by item key, and which of them are up to date
 const tiles = { maps: new Map(), fresh: new Map() };
 // the formatted texts of the page being drawn, see texts()
 let contents = [];
+// the keys of the items in the lists being drawn, also of those not shown yet
+let listed = [];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -286,16 +288,13 @@ function roadbook(trk) {
   const rows = trk.stops.map((stop) => {
     const item = stopItem(stop);
     const sub = [item.elevation ? item.elevation.join(' ') : '', stop.time].filter(Boolean).join(' · ');
-    // the arrival is in the row already
-    const facts = !data.details || !stop.wpt ? '' : item.facts.filter(([label]) => !stop.time || label !== data.tr.created)
-      .map(([label, text]) => `<div class="sub">${esc(`${label}: ${text}`)}</div>`).join('');
     const photo = item.photo ? `<img class="photo" alt="" src="${item.photo}">` : '';
     const legs = stop.legs.map(([length, climb]) => `<td>${esc(length)}<div class="sub">${esc(climb)}</div></td>`);
     const details = !data.roadbookDetails ? '' : `<td><div class="where">${
       trk.profile.length ? profile(trk, 42, stop.part) : ''}${tile(trk, stop)}</div></td>`;
     return `<tr><td><div class="stop">${icon(item.icon)}<div><b dir="auto">${esc(item.name)}</b>${
-      edit(item, 'edit', data.tr.editDetails)}<div class="sub">${esc(sub)}</div>${facts}${
-      (data.roadbookDetails && !data.details) || !stop.wpt ? '' : texts(item, false)}</div>${photo}</div></td>${legs.join('')}${details}</tr>`;
+      edit(item, 'edit', data.tr.editDetails)}<div class="sub">${esc(sub)}</div>${
+      stop.wpt ? texts(item, false) : ''}</div>${photo}</div></td>${legs.join('')}${details}</tr>`;
   });
   const head = [data.tr.waypoint, ...data.tr.legs, ...(data.roadbookDetails ? [''] : [])];
   return `<div class="roadbook scroll"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
@@ -303,7 +302,7 @@ function roadbook(trk) {
 }
 
 function entry(type, item) {
-  const open = data.details !== ui.toggled.has(item.key);
+  const open = ui.opened.has(item.key);
   const note = open ? '' : plain(item.desc || item.cmt);
   const sub = [item.date, item.group, note].filter(Boolean).join(' · ');
   const small = !open && item.profile && item.profile.length ? profile(item, 26) : '';
@@ -358,6 +357,7 @@ function section(type) {
     }
     intro = buttons + intro;
   }
+  listed.push(...items.map((item) => item.key));
   if ((!count && !(type === 'waypoints' && ui.group !== null)) || (isPrinting && !items.length && !buttons)) {
     return '';
   }
@@ -376,6 +376,7 @@ function draw() {
   // a waypoint can be in the tables of several tracks
   const index = focused ? [...document.querySelectorAll(focused)].indexOf(active) : 0;
   contents = [];
+  listed = [];
   const sums = !data.tracks.length ? '' : `<div class="sums">${data.sums.map(([label, v]) =>
     `<div><b>${big(v)}</b><span>${esc(label)}</span></div>`).join('')}</div>${activities(data.acts, true)}`;
   const head = ui.filter ? '' : `<h1 dir="auto">${esc(data.name)}${edit(data, 'name', data.tr.editName)}</h1><p class="sub">${
@@ -392,6 +393,9 @@ function draw() {
     const same = document.querySelectorAll(focused);
     (same[index] || same[0])?.focus({ preventScroll: true });
   }
+  // CDiaryView reads this: the Qt::CheckState of "Details"
+  const opened = listed.filter((key) => ui.opened.has(key)).length;
+  console.info(`expanded:${!opened ? 0 : opened < listed.length ? 1 : 2}`);
 }
 
 document.addEventListener('click', (event) => {
@@ -404,8 +408,8 @@ document.addEventListener('click', (event) => {
     ui.showAll.add(more);
   } else if (group !== undefined) {
     ui.group = group === ui.group ? null : group;
-  } else if (!ui.toggled.delete(key)) {
-    ui.toggled.add(key);
+  } else if (!ui.opened.delete(key)) {
+    ui.opened.add(key);
   }
   draw();
   if (more !== undefined) {
@@ -423,11 +427,16 @@ function setFilter(text) {
   }
 }
 
+/** Called by CDiaryView: opens or closes all items in the lists */
+function setExpanded(on) {
+  if (data) {
+    listed.forEach((key) => (on ? ui.opened.add(key) : ui.opened.delete(key)));
+    draw();
+  }
+}
+
 /** Called by CDiaryView */
 function setData(newData) {
-  if (data && data.details !== newData.details) {
-    ui.toggled.clear();
-  }
   data = newData;
   data.screenIcons = data.icons;
   data.byKey = new Map([data.tracks, data.waypoints, data.routes, data.areas].flat().map((item) => [item.key, item]));

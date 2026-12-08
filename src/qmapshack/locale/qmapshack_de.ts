@@ -901,11 +901,6 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <translation>Name der Vorlage eingeben.</translation>
     </message>
     <message>
-        <location filename="../gis/prj/CDetailsPrj.cpp" line="501"/>
-        <source>&quot;%1&quot; can&apos;t be changed. Please enter another name.</source>
-        <translation>Die Vorlage &quot;%1&quot; kann nicht geändert werden. Bitte einen anderen Namen eingeben.</translation>
-    </message>
-    <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="509"/>
         <source>Save setup...</source>
         <translation>Vorlage speichern...</translation>
@@ -939,6 +934,16 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <location filename="../gis/prj/CDetailsPrj.cpp" line="575"/>
         <source>The roadbook needs the correlation of tracks and waypoints, which is switched off for this project. Do you want to switch it on again?</source>
         <translation>Das Roadbook braucht die Verknüpfung von Tracks und Wegpunkten, die für dieses Projekt ausgeschaltet ist. Soll sie wieder eingeschaltet werden?</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="602"/>
+        <source>Reset setup...</source>
+        <translation>Vorlage zurücksetzen...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="603"/>
+        <source>Do you want to reset &quot;%1&quot; to its default?</source>
+        <translation>Möchten Sie die Vorlage &quot;%1&quot; auf den Standard zurücksetzen?</translation>
     </message>
 </context>
 <context>
@@ -14945,6 +14950,26 @@ nach der Höhe.</translation>
         <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>
         <source>Points along the track</source>
         <translation>Punkte entlang des Tracks</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="479"/>
+        <source>Save the selection in the selected setup</source>
+        <translation>Auswahl in der ausgewählten Vorlage speichern</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="482"/>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="519"/>
+        <source>Reset the selected setup to its default</source>
+        <translation>Ausgewählte Vorlage auf Standard zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="522"/>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
     </message>
 </context>
 <context>

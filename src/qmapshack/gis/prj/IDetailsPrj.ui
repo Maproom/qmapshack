@@ -476,6 +476,16 @@
          <item>
           <widget class="QPushButton" name="pushSaveSetup">
            <property name="toolTip">
+            <string>Save the selection in the selected setup</string>
+           </property>
+           <property name="text">
+            <string>Save</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushSaveSetupAs">
+           <property name="toolTip">
             <string>Save the selection under a name</string>
            </property>
            <property name="text">
@@ -500,6 +510,16 @@
            </property>
            <property name="text">
             <string>Delete</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushResetSetup">
+           <property name="toolTip">
+            <string>Reset the selected setup to its default</string>
+           </property>
+           <property name="text">
+            <string>Reset</string>
            </property>
           </widget>
          </item>

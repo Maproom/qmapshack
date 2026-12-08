@@ -875,6 +875,71 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <source>Enter keywords.</source>
         <translation>Stichwörter eingeben.</translation>
     </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="425"/>
+        <source>Diary</source>
+        <translation>Tagebuch</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="426"/>
+        <source>Track summary</source>
+        <translation>Track-Übersicht</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="427"/>
+        <source>Roadbook</source>
+        <translation>Roadbook</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="428"/>
+        <source>Geocaches</source>
+        <translation>Geocaches</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="495"/>
+        <source>Enter a name for the setup.</source>
+        <translation>Name der Vorlage eingeben.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="501"/>
+        <source>&quot;%1&quot; can&apos;t be changed. Please enter another name.</source>
+        <translation>Die Vorlage &quot;%1&quot; kann nicht geändert werden. Bitte einen anderen Namen eingeben.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="509"/>
+        <source>Save setup...</source>
+        <translation>Vorlage speichern...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="521"/>
+        <source>&quot;%1&quot; exists already. Do you want to replace it?</source>
+        <translation>Die Vorlage &quot;%1&quot; gibt es bereits. Soll sie ersetzt werden?</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="533"/>
+        <source>Rename setup...</source>
+        <translation>Vorlage umbenennen...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="542"/>
+        <source>&quot;%1&quot; exists already. Please enter another name.</source>
+        <translation>Die Vorlage &quot;%1&quot; gibt es bereits. Bitte einen anderen Namen eingeben.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="558"/>
+        <source>Delete setup...</source>
+        <translation>Vorlage löschen...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="559"/>
+        <source>Do you want to delete &quot;%1&quot;?</source>
+        <translation>Soll die Vorlage &quot;%1&quot; gelöscht werden?</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="575"/>
+        <source>The roadbook needs the correlation of tracks and waypoints, which is switched off for this project. Do you want to switch it on again?</source>
+        <translation>Das Roadbook braucht die Verknüpfung von Tracks und Wegpunkten, die für dieses Projekt ausgeschaltet ist. Soll sie wieder eingeschaltet werden?</translation>
+    </message>
 </context>
 <context>
     <name>CDetailsTrk</name>
@@ -1346,6 +1411,21 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <location filename="../gis/prj/CDiaryData.cpp" line="257"/>
         <source>no keywords</source>
         <translation>keine Schlagworte</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="269"/>
+        <source>Geocache description</source>
+        <translation>Geocache-Beschreibung</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="270"/>
+        <source>Hint</source>
+        <translation>Hinweis</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="271"/>
+        <source>Attributes</source>
+        <translation>Attribute</translation>
     </message>
 </context>
 <context>
@@ -14707,6 +14787,159 @@ nach der Höhe.</translation>
         <location filename="../../../build/src/qmapshack/ui_IDetailsPrj.h" line="133"/>
         <source>Keywords:</source>
         <translation>Stichwörter:</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="85"/>
+        <source>Setup of the page. A * marks a changed selection.</source>
+        <translation>Vorlage der Seite. Ein * zeigt eine geänderte Auswahl an.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="98"/>
+        <source>Choose what the page shows</source>
+        <translation>Auswählen, was die Seite zeigt</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="101"/>
+        <source>Contents</source>
+        <translation>Inhalt</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="211"/>
+        <source>Summary</source>
+        <translation>Zusammenfassung</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="217"/>
+        <source>Sums of all tracks</source>
+        <translation>Summen aller Tracks</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="220"/>
+        <source>Totals</source>
+        <translation>Summen</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="227"/>
+        <source>Sums of all tracks for each activity</source>
+        <translation>Summen aller Tracks je Aktivität</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="230"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="265"/>
+        <source>Activities</source>
+        <translation>Aktivitäten</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="253"/>
+        <source>Tracks</source>
+        <translation>Tracks</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="262"/>
+        <source>Sums for each activity</source>
+        <translation>Summen je Aktivität</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="272"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="327"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="382"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="427"/>
+        <source>Properties like time, rating and keywords</source>
+        <translation>Eigenschaften wie Zeit, Bewertung und Stichwörter</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="275"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="330"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="385"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="430"/>
+        <source>Facts</source>
+        <translation>Eckdaten</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="282"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="337"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="392"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="437"/>
+        <source>Description, comment and links</source>
+        <translation>Beschreibung, Kommentar und Links</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="285"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="340"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="395"/>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="440"/>
+        <source>Texts</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="292"/>
+        <source>Waypoints along the track with distances</source>
+        <translation>Wegpunkte entlang des Tracks mit Entfernungen</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="295"/>
+        <source>Roadbook</source>
+        <translation>Roadbook</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="318"/>
+        <source>Waypoints</source>
+        <translation>Wegpunkte</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="347"/>
+        <source>Description, hint and attributes of geocaches</source>
+        <translation>Beschreibung, Hinweis und Attribute von Geocaches</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="350"/>
+        <source>Geocache details</source>
+        <translation>Geocache-Details</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="373"/>
+        <source>Routes</source>
+        <translation>Routen</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="418"/>
+        <source>Areas</source>
+        <translation>Gebiete</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="463"/>
+        <source>Setup</source>
+        <translation>Vorlage</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="469"/>
+        <source>Save the selection under a name</source>
+        <translation>Auswahl unter einem Namen speichern</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="472"/>
+        <source>Save as...</source>
+        <translation>Speichern unter...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="479"/>
+        <source>Rename the selected setup</source>
+        <translation>Ausgewählte Vorlage umbenennen</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="482"/>
+        <source>Rename...</source>
+        <translation>Umbenennen...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="489"/>
+        <source>Delete the selected setup</source>
+        <translation>Ausgewählte Vorlage löschen</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="492"/>
+        <source>Delete</source>
+        <translation>Löschen</translation>
     </message>
 </context>
 <context>

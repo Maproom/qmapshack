@@ -54,7 +54,7 @@ class CDiaryPage : public QWebEnginePage {
   void javaScriptConsoleMessage(JavaScriptConsoleMessageLevel level, const QString& message, int line,
                                 const QString& source) override {
     if (message.startsWith(kExpanded)) {
-      emit view->sigExpanded(Qt::CheckState(message.mid(qstrlen(kExpanded)).toInt()));
+      emit view->sigExpanded(Qt::CheckState(QStringView(message).mid(qstrlen(kExpanded)).toInt()));
     } else {
       QWebEnginePage::javaScriptConsoleMessage(level, message, line, source);
     }

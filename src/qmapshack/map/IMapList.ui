@@ -231,6 +231,21 @@
     <enum>QAction::MenuRole::NoRole</enum>
    </property>
   </action>
+  <action name="actionExportImg">
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/icons/MimeIMG.svgt</normaloff>:/icons/MimeIMG.svgt</iconset>
+   </property>
+   <property name="text">
+    <string>Export to Garmin IMG...</string>
+   </property>
+   <property name="toolTip">
+    <string>Export this map to a Garmin IMG map for devices</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>

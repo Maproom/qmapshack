@@ -25,6 +25,7 @@
 #include "map/CMapItem.h"
 #include "map/CMapItemDelegate.h"
 #include "misc.h"
+#include "setup/IAppSetup.h"
 
 CMapTreeWidget::CMapTreeWidget(QWidget* parent) : QTreeWidget(parent) {
   CMapItemDelegate* delegate = new CMapItemDelegate(this);
@@ -126,6 +127,7 @@ CMapList::CMapList(CCanvas* parent) : QWidget(parent), canvas(parent) {
   menu->addAction(actionRemove);
   menu->addSeparator();
   menu->addAction(actionOverviewInfo);
+  menu->addAction(actionExportImg);
   menu->addSeparator();
   menu->addAction(CMainWindow::self().getMapSetupAction());
   menu->setToolTipsVisible(true);
@@ -280,6 +282,9 @@ void CMapList::slotContextMenu(const QPoint& point) {
   actionMoveEnd->setEnabled(itemIsSelected && (treeWidget->itemBelow(item) != 0));
   actionRemove->setVisible(itemIsSelected && item->getStatus() == IMapItem::eStatus::Missing);
   actionOverviewInfo->setVisible(itemIsSelected && item->hasOverviewInfo());
+  const bool isVrt = itemIsSelected && item->getStatus() != IMapItem::eStatus::Missing &&
+                     QFileInfo(item->getFilename()).suffix().toLower() == "vrt";
+  actionExportImg->setVisible(isVrt && !IAppSetup::getPlatformInstance()->findExecutable("qmt_map2img").isEmpty());
 
   QPoint p = treeWidget->mapToGlobal(point);
   menu->exec(p);

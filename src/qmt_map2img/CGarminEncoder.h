@@ -21,6 +21,8 @@
 #include <point.h>
 #include <proj.h>
 
+#include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <mutex>
@@ -80,6 +82,8 @@ class CGarminEncoder {
 
  private:
   void print(const char* format, ...);
+  /** @return seconds as "m:ss min", from one hour on as "h:mm:ss h" */
+  static std::string formatDuration(int64_t seconds);
   void exportSubfileTile(uint32_t xoff, uint32_t yoff, uint32_t xsize, uint32_t ysize, const std::string& filename,
                          const std::string& subfileName);
   bool isSingleColor(const CImage& img);
@@ -103,4 +107,9 @@ class CGarminEncoder {
 
   uint8_t bitsFinest = 24;   /**< bits of level 0; each further level one bit fewer */
   uint8_t bitsCoarsest = 22; /**< bits of the coarsest level with tiles; an empty level above */
+
+  int32_t subfilesTotal = 0;                           /**< sub-files of the map, for the progress messages */
+  int32_t subfilesParallel = 1;                        /**< sub-files encoded at the same time */
+  std::atomic<int32_t> subfilesDone = 0;               /**< sub-files encoded so far, by all threads */
+  std::chrono::steady_clock::time_point encodingStart; /**< start of the encoding, for the time left */
 };

@@ -177,12 +177,25 @@ CGarminEncoder::CGarminEncoder(const std::string& filename, const CEncoderOption
   tmpdir.setAutoRemove(!options.keep);
 }
 
+std::string CGarminEncoder::formatDuration(int64_t seconds) {
+  char str[32];
+  if (seconds >= 3600) {
+    snprintf(str, sizeof(str), "%lld:%02lld:%02lld h", (long long)(seconds / 3600), (long long)(seconds / 60 % 60),
+             (long long)(seconds % 60));
+  } else {
+    snprintf(str, sizeof(str), "%lld:%02lld min", (long long)(seconds / 60), (long long)(seconds % 60));
+  }
+  return str;
+}
+
 void CGarminEncoder::print(const char* format, ...) {
   std::lock_guard<std::mutex> lock(mutex);
   va_list args;
   va_start(args, format);
   vfprintf(stdout, format, args);
   va_end(args);
+  // a pipe is block buffered: without a flush the caller sees the progress only at the end
+  fflush(stdout);
 }
 
 bool CGarminEncoder::isSingleColor(const CImage& img) {
@@ -299,8 +312,16 @@ void CGarminEncoder::splitIntoTiles() {
                      zeroPadded(firstMapId, 8) + " they exceed 99999999.");
   }
 
-  int32_t subfileCount = 0;
   const int numThreads = options.numThreads;
+  const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
+  subfilesTotal = N * M;
+  const int32_t threads = numThreads > 0 ? numThreads : int32_t(cores);
+  const int32_t workers = std::min(subfilesTotal, threads);
+  subfilesParallel = workers;
+  print("Encoding %d sub-file(s)\n", subfilesTotal);
+  encodingStart = std::chrono::steady_clock::now();
+
+  int32_t subfileCount = 0;
   std::vector<std::function<void()>> tasks;
 
   for (int m = 0; m < M; m++) {
@@ -324,11 +345,9 @@ void CGarminEncoder::splitIntoTiles() {
   }
 
   if (!tasks.empty()) {
-    const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
-    const size_t workers = std::min(tasks.size(), size_t(numThreads > 1 ? numThreads : cores));
     std::atomic<size_t> next{0};
     std::vector<std::thread> pool;
-    for (size_t i = 0; i < workers; i++) {
+    for (int32_t i = 0; i < workers; i++) {
       pool.emplace_back([&tasks, &next]() {
         for (size_t t = next++; t < tasks.size(); t = next++) {
           try {
@@ -524,7 +543,17 @@ void CGarminEncoder::exportSubfileTile(uint32_t xoff, uint32_t yoff, uint32_t xs
       gmpFile.remove(dir);
     }
 
-    print("Exported tiles for sub-file %s \n", subfileName.c_str());
+    const int32_t done = ++subfilesDone;
+    if (done == subfilesTotal || done < subfilesParallel) {
+      print("Exported tiles for sub-file %s: %d of %d\n", subfileName.c_str(), done, subfilesTotal);
+    } else {
+      // the time per sub-file so far times the sub-files left; before the first parallel round has ended, sub-files
+      // still running would count as no time
+      const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - encodingStart).count();
+      const int64_t left = std::llround(elapsed / done * (subfilesTotal - done));
+      print("Exported tiles for sub-file %s: %d of %d, about %s left\n", subfileName.c_str(), done, subfilesTotal,
+            formatDuration(left).c_str());
+    }
   } catch (const CException& e) {
     fatal(e.what());
   }
@@ -548,6 +577,7 @@ void CGarminEncoder::saveTile(const CImage& img, const CTransform& trFwd, uint32
 }
 
 void CGarminEncoder::createImage(const std::string& filename) {
+  print("Writing %s\n", filename.c_str());
   const CMapInfo& map = options.map;
   CFileImg tableFAT;
   tableFAT.setDescription(map.description);

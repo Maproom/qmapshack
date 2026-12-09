@@ -660,80 +660,90 @@ Durch den Benutzer abgebrochen.</translation>
 <context>
     <name>CToolExportImg</name>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="26"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="29"/>
         <source>required</source>
         <translation>erforderlich</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="30"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="33"/>
         <source>default: 1</source>
         <translation>Vorgabe: 1</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="31"/>
-        <location filename="../tool/export/CToolExportImg.cpp" line="32"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="34"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="35"/>
         <source>default: the description</source>
         <translation>Vorgabe: die Beschreibung</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="33"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="36"/>
         <source>default: empty</source>
         <translation>Vorgabe: leer</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="34"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="37"/>
         <source>default: none</source>
         <translation>Vorgabe: keiner</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="35"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="38"/>
         <source>default: 20</source>
         <translation>Vorgabe: 20</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="53"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="57"/>
         <source>The map&apos;s name. The device lists the map by it in its map list. At most 50 characters.</source>
         <translation>Der Name der Karte. Unter ihm führt das Gerät die Karte in seiner Kartenliste. Höchstens 50 Zeichen.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="56"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="60"/>
         <source>The number of the map&apos;s first tile, 8 digits; a large map has several tiles, numbered on from this one. Every map on a device needs numbers of its own: maps whose numbers overlap get in each other&apos;s way.</source>
         <translation>Die Nummer der ersten Kachel der Karte, 8 Ziffern; eine große Karte hat mehrere Kacheln, die von dieser an weitergezählt werden. Jede Karte auf einem Gerät braucht eigene Nummern: Karten, deren Nummern sich überschneiden, kommen sich in die Quere.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="59"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="63"/>
         <source>Identifies the map on the device, 1 to 65535. Every map on a device needs a family ID of its own.</source>
         <translation>Kennzeichnet die Karte auf dem Gerät, 1 bis 65535. Jede Karte auf einem Gerät braucht eine eigene Familien-ID.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="61"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="65"/>
         <source>Product within the family, 1 to 65535. Stored in the map; where a device shows or uses it is not known.</source>
         <translation>Produkt innerhalb der Familie, 1 bis 65535. Wird in der Karte gespeichert; wo ein Gerät sie anzeigt oder verwendet, ist nicht bekannt.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="64"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="68"/>
         <source>Name of the map family. Stored in the map; where a device shows it is not known.</source>
         <translation>Name der Kartenfamilie. Wird in der Karte gespeichert; wo ein Gerät ihn anzeigt, ist nicht bekannt.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="66"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="70"/>
         <source>Name of the map series. Stored in the map; where a device shows it is not known.</source>
         <translation>Name der Kartenserie. Wird in der Karte gespeichert; wo ein Gerät ihn anzeigt, ist nicht bekannt.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="68"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="72"/>
         <source>Name of the area the map covers. Stored in the map; where a device shows it is not known.</source>
         <translation>Name des Gebiets, das die Karte abdeckt. Wird in der Karte gespeichert; wo ein Gerät ihn anzeigt, ist nicht bekannt.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="70"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="74"/>
         <source>Copyright notice. Stored in the map; where a device shows it is not known.</source>
         <translation>Urheberhinweis. Wird in der Karte gespeichert; wo ein Gerät ihn anzeigt, ist nicht bekannt.</translation>
     </message>
     <message>
-        <location filename="../tool/export/CToolExportImg.cpp" line="72"/>
+        <location filename="../../common/export/CToolExportImg.cpp" line="76"/>
         <source>0 to 255. Where maps overlap, the one with the higher value is drawn on top.</source>
         <translation>0 bis 255. Wo sich Karten überdecken, wird die mit dem höheren Wert oben gezeichnet.</translation>
+    </message>
+    <message>
+        <location filename="../../common/export/CToolExportImg.cpp" line="146"/>
+        <source>Export failed</source>
+        <translation>Export fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../../common/export/CToolExportImg.cpp" line="147"/>
+        <source>Could not create a temporary folder: %1</source>
+        <translation>Ein temporärer Ordner konnte nicht angelegt werden: %1</translation>
     </message>
 </context>
 <context>
@@ -1911,57 +1921,57 @@ oder
 <context>
     <name>IToolExportImg</name>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="14"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="14"/>
         <source>Form</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="35"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="35"/>
         <source>Garmin IMG</source>
         <translation>Garmin IMG</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="50"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="50"/>
         <source>Description</source>
         <translation>Beschreibung</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="63"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="63"/>
         <source>Map ID</source>
         <translation>Karten-ID</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="76"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="76"/>
         <source>Family ID</source>
         <translation>Familien-ID</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="89"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="89"/>
         <source>Product ID</source>
         <translation>Produkt-ID</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="102"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="102"/>
         <source>Family name</source>
         <translation>Name der Familie</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="115"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="115"/>
         <source>Series name</source>
         <translation>Name der Serie</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="128"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="128"/>
         <source>Area name</source>
         <translation>Name des Gebiets</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="141"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="141"/>
         <source>Copyright notice</source>
         <translation>Urheberhinweis</translation>
     </message>
     <message>
-        <location filename="../tool/export/IToolExportImg.ui" line="154"/>
+        <location filename="../../common/export/IToolExportImg.ui" line="154"/>
         <source>Draw priority</source>
         <translation>Zeichenpriorität</translation>
     </message>

@@ -140,6 +140,8 @@ function copyExtTools {
     fi
     # only used by QMapShack
     cp -v $BUILD_BIN_DIR/qms_surfacedb             $BUILD_BUNDLE_RES_BIN_DIR
+    # also in QMapTool's bundle
+    cp -v $BUILD_BIN_DIR/qmt_map2img               $BUILD_BUNDLE_RES_BIN_DIR
 }
 
 

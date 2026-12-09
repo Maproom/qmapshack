@@ -220,6 +220,7 @@ set( SRCS
     helpers/CWptIconManager.cpp
     main.cpp
     map/CMapDraw.cpp
+    map/CMapExportImgDialog.cpp
     map/CMapGEMF.cpp
     map/CMapIMG.cpp
     map/CMapItem.cpp
@@ -647,6 +648,7 @@ set( HDRS
     helpers/Tristate.h
     map/Blend2dUtil.h
     map/CMapDraw.h
+    map/CMapExportImgDialog.h
     map/CMapGEMF.h
     map/CMapIMG.h
     map/CMapItem.h
@@ -951,6 +953,7 @@ set( UIS
     helpers/IToolBarSetupDialog.ui
     helpers/IVrtAdvisoryDialog.ui
     helpers/IWptIconDialog.ui
+    map/IMapExportImgDialog.ui
     map/IMapList.ui
     map/IMapPathSetup.ui
     map/IMapPropSetup.ui

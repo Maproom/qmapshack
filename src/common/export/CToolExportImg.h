@@ -34,6 +34,8 @@ class CToolExportImg : public QWidget, private Ui::IToolExportImg {
   bool isComplete() const;
   /** @return the map options as command line arguments */
   QStringList getArgs() const;
+  /** @brief Set the description, cut to 50 characters. */
+  void setDescription(const QString& text);
 
   /** @brief Store every field's text, also an empty one. */
   void saveSettings(QSettings& cfg) const;

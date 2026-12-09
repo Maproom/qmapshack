@@ -32,10 +32,9 @@
    Compiled into both the qmapshack and qmaptool targets (src/common/), but only
    qmaptool's IMainWindow.ui promotes a singleton instance (isSingleton=true, the
    default) - that's what makes self() safe there. qmapshack has no such instance;
-   CVrtAdvisoryDialog is the only place qmapshack constructs a CShell, and it does
-   so with isSingleton=false specifically so it does NOT become self(). Do not call
-   CShell::self() from qmapshack code - pSelf is never set there and self() dereferences
-   it unconditionally.
+   it constructs its CShells (CVrtAdvisoryDialog, CMapExportImgDialog) with
+   isSingleton=false so they do NOT become self(). Do not call CShell::self() from
+   qmapshack code - pSelf is never set there and self() dereferences it unconditionally.
  */
 class CShell : public QTextBrowser {
   Q_OBJECT
@@ -54,6 +53,8 @@ class CShell : public QTextBrowser {
   static CShell& self() { return *pSelf; }
 
   int execute(QList<CShellCmd> cmds);
+  /// @brief Kill a running command and wait until it has ended; its job ends as failed.
+  void stop();
 
   /// @brief True if the last completed job finished without any command failing.
   bool lastJobSucceeded() const { return jobSucceeded_; }

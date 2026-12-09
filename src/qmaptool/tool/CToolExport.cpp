@@ -179,12 +179,19 @@ void CToolExport::buildCmdFinalImg(QList<CShellCmd>& cmds) {
   }
 
   QStringList args = pageGarminImg->getArgs();
+  args << "--tmpdir" << workDir->path();
   args << "-o" << targetFile;
   args += inputFiles;
   cmds << CShellCmd(IAppSetup::self().getQmtmap2img(), args);
 }
 
 void CToolExport::slotStart() {
+  if (comboExport->currentIndex() == eTypeImg) {
+    workDir = CToolExportImg::createWorkDir(this);
+    if (!workDir) {
+      return;
+    }
+  }
   inputFiles.clear();
 
   start(itemTree);
@@ -197,6 +204,7 @@ void CToolExport::slotStart() {
 
 void CToolExport::slotFinished(qint32 id) {
   if (finished(id)) {
+    workDir.reset();
     itemTree->setEnabled(true);
     pushCancel->setEnabled(false);
     slotSomethingChanged();

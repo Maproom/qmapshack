@@ -19,14 +19,15 @@
 #ifndef CMAPEXPORTIMGDIALOG_H
 #define CMAPEXPORTIMGDIALOG_H
 
-#include <QDateTime>
 #include <QDialog>
+#include <memory>
 
 #include "ui_IMapExportImgDialog.h"
 
 class CShell;
 class CToolExportImg;
 class QPushButton;
+class QTemporaryDir;
 
 /**
    @brief Export a raster map to a Garmin IMG file by qmt_map2img.
@@ -38,9 +39,10 @@ class CMapExportImgDialog : public QDialog, private Ui::IMapExportImgDialog {
  public:
   /**
      @param filename the map file to export
+     @param map2img  the path of qmt_map2img
      @param parent   the parent widget
    */
-  CMapExportImgDialog(const QString& filename, QWidget* parent);
+  CMapExportImgDialog(const QString& filename, const QString& map2img, QWidget* parent);
   virtual ~CMapExportImgDialog();
 
  protected:
@@ -59,13 +61,14 @@ class CMapExportImgDialog : public QDialog, private Ui::IMapExportImgDialog {
   bool isJobRunning() const { return jobId != 0; }
 
   const QString filename;
+  const QString map2img;
   CToolExportImg* form = nullptr;
   CShell* shell = nullptr;
   QPushButton* pushStart = nullptr;
   qint32 jobId = 0;
-  QString runningTarget;  /**< the IMG file written by the running job */
-  QDateTime jobStart;     /**< start of the running job, to tell a file it wrote from an older one */
-  bool canceling = false; /**< the user confirmed closing during a job: close once it has ended */
+  QString runningTarget;                  /**< the IMG file written by the running job */
+  std::unique_ptr<QTemporaryDir> workDir; /**< holds qmt_map2img's working folder; removed after the job */
+  bool closeWhenJobEnds = false;          /**< the user confirmed closing during a job: close once it has ended */
 };
 
 #endif  // CMAPEXPORTIMGDIALOG_H

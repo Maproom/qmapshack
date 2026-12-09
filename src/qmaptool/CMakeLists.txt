@@ -49,7 +49,6 @@ set( SRCS
     setup/CSetupExtTools.cpp
     setup/IAppSetup.cpp
     tool/export/CToolExportJnx.cpp
-    tool/export/CToolExportImg.cpp
     tool/CToolAddOverview.cpp
     tool/CToolBox.cpp
     tool/CToolCutMap.cpp
@@ -77,6 +76,7 @@ set( SRCS
     ../common/gis/proj_x.cpp
     ../common/shell/CShell.cpp
     ../common/shell/CShellCmd.cpp
+    ../common/export/CToolExportImg.cpp
     ../common/theme/CQmsStyle.cpp
     ../common/theme/CUiTheme.cpp
     ../common/svgticon/CSvgtIcon.cpp
@@ -123,7 +123,6 @@ set( HDRS
     setup/CSetupExtTools.h
     setup/IAppSetup.h
     tool/export/CToolExportJnx.h
-    tool/export/CToolExportImg.h
     tool/CToolAddOverview.h
     tool/CToolBox.h
     tool/CToolCutMap.h
@@ -152,6 +151,7 @@ set( HDRS
     ../common/gis/proj_x.h
     ../common/shell/CShell.h
     ../common/shell/CShellCmd.h
+    ../common/export/CToolExportImg.h
     ../common/theme/CQmsStyle.h
     ../common/theme/CUiTheme.h
     ../common/svgticon/CSvgtIcon.h
@@ -172,7 +172,6 @@ set( UIS
     overlay/refmap/IProjWizard.ui
     setup/ISetupExtTools.ui
     tool/export/IToolExportJnx.ui
-    tool/export/IToolExportImg.ui
     tool/IToolAddOverview.ui
     tool/IToolCutMap.ui
     tool/IToolExport.ui
@@ -184,6 +183,7 @@ set( UIS
     units/ICoordFormatSetup.ui
     units/ITimeZoneSetup.ui
     units/IUnitsSetup.ui
+    ../common/export/IToolExportImg.ui
 )
 
 set( RCS

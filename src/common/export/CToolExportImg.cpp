@@ -16,7 +16,7 @@
 
 **********************************************************************************************/
 
-#include "tool/export/CToolExportImg.h"
+#include "export/CToolExportImg.h"
 
 #include <QtWidgets>
 #include <algorithm>

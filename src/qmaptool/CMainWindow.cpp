@@ -99,6 +99,9 @@ CMainWindow::CMainWindow() {
 }
 
 CMainWindow::~CMainWindow() {
+  // end a running qmt_map2img before the tools, and their QTemporaryDir, are deleted
+  CShell::self().stop();
+
   SETTINGS;
   cfg.setValue("MainWindow/state", saveState());
   cfg.setValue("MainWindow/geometry", saveGeometry());

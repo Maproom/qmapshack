@@ -19,9 +19,12 @@
 #ifndef CTOOLEXPORTIMG_H
 #define CTOOLEXPORTIMG_H
 
+#include <memory>
+
 #include "ui_IToolExportImg.h"
 
 class QSettings;
+class QTemporaryDir;
 
 /** Map options for qmt_map2img; an empty optional field leaves the encoder's default. */
 class CToolExportImg : public QWidget, private Ui::IToolExportImg {
@@ -34,8 +37,11 @@ class CToolExportImg : public QWidget, private Ui::IToolExportImg {
   bool isComplete() const;
   /** @return the map options as command line arguments */
   QStringList getArgs() const;
-  /** @brief Set the description, cut to 50 characters. */
+  /** @brief Set the description; the field keeps at most 50 characters. */
   void setDescription(const QString& text);
+  /** @return a new folder for qmt_map2img's --tmpdir, removed with the object; nullptr after a warning if none could
+   * be made */
+  static std::unique_ptr<QTemporaryDir> createWorkDir(QWidget* parent);
 
   /** @brief Store every field's text, also an empty one. */
   void saveSettings(QSettings& cfg) const;

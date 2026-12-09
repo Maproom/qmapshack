@@ -301,11 +301,12 @@ void CMapList::slotOverviewInfo() {
 
 void CMapList::slotExportImg() {
   CMapItem* item = dynamic_cast<CMapItem*>(treeWidget->currentItem());
-  if (item == nullptr) {
+  const QString& map2img = IAppSetup::getPlatformInstance()->findExecutable("qmt_map2img");
+  if (item == nullptr || map2img.isEmpty()) {
     return;
   }
   // the main window as parent: the export goes on when this view is closed
-  CMapExportImgDialog* dlg = new CMapExportImgDialog(item->getFilename(), &CMainWindow::self());
+  CMapExportImgDialog* dlg = new CMapExportImgDialog(item->getFilename(), map2img, &CMainWindow::self());
   dlg->show();
 }
 

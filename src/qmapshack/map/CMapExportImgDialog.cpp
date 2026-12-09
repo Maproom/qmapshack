@@ -22,11 +22,10 @@
 
 #include "export/CToolExportImg.h"
 #include "helpers/CSettings.h"
-#include "setup/IAppSetup.h"
 #include "shell/CShell.h"
 
-CMapExportImgDialog::CMapExportImgDialog(const QString& filename, QWidget* parent)
-    : QDialog(parent), filename(filename) {
+CMapExportImgDialog::CMapExportImgDialog(const QString& filename, const QString& map2img, QWidget* parent)
+    : QDialog(parent), filename(filename), map2img(map2img) {
   setupUi(this);
   setAttribute(Qt::WA_DeleteOnClose);
 
@@ -62,6 +61,9 @@ CMapExportImgDialog::CMapExportImgDialog(const QString& filename, QWidget* paren
 }
 
 CMapExportImgDialog::~CMapExportImgDialog() {
+  // end a running job now: as a child the shell dies after the members slotJobFinished() uses
+  shell->stop();
+
   SETTINGS;
   cfg.beginGroup("MapExportImg");
   form->saveSettings(cfg);
@@ -87,7 +89,7 @@ void CMapExportImgDialog::closeEvent(QCloseEvent* e) {
     }
     // the export can end while the question is open
     if (isJobRunning()) {
-      canceling = true;
+      closeWhenJobEnds = true;
       shell->slotCancel();
       e->ignore();
       return;
@@ -117,13 +119,6 @@ void CMapExportImgDialog::slotUpdateStart() {
 }
 
 void CMapExportImgDialog::slotStart() {
-  const QString& map2img = IAppSetup::getPlatformInstance()->findExecutable("qmt_map2img");
-  if (map2img.isEmpty()) {
-    QMessageBox::warning(this, tr("qmt_map2img not found"),
-                         tr("Could not locate qmt_map2img. Make sure it is installed next to QMapShack or on PATH."));
-    return;
-  }
-
   runningTarget = targetFile();
   if (QFileInfo::exists(runningTarget)) {
     const QMessageBox::StandardButton answer = QMessageBox::question(
@@ -135,13 +130,20 @@ void CMapExportImgDialog::slotStart() {
     }
   }
 
-  QStringList args = form->getArgs();
-  args << "-o" << runningTarget << filename;
+  workDir = CToolExportImg::createWorkDir(this);
+  if (!workDir) {
+    return;
+  }
 
-  jobStart = QDateTime::currentDateTimeUtc();
+  QStringList args = form->getArgs();
+  args << "--tmpdir" << workDir->path() << "-o" << runningTarget << filename;
+
+  // the user agreed to replace it: a file there after a failed job is then an incomplete one
+  QFile::remove(runningTarget);
   jobId = shell->execute({CShellCmd(map2img, args)});
   if (jobId < 0) {
     jobId = 0;
+    workDir.reset();
     return;
   }
 
@@ -157,10 +159,9 @@ void CMapExportImgDialog::slotJobFinished(qint32 id) {
     return;
   }
   jobId = 0;
+  workDir.reset();
 
-  // qmt_map2img writes the IMG file last: one changed since the start is incomplete (FAT keeps 2 s steps)
-  const QFileInfo fi(runningTarget);
-  if (!shell->lastJobSucceeded() && fi.exists() && fi.lastModified().toUTC() >= jobStart.addSecs(-2)) {
+  if (!shell->lastJobSucceeded()) {
     if (QFile::remove(runningTarget)) {
       shell->stdOut(tr("Removed the incomplete file %1.\n").arg(QDir::toNativeSeparators(runningTarget)));
     }
@@ -171,8 +172,8 @@ void CMapExportImgDialog::slotJobFinished(qint32 id) {
   toolTarget->setEnabled(true);
   slotUpdateStart();
 
-  if (canceling) {
-    canceling = false;
+  if (closeWhenJobEnds) {
+    closeWhenJobEnds = false;
     close();
   }
 }

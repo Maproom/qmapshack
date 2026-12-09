@@ -157,6 +157,14 @@ void CShell::slotCancel() {
   cmd.kill();
 }
 
+void CShell::stop() {
+  if (cmd.state() == QProcess::NotRunning) {
+    return;
+  }
+  cmd.kill();
+  cmd.waitForFinished();
+}
+
 int CShell::execute(QList<CShellCmd> cmds) {
   if (cmd.state() != QProcess::NotRunning) {
     return -1;

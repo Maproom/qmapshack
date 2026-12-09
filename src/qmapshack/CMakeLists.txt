@@ -379,6 +379,7 @@ set( SRCS
     ../common/gis/proj_x.cpp
     ../common/shell/CShell.cpp
     ../common/shell/CShellCmd.cpp
+    ../common/export/CToolExportImg.cpp
     ../common/theme/CQmsStyle.cpp
     ../common/theme/CUiTheme.cpp
     ../common/svgticon/CSvgtIcon.cpp
@@ -809,6 +810,7 @@ set( HDRS
     ../common/gis/proj_x.h
     ../common/shell/CShell.h
     ../common/shell/CShellCmd.h
+    ../common/export/CToolExportImg.h
     ../common/theme/CQmsStyle.h
     ../common/theme/CUiTheme.h
     ../common/svgticon/CSvgtIcon.h
@@ -987,6 +989,7 @@ set( UIS
     widgets/ITemplateWidget.ui
     widgets/ITextEditWidget.ui
     widgets/ITextEditWidgetSelMenu.ui
+    ../common/export/IToolExportImg.ui
 )
 
 set( RCS

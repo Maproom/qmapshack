@@ -127,6 +127,7 @@ class CMapList : public QWidget, private Ui::IMapList {
   void slotMoveEnd();
   void slotRemove();
   void slotOverviewInfo();
+  void slotExportImg();
   void slotContextMenu(const QPoint& point);
   void slotFilter(const QString& str);
 

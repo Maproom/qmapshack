@@ -137,6 +137,8 @@ bool CToolExportImg::isComplete() const {
   return std::all_of(lines.begin(), lines.end(), [this](const QLineEdit* line) { return isValid(line); });
 }
 
+void CToolExportImg::setDescription(const QString& text) { lineDescription->setText(text.left(50)); }
+
 QStringList CToolExportImg::getArgs() const {
   QStringList args;
   auto add = [&args](const QString& option, const QLineEdit* line) {

@@ -22,6 +22,7 @@
 
 #include "CMainWindow.h"
 #include "map/CMapDraw.h"
+#include "map/CMapExportImgDialog.h"
 #include "map/CMapItem.h"
 #include "map/CMapItemDelegate.h"
 #include "misc.h"
@@ -114,6 +115,7 @@ CMapList::CMapList(CCanvas* parent) : QWidget(parent), canvas(parent) {
   connect(actionMoveEnd, &QAction::triggered, this, &CMapList::slotMoveEnd);
   connect(actionRemove, &QAction::triggered, this, &CMapList::slotRemove);
   connect(actionOverviewInfo, &QAction::triggered, this, &CMapList::slotOverviewInfo);
+  connect(actionExportImg, &QAction::triggered, this, &CMapList::slotExportImg);
   connect(labelHelpFillMapList, &QLabel::linkActivated, &CMainWindow::self(),
           static_cast<void (CMainWindow::*)(const QString&)>(&CMainWindow::slotLinkActivated));
   connect(lineFilter, &QLineEdit::textChanged, this, &CMapList::slotFilter);
@@ -295,6 +297,16 @@ void CMapList::slotOverviewInfo() {
   if (item != nullptr) {
     item->triggerOverviewAdvisory();
   }
+}
+
+void CMapList::slotExportImg() {
+  CMapItem* item = dynamic_cast<CMapItem*>(treeWidget->currentItem());
+  if (item == nullptr) {
+    return;
+  }
+  // the main window as parent: the export goes on when this view is closed
+  CMapExportImgDialog* dlg = new CMapExportImgDialog(item->getFilename(), &CMainWindow::self());
+  dlg->show();
 }
 
 static void saveResource(const QString& name, QDir& dir) {

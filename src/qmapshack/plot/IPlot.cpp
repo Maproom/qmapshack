@@ -1435,29 +1435,12 @@ void IPlot::setMouseRangeFocus(const CTrackData::trkpt_t* ptRange1, const CTrack
     return;
   }
 
-  if (nullptr == ptRange1 || nullptr == ptRange2) {
+  if ((nullptr == trk) || !trk->getTrackData().getVisibleRange(ptRange1, ptRange2)) {
     idxSel1 = NOIDX;
     idxSel2 = NOIDX;
   } else {
-    if (ptRange1->idxTotal < ptRange2->idxTotal) {
-      while (ptRange1->isHidden()) {
-        ptRange1++;
-      }
-      while (ptRange2->isHidden()) {
-        ptRange2--;
-      }
-      idxSel1 = ptRange1->idxVisible;
-      idxSel2 = ptRange2->idxVisible;
-    } else {
-      while (ptRange1->isHidden()) {
-        ptRange1--;
-      }
-      while (ptRange2->isHidden()) {
-        ptRange2++;
-      }
-      idxSel1 = ptRange2->idxVisible;
-      idxSel2 = ptRange1->idxVisible;
-    }
+    idxSel1 = ptRange1->idxVisible;
+    idxSel2 = ptRange2->idxVisible;
   }
   update();
 }

@@ -46,13 +46,12 @@ const QPen IPlot::pensThin[] = {QPen(Qt::darkBlue, 2, Qt::SolidLine, Qt::RoundCa
 
 const QColor IPlot::colors[] = {QColor(Qt::blue), QColor(0, 0, 0, 0), QColor(0, 0, 0, 0), QColor(Qt::darkGreen)};
 
-int IPlot::cnt = 0;
+quint32 IPlot::lastOwnerId = 0;
 
 IPlot::IPlot(CGisItemTrk* trk, CPlotData::axistype_e type, mode_e mode, QWidget* parent)
     : QWidget(parent), INotifyTrk(CGisItemTrk::eVisualPlot), mode(mode), trk(trk), fm(font()) {
-  cnt++;
   // Not the objectName, which must not depend on how many plots were built before.
-  ownerTag = QString("IPlot%1").arg(cnt);
+  ownerTag = QString("IPlot%1").arg(++lastOwnerId);
 
   setContextMenuPolicy(Qt::CustomContextMenu);
   setMouseTracking(true);
@@ -96,8 +95,6 @@ IPlot::IPlot(CGisItemTrk* trk, CPlotData::axistype_e type, mode_e mode, QWidget*
 }
 
 IPlot::~IPlot() {
-  cnt--;
-
   if (trk) {
     trk->unregisterVisual(this);
     /*

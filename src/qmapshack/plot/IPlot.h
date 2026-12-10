@@ -129,7 +129,8 @@ class IPlot : public QWidget, public INotifyTrk {
 
   bool graphAreaContainsMousePos(QPoint& pos) const;
 
-  static int cnt;
+  /** Last number used for an owner tag; each plot takes the next one. */
+  static quint32 lastOwnerId;
   /** Owner id for the track's mouse focus and range mode; unique per plot. */
   QString ownerTag;
 

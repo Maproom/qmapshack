@@ -48,6 +48,8 @@ class CPlotData : public QObject {
     QString label;
     QColor color;
     QPolygonF points;
+    /// track index (idxTotal) of each point
+    QVector<qint32> idxTotal;
   };
 
   /// text shown below the x axis

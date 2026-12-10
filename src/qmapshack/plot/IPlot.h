@@ -83,7 +83,7 @@ class IPlot : public QWidget, public INotifyTrk {
   void setXTicScale(qreal scale);
   void setYLabel(const QString& str);
   void setXLabel(const QString& str);
-  void newLine(const QPolygonF& line, const QString& label);
+  void newLine(const QPolygonF& line, const QString& label, const QVector<qint32>& idxTotal);
   void addLine(const QPolygonF& line, const QString& label);
   void setLimits();
   void resetZoom();
@@ -199,6 +199,7 @@ class IPlot : public QWidget, public INotifyTrk {
   QAction* actionCutTrk;
   QAction* actionAddTrkPtInfo;
 
+  /** Selected range as track indices (idxTotal), NOIDX if none. */
   qint32 idxSel1 = NOIDX;
   qint32 idxSel2 = NOIDX;
 
@@ -209,6 +210,8 @@ class IPlot : public QWidget, public INotifyTrk {
  private:
   bool setMouseFocus(qreal pos, enum CGisItemTrk::focusmode_e fm);
   QPolygonF getVisiblePolygon(const QPolygonF& polyline, QPolygonF& line) const;
+  /** x value of a track point on this plot's axis: distance or time. */
+  qreal xOfTrkPt(const CTrackData::trkpt_t& pt) const;
 };
 
 #endif  // IPLOT_H

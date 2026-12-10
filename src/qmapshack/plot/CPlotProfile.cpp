@@ -162,7 +162,7 @@ void CPlotProfile::updateData() {
 }
 
 void CPlotProfile::setMouseFocus(const CTrackData::trkpt_t* ptMouseMove) {
-  if (nullptr == ptMouseMove) {
+  if (nullptr == ptMouseMove || ptMouseMove->isHidden()) {
     if (posMouse1 != NOPOINT) {
       posMouse1 = NOPOINT;
       needsRedraw = true;

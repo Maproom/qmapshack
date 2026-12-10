@@ -85,7 +85,7 @@ void CPlot::setMouseFocus(const CTrackData::trkpt_t* ptMouseMove) {
     return;
   }
 
-  if (nullptr == ptMouseMove || getX == nullptr || getY == nullptr) {
+  if (nullptr == ptMouseMove || ptMouseMove->isHidden() || getX == nullptr || getY == nullptr) {
     if (posMouse1 != NOPOINT) {
       posMouse1 = NOPOINT;
       needsRedraw = true;

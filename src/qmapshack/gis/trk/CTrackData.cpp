@@ -170,6 +170,38 @@ bool CTrackData::isTrkPtFirstVisible(qint32 idxTotal) const {
   return true;
 }
 
+bool CTrackData::getVisibleRange(const trkpt_t*& pt1, const trkpt_t*& pt2) const {
+  if ((nullptr == pt1) || (nullptr == pt2)) {
+    return false;
+  }
+
+  const qint32 idx1 = qMin(pt1->idxTotal, pt2->idxTotal);
+  const qint32 idx2 = qMax(pt1->idxTotal, pt2->idxTotal);
+
+  const trkpt_t* first = nullptr;
+  const trkpt_t* last = nullptr;
+  for (const trkpt_t& pt : *this) {
+    if (pt.idxTotal > idx2) {
+      break;
+    }
+    if ((pt.idxTotal < idx1) || pt.isHidden()) {
+      continue;
+    }
+    if (nullptr == first) {
+      first = &pt;
+    }
+    last = &pt;
+  }
+
+  if (nullptr == first) {
+    return false;
+  }
+
+  pt1 = first;
+  pt2 = last;
+  return true;
+}
+
 const CTrackData::trkpt_t* CTrackData::getTrkPtByVisibleIndex(qint32 idx) const {
   if (idx == NOIDX) {
     return nullptr;

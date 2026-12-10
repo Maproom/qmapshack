@@ -227,6 +227,14 @@ class CTrackData {
    */
   bool isTrkPtFirstVisible(qint32 idxTotal) const;
 
+  /**
+     @brief Narrow a range to its first and last visible point
+     @param pt1  One end of the range, hidden or not; the first visible point on return
+     @param pt2  The other end; the last visible point on return
+     @return False if the range has no visible point; pt1 and pt2 are unchanged then.
+   */
+  bool getVisibleRange(const trkpt_t*& pt1, const trkpt_t*& pt2) const;
+
   const trkpt_t* getTrkPtByCondition(std::function<bool(const trkpt_t&)> cond) const;
   trkpt_t* getTrkPtByCondition(std::function<bool(const trkpt_t&)> cond);
 

@@ -590,7 +590,8 @@ void CDetailsTrk::setMouseFocus(const CTrackData::trkpt_t* pt) {
 }
 
 void CDetailsTrk::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) {
-  labelInfoRange->setText((pt1 && pt2) ? trk.getInfoRange(*pt1, *pt2) : "-\n-");
+  const bool isRange = trk.getTrackData().getVisibleRange(pt1, pt2);
+  labelInfoRange->setText(isRange ? trk.getInfoRange(*pt1, *pt2) : "-\n-");
 }
 
 void CDetailsTrk::restoreVisibleTab(const QVariant& name, const QVariant& index) {

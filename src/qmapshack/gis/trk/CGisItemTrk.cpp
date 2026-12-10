@@ -553,24 +553,19 @@ QString CGisItemTrk::getInfoRange() const {
 
   const CTrackData::trkpt_t* pt1 = mouseRange1;
   const CTrackData::trkpt_t* pt2 = mouseRange2;
-  if (mouseRange1->idxTotal >= mouseRange2->idxTotal) {
-    pt1 = mouseRange2;
-    pt2 = mouseRange1;
-  }
-
-  for (; pt1->isHidden() && (pt1->idxTotal < (cntTotalPoints - 1)); ++pt1) {
-  }
-  for (; pt2->isHidden() && (pt2->idxTotal > 0); --pt2) {
+  if (!trk.getVisibleRange(pt1, pt2) || (pt1 == pt2)) {
+    return str;
   }
 
   bool timeIsValid = pt1->time.isValid() && pt2->time.isValid();
   qreal deltaTime = pt2->time.toSecsSinceEpoch() - pt1->time.toSecsSinceEpoch();
+  const bool hasSpeed = timeIsValid && (deltaTime > 0);
 
   const qreal distance = pt2->distance - pt1->distance;
   IUnit::self().meter2distance(distance, val, unit);
   str += QString("%4 %1%2 (%3%)").arg(val, unit).arg(distance * 100 / totalDistance, 2, 'f', 0).arg(QChar(0x21A6));
-  if (timeIsValid) {
-    quint32 t = pt2->time.toSecsSinceEpoch() - pt1->time.toSecsSinceEpoch();
+  if (timeIsValid && (deltaTime >= 0)) {
+    quint32 t = deltaTime;
     quint32 hh = t / 3600;
     quint32 mm = (t % 3600) / 60;
     quint32 ss = t % 60;
@@ -581,8 +576,10 @@ QString CGisItemTrk::getInfoRange() const {
                .arg(ss, 2, 10, QChar('0'))
                .arg(QChar(0x231a));
 
-    IUnit::self().meter2speed(distance / deltaTime, val, unit);
-    str += QString(", %3 %1%2").arg(val, unit).arg(QChar(0x21A3));
+    if (hasSpeed) {
+      IUnit::self().meter2speed(distance / deltaTime, val, unit);
+      str += QString(", %3 %1%2").arg(val, unit).arg(QChar(0x21A3));
+    }
   }
   str += "\n";
 
@@ -601,7 +598,7 @@ QString CGisItemTrk::getInfoRange() const {
 
   IUnit::self().meter2elevation(deltaAscent, val, unit);
   str += QString("%3 %1%2 (%4%5)").arg(val, unit).arg(QChar(0x2197)).arg(val2, unit2);
-  if (timeIsValid) {
+  if (hasSpeed) {
     IUnit::self().meter2speed(deltaAscent / deltaTime, val, unit);
     str += QString(", %1%2").arg(val, unit);
   }
@@ -613,7 +610,7 @@ QString CGisItemTrk::getInfoRange() const {
 
   IUnit::self().meter2elevation(deltaDescent, val, unit);
   str += QString("%3 %1%2 (%4%5)").arg(val, unit).arg(QChar(0x2198)).arg(val2, unit2);
-  if (timeIsValid) {
+  if (hasSpeed) {
     IUnit::self().meter2speed(deltaDescent / deltaTime, val, unit);
     str += QString(", %1%2").arg(val, unit);
   }
@@ -746,7 +743,7 @@ QString CGisItemTrk::getInfoRange(const CTrackData::trkpt_t& trkpt1, const CTrac
     const qreal slope = totalAscent ? (ascent * 100 / totalAscent) : 0;
     asc += QString("%1%2 (%3%)").arg(val, unit).arg(slope, 2, 'f', 0);
 
-    if (dt != NOFLOAT) {
+    if ((dt != NOFLOAT) && (dt > 0)) {
       IUnit::self().meter2speed(ascent / dt, val, unit);
       asc += QString(", %1%2").arg(val, unit);
     }
@@ -762,7 +759,7 @@ QString CGisItemTrk::getInfoRange(const CTrackData::trkpt_t& trkpt1, const CTrac
     const qreal slope = totalDescent ? (descent * 100 / totalDescent) : 0;
     dsc += QString("%1%2 (%3%)").arg(val, unit).arg(slope, 2, 'f', 0);
 
-    if (dt != NOFLOAT) {
+    if ((dt != NOFLOAT) && (dt > 0)) {
       IUnit::self().meter2speed(descent / dt, val, unit);
       dsc += QString(", %1%2").arg(val, unit);
     }
@@ -773,7 +770,7 @@ QString CGisItemTrk::getInfoRange(const CTrackData::trkpt_t& trkpt1, const CTrac
   IUnit::self().meter2distance(distance, val, unit);
   dsttme += QString("%1%2 (%3%)").arg(val, unit).arg(distance * 100 / totalDistance, 2, 'f', 0);
 
-  if (dt != NOFLOAT) {
+  if ((dt != NOFLOAT) && (dt >= 0)) {
     IUnit::self().seconds2time(dt, val, unit);
     dsttme += ", " % tr("Time") % QString(": %1%2").arg(val, unit);
   }

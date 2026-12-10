@@ -138,7 +138,9 @@ void CPlotProfile::updateData() {
 
   CMainWindow::self().getElevationAt(coords, lineDem);
   for (QPointF& pt : lineDem) {
-    pt.ry() *= elevationFactor;
+    if (pt.y() != NOFLOAT) {
+      pt.ry() *= elevationFactor;
+    }
   }
 
   newLine(lineEle, "GPS");

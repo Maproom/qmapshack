@@ -22,6 +22,7 @@
 #include <QKeyEvent>
 #include <QSvgRenderer>
 #include <QtWidgets>
+#include <algorithm>
 
 #include "CMainWindow.h"
 #include "gis/CGisWorkspace.h"
@@ -1232,17 +1233,32 @@ void IPlot::drawActivities(QPainter& p) {
 
     const CTrackData::trkpt_t* trkptBeg = trkData.getTrkPtByTotalIndex(range.idxTotalBeg);
     const CTrackData::trkpt_t* trkptEnd = trkData.getTrkPtByTotalIndex(range.idxTotalEnd);
-
-    if (data->axisType == CPlotData::eAxisTime) {
-      x1 = data->x().val2pt(trkptBeg->time.toSecsSinceEpoch());
-      x2 = data->x().val2pt(trkptEnd->time.toSecsSinceEpoch());
-    } else {
-      x1 = data->x().val2pt(trkptBeg->distance);
-      x2 = data->x().val2pt(trkptEnd->distance);
+    if ((nullptr == trkptBeg) || (nullptr == trkptEnd)) {
+      continue;
     }
 
-    if (trkptBeg != nullptr && !data->lines.isEmpty()) {
-      y1 = data->y().val2pt(data->lines[0].points[trkptBeg->idxVisible].y());
+    qreal xBeg, xEnd;
+    if (data->axisType == CPlotData::eAxisTime) {
+      xBeg = trkptBeg->time.toSecsSinceEpoch();
+      xEnd = trkptEnd->time.toSecsSinceEpoch();
+    } else {
+      xBeg = trkptBeg->distance;
+      xEnd = trkptEnd->distance;
+    }
+    x1 = data->x().val2pt(xBeg);
+    x2 = data->x().val2pt(xEnd);
+
+    if (!data->lines.isEmpty()) {
+      // by x, not by index: a line skips points without a value
+      const QPolygonF& points = data->lines[0].points;
+      auto pt = std::lower_bound(points.begin(), points.end(), xBeg,
+                                 [](const QPointF& point, qreal x) { return point.x() < x; });
+      if ((pt != points.end()) && (pt != points.begin()) && (pt->x() != xBeg)) {
+        const QPointF& prev = *(pt - 1);
+        y1 = data->y().val2pt(prev.y() + (pt->y() - prev.y()) * (xBeg - prev.x()) / (pt->x() - prev.x()));
+      } else if (pt != points.end()) {
+        y1 = data->y().val2pt(pt->y());
+      }
     }
 
     const CActivityTrk::desc_t& desc = CActivityTrk::getDescriptor(range.activity);

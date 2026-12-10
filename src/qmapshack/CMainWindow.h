@@ -207,6 +207,7 @@ class CMainWindow : public QMainWindow, private Ui::IMainWindow {
   friend int main(int argc, char** argv);
   CMainWindow();
   void prepareMenuForMac();
+  void addShortcutActions();
   void testForNoView();
   bool docksVisible() const;
   void showDocks() const;

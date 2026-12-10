@@ -1278,8 +1278,7 @@ CGisListWks::action_context_t CGisListWks::actionContext() const {
 
   const QList<QTreeWidgetItem*>& items = actionItems();
   c.onProjects = selection == eSelectionProjects;
-  // a context menu counts the whole selection, also the entries of the other kind
-  c.numSelected = selectedItems().count();
+  c.numSelected = items.count();
 
   c.projects = targetProjects();
   bool allOnDevice = !c.projects.isEmpty();

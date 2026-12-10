@@ -390,6 +390,9 @@ bool IPlot::mouseReleaseEventSimple(QMouseEvent* e) {
 
   QPoint pos = e->pos();
   posMouse1 = graphAreaContainsMousePos(pos) ? pos : NOPOINT;
+  if (posMouse1 == NOPOINT) {
+    return false;
+  }
 
   // set point of focus at track object
   qreal x = data->x().pt2val(posMouse1.x() - left);
@@ -411,6 +414,9 @@ bool IPlot::mouseReleaseEventNormal(QMouseEvent* e) {
 
   QPoint pos = e->pos();
   posMouse1 = graphAreaContainsMousePos(pos) ? pos : NOPOINT;
+  if (posMouse1 == NOPOINT) {
+    return false;
+  }
 
   // set point of focus at track object
   qreal x = data->x().pt2val(posMouse1.x() - left);

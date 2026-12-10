@@ -137,7 +137,7 @@ void CLimit::setMax(const qreal& val) {
 
   switch (mode) {
     case eModeUser: {
-      bool markAsChanged = (maxUser == NOFLOAT) && (maxUser != val);
+      bool markAsChanged = (maxUser != NOFLOAT) && (maxUser != val);
       maxUser = val;
       if (markAsChanged) {
         funcMarkChanged();

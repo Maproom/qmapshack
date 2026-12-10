@@ -3625,9 +3625,8 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <translation>Guardar</translation>
     </message>
     <message>
-        <location filename="../gis/CGisListWks.cpp" line="117"/>
         <source>Edit..</source>
-        <translation type="unfinished">Editar...</translation>
+        <translation type="vanished">Editar...</translation>
     </message>
     <message>
         <location filename="../gis/CGisListWks.cpp" line="155"/>
@@ -3730,6 +3729,36 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <location filename="../gis/CGisListWks.cpp" line="245"/>
         <source>Change Icon...</source>
         <translation type="unfinished">Cambiar icono...</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="473"/>
+        <source>Workspace: Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="475"/>
+        <source>Workspace: Item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="477"/>
+        <source>Workspace: Track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="479"/>
+        <source>Workspace: Waypoint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="481"/>
+        <source>Workspace: Route</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="483"/>
+        <source>Workspace: Area</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/CGisListWks.cpp" line="1073"/>
@@ -9392,6 +9421,11 @@ Cancelado a petición del usuario.
         <location filename="../helpers/CShortcutSetupDialog.cpp" line="127"/>
         <source>The shortcut &apos;%1&apos; is already assigned to &apos;%2&apos;. Do you want to reassign it to &apos;%3&apos;?</source>
         <translation type="unfinished">El atajo de teclado &apos;%1&apos; ya está asignado a &apos;%2&apos;. ¿Quieres reasignarlo a &apos;%3&apos;?</translation>
+    </message>
+    <message>
+        <location filename="../helpers/CShortcutSetupDialog.cpp" line="162"/>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -20536,6 +20570,11 @@ Si se introduce la &apos;palabra&apos; entre apostrofes se busca una coincidenci
         <location filename="../helpers/IShortcutSetupDialog.ui" line="20"/>
         <source>Filter actions...</source>
         <translation type="unfinished">Filtrar acciones...</translation>
+    </message>
+    <message>
+        <location filename="../helpers/IShortcutSetupDialog.ui" line="40"/>
+        <source>Category</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../helpers/IShortcutSetupDialog.ui" line="40"/>

@@ -13,7 +13,7 @@
 
 ## Features
 
-- **Maps** — Garmin vector maps (`.img`), Garmin BirdsEye (`.jnx`), TwoNav (`.rmap`) and GEMF raster maps, GDAL raster maps through VRT files (GeoTIFF, OziExplorer, MBTiles, …), and online maps via TMS/WMTS. Multiple maps can be displayed simultaneously, reprojected on-the-fly.
+- **Maps** — Garmin vector maps (`.img`), Garmin BirdsEye (`.jnx`), TwoNav (`.rmap`) and GEMF raster maps, GDAL raster maps through VRT files (GeoTIFF, OziExplorer, MBTiles, …), and online maps via TMS/WMTS. Multiple maps can be displayed simultaneously, reprojected on-the-fly. A VRT map can be exported to a Garmin IMG map for devices.
 - **Elevation data** — Digital elevation models (DEM) independent from the base map, with hillshading and slope colouring.
 - **Tracks & routes** — Full-featured track editor with unlimited undo/redo; cut, copy, combine, reverse; rich filter set for smoothing, resampling, speed, elevation, and timestamps.
 - **Routing** — Offline routing via [Routino](http://www.routino.org/); offline and online routing via [BRouter](https://brouter.de/) (local process or HTTP API); vector/track snapping for precise alignment.
@@ -75,9 +75,10 @@ cmake --build . -j$(nproc)
 sudo cmake --install .
 ```
 
-This builds and installs `qmapshack`, `qms_surfacedb`, `qmaptool`, `qmt_rgb2pct` and `qmt_map2jnx`. Configure with
-`-DBUILD_QMAPTOOL=OFF` to leave out the three QMapTool binaries, or build a single binary with
-`--target qmapshack` — note that `cmake --install` then fails on the binaries that were not built.
+This builds and installs `qmapshack`, `qms_surfacedb`, `qmaptool`, `qmt_rgb2pct`, `qmt_map2jnx` and
+`qmt_map2img`. Configure with `-DBUILD_QMAPTOOL=OFF` to leave out the four QMapTool binaries (QMapShack then has no
+export to Garmin IMG, which needs `qmt_map2img`), or build a single binary with `--target qmapshack` — note
+that `cmake --install` then fails on the binaries that were not built.
 
 Use `ccmake .` or `cmake-gui .` in the build directory to review optional build settings before compiling.
 

@@ -97,6 +97,10 @@ CDiaryView::CDiaryView(QWidget* parent) : QWebEngineView(parent), profile(new QW
   timerTiles.setInterval(kTilesDelayMs);
   timerTiles.setSingleShot(true);
   connect(&timerTiles, &QTimer::timeout, this, [this]() {
+    // visibleTiles() is defined by the deferred diary.js; sendData() starts the timer after loadFinished
+    if (!isLoaded) {
+      return;
+    }
     page()->runJavaScript("visibleTiles();", [this](const QVariant& keys) {
       // also called when the page is deleted
       if (!keys.toStringList().isEmpty() && isVisible() && !isPrinting) {

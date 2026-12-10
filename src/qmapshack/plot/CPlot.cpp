@@ -69,14 +69,16 @@ void CPlot::updateData() {
   }
 
   QPolygonF line;
+  QVector<qint32> idxTotal;
   const CTrackData& t = trk->getTrackData();
   for (const CTrackData::trkpt_t& trkpt : t) {
     if (!trkpt.isHidden() && getY(trkpt) != NOFLOAT) {
       line << QPointF(getX(trkpt), getY(trkpt) * factor);
+      idxTotal << trkpt.idxTotal;
     }
   }
 
-  newLine(line, "GPS");
+  newLine(line, "GPS", idxTotal);
   setLimits();
 }
 

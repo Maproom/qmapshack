@@ -87,6 +87,7 @@ void CPlotProfile::updateData() {
   }
 
   QPolygonF lineEle;
+  QVector<qint32> idxTotal;
   QPolygonF lineDem;
   QPolygonF coords;
 
@@ -104,6 +105,7 @@ void CPlotProfile::updateData() {
     }
 
     lineEle << QPointF(trkpt.distance, trkpt.ele * elevationFactor);
+    idxTotal << trkpt.idxTotal;
     coords << QPointF(trkpt.lon * DEG_TO_RAD, trkpt.lat * DEG_TO_RAD);
     lineDem << QPointF(trkpt.distance, NOFLOAT);
 
@@ -143,7 +145,7 @@ void CPlotProfile::updateData() {
     }
   }
 
-  newLine(lineEle, "GPS");
+  newLine(lineEle, "GPS", idxTotal);
   if (!lineDem.isEmpty()) {
     addLine(lineDem, "DEM");
   }

@@ -3,6 +3,7 @@ V1.XX.X
 [QMS-1436] Fix: Track graphs and range info go wrong around hidden points, value gaps and limits
 [QMS-1439] Track graphs: limits belong to the value; graphs and style: mode as combobox
 [QMS-1441] Track details: clearer selection of the track's color in the tab "Style"
+[QMS-1443] Track details: table of track points keeps selection and column widths
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

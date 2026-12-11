@@ -66,6 +66,7 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   CGisItemTrk* trk = nullptr;
   CTrkPtModel* model;
   bool moveFocus = true;
+  bool hasSavedColumns = false;
 };
 
 #endif  // CTABLETRK_H

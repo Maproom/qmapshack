@@ -465,7 +465,7 @@ void buildPanel(panel_t& p, QWidget* main, CGisItemTrk* trk) {
   p.surfaces = new QWidget(main, Qt::Window);
   p.surfaces->setObjectName("probeSurfaces");
   QVBoxLayout* surfaces = new QVBoxLayout(p.surfaces);
-  p.plot = new CPlotProfile(trk, trk->limitsGraph1, IPlot::eModeNormal, p.surfaces);
+  p.plot = new CPlotProfile(trk, IPlot::eModeNormal, p.surfaces);
   p.plot->setObjectName("probePlot");
   p.plot->setMinimumSize(500, 220);
   surfaces->addWidget(p.plot);

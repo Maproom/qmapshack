@@ -80,6 +80,12 @@ static void addFilterGroup(QTreeWidget* widget, CGisItemTrk& trk, const QString&
   addFilters<filters...>(itemGroup, trk, minWidth);
 }
 
+static void fillLimitModes(QComboBox* combo, const QString& labelAuto) {
+  combo->addItem(labelAuto, QVariant::fromValue(CLimit::eModeAuto));
+  combo->addItem(CDetailsTrk::tr("This track"), QVariant::fromValue(CLimit::eModeUser));
+  combo->addItem(CDetailsTrk::tr("All tracks"), QVariant::fromValue(CLimit::eModeSys));
+}
+
 CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDetails), trk(trk) {
   setupUi(this);
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
@@ -104,9 +110,9 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   treeTrackPoint->setTrack(&trk);
   treeTrackPointInfo->setTrack(&trk);
 
-  plot1 = new CPlotProfile(&trk, trk.limitsGraph1, IPlot::eModeNormal, this);
-  plot2 = new CPlot(&trk, trk.limitsGraph2, IPlot::eModeNormal, this);
-  plot3 = new CPlot(&trk, trk.limitsGraph3, IPlot::eModeNormal, this);
+  plot1 = new CPlotProfile(&trk, IPlot::eModeNormal, this);
+  plot2 = new CPlot(&trk, IPlot::eModeNormal, this);
+  plot3 = new CPlot(&trk, IPlot::eModeNormal, this);
 
   for (IPlot* plot : {static_cast<IPlot*>(plot1), static_cast<IPlot*>(plot2), static_cast<IPlot*>(plot3)}) {
     plot->setMinimumSize(QSize(0, 100));
@@ -156,11 +162,14 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
           &CDetailsTrk::slotLineWidth);
   connect(checkWithArrows, &QCheckBox::toggled, this, &CDetailsTrk::slotWithArrows);
 
-  setupStyleLimits(trk.colorSourceLimit, toolLimitAutoStyle, toolLimitUsrStyle, toolLimitSysStyle, spinLimitLow,
-                   spinLimitHigh);
+  setupStyleLimits();
 
-  connect(toolUserLineWith, &QToolButton::toggled, this, &CDetailsTrk::slotLineWidthMode);
-  connect(toolUserArrow, &QToolButton::toggled, this, &CDetailsTrk::slotWithArrowsMode);
+  for (QComboBox* combo : {comboLineWidthMode, comboArrowsMode}) {
+    combo->addItem(tr("This track"), QVariant::fromValue(CValue::eModeUser));
+    combo->addItem(tr("All tracks"), QVariant::fromValue(CValue::eModeSys));
+  }
+  connect(comboLineWidthMode, &QComboBox::activated, this, &CDetailsTrk::slotLineWidthMode);
+  connect(comboArrowsMode, &QComboBox::activated, this, &CDetailsTrk::slotWithArrowsMode);
 
   connect(listHistory, &CHistoryListWidget::sigChanged, this, &CDetailsTrk::updateData);
 
@@ -173,12 +182,13 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   connect(comboGraph3, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CDetailsTrk::slotSetupGraph);
 
-  setupGraphLimits(trk.limitsGraph1, toolLimitAutoGraph1, toolLimitUsrGraph1, toolLimitSysGraph1, spinMinGraph1,
-                   spinMaxGraph1);
-  setupGraphLimits(trk.limitsGraph2, toolLimitAutoGraph2, toolLimitUsrGraph2, toolLimitSysGraph2, spinMinGraph2,
-                   spinMaxGraph2);
-  setupGraphLimits(trk.limitsGraph3, toolLimitAutoGraph3, toolLimitUsrGraph3, toolLimitSysGraph3, spinMinGraph3,
-                   spinMaxGraph3);
+  widgetsGraph1 = {comboLimitGraph1, spinMinGraph1, spinMaxGraph1};
+  widgetsGraph2 = {comboLimitGraph2, spinMinGraph2, spinMaxGraph2};
+  widgetsGraph3 = {comboLimitGraph3, spinMinGraph3, spinMaxGraph3};
+  for (limit_widgets_t* graph : {&widgetsGraph1, &widgetsGraph2, &widgetsGraph3}) {
+    setupGraphLimits(*graph);
+  }
+  setGraphLimit(widgetsGraph1, CKnownExtension::internalEle);
 
   // setting up the graph properties will trigger the signals
   // this is good because the signals are connected at this point
@@ -276,118 +286,78 @@ void CDetailsTrk::slotHasTrkPtInfo(bool yes) {
   treeTrackPointInfo->setVisible(yes);
 }
 
-void CDetailsTrk::slotSetLimitModeStyle(CLimit::mode_e mode, bool on) {
-  if (!on) {
+void CDetailsTrk::slotSetLimitModeStyle() {
+  trk.colorSourceLimit.setMode(comboLimitStyle->currentData().value<CLimit::mode_e>());
+  trk.updateVisuals(CGisItemTrk::eVisualColorLegend | CGisItemTrk::eVisualDetails,
+                    "CDetailsTrk::slotSetLimitModeStyle()");
+}
+
+void CDetailsTrk::setupGraphLimits(limit_widgets_t& graph) {
+  fillLimitModes(graph.comboMode, tr("Automatic"));
+
+  connect(graph.comboMode, &QComboBox::activated, this, [&graph]() {
+    if (graph.limit != nullptr) {
+      graph.limit->setMode(graph.comboMode->currentData().value<CLimit::mode_e>());
+    }
+  });
+  connect(graph.spinMin, &QDoubleSpinBox::valueChanged, this, [&graph](double val) {
+    if (graph.limit != nullptr) {
+      graph.limit->setMin(val);
+    }
+  });
+  connect(graph.spinMax, &QDoubleSpinBox::valueChanged, this, [&graph](double val) {
+    if (graph.limit != nullptr) {
+      graph.limit->setMax(val);
+    }
+  });
+
+  updateGraphLimits(graph);
+}
+
+void CDetailsTrk::setGraphLimit(limit_widgets_t& graph, const QString& source) {
+  disconnect(graph.connection);
+  graph.limit = source.isEmpty() ? nullptr : &trk.getGraphLimit(source);
+  if (graph.limit != nullptr) {
+    graph.connection = connect(graph.limit, &CLimit::sigChanged, this, [this, &graph]() { updateGraphLimits(graph); });
+  }
+  updateGraphLimits(graph);
+}
+
+void CDetailsTrk::updateGraphLimits(const limit_widgets_t& graph) {
+  const CLimit* limit = graph.limit;
+  const bool canEdit = limit != nullptr && limit->getMode() != CLimit::eModeAuto;
+
+  graph.comboMode->setEnabled(limit != nullptr);
+  graph.spinMin->setEnabled(canEdit);
+  graph.spinMax->setEnabled(canEdit);
+  if (limit == nullptr) {
     return;
   }
 
-  CLimit& limit = trk.colorSourceLimit;
-  limit.setMode(mode);
+  graph.comboMode->setCurrentIndex(graph.comboMode->findData(QVariant::fromValue(limit->getMode())));
 
-  widgetColorLabel->setMinimum(limit.getMin());
-  widgetColorLabel->setMaximum(limit.getMax());
+  const QSignalBlocker blockMin(graph.spinMin);
+  graph.spinMin->setSuffix(limit->getUnit());
+  graph.spinMin->setValue(limit->getMin());
 
-  trk.updateHistory(CGisItemTrk::eVisualColorLegend | CGisItemTrk::eVisualDetails);
+  const QSignalBlocker blockMax(graph.spinMax);
+  graph.spinMax->setSuffix(limit->getUnit());
+  graph.spinMax->setValue(limit->getMax());
 }
 
-void CDetailsTrk::setupGraphLimits(CLimit& limit, QToolButton* toolLimitAutoGraph, QToolButton* toolLimitUsrGraph,
-                                   QToolButton* toolLimitSysGraph, QDoubleSpinBox* spinMinGraph,
-                                   QDoubleSpinBox* spinMaxGraph) {
-  bool isAutoMode = (limit.getMode() == CLimit::eModeAuto);
+void CDetailsTrk::setupStyleLimits() {
+  fillLimitModes(comboLimitStyle, tr("Automatic (track's range)"));
+  connect(comboLimitStyle, &QComboBox::activated, this, &CDetailsTrk::slotSetLimitModeStyle);
 
-  spinMinGraph->setDisabled(isAutoMode);
-  spinMinGraph->setSuffix(limit.getUnit());
-  spinMinGraph->setValue(limit.getMin());
+  connect(spinLimitHigh, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitHighChanged);
+  connect(spinLimitHigh, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitHighChanged);
+  connect(spinLimitLow, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitLowChanged);
+  connect(spinLimitLow, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitLowChanged);
 
-  spinMaxGraph->setDisabled(isAutoMode);
-  spinMaxGraph->setSuffix(limit.getUnit());
-  spinMaxGraph->setValue(limit.getMax());
-
-  switch (limit.getMode()) {
-    case CLimit::eModeUser:
-      toolLimitUsrGraph->setChecked(true);
-      break;
-
-    case CLimit::eModeAuto:
-      toolLimitAutoGraph->setChecked(true);
-      break;
-
-    case CLimit::eModeSys:
-      toolLimitSysGraph->setChecked(true);
-      break;
-  }
-
-  connect(toolLimitAutoGraph, &QToolButton::toggled, spinMinGraph, &QDoubleSpinBox::setDisabled);
-  connect(toolLimitAutoGraph, &QToolButton::toggled, spinMaxGraph, &QDoubleSpinBox::setDisabled);
-
-  auto limitAutoFunc = [this, &limit, spinMinGraph, spinMaxGraph](bool checked) {
-    slotSetLimitModeGraph(CLimit::eModeAuto, &limit, spinMinGraph, spinMaxGraph, checked);
-  };
-  auto limitUserFunc = [this, &limit, spinMinGraph, spinMaxGraph](bool checked) {
-    slotSetLimitModeGraph(CLimit::eModeUser, &limit, spinMinGraph, spinMaxGraph, checked);
-  };
-  auto limitSysFunc = [this, &limit, spinMinGraph, spinMaxGraph](bool checked) {
-    slotSetLimitModeGraph(CLimit::eModeSys, &limit, spinMinGraph, spinMaxGraph, checked);
-  };
-
-  connect(toolLimitAutoGraph, &QToolButton::toggled, this, limitAutoFunc);
-  connect(toolLimitUsrGraph, &QToolButton::toggled, this, limitUserFunc);
-  connect(toolLimitSysGraph, &QToolButton::toggled, this, limitSysFunc);
-
-  connect(spinMinGraph, static_cast<void (QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged), &limit,
-          &CLimit::setMin);
-  connect(spinMaxGraph, static_cast<void (QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged), &limit,
-          &CLimit::setMax);
-
-  auto limitChangedFunc = [this, &limit, spinMinGraph, spinMaxGraph]() {
-    setupLimits(&limit, spinMinGraph, spinMaxGraph);
-  };
-  connect(&limit, &CLimit::sigChanged, this, limitChangedFunc);
-}
-
-void CDetailsTrk::setupStyleLimits(CLimit& limit, QToolButton* toolLimitAuto, QToolButton* toolLimitUsr,
-                                   QToolButton* toolLimitSys, CDoubleSpinBox* spinMin, CDoubleSpinBox* spinMax) {
-  bool isAutoMode = (limit.getMode() == CLimit::eModeAuto);
-
-  spinMin->setDisabled(isAutoMode);
-  spinMin->setSuffix(limit.getUnit());
-  spinMin->setValue(limit.getMin());
-
-  spinMax->setDisabled(isAutoMode);
-  spinMax->setSuffix(limit.getUnit());
-  spinMax->setValue(limit.getMax());
-
-  switch (limit.getMode()) {
-    case CLimit::eModeUser:
-      toolLimitUsr->setChecked(true);
-      break;
-
-    case CLimit::eModeAuto:
-      toolLimitAuto->setChecked(true);
-      break;
-
-    case CLimit::eModeSys:
-      toolLimitSys->setChecked(true);
-      break;
-  }
-
-  connect(toolLimitAuto, &QToolButton::toggled, spinMax, &QDoubleSpinBox::setDisabled);
-  connect(toolLimitAuto, &QToolButton::toggled, spinMin, &QDoubleSpinBox::setDisabled);
-
-  connect(toolLimitAuto, &QToolButton::toggled, this,
-          [this](bool checked) { slotSetLimitModeStyle(CLimit::eModeAuto, checked); });
-  connect(toolLimitUsr, &QToolButton::toggled, this,
-          [this](bool checked) { slotSetLimitModeStyle(CLimit::eModeUser, checked); });
-  connect(toolLimitSys, &QToolButton::toggled, this,
-          [this](bool checked) { slotSetLimitModeStyle(CLimit::eModeSys, checked); });
-
-  connect(spinMax, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitHighChanged);
-  connect(spinMax, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitHighChanged);
-  connect(spinMin, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitLowChanged);
-  connect(spinMin, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitLowChanged);
-
-  connect(&limit, &CLimit::sigChanged, this,
-          [this, &limit, spinMin, spinMax] { setupLimits(&limit, spinMin, spinMax); });
+  connect(&trk.colorSourceLimit, &CLimit::sigChanged, this, [this]() {
+    spinLimitLow->setValue(trk.colorSourceLimit.getMin());
+    spinLimitHigh->setValue(trk.colorSourceLimit.getMax());
+  });
 }
 
 void CDetailsTrk::loadGraphSource(QComboBox* comboBox, qint32 n, const QString cfgDefault) {
@@ -476,13 +446,12 @@ void CDetailsTrk::updateData() {
   X______________BlockAllSignals______________X(this);
 
   spinLineWidth->setValue(trk.lineScale.val().toDouble());
-  toolUserLineWith->setChecked(trk.lineScale.getMode() == CValue::eModeUser);
+  comboLineWidthMode->setCurrentIndex(comboLineWidthMode->findData(QVariant::fromValue(trk.lineScale.getMode())));
 
   checkWithArrows->setEnabled(!isNogo);
   checkWithArrows->setChecked(!isNogo && trk.showArrows.val().toBool());
-  toolUserArrow->setEnabled(!isNogo);
-  toolUserArrow->setChecked(!isNogo && trk.showArrows.getMode() == CValue::eModeUser);
-  toolDefArrow->setEnabled(!isNogo);
+  comboArrowsMode->setEnabled(!isNogo);
+  comboArrowsMode->setCurrentIndex(comboArrowsMode->findData(QVariant::fromValue(trk.showArrows.getMode())));
 
   comboColorSource->clear();
   // the first entry `solid color`, it is always available
@@ -511,9 +480,12 @@ void CDetailsTrk::updateData() {
   widgetColorLabel->setVisible(enabledColorize || enabledCategorical);
   widgetColorLabel->setEnabled(enabledColorize || enabledCategorical);
   widgetColorLabel->setCategories(extColor.categories);
-  toolLimitAutoStyle->setEnabled(enabledColorize);
-  toolLimitUsrStyle->setEnabled(enabledColorize);
-  toolLimitSysStyle->setEnabled(enabledColorize);
+
+  const CLimit::mode_e limitMode = trk.colorSourceLimit.getMode();
+  comboLimitStyle->setEnabled(enabledColorize);
+  comboLimitStyle->setCurrentIndex(comboLimitStyle->findData(QVariant::fromValue(limitMode)));
+  spinLimitLow->setEnabled(enabledColorize && limitMode != CLimit::eModeAuto);
+  spinLimitHigh->setEnabled(enabledColorize && limitMode != CLimit::eModeAuto);
 
   if (enabledColorize) {
     const CKnownExtension& ext = CKnownExtension::get(comboColorSource->itemData(currentIdx).toString());
@@ -542,6 +514,11 @@ void CDetailsTrk::updateData() {
   // refill comboboxes to select track property to be displayed by graphs
   loadGraphSource(comboGraph2, 2, CKnownExtension::internalSpeedDist);
   loadGraphSource(comboGraph3, 3, CKnownExtension::internalProgress);
+
+  // a value can be gone without a signal of its combobox
+  updateGraphLimits(widgetsGraph1);
+  setGraphLimit(widgetsGraph2, comboGraph2->currentData().toString());
+  setGraphLimit(widgetsGraph3, comboGraph3->currentData().toString());
 
   CFilterDeleteExtension* filterDeleteExtension = treeFilter->findChild<CFilterDeleteExtension*>();
   if (nullptr != filterDeleteExtension) {
@@ -753,51 +730,30 @@ void CDetailsTrk::slotSetEnergyCycling() {
   }
 }
 
-void CDetailsTrk::setupGraph(CPlot* plot, const CLimit& limit, const QString& source, QDoubleSpinBox* spinMin,
-                             QDoubleSpinBox* spinMax) {
-  trk.getPropertyHandler()->setupPlot(plot, source);
-  spinMin->setSuffix(limit.getUnit());
-  spinMax->setSuffix(limit.getUnit());
-  spinMin->setValue(limit.getMin());
-  spinMax->setValue(limit.getMax());
-}
-
 void CDetailsTrk::slotSetupGraph(int idx) {
   QObject* s = sender();
   if (s == comboGraph2) {
     saveGraphSource(comboGraph2, 2);
-    setupGraph(plot2, trk.limitsGraph2, comboGraph2->itemData(idx).toString(), spinMinGraph2, spinMaxGraph2);
+    const QString& source = comboGraph2->itemData(idx).toString();
+    trk.getPropertyHandler()->setupPlot(plot2, source);
+    setGraphLimit(widgetsGraph2, source);
   } else if (s == comboGraph3) {
     saveGraphSource(comboGraph3, 3);
-    setupGraph(plot3, trk.limitsGraph3, comboGraph3->itemData(idx).toString(), spinMinGraph3, spinMaxGraph3);
+    const QString& source = comboGraph3->itemData(idx).toString();
+    trk.getPropertyHandler()->setupPlot(plot3, source);
+    setGraphLimit(widgetsGraph3, source);
   }
 }
 
-void CDetailsTrk::slotSetLimitModeGraph(CLimit::mode_e mode, CLimit* limit, QDoubleSpinBox* spinMin,
-                                        QDoubleSpinBox* spinMax, bool on) {
-  if (!on) {
-    return;
-  }
-
-  limit->setMode(mode);
-  spinMin->setValue(limit->getMin());
-  spinMax->setValue(limit->getMax());
-}
-
-void CDetailsTrk::setupLimits(CLimit* limit, QDoubleSpinBox* spinMin, QDoubleSpinBox* spinMax) {
-  spinMin->setValue(limit->getMin());
-  spinMax->setValue(limit->getMax());
-}
-
-void CDetailsTrk::slotLineWidthMode(bool isUser) {
-  trk.lineScale.setMode(isUser ? CValue::eModeUser : CValue::eModeSys);
+void CDetailsTrk::slotLineWidthMode() {
+  trk.lineScale.setMode(comboLineWidthMode->currentData().value<CValue::mode_e>());
   spinLineWidth->setValue(trk.lineScale.val().toDouble());
 }
 
 void CDetailsTrk::slotLineWidth(int f) { trk.lineScale = f; }
 
-void CDetailsTrk::slotWithArrowsMode(bool isUser) {
-  trk.showArrows.setMode(isUser ? CValue::eModeUser : CValue::eModeSys);
+void CDetailsTrk::slotWithArrowsMode() {
+  trk.showArrows.setMode(comboArrowsMode->currentData().value<CValue::mode_e>());
   checkWithArrows->setChecked(trk.showArrows.val().toBool());
 }
 

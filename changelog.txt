@@ -1,6 +1,7 @@
 V1.XX.X
 [QMS-1435] Fix: Uncaught ReferenceError: visibleTiles is not defined when opening a project's details
 [QMS-1436] Fix: Track graphs and range info go wrong around hidden points, value gaps and limits
+[QMS-1439] Track graphs: limits belong to the value; graphs and style: mode as combobox
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

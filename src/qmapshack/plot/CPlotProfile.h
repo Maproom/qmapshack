@@ -26,11 +26,9 @@ class CLimit;
 class CPlotProfile : public IPlot {
   Q_OBJECT
  public:
-  CPlotProfile(QWidget* parent);
-  CPlotProfile(CGisItemTrk* trk, CLimit& lim, mode_e mode, QWidget* parent);
+  CPlotProfile(CGisItemTrk* trk, mode_e mode, QWidget* parent);
   virtual ~CPlotProfile();
 
-  void setTrack(CGisItemTrk* track, CLimit& lim);
   void updateData() override;
   void setMouseFocus(const CTrackData::trkpt_t* ptMouseMove) override;
 
@@ -40,7 +38,7 @@ class CPlotProfile : public IPlot {
 
  private:
   void init();
-  CLimit* limit = nullptr;
+  CLimit& limit;
 };
 
 #endif  // CPLOTPROFILE_H

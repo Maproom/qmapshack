@@ -1142,7 +1142,6 @@ void CGisItemTrk::deriveSecondaryData() {
   // make sure we have a graph properties object by now
   if (propHandler == nullptr) {
     propHandler = new CPropertyTrk(*this);
-    limitsGraph1.setSource(CKnownExtension::internalEle);
   } else {
     propHandler->setupData();
   }
@@ -2008,7 +2007,7 @@ qreal CGisItemTrk::getMin(const QString& source) const {
   if (ext.isCategorical()) {
     return ext.minimum;
   }
-  return extrema.value(source).min * ext.factor;
+  return extrema.contains(source) ? extrema.value(source).min * ext.factor : NOFLOAT;
 }
 
 qreal CGisItemTrk::getMax(const QString& source) const {
@@ -2016,7 +2015,7 @@ qreal CGisItemTrk::getMax(const QString& source) const {
   if (ext.isCategorical()) {
     return ext.maximum;
   }
-  return extrema.value(source).max * ext.factor;
+  return extrema.contains(source) ? extrema.value(source).max * ext.factor : NOFLOAT;
 }
 
 qreal CGisItemTrk::getMinProp(const QString& source) const {
@@ -2029,6 +2028,14 @@ qreal CGisItemTrk::getMaxProp(const QString& source) const {
 
 QString CGisItemTrk::getUnitProp(const QString& source) const {
   return propHandler == nullptr ? QString() : propHandler->propBySource(source).unit;
+}
+
+CLimit& CGisItemTrk::getGraphLimit(const QString& source) {
+  // creates the limit only if there is none yet
+  return graphLimits
+      .try_emplace(source, "TrackDetails/Limits", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp,
+                   _markChanged, source)
+      .first->second;
 }
 
 QStringList CGisItemTrk::getExistingDataSources() const {

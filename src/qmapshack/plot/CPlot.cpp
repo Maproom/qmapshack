@@ -21,21 +21,8 @@
 #include "helpers/CLimit.h"
 #include "plot/CPlotAxis.h"
 
-CPlot::CPlot(CGisItemTrk* trk, CLimit& limit, CPlotData::axistype_e type, const QString& xLabel, const QString& yLabel,
-             qreal factor, fTrkPtGetVal getX, fTrkPtGetVal getY, QWidget* parent)
-    : IPlot(trk, type, eModeNormal, parent), limit(limit), factor(factor), getX(getX), getY(getY) {
-  connect(&limit, &CLimit::sigChanged, this, &CPlot::setLimits);
-
-  setXLabel(xLabel);
-  setYLabel(yLabel);
-
-  CPlot::updateData();
-}
-
-CPlot::CPlot(CGisItemTrk* trk, CLimit& limit, IPlot::mode_e mode, QWidget* parent)
-    : IPlot(trk, CPlotData::eAxisLinear, mode, parent), limit(limit) {
-  connect(&limit, &CLimit::sigChanged, this, &CPlot::setLimits);
-}
+CPlot::CPlot(CGisItemTrk* trk, IPlot::mode_e mode, QWidget* parent)
+    : IPlot(trk, CPlotData::eAxisLinear, mode, parent) {}
 
 void CPlot::setup(const CPropertyTrk::property_t& p) {
   if (p.axisType == CPropertyTrk::property_t::eAxisDistance) {
@@ -55,7 +42,16 @@ void CPlot::setup(const CPropertyTrk::property_t& p) {
   factor = p.factor;
   getX = p.getX;
   getY = p.getY;
-  limit.setSource(p.key);
+
+  // the plot of the range tool has no limits
+  if (mode != eModeSimple) {
+    if (limit != nullptr) {
+      disconnect(limit, &CLimit::sigChanged, this, &CPlot::setLimits);
+    }
+    limit = &trk->getGraphLimit(p.key);
+    connect(limit, &CLimit::sigChanged, this, &CPlot::setLimits);
+  }
+
   updateData();
 }
 
@@ -105,8 +101,10 @@ void CPlot::setMouseFocus(const CTrackData::trkpt_t* ptMouseMove) {
 
 void CPlot::setLimits() {
   IPlot::setLimits();
-  data->ymin = limit.getMin() == NOFLOAT ? data->ymin : limit.getMin();
-  data->ymax = limit.getMax() == NOFLOAT ? data->ymax : limit.getMax();
+  if (limit != nullptr) {
+    data->ymin = limit->getMin() == NOFLOAT ? data->ymin : limit->getMin();
+    data->ymax = limit->getMax() == NOFLOAT ? data->ymax : limit->getMax();
+  }
 
   data->y().setLimits(data->ymin, data->ymax);
   resetZoom();

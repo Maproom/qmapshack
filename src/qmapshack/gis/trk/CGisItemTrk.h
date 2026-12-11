@@ -24,6 +24,7 @@
 #include <QPen>
 #include <QPointer>
 #include <functional>
+#include <map>
 #include <memory>
 
 #include "gis/IGisItem.h"
@@ -762,14 +763,25 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   fMarkChanged _markChanged = [this]() { updateHistory(eVisualNone); };
 
  public:
-  CLimit limitsGraph1{"TrackDetails/Graph1", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
-  CLimit limitsGraph2{"TrackDetails/Graph2", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
-  CLimit limitsGraph3{"TrackDetails/Graph3", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
-  CLimit limitsGraphRange{
-      "TrackDetails/GraphRange", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
+  /**
+     @brief Get the limits used by all graphs of this track that show a value, except the range tool.
+
+     @param source  the key of the value
+     @return The track owns the object. It stays valid as long as the track and must not be deleted.
+   */
+  CLimit& getGraphLimit(const QString& source);
   CLimit colorSourceLimit{"TrackDetails/Style", _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
 
  private:
+  void writeGraphLimits(QDataStream& out) const;
+  void readGraphLimits(QDataStream& in);
+  /** @brief Read one stored record into the limits of the value it belongs to. */
+  void readGraphLimit(QDataStream& in);
+  void resetGraphLimits();
+
+  /** the limits of the graphs by the key of the value */
+  std::map<QString, CLimit> graphLimits;
+
   /// this is the GPX structure oriented data of the track
   CTrackData trk;
 

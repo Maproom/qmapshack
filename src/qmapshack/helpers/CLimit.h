@@ -35,7 +35,7 @@ class CLimit : public QObject {
   Q_OBJECT
  public:
   CLimit(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
-         fGetUnit getUnit, fMarkChanged markChanged);
+         fGetUnit getUnit, fMarkChanged markChanged, const QString& source = QString());
   virtual ~CLimit();
 
   enum mode_e { eModeSys, eModeUser, eModeAuto };
@@ -46,6 +46,17 @@ class CLimit : public QObject {
   const QString& getSource() const { return source; }
 
   mode_e getMode() const { return mode; }
+
+  /** @brief True if there is nothing to store: automatic mode and no user limits. */
+  bool isDefault() const;
+  /** @brief Back to the default, without a signal or a changed mark. */
+  void setDefault();
+  /**
+     @brief Take over limits read from a file, without a signal or a changed mark.
+
+     Old tracks can have a value twice: user limits win, else the first one.
+   */
+  void takeStored(mode_e storedMode, qreal storedMin, qreal storedMax);
 
   qreal getMin() const;
   qreal getMax() const;

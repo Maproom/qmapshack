@@ -16,8 +16,10 @@
 
 **********************************************************************************************/
 
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <limits>
 
 #include "helpers/CLimit.h"
 #include "setup/CAppOpts.h"
@@ -39,6 +41,13 @@ class test_CLimit : public QObject {
   void userChangeMarksChanged();
   void userChangeFromNoValue_data();
   void userChangeFromNoValue();
+  void userModeStartsWithDataRange();
+  void userLimitsSurviveModeChange();
+  void setDefaultIsSilent();
+  void takeStored_data();
+  void takeStored();
+  void takeStoredWithoutRange();
+  void sysLimitIsShared();
 
  private:
   QTemporaryDir dir;
@@ -105,6 +114,111 @@ void test_CLimit::userChangeFromNoValue() {
 
   setLimit(limit, isMax, 5.0);
   QCOMPARE(cntChanged, 0);
+}
+
+static qreal dataMin(const QString&) { return 1.0; }
+static qreal dataMax(const QString&) { return 10.0; }
+static qreal noLimit(const QString&) { return NOFLOAT; }
+static QString noUnit(const QString&) { return QString(); }
+
+void test_CLimit::userModeStartsWithDataRange() {
+  int cntChanged = 0;
+  CLimit limit("Test", dataMin, dataMax, noLimit, noLimit, noUnit, [&cntChanged]() { ++cntChanged; }, "src");
+  QCOMPARE(limit.getSource(), QString("src"));
+  QVERIFY(limit.isDefault());
+  QCOMPARE(limit.getMin(), NOFLOAT);
+  QCOMPARE(limit.getMax(), NOFLOAT);
+
+  limit.setMode(CLimit::eModeUser);
+  QCOMPARE(limit.getMin(), 1.0);
+  QCOMPARE(limit.getMax(), 10.0);
+  QCOMPARE(cntChanged, 1);
+  QVERIFY(!limit.isDefault());
+}
+
+void test_CLimit::userLimitsSurviveModeChange() {
+  CLimit limit("Test", dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "src");
+  limit.setMode(CLimit::eModeUser);
+  limit.setMin(3.0);
+  limit.setMax(7.0);
+
+  limit.setMode(CLimit::eModeAuto);
+  QCOMPARE(limit.getMin(), NOFLOAT);
+  QVERIFY(!limit.isDefault());
+
+  limit.setMode(CLimit::eModeUser);
+  QCOMPARE(limit.getMin(), 3.0);
+  QCOMPARE(limit.getMax(), 7.0);
+}
+
+void test_CLimit::setDefaultIsSilent() {
+  int cntChanged = 0;
+  CLimit limit("Test", dataMin, dataMax, noLimit, noLimit, noUnit, [&cntChanged]() { ++cntChanged; }, "src");
+  limit.setMode(CLimit::eModeUser);
+  limit.setMin(3.0);
+  cntChanged = 0;
+
+  QSignalSpy spy(&limit, &CLimit::sigChanged);
+  limit.setDefault();
+  QVERIFY(limit.isDefault());
+  QCOMPARE(limit.getSource(), QString("src"));
+  QCOMPARE(cntChanged, 0);
+  QCOMPARE(spy.count(), 0);
+}
+
+void test_CLimit::takeStored_data() {
+  QTest::addColumn<CLimit::mode_e>("mode1");
+  QTest::addColumn<CLimit::mode_e>("mode2");
+  QTest::addColumn<bool>("isFirst");
+  QTest::newRow("user, user") << CLimit::eModeUser << CLimit::eModeUser << true;
+  QTest::newRow("user, all tracks") << CLimit::eModeUser << CLimit::eModeSys << true;
+  QTest::newRow("all tracks, user") << CLimit::eModeSys << CLimit::eModeUser << false;
+  QTest::newRow("automatic, user") << CLimit::eModeAuto << CLimit::eModeUser << false;
+  QTest::newRow("automatic, all tracks") << CLimit::eModeAuto << CLimit::eModeSys << true;
+}
+
+void test_CLimit::takeStored() {
+  QFETCH(CLimit::mode_e, mode1);
+  QFETCH(CLimit::mode_e, mode2);
+  QFETCH(bool, isFirst);
+
+  int cntChanged = 0;
+  CLimit limit("Test", dataMin, dataMax, noLimit, noLimit, noUnit, [&cntChanged]() { ++cntChanged; }, "src");
+  QSignalSpy spy(&limit, &CLimit::sigChanged);
+  limit.takeStored(mode1, 2.0, 3.0);
+  limit.takeStored(mode2, 4.0, 5.0);
+  QCOMPARE(cntChanged, 0);
+  QCOMPARE(spy.count(), 0);
+  QCOMPARE(limit.getMode(), isFirst ? mode1 : mode2);
+
+  limit.setMode(CLimit::eModeUser);
+  QCOMPARE(limit.getMin(), isFirst ? 2.0 : 4.0);
+  QCOMPARE(limit.getMax(), isFirst ? 3.0 : 5.0);
+}
+
+void test_CLimit::takeStoredWithoutRange() {
+  CLimit limit("Test", noLimit, noLimit, noLimit, noLimit, noUnit, []() {}, "src");
+  limit.takeStored(CLimit::eModeUser, std::numeric_limits<qreal>::max(), std::numeric_limits<qreal>::lowest());
+  QCOMPARE(limit.getMin(), NOFLOAT);
+  QCOMPARE(limit.getMax(), NOFLOAT);
+}
+
+void test_CLimit::sysLimitIsShared() {
+  CLimit limit1("Shared", dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "src");
+  CLimit limit2("Shared", dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "src");
+  CLimit other("Shared", dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "other");
+  for (CLimit* limit : {&limit1, &limit2, &other}) {
+    limit->setMode(CLimit::eModeSys);
+    QCOMPARE(limit->getMin(), 1.0);
+  }
+
+  QSignalSpy spy2(&limit2, &CLimit::sigChanged);
+  QSignalSpy spyOther(&other, &CLimit::sigChanged);
+  limit1.setMin(4.0);
+  QCOMPARE(limit2.getMin(), 4.0);
+  QCOMPARE(spy2.count(), 1);
+  QCOMPARE(other.getMin(), 1.0);
+  QCOMPARE(spyOther.count(), 0);
 }
 
 QTEST_GUILESS_MAIN(test_CLimit)

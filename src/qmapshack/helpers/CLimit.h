@@ -35,13 +35,12 @@ class CLimit : public QObject {
   Q_OBJECT
  public:
   CLimit(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
-         fGetUnit getUnit, fMarkChanged markChanged, const QString& source = QString());
+         fGetUnit getUnit, fMarkChanged markChanged, const QString& source);
   virtual ~CLimit();
 
   enum mode_e { eModeSys, eModeUser, eModeAuto };
 
   void setMode(mode_e m);
-  void setSource(const QString& src);
 
   const QString& getSource() const { return source; }
 
@@ -70,9 +69,7 @@ class CLimit : public QObject {
   void sigChanged();
 
  private:
-  friend class CGisItemTrk;
-  friend QDataStream& operator<<(QDataStream& stream, const CLimit& l);
-  friend QDataStream& operator>>(QDataStream& stream, CLimit& l);
+  friend class CLimitSet;
   void updateSys();
   void updateSys(const QString& src);
 
@@ -88,7 +85,7 @@ class CLimit : public QObject {
   fGetUnit funcGetUnit;
   fMarkChanged funcMarkChanged;
 
-  QString source;
+  const QString source;
 
   static QSet<CLimit*> allLimits;
 };

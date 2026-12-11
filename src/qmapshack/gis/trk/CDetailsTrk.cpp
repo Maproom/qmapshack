@@ -287,7 +287,7 @@ void CDetailsTrk::slotHasTrkPtInfo(bool yes) {
 }
 
 void CDetailsTrk::slotSetLimitModeStyle() {
-  trk.colorSourceLimit.setMode(comboLimitStyle->currentData().value<CLimit::mode_e>());
+  trk.getColorLimit().setMode(comboLimitStyle->currentData().value<CLimit::mode_e>());
   trk.updateVisuals(CGisItemTrk::eVisualColorLegend | CGisItemTrk::eVisualDetails,
                     "CDetailsTrk::slotSetLimitModeStyle()");
 }
@@ -353,11 +353,6 @@ void CDetailsTrk::setupStyleLimits() {
   connect(spinLimitHigh, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitHighChanged);
   connect(spinLimitLow, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitLowChanged);
   connect(spinLimitLow, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitLowChanged);
-
-  connect(&trk.colorSourceLimit, &CLimit::sigChanged, this, [this]() {
-    spinLimitLow->setValue(trk.colorSourceLimit.getMin());
-    spinLimitHigh->setValue(trk.colorSourceLimit.getMax());
-  });
 }
 
 void CDetailsTrk::loadGraphSource(QComboBox* comboBox, qint32 n, const QString cfgDefault) {
@@ -481,7 +476,14 @@ void CDetailsTrk::updateData() {
   widgetColorLabel->setEnabled(enabledColorize || enabledCategorical);
   widgetColorLabel->setCategories(extColor.categories);
 
-  const CLimit::mode_e limitMode = trk.colorSourceLimit.getMode();
+  // another colorize source has other limits
+  disconnect(connectionColorLimit);
+  connectionColorLimit = connect(&trk.getColorLimit(), &CLimit::sigChanged, this, [this]() {
+    spinLimitLow->setValue(trk.getColorizeLimitLow());
+    spinLimitHigh->setValue(trk.getColorizeLimitHigh());
+  });
+
+  const CLimit::mode_e limitMode = trk.getColorLimit().getMode();
   comboLimitStyle->setEnabled(enabledColorize);
   comboLimitStyle->setCurrentIndex(comboLimitStyle->findData(QVariant::fromValue(limitMode)));
   spinLimitLow->setEnabled(enabledColorize && limitMode != CLimit::eModeAuto);

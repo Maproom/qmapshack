@@ -198,6 +198,7 @@ set( SRCS
     helpers/CFolderProbe.cpp
     helpers/CInputDialog.cpp
     helpers/CLimit.cpp
+    helpers/CLimitSet.cpp
     helpers/CLinksDialog.cpp
     helpers/CMapIconSizesSetup.cpp
     helpers/CPhotoViewer.cpp
@@ -620,6 +621,7 @@ set( HDRS
     gis/search/CSearch.h
     helpers/CInputDialog.h
     helpers/CLimit.h
+    helpers/CLimitSet.h
     helpers/CLinksDialog.h
     helpers/CMapIconSizesSetup.h
     helpers/CPhotoViewer.h

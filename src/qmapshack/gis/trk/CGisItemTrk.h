@@ -24,7 +24,6 @@
 #include <QPen>
 #include <QPointer>
 #include <functional>
-#include <map>
 #include <memory>
 
 #include "gis/IGisItem.h"
@@ -35,7 +34,7 @@
 #include "gis/trk/filter/CFilterSpeedCycle.h"
 #include "gis/trk/filter/CFilterSpeedHike.h"
 #include "gis/trk/surface/CSurfaceTrk.h"
-#include "helpers/CLimit.h"
+#include "helpers/CLimitSet.h"
 #include "helpers/CSmoothingSpline.h"
 #include "helpers/CValue.h"
 
@@ -284,15 +283,15 @@ class CGisItemTrk : public IGisItem, public IGisLine {
 
       @return  The new source to use.
    */
-  QString getColorizeSource() const { return colorSourceLimit.getSource(); }
+  QString getColorizeSource() const { return colorLimit->getSource(); }
 
   QStringList getExistingDataSources() const;
 
   void setColorizeLimitLow(qreal limit);
-  qreal getColorizeLimitLow() const { return colorSourceLimit.getMin(); }
+  qreal getColorizeLimitLow() const { return colorLimit->getMin(); }
 
   void setColorizeLimitHigh(qreal limit);
-  qreal getColorizeLimitHigh() const { return colorSourceLimit.getMax(); }
+  qreal getColorizeLimitHigh() const { return colorLimit->getMax(); }
 
   QString getColorizeUnit() const;
 
@@ -769,18 +768,15 @@ class CGisItemTrk : public IGisItem, public IGisLine {
      @param source  the key of the value
      @return The track owns the object. It stays valid as long as the track and must not be deleted.
    */
-  CLimit& getGraphLimit(const QString& source);
-  CLimit colorSourceLimit{"TrackDetails/Style", _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
+  CLimit& getGraphLimit(const QString& source) { return graphLimits.get(source); }
+  /** @brief Get the limits of the color gradient for the current colorize source, see getGraphLimit(). */
+  CLimit& getColorLimit() { return *colorLimit; }
 
  private:
-  void writeGraphLimits(QDataStream& out) const;
-  void readGraphLimits(QDataStream& in);
-  /** @brief Read one stored record into the limits of the value it belongs to. */
-  void readGraphLimit(QDataStream& in);
-  void resetGraphLimits();
-
-  /** the limits of the graphs by the key of the value */
-  std::map<QString, CLimit> graphLimits;
+  CLimitSet graphLimits{"TrackDetails/Limits", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
+  CLimitSet colorLimits{"TrackDetails/Style", _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
+  /** the limits of the current colorize source, never nullptr: its source is the colorize source */
+  CLimit* colorLimit = &colorLimits.get(QString());
 
   /// this is the GPX structure oriented data of the track
   CTrackData trk;

@@ -55,18 +55,6 @@ void CLimit::setMode(mode_e m) {
   emit sigChanged();
 }
 
-void CLimit::setSource(const QString& src) {
-  bool isInitial = source.isEmpty();
-  if (source != src) {
-    source = src;
-    minUser = funcGetMin(source);
-    maxUser = funcGetMax(source);
-    if (!isInitial) {
-      funcMarkChanged();
-    }
-  }
-}
-
 bool CLimit::isDefault() const { return mode == eModeAuto && minUser == NOFLOAT && maxUser == NOFLOAT; }
 
 void CLimit::setDefault() {

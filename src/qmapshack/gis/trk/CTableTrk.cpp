@@ -31,11 +31,20 @@ class CTrkPtModel : public QAbstractTableModel {
  public:
   explicit CTrkPtModel(QObject* parent) : QAbstractTableModel(parent) {}
 
+  /** @brief Read the track again. If the number of points changed, the rows are other points: no selection is kept. */
   void setTrack(const CGisItemTrk* track) {
+    const qint32 cntPoints = track == nullptr ? 0 : track->getCntTotalPoints();
+    if (track == trk && cntPoints == rows) {
+      if (rows > 0) {
+        emit dataChanged(index(0, 0), index(rows - 1, CTableTrk::eColMax - 1));
+      }
+      return;
+    }
+
     beginResetModel();
     trk = track;
     // the views must not see a new number of points before they are told
-    rows = trk == nullptr ? 0 : trk->getCntTotalPoints();
+    rows = cntPoints;
     endResetModel();
   }
 
@@ -206,8 +215,10 @@ CTableTrk::CTableTrk(QWidget* parent)
 
   SETTINGS;
   cfg.beginGroup("TrackDetails");
-  header()->restoreState(cfg.value("trackPointListState").toByteArray());
+  hasSavedColumns = header()->restoreState(cfg.value("trackPointListState").toByteArray());
   cfg.endGroup();
+  // a stretched last column is cut to the width of the view
+  header()->setStretchLastSection(false);
 
   connect(selectionModel(), &QItemSelectionModel::selectionChanged, this, &CTableTrk::slotSelectionChanged);
   connect(this, &CTableTrk::doubleClicked, this, &CTableTrk::slotDoubleClicked);
@@ -255,13 +266,19 @@ void CTableTrk::setTrack(CGisItemTrk* track) {
   }
   updateData();
 
+  // the saved widths can be too small for the values of this track
+  for (qint32 column = 0; column < eColMax; column++) {
+    const qint32 savedWidth = hasSavedColumns ? columnWidth(column) : 0;
+    // it looks at the first rows only, the last one has the largest number and distance
+    resizeColumnToContents(column);
+    const qint32 lastWidth = sizeHintForIndex(model->index(model->rowCount() - 1, column)).width();
+    setColumnWidth(column, qMax(savedWidth, qMax(lastWidth, columnWidth(column))));
+  }
+
   adjustSize();
 }
 
-void CTableTrk::updateData() {
-  model->setTrack(trk);
-  header()->resizeSections(QHeaderView::ResizeToContents);
-}
+void CTableTrk::updateData() { model->setTrack(trk); }
 
 void CTableTrk::slotSelectionChanged() {
   const QModelIndex& index = currentIndex();

@@ -28,9 +28,7 @@ class CLimit;
 class CPlot : public IPlot {
   Q_OBJECT
  public:
-  CPlot(CGisItemTrk* trk, CLimit& limit, CPlotData::axistype_e type, const QString& xLabel, const QString& yLabel,
-        qreal factor, fTrkPtGetVal getX, fTrkPtGetVal getY, QWidget* parent);
-  CPlot(CGisItemTrk* trk, CLimit& limit, mode_e mode, QWidget* parent);
+  CPlot(CGisItemTrk* trk, mode_e mode, QWidget* parent);
   virtual ~CPlot() = default;
 
   void setup(const CPropertyTrk::property_t& p);
@@ -43,7 +41,8 @@ class CPlot : public IPlot {
   void setLimits();
 
  private:
-  CLimit& limit;
+  /** the limits of the value shown, nullptr: always the range of the data */
+  CLimit* limit = nullptr;
 
   qreal factor = 1.0;
   fTrkPtGetVal getX = nullptr;

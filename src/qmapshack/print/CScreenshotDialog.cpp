@@ -112,7 +112,7 @@ void CScreenshotDialog::slotPrint() {
 
   CGisItemTrk* trk = getTrackForProfile();
   if (trk != nullptr) {
-    CPlotProfile plot(trk, trk->limitsGraph1, IPlot::eModeNormal, CMainWindow::self().getBestWidgetForParent());
+    CPlotProfile plot(trk, IPlot::eModeNormal, CMainWindow::self().getBestWidgetForParent());
     plot.resize(pixmap.width(), heightProfile);
     QImage image(plot.size(), QImage::Format_ARGB32);
     plot.save(image, nullptr);
@@ -144,7 +144,7 @@ QPixmap CScreenshotDialog::getScreenshot(CGisItemTrk* trk) {
   canvas.render(&p);
 
   if (trk != nullptr) {
-    CPlotProfile plot(trk, trk->limitsGraph1, IPlot::eModeNormal, CMainWindow::self().getBestWidgetForParent());
+    CPlotProfile plot(trk, IPlot::eModeNormal, CMainWindow::self().getBestWidgetForParent());
     plot.resize(pixmap.width(), heightProfile);
 
     QImage image(plot.size(), QImage::Format_ARGB32);

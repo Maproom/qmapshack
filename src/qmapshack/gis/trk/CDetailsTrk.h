@@ -72,13 +72,11 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotColorLimitLowChanged();
 
   void slotSetupGraph(int idx);
-  void slotSetLimitModeGraph(CLimit::mode_e mode, CLimit* limit, QDoubleSpinBox* spinMin, QDoubleSpinBox* spinMax,
-                             bool on);
-  void slotSetLimitModeStyle(CLimit::mode_e mode, bool on);
+  void slotSetLimitModeStyle();
 
-  void slotLineWidthMode(bool isUser);
+  void slotLineWidthMode();
   void slotLineWidth(int f);
-  void slotWithArrowsMode(bool isUser);
+  void slotWithArrowsMode();
   void slotWithArrows(bool yes);
 
   void slotHasTrkPtInfo(bool yes);
@@ -86,13 +84,21 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
  private:
   void loadGraphSource(QComboBox* comboBox, qint32 n, const QString cfgDefault);
   void saveGraphSource(QComboBox* comboBox, qint32 n);
-  void setupGraphLimits(CLimit& limit, QToolButton* toolLimitAutoGraph, QToolButton* toolLimitUsrGraph,
-                        QToolButton* toolLimitSysGraph, QDoubleSpinBox* spinMinGraph, QDoubleSpinBox* spinMaxGraph);
-  void setupStyleLimits(CLimit& limit, QToolButton* toolLimitAuto, QToolButton* toolLimitUsr, QToolButton* toolLimitSys,
-                        CDoubleSpinBox* spinMin, CDoubleSpinBox* spinMax);
-  void setupGraph(CPlot* plot, const CLimit& limit, const QString& source, QDoubleSpinBox* spinMin,
-                  QDoubleSpinBox* spinMax);
-  void setupLimits(CLimit* limit, QDoubleSpinBox* spinMin, QDoubleSpinBox* spinMax);
+  /** the widgets in the tab "Graphs" to edit the limits of one graph */
+  struct limit_widgets_t {
+    QComboBox* comboMode;
+    QDoubleSpinBox* spinMin;
+    QDoubleSpinBox* spinMax;
+    /** the limits of the value shown by the graph, nullptr if there is no value */
+    CLimit* limit = nullptr;
+    QMetaObject::Connection connection;
+  };
+
+  void setupGraphLimits(limit_widgets_t& graph);
+  /** @brief Let the widgets of a graph edit the limits of another value. */
+  void setGraphLimit(limit_widgets_t& graph, const QString& source);
+  void updateGraphLimits(const limit_widgets_t& graph);
+  void setupStyleLimits();
 
   enum tabs_t { eTabInfo, eTabStyle, eTabGraphs, eTabActivity, eTabSurface, eTabPoints, eTabFilter, eTabHistory };
 
@@ -112,6 +118,10 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   CPlotProfile* plot1;
   CPlot* plot2;
   CPlot* plot3;
+
+  limit_widgets_t widgetsGraph1;
+  limit_widgets_t widgetsGraph2;
+  limit_widgets_t widgetsGraph3;
 };
 
 #endif  // CDETAILSTRK_H

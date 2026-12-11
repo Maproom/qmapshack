@@ -916,6 +916,18 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
 <context>
     <name>CDetailsTrk</name>
     <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="85"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="168"/>
+        <source>This track</source>
+        <translation>Dieser Track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="86"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="169"/>
+        <source>All tracks</source>
+        <translation>Alle Tracks</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="95"/>
         <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track.</source>
         <translation>&lt;b&gt;Trackpunktinformation&lt;/b&gt;&lt;br/&gt;Fügen Sie einem Trackpunkt eine kurze Beschreibung hinzu: mit einem Rechtsklick auf den Punkt in den Graphen oder einem Linksklick auf den Punkt in der Karte. Punkte mit Beschreibung werden entlang des Tracks nummeriert markiert.</translation>
@@ -939,6 +951,16 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <location filename="../gis/trk/CDetailsTrk.cpp" line="201"/>
         <source>Miscellaneous</source>
         <translation>Verschiedenes</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="296"/>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="349"/>
+        <source>Automatic (track&apos;s range)</source>
+        <translation>Automatisch (Bereich des Tracks)</translation>
     </message>
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="489"/>
@@ -14812,9 +14834,24 @@ nach der Höhe.</translation>
         <translation>Quelle</translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="647"/>
+        <source>Arrows: for this track only, or shared by all tracks with this setting</source>
+        <translation>Richtungspfeile: nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="664"/>
+        <source>Limits of the color gradient: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation>Limits des Farbverlaufs: automatisch, nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="835"/>
         <source>Maximum</source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="701"/>
+        <source>Line width: for this track only, or shared by all tracks with this setting</source>
+        <translation>Linienbreite: nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="956"/>
@@ -14889,6 +14926,13 @@ nach der Höhe.</translation>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1040"/>
         <source>Graphs</source>
         <translation>Diagramme</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="998"/>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="1005"/>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="1012"/>
+        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation>Limits des Werts: automatisch, nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1532"/>

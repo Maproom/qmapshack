@@ -24,12 +24,13 @@
 #include "gis/prj/IGisProject.h"
 #include "gis/rte/CGisItemRte.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/CKnownExtension.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CLimit.h"
 #include "helpers/CThread.h"
 #include "helpers/CValue.h"
 
-#define VER_TRK quint8(7)
+#define VER_TRK quint8(8)
 #define VER_WPT quint8(4)
 #define VER_RTE quint8(4)
 #define VER_AREA quint8(2)
@@ -492,6 +493,45 @@ QDataStream& operator>>(QDataStream& stream, CEnergyCycling::energy_set_t& e) {
 
 // ---------------- main objects ---------------------------------
 
+void CGisItemTrk::writeGraphLimits(QDataStream& out) const {
+  QList<const CLimit*> limits;
+  for (const auto& [source, limit] : graphLimits) {
+    if (!limit.isDefault()) {
+      limits << &limit;
+    }
+  }
+
+  out << quint32(limits.size());
+  for (const CLimit* limit : std::as_const(limits)) {
+    out << *limit;
+  }
+}
+
+void CGisItemTrk::readGraphLimits(QDataStream& in) {
+  quint32 size = 0;
+  in >> size;
+  for (quint32 i = 0; i < size && in.status() == QDataStream::Ok; i++) {
+    readGraphLimit(in);
+  }
+}
+
+void CGisItemTrk::readGraphLimit(QDataStream& in) {
+  quint8 version, mode;
+  QString source;
+  qreal min, max;
+  in >> version >> mode >> source >> min >> max;
+
+  if (!source.isEmpty()) {
+    getGraphLimit(source).takeStored(CLimit::mode_e(mode), min, max);
+  }
+}
+
+void CGisItemTrk::resetGraphLimits() {
+  for (auto& [source, limit] : graphLimits) {
+    limit.setDefault();
+  }
+}
+
 QDataStream& CGisItemTrk::operator>>(QDataStream& stream) const {
   QByteArray buffer;
   QDataStream out(&buffer, QIODevice::WriteOnly);
@@ -515,13 +555,23 @@ QDataStream& CGisItemTrk::operator>>(QDataStream& stream) const {
   out << lineScale;
   out << showArrows;
 
-  out << limitsGraph1;
-  out << limitsGraph2;
-  out << limitsGraph3;
+  // Read by versions before 8 only. They need the key and a range, even if the track has no limits of its own.
+  for (const QString& source :
+       {CKnownExtension::internalEle, CKnownExtension::internalSpeedDist, CKnownExtension::internalProgress}) {
+    const auto it = graphLimits.find(source);
+    const bool hasLimit = it != graphLimits.end();
+    const CLimit::mode_e mode = hasLimit ? it->second.mode : CLimit::eModeAuto;
+    const qreal min = hasLimit ? it->second.minUser : NOFLOAT;
+    const qreal max = hasLimit ? it->second.maxUser : NOFLOAT;
+    out << VER_CLIMIT << quint8(mode) << source;
+    out << (min == NOFLOAT ? getMin(source) : min) << (max == NOFLOAT ? getMax(source) : max);
+  }
 
   out << energyCycling.getEnergyTrkSet();
 
   out << trk.segs;
+
+  writeGraphLimits(out);
 
   stream.writeRawData(MAGIC_TRK, MAGIC_SIZE);
   stream << VER_TRK;
@@ -590,10 +640,11 @@ QDataStream& CGisItemTrk::operator<<(QDataStream& stream) {
     in >> showArrows;
   }
 
+  resetGraphLimits();
   if (version > 3) {
-    in >> limitsGraph1;
-    in >> limitsGraph2;
-    in >> limitsGraph3;
+    for (int i = 0; i < 3; i++) {
+      readGraphLimit(in);
+    }
   }
 
   if (version > 5) {
@@ -604,6 +655,12 @@ QDataStream& CGisItemTrk::operator<<(QDataStream& stream) {
 
   trk.segs.clear();
   in >> trk.segs;
+
+  if (version > 7) {
+    // replaces the three records for older versions
+    resetGraphLimits();
+    readGraphLimits(in);
+  }
 
   /* [Issue #408] Export of a database is broken
 

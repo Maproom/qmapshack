@@ -38,7 +38,7 @@ class CTrkPtModel : public QAbstractTableModel {
   explicit CTrkPtModel(QObject* parent) : QAbstractTableModel(parent) {}
 
   /** @brief Add the columns for the values of the track with the next setTrack(). */
-  void showValues() { hasValues = true; }
+  void showValues() { withValues = true; }
 
   /**
      @brief Read the track again
@@ -47,8 +47,8 @@ class CTrkPtModel : public QAbstractTableModel {
    */
   void setTrack(const CGisItemTrk* track) {
     const qint32 cntPoints = track == nullptr ? 0 : track->getCntTotalPoints();
-    const QStringList& newSources = hasValues ? extraSources(track) : QStringList();
-    if (track == trk && cntPoints == rows && newSources == sources) {
+    const QStringList& newValueKeys = withValues ? otherValues(track) : QStringList();
+    if (track == trk && cntPoints == rows && newValueKeys == valueKeys) {
       if (rows > 0) {
         emit dataChanged(index(0, 0), index(rows - 1, columnCount() - 1));
       }
@@ -59,19 +59,21 @@ class CTrkPtModel : public QAbstractTableModel {
     trk = track;
     // the views must not see a new number of points or columns before they are told
     rows = cntPoints;
-    sources = newSources;
+    valueKeys = newValueKeys;
     endResetModel();
   }
 
   qint32 rowCount(const QModelIndex& parent = QModelIndex()) const override { return parent.isValid() ? 0 : rows; }
   qint32 columnCount(const QModelIndex& parent = QModelIndex()) const override {
-    return parent.isValid() ? 0 : CTableTrk::eColMax + sources.size();
+    return parent.isValid() ? 0 : CTableTrk::eColMax + valueKeys.size();
   }
   QVariant headerData(qint32 section, Qt::Orientation orientation, qint32 role) const override;
   QVariant data(const QModelIndex& index, qint32 role) const override;
 
   /** @brief A name for the column that is the same for all tracks. */
   QString columnKey(qint32 column) const;
+  /** @return The column with this key, -1 if the track has no such value. */
+  qint32 columnByKey(const QString& key) const;
 
   bool isInvalid(const CTrackData::trkpt_t& trkpt) const {
     // Use all valid flags as invalid mask. By that only invalid flags for properties with valid points count.
@@ -81,43 +83,53 @@ class CTrkPtModel : public QAbstractTableModel {
 
  private:
   /** @brief The values of the track that are not shown by a fixed column. */
-  static QStringList extraSources(const CGisItemTrk* track);
+  static QStringList otherValues(const CGisItemTrk* track);
   QString text(const CTrackData::trkpt_t& trkpt, qint32 column) const;
 
   const CGisItemTrk* trk = nullptr;
   qint32 rows = 0;
-  bool hasValues = false;
-  QStringList sources;
+  bool withValues = false;
+  QStringList valueKeys;
 };
 
 QString CTrkPtModel::columnKey(qint32 column) const {
   if (column >= CTableTrk::eColMax) {
-    return sources[column - CTableTrk::eColMax];
+    return valueKeys[column - CTableTrk::eColMax];
   }
 
-  // '#' is no valid character in the name of an extension
+  // In the order of columns_t. The keys are saved in the settings. '#' is no valid character in the name of an
+  // extension.
   static const char* const fixed[] = {"#num",   "#time",  "#ele",    "#delta",   "#dist",
                                       "#speed", "#slope", "#ascent", "#descent", "#position"};
   static_assert(std::size(fixed) == CTableTrk::eColMax);
   return fixed[column];
 }
 
-QStringList CTrkPtModel::extraSources(const CGisItemTrk* track) {
+qint32 CTrkPtModel::columnByKey(const QString& key) const {
+  for (qint32 column = 0; column < columnCount(); column++) {
+    if (columnKey(column) == key) {
+      return column;
+    }
+  }
+  return -1;
+}
+
+QStringList CTrkPtModel::otherValues(const CGisItemTrk* track) {
   if (track == nullptr) {
     return {};
   }
 
-  static const QSet<QString> fixed = {CKnownExtension::internalEle, CKnownExtension::internalSlope,
-                                      CKnownExtension::internalSpeedDist, CKnownExtension::internalSpeedTime,
-                                      CKnownExtension::internalProgress};
+  static const QSet<QString> inFixedColumns = {CKnownExtension::internalEle, CKnownExtension::internalSlope,
+                                               CKnownExtension::internalSpeedDist, CKnownExtension::internalSpeedTime,
+                                               CKnownExtension::internalProgress};
   QStringList keys = track->getExistingDataSources();
-  keys.removeIf([](const QString& key) { return fixed.contains(key); });
+  keys.removeIf([](const QString& key) { return inFixedColumns.contains(key); });
   return keys;
 }
 
 QVariant CTrkPtModel::headerData(qint32 section, Qt::Orientation orientation, qint32 role) const {
   if (orientation == Qt::Horizontal && section >= CTableTrk::eColMax && section < columnCount()) {
-    const QString& key = sources[section - CTableTrk::eColMax];
+    const QString& key = valueKeys[section - CTableTrk::eColMax];
     const CKnownExtension& ext = CKnownExtension::get(key);
     switch (role) {
       case Qt::DisplayRole:
@@ -169,7 +181,7 @@ QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
 
     case Qt::TextAlignmentRole:
       if (index.column() >= CTableTrk::eColMax) {
-        const bool isName = CKnownExtension::get(sources[index.column() - CTableTrk::eColMax]).isCategorical();
+        const bool isName = CKnownExtension::get(valueKeys[index.column() - CTableTrk::eColMax]).isCategorical();
         return isName ? Qt::AlignLeft : Qt::AlignRight;
       }
       switch (index.column()) {
@@ -213,7 +225,7 @@ QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
 
 QString CTrkPtModel::text(const CTrackData::trkpt_t& trkpt, qint32 column) const {
   if (column >= CTableTrk::eColMax) {
-    const QString& key = sources[column - CTableTrk::eColMax];
+    const QString& key = valueKeys[column - CTableTrk::eColMax];
     const CKnownExtension& ext = CKnownExtension::get(key);
     const qreal value = ext.valueFunc(trkpt);
     return value == NOFLOAT ? "-" : ext.toString(value, false, key);
@@ -277,6 +289,8 @@ QString CTrkPtModel::text(const CTrackData::trkpt_t& trkpt, qint32 column) const
   return CTableTrk::tr("%1%2").arg(val, unit);
 }
 
+QList<CTableTrk::column_t> CTableTrk::columns;
+
 CTableTrk::CTableTrk(QWidget* parent)
     : QTreeView(parent), INotifyTrk(CGisItemTrk::eVisualTrkTable), model(new CTrkPtModel(this)) {
   setModel(model);
@@ -290,10 +304,8 @@ CTableTrk::CTableTrk(QWidget* parent)
 
 CTableTrk::~CTableTrk() {
   if (canSelectColumns) {
-    SETTINGS;
-    cfg.beginGroup("TrackDetails");
-    cfg.setValue("trackPointListState", header()->saveState());
-    cfg.endGroup();
+    columnsFromHeader();
+    saveColumns();
   }
 
   if (trk != nullptr) {
@@ -304,12 +316,10 @@ CTableTrk::~CTableTrk() {
 void CTableTrk::enableColumnSelection() {
   canSelectColumns = true;
   model->showValues();
-
-  SETTINGS;
-  cfg.beginGroup("TrackDetails");
-  hasSavedColumns = header()->restoreState(cfg.value("trackPointListState").toByteArray());
-  cfg.endGroup();
-  header()->setStretchLastSection(false);
+  if (columns.isEmpty()) {
+    loadColumns();
+  }
+  columnsToHeader();
 
   header()->setContextMenuPolicy(Qt::CustomContextMenu);
   connect(header(), &QHeaderView::customContextMenuRequested, this, &CTableTrk::slotHeaderMenu);
@@ -349,7 +359,7 @@ void CTableTrk::setTrack(CGisItemTrk* track) {
   // the saved widths can be too small for the values of this track
   for (qint32 column = 0; column < model->columnCount(); column++) {
     if (!isColumnHidden(column)) {
-      widenColumn(column, hasSavedColumns ? columnWidth(column) : 0);
+      widenColumn(column, canSelectColumns ? columnWidth(column) : 0);
     }
   }
 
@@ -359,27 +369,119 @@ void CTableTrk::setTrack(CGisItemTrk* track) {
 void CTableTrk::updateData() {
   const qint32 row = currentIndex().row();
   const qint32 cntPoints = model->rowCount();
+  columnsFromHeader();
   model->setTrack(trk);
-  updateColumns();
+  columnsToHeader();
 
-  // With the same number of points the rows are still the same points, even if the columns changed.
+  // new columns reset the model, keep the row selected if the number of points is the same
   if (row >= 0 && !currentIndex().isValid() && model->rowCount() == cntPoints) {
     selectPoint(row);
   }
 }
 
-void CTableTrk::updateColumns() {
+void CTableTrk::loadColumns() {
+  SETTINGS;
+  cfg.beginGroup("TrackDetails");
+  const qint32 size = cfg.beginReadArray("trackPointColumns");
+  for (qint32 i = 0; i < size; i++) {
+    cfg.setArrayIndex(i);
+    const QString& key = cfg.value("key").toString();
+    if (!key.isEmpty() && findColumn(key) == nullptr) {
+      columns << column_t{key, cfg.value("visible", true).toBool(), cfg.value("width", 0).toInt()};
+    }
+  }
+  cfg.endArray();
+
+  // QMapShack up to V1.23 saved the fixed columns only, by their position
+  if (columns.isEmpty() && header()->restoreState(cfg.value("trackPointListState").toByteArray())) {
+    header()->setStretchLastSection(false);
+    if (header()->count() == model->columnCount()) {
+      addMissingColumns();
+      columnsFromHeader();
+    } else {
+      // not saved by a table with the fixed columns, remove the sections it added to the header
+      header()->reset();
+    }
+  }
+  cfg.endGroup();
+}
+
+void CTableTrk::saveColumns() const {
+  SETTINGS;
+  cfg.beginGroup("TrackDetails");
+  cfg.beginWriteArray("trackPointColumns", columns.size());
+  for (qsizetype i = 0; i < columns.size(); i++) {
+    cfg.setArrayIndex(i);
+    cfg.setValue("key", columns[i].key);
+    cfg.setValue("visible", columns[i].isVisible);
+    cfg.setValue("width", columns[i].width);
+  }
+  cfg.endArray();
+  cfg.endGroup();
+}
+
+CTableTrk::column_t* CTableTrk::findColumn(const QString& key) {
+  for (column_t& column : columns) {
+    if (column.key == key) {
+      return &column;
+    }
+  }
+  return nullptr;
+}
+
+void CTableTrk::addMissingColumns() {
+  for (qint32 i = 0; i < model->columnCount(); i++) {
+    const QString& key = model->columnKey(i);
+    if (findColumn(key) == nullptr) {
+      columns << column_t{key, i < eColMax, 0};
+    }
+  }
+}
+
+void CTableTrk::columnsFromHeader() {
   if (!canSelectColumns) {
     return;
   }
 
-  for (qint32 column = eColNum + 1; column < model->columnCount(); column++) {
-    const bool isVisible = columnVisibility.value(model->columnKey(column), column < eColMax);
-    if (isVisible == isColumnHidden(column)) {
-      setColumnHidden(column, !isVisible);
-      if (isVisible) {
-        widenColumn(column, columnWidth(column));
-      }
+  QList<column_t> inHeader;
+  for (qint32 visual = 0; visual < header()->count(); visual++) {
+    const qint32 index = header()->logicalIndex(visual);
+    // columnsToHeader() has added all columns of the model to the list
+    column_t column = *findColumn(model->columnKey(index));
+    if (!isColumnHidden(index)) {
+      column.width = columnWidth(index);
+    }
+    inHeader << column;
+  }
+
+  // Put them back in their order. Columns of values the track does not have stay where they are.
+  for (column_t& column : columns) {
+    if (model->columnByKey(column.key) != -1) {
+      column = inHeader.takeFirst();
+    }
+  }
+}
+
+void CTableTrk::columnsToHeader() {
+  if (!canSelectColumns) {
+    return;
+  }
+  addMissingColumns();
+
+  qint32 visual = 0;
+  for (const column_t& column : std::as_const(columns)) {
+    const qint32 index = model->columnByKey(column.key);
+    if (index == -1) {
+      continue;
+    }
+    header()->moveSection(header()->visualIndex(index), visual++);
+
+    const bool needsWidening = column.isVisible && (isColumnHidden(index) || column.width == 0);
+    setColumnHidden(index, !column.isVisible);
+    if (needsWidening) {
+      widenColumn(index, column.width);
+    } else if (column.isVisible) {
+      setColumnWidth(index, column.width);
     }
   }
 }
@@ -407,8 +509,10 @@ void CTableTrk::slotHeaderMenu(const QPoint& pos) {
     // the columns of the track can change while the menu is open
     const QString& key = model->columnKey(column);
     connect(action, &QAction::toggled, this, [this, key](bool checked) {
-      columnVisibility[key] = checked;
-      updateColumns();
+      columnsFromHeader();
+      findColumn(key)->isVisible = checked;
+      columnsToHeader();
+      saveColumns();
     });
   }
 

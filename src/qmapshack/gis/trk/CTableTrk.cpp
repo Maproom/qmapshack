@@ -407,9 +407,36 @@ qint32 CTableTrk::selectedPoint() const {
 }
 
 void CTableTrk::selectPoint(qint32 idxTotal) {
-  const qint32 row = model->rowByPoint(idxTotal);
   // a point that does not match the filter has no row, select nothing
-  selectRow(model->pointIndex(row) == idxTotal ? row : -1);
+  selectRow(indexByPoint(idxTotal).row());
+}
+
+QModelIndex CTableTrk::indexByPoint(qint32 idxTotal) const {
+  const qint32 row = model->rowByPoint(idxTotal);
+  return model->pointIndex(row) == idxTotal ? model->index(row, eColNum) : QModelIndex();
+}
+
+void CTableTrk::setMouseFocus(const CTrackData::trkpt_t* pt) {
+  idxMouseFocus = pt == nullptr ? NOIDX : pt->idxTotal;
+
+  // a row selected by a click must not move away from the mouse
+  const ScrollHint hint = idxMouseFocus == selectedPoint() ? EnsureVisible : PositionAtCenter;
+  // scrollTo() also scrolls sideways to the first column
+  const qint32 posX = horizontalScrollBar()->value();
+  scrollTo(indexByPoint(idxMouseFocus), hint);
+  horizontalScrollBar()->setValue(posX);
+
+  viewport()->update();
+}
+
+void CTableTrk::drawRow(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const {
+  QTreeView::drawRow(painter, option, index);
+
+  // a frame keeps the colors of invalid, hidden and selected points
+  if (idxMouseFocus != NOIDX && model->pointIndex(index.row()) == idxMouseFocus) {
+    painter->setPen(palette().color(QPalette::Highlight));
+    painter->drawRect(option.rect.adjusted(0, 0, -1, -1));
+  }
 }
 
 void CTableTrk::selectRow(qint32 row) {
@@ -446,6 +473,10 @@ void CTableTrk::updateData() {
   columnsFromHeader();
   model->setTrack(trk);
   columnsToHeader();
+
+  if (model->getCntPoints() != cntPoints) {
+    idxMouseFocus = NOIDX;
+  }
 
   // New columns or rows reset the model. Keep the point selected if the number of points is the same. If it does not
   // match the filter anymore take the next one, at the end of the table the last one.

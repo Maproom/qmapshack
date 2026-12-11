@@ -41,7 +41,8 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   void setTrack(CGisItemTrk* track);
 
   void updateData() override;
-  void setMouseFocus(const CTrackData::trkpt_t* pt) override {}
+  /** @brief Center the row of the point and draw a frame around it. The selection does not change. */
+  void setMouseFocus(const CTrackData::trkpt_t* pt) override;
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override {}
   void setMouseClickFocus(const CTrackData::trkpt_t* pt) override {}
 
@@ -76,6 +77,9 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   /** @brief The table has read the track again. */
   void sigUpdated();
 
+ protected:
+  void drawRow(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+
  private slots:
   void slotSelectionChanged();
   void slotDoubleClicked(const QModelIndex& index);
@@ -100,6 +104,8 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   /** @brief Set the width to the content of the column, but not below the minimum. */
   void widenColumn(qint32 column, qint32 minWidth);
 
+  /** @return The first column of the row with the point, an invalid index if the point does not match the filter. */
+  QModelIndex indexByPoint(qint32 idxTotal) const;
   /** @return The index of the selected point within the complete track, NOIDX if none is selected. */
   qint32 selectedPoint() const;
   /** @brief Select a row without moving the focus of the track. */
@@ -107,6 +113,7 @@ class CTableTrk : public QTreeView, public INotifyTrk {
 
   CGisItemTrk* trk = nullptr;
   CTrkPtModel* model;
+  qint32 idxMouseFocus = NOIDX; /**< the point under the mouse in a graph or on the map */
   bool moveFocus = true;
   bool canSelectColumns = false;
   /** All known columns from left to right, also those of values the track does not have. Shared by all open tables. */

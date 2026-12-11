@@ -28,7 +28,8 @@
 #include "units/IUnit.h"
 
 /**
-   The points of a track, the row is the index within the complete track.
+   The points of a track that match the filter. Use pointIndex() to get from a row to the index within the complete
+   track.
 
    The fixed columns (CTableTrk::columns_t) come first. With showValues() they are followed by one column for each
    other value of the track.
@@ -43,14 +44,15 @@ class CTrkPtModel : public QAbstractTableModel {
   /**
      @brief Read the track again
 
-     The model is reset if the number of points or the values of the track changed.
+     The model is reset if the number of points, the points matching the filter or the values of the track changed.
    */
   void setTrack(const CGisItemTrk* track) {
-    const qint32 cntPoints = track == nullptr ? 0 : track->getCntTotalPoints();
+    const qint32 newCntPoints = track == nullptr ? 0 : track->getCntTotalPoints();
+    const QList<qint32>& newPoints = matchingPoints(track, filter);
     const QStringList& newValueKeys = withValues ? otherValues(track) : QStringList();
-    if (track == trk && cntPoints == rows && newValueKeys == valueKeys) {
-      if (rows > 0) {
-        emit dataChanged(index(0, 0), index(rows - 1, columnCount() - 1));
+    if (track == trk && newCntPoints == cntPoints && newPoints == points && newValueKeys == valueKeys) {
+      if (!points.isEmpty()) {
+        emit dataChanged(index(0, 0), index(rowCount() - 1, columnCount() - 1));
       }
       return;
     }
@@ -58,12 +60,27 @@ class CTrkPtModel : public QAbstractTableModel {
     beginResetModel();
     trk = track;
     // the views must not see a new number of points or columns before they are told
-    rows = cntPoints;
+    cntPoints = newCntPoints;
+    points = newPoints;
     valueKeys = newValueKeys;
     endResetModel();
   }
 
-  qint32 rowCount(const QModelIndex& parent = QModelIndex()) const override { return parent.isValid() ? 0 : rows; }
+  /** @brief Show the points matching the filter with the next setTrack(). */
+  void setFilter(CTableTrk::filter_e newFilter) { filter = newFilter; }
+
+  /** @return The number of points of the track, also those that don't match the filter. */
+  qint32 getCntPoints() const { return cntPoints; }
+  /** @return The index within the complete track, NOIDX if there is no such row. */
+  qint32 pointIndex(qint32 row) const { return points.value(row, NOIDX); }
+  /** @return The row of the point. If it does not match the filter the row of the next one, rowCount() at the end. */
+  qint32 rowByPoint(qint32 idxTotal) const {
+    return std::lower_bound(points.cbegin(), points.cend(), idxTotal) - points.cbegin();
+  }
+
+  qint32 rowCount(const QModelIndex& parent = QModelIndex()) const override {
+    return parent.isValid() ? 0 : points.size();
+  }
   qint32 columnCount(const QModelIndex& parent = QModelIndex()) const override {
     return parent.isValid() ? 0 : CTableTrk::eColMax + valueKeys.size();
   }
@@ -75,9 +92,12 @@ class CTrkPtModel : public QAbstractTableModel {
   /** @return The column with this key, -1 if the track has no such value. */
   qint32 columnByKey(const QString& key) const;
 
-  bool isInvalid(const CTrackData::trkpt_t& trkpt) const {
+  /** @return The indices of the points matching the filter within the complete track, ascending. */
+  static QList<qint32> matchingPoints(const CGisItemTrk* track, CTableTrk::filter_e filter);
+
+  static bool isInvalid(const CGisItemTrk& track, const CTrackData::trkpt_t& trkpt) {
     // Use all valid flags as invalid mask. By that only invalid flags for properties with valid points count.
-    const quint32 invalidMask = (trk->getAllValidFlags() & CTrackData::trkpt_t::eValidMask) << 16;
+    const quint32 invalidMask = (track.getAllValidFlags() & CTrackData::trkpt_t::eValidMask) << 16;
     return trkpt.isInvalid(CTrackData::trkpt_t::invalid_e(invalidMask)) && !trkpt.isHidden();
   }
 
@@ -87,7 +107,9 @@ class CTrkPtModel : public QAbstractTableModel {
   QString text(const CTrackData::trkpt_t& trkpt, qint32 column) const;
 
   const CGisItemTrk* trk = nullptr;
-  qint32 rows = 0;
+  CTableTrk::filter_e filter = CTableTrk::eFilterAll;
+  qint32 cntPoints = 0;
+  QList<qint32> points; /**< for each row the index within the complete track, ascending */
   bool withValues = false;
   QStringList valueKeys;
 };
@@ -125,6 +147,36 @@ QStringList CTrkPtModel::otherValues(const CGisItemTrk* track) {
   QStringList keys = track->getExistingDataSources();
   keys.removeIf([](const QString& key) { return inFixedColumns.contains(key); });
   return keys;
+}
+
+QList<qint32> CTrkPtModel::matchingPoints(const CGisItemTrk* track, CTableTrk::filter_e filter) {
+  if (track == nullptr) {
+    return {};
+  }
+
+  auto matches = [track, filter](const CTrackData::trkpt_t& trkpt) {
+    switch (filter) {
+      case CTableTrk::eFilterAll:
+        return true;
+      case CTableTrk::eFilterVisible:
+        return !trkpt.isHidden();
+      case CTableTrk::eFilterHidden:
+        return trkpt.isHidden();
+      case CTableTrk::eFilterInvalid:
+        return isInvalid(*track, trkpt);
+      case CTableTrk::eFilterDesc:
+        return !trkpt.desc.isEmpty();
+    }
+    return true;
+  };
+
+  QList<qint32> indices;
+  for (const CTrackData::trkpt_t& trkpt : track->getTrackData()) {
+    if (matches(trkpt)) {
+      indices << trkpt.idxTotal;
+    }
+  }
+  return indices;
 }
 
 QVariant CTrkPtModel::headerData(qint32 section, Qt::Orientation orientation, qint32 role) const {
@@ -169,8 +221,9 @@ QVariant CTrkPtModel::headerData(qint32 section, Qt::Orientation orientation, qi
 }
 
 QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
-  const CTrackData::trkpt_t* trkpt =
-      (trk == nullptr || !index.isValid()) ? nullptr : trk->getTrackData().getTrkPtByTotalIndex(index.row());
+  const CTrackData::trkpt_t* trkpt = (trk == nullptr || !index.isValid())
+                                         ? nullptr
+                                         : trk->getTrackData().getTrkPtByTotalIndex(pointIndex(index.row()));
   if (trkpt == nullptr) {
     return {};
   }
@@ -206,13 +259,13 @@ QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
     // Both colours or neither, and nothing at all for a plain row: an override the palette does
     // not follow inverts on a dark scheme.
     case Qt::BackgroundRole:
-      if (isInvalid(*trkpt)) {
+      if (isInvalid(*trk, *trkpt)) {
         return CUiTheme::background(CUiTheme::Role::eError);
       }
       break;
 
     case Qt::ForegroundRole:
-      if (isInvalid(*trkpt)) {
+      if (isInvalid(*trk, *trkpt)) {
         return CUiTheme::foreground(CUiTheme::Role::eError);
       }
       if (trkpt->isHidden()) {
@@ -330,17 +383,38 @@ void CTableTrk::showTopItem() { scrollToTop(); }
 void CTableTrk::showNextInvalid() {
   const qint32 N = model->rowCount();
   for (qint32 row = currentIndex().row() + 1; row < N; row++) {
-    const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(row);
-    if (trkpt != nullptr && model->isInvalid(*trkpt)) {
+    const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(model->pointIndex(row));
+    if (trkpt != nullptr && CTrkPtModel::isInvalid(*trk, *trkpt)) {
       scrollTo(model->index(row, eColNum), QAbstractItemView::PositionAtCenter);
       break;
     }
   }
 }
 
+void CTableTrk::setFilter(filter_e filter) {
+  const qint32 idxTotal = selectedPoint();
+  model->setFilter(filter);
+  updateData();
+  // updateData() selects the next point if this one does not match, after a change of the filter select nothing
+  selectPoint(idxTotal);
+}
+
+qint32 CTableTrk::getCntPoints(filter_e filter) const { return CTrkPtModel::matchingPoints(trk, filter).size(); }
+
+qint32 CTableTrk::selectedPoint() const {
+  // if the table gets the focus Qt makes the first row the current one without selecting it
+  return selectionModel()->hasSelection() ? model->pointIndex(currentIndex().row()) : NOIDX;
+}
+
 void CTableTrk::selectPoint(qint32 idxTotal) {
+  const qint32 row = model->rowByPoint(idxTotal);
+  // a point that does not match the filter has no row, select nothing
+  selectRow(model->pointIndex(row) == idxTotal ? row : -1);
+}
+
+void CTableTrk::selectRow(qint32 row) {
   moveFocus = false;
-  setCurrentIndex(model->index(idxTotal, eColNum));
+  setCurrentIndex(model->index(row, eColNum));
   moveFocus = true;
 }
 
@@ -367,16 +441,18 @@ void CTableTrk::setTrack(CGisItemTrk* track) {
 }
 
 void CTableTrk::updateData() {
-  const qint32 row = currentIndex().row();
-  const qint32 cntPoints = model->rowCount();
+  const qint32 idxTotal = selectedPoint();
+  const qint32 cntPoints = model->getCntPoints();
   columnsFromHeader();
   model->setTrack(trk);
   columnsToHeader();
 
-  // new columns reset the model, keep the row selected if the number of points is the same
-  if (row >= 0 && !currentIndex().isValid() && model->rowCount() == cntPoints) {
-    selectPoint(row);
+  // New columns or rows reset the model. Keep the point selected if the number of points is the same. If it does not
+  // match the filter anymore take the next one, at the end of the table the last one.
+  if (idxTotal != NOIDX && !currentIndex().isValid() && model->getCntPoints() == cntPoints) {
+    selectRow(qMin(model->rowByPoint(idxTotal), model->rowCount() - 1));
   }
+  emit sigUpdated();
 }
 
 void CTableTrk::loadColumns() {
@@ -487,7 +563,8 @@ void CTableTrk::columnsToHeader() {
 }
 
 void CTableTrk::widenColumn(qint32 column, qint32 minWidth) {
-  // it looks at the first rows only, the last one has the largest number and distance
+  // It looks at the first rows only. Without a filter the last one has the largest number and distance. Points that
+  // don't match the filter are not measured.
   resizeColumnToContents(column);
   const qint32 lastWidth = sizeHintForIndex(model->index(model->rowCount() - 1, column)).width();
   qint32 width = qMax(minWidth, qMax(lastWidth, columnWidth(column)));
@@ -530,17 +607,17 @@ void CTableTrk::slotHeaderMenu(const QPoint& pos) {
 void CTableTrk::slotSelectionChanged() {
   const QModelIndex& index = currentIndex();
   if (moveFocus && index.isValid()) {
-    trk->setMouseFocusByTotalIndex(index.row(), CGisItemTrk::eFocusMouseMove, "CTableTrk");
+    trk->setMouseFocusByTotalIndex(model->pointIndex(index.row()), CGisItemTrk::eFocusMouseMove, "CTableTrk");
   }
 }
 
 void CTableTrk::slotDoubleClicked(const QModelIndex& index) {
-  const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(index.row());
+  const qint32 idx = model->pointIndex(index.row());
+  const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(idx);
   if (trk->isReadOnly() || index.column() != eColEle || trkpt == nullptr) {
     return;
   }
 
-  const qint32 idx = index.row();
   const qint32 ele = trk->getElevation(idx);
   QVariant var(ele);
   CElevationDialog dlg(this, var, ele, {trkpt->lon, trkpt->lat});

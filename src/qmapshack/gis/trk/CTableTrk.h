@@ -59,11 +59,22 @@ class CTableTrk : public QTreeView, public INotifyTrk {
     eColMax
   };
 
+  enum filter_e { eFilterAll, eFilterVisible, eFilterHidden, eFilterInvalid, eFilterDesc };
+
+  /** @brief Show only the points matching the filter. */
+  void setFilter(filter_e filter);
+  /** @return The number of points matching the filter, also if another one is set. */
+  qint32 getCntPoints(filter_e filter) const;
+
   void showTopItem();
   void showNextInvalid();
 
-  /** @brief Select a point without moving the focus of the track. */
+  /** @brief Select a point without moving the focus of the track, nothing if the point does not match the filter. */
   void selectPoint(qint32 idxTotal);
+
+ signals:
+  /** @brief The table has read the track again. */
+  void sigUpdated();
 
  private slots:
   void slotSelectionChanged();
@@ -88,6 +99,11 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   void columnsToHeader();
   /** @brief Set the width to the content of the column, but not below the minimum. */
   void widenColumn(qint32 column, qint32 minWidth);
+
+  /** @return The index of the selected point within the complete track, NOIDX if none is selected. */
+  qint32 selectedPoint() const;
+  /** @brief Select a row without moving the focus of the track. */
+  void selectRow(qint32 row);
 
   CGisItemTrk* trk = nullptr;
   CTrkPtModel* model;

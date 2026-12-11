@@ -109,6 +109,30 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   connect(treeTrackPointInfo, &CTableTrkInfo::sigHasTrkPtInfo, this, &CDetailsTrk::slotHasTrkPtInfo);
   treeTrackPoint->enableColumnSelection();
   treeTrackPoint->setTrack(&trk);
+
+  // a tool bar moves the buttons that do not fit into a menu, it does not widen the panel
+  QToolBar* toolBarPoints = new QToolBar(this);
+  QActionGroup* actionGroupPoints = new QActionGroup(toolBarPoints);
+  auto addPointFilter = [&](const QString& name, CTableTrk::filter_e filter) {
+    QAction* action = actionGroupPoints->addAction(name);
+    action->setCheckable(true);
+    action->setChecked(filter == CTableTrk::eFilterAll);
+    toolBarPoints->addAction(action);
+    connect(action, &QAction::triggered, this, [this, filter]() { treeTrackPoint->setFilter(filter); });
+
+    auto showCount = [this, action, name, filter]() {
+      action->setText(QString("%1 (%2)").arg(name).arg(treeTrackPoint->getCntPoints(filter)));
+    };
+    connect(treeTrackPoint, &CTableTrk::sigUpdated, action, showCount);
+    showCount();
+  };
+  addPointFilter(tr("All points"), CTableTrk::eFilterAll);
+  addPointFilter(tr("Visible"), CTableTrk::eFilterVisible);
+  addPointFilter(tr("Hidden"), CTableTrk::eFilterHidden);
+  addPointFilter(tr("Invalid"), CTableTrk::eFilterInvalid);
+  addPointFilter(tr("With description"), CTableTrk::eFilterDesc);
+  verticalLayout_4->insertWidget(0, toolBarPoints);
+
   treeTrackPointInfo->setTrack(&trk);
 
   plot1 = new CPlotProfile(&trk, IPlot::eModeNormal, this);

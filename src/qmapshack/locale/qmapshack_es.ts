@@ -933,6 +933,31 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <translation type="unfinished">&lt;b&gt;Información de puntos del track&lt;/b&gt;&lt;br/&gt;Añade una breve descripción a un punto del track: haz clic con el botón derecho sobre él en los gráficos, o con el izquierdo sobre él en el mapa. Los puntos con descripción se marcan con viñetas numeradas a lo largo del track.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="129"/>
+        <source>All points</source>
+        <translation>Todos los puntos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="130"/>
+        <source>Visible</source>
+        <translation>Visibles</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="131"/>
+        <source>Hidden</source>
+        <translation>Ocultos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="132"/>
+        <source>Invalid</source>
+        <translation>Inválidos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="133"/>
+        <source>With description</source>
+        <translation>Con descripción</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="192"/>
         <source>Reduce visible track points</source>
         <translation>Reducir puntos visibles del track</translation>

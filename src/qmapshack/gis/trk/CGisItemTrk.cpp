@@ -2030,14 +2030,6 @@ QString CGisItemTrk::getUnitProp(const QString& source) const {
   return propHandler == nullptr ? QString() : propHandler->propBySource(source).unit;
 }
 
-CLimit& CGisItemTrk::getGraphLimit(const QString& source) {
-  // creates the limit only if there is none yet
-  return graphLimits
-      .try_emplace(source, "TrackDetails/Limits", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp,
-                   _markChanged, source)
-      .first->second;
-}
-
 QStringList CGisItemTrk::getExistingDataSources() const {
   QStringList known;
   QStringList unknown;
@@ -2060,18 +2052,18 @@ QStringList CGisItemTrk::getExistingDataSources() const {
 
 void CGisItemTrk::setColorizeSource(QString src) {
   if (src != getColorizeSource()) {
-    colorSourceLimit.setSource(src);
+    colorLimit = &colorLimits.get(src);
     updateHistory(eVisualColorLegend | eVisualDetails);
   }
 }
 
 void CGisItemTrk::setColorizeLimitLow(qreal limit) {
-  colorSourceLimit.setMin(limit);
+  colorLimit->setMin(limit);
   updateHistory(eVisualColorLegend | eVisualDetails);
 }
 
 void CGisItemTrk::setColorizeLimitHigh(qreal limit) {
-  colorSourceLimit.setMax(limit);
+  colorLimit->setMax(limit);
   updateHistory(eVisualColorLegend | eVisualDetails);
 }
 

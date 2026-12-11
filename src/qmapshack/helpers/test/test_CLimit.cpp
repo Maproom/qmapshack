@@ -27,10 +27,6 @@
 // CSettings reads the config file from here.
 CAppOpts* qlOpts = nullptr;
 
-// gis/qms/serialization.cpp defines them; the meta type code of CLimit needs them.
-QDataStream& operator<<(QDataStream& stream, const CLimit&) { return stream; }
-QDataStream& operator>>(QDataStream& stream, CLimit&) { return stream; }
-
 class test_CLimit : public QObject {
   Q_OBJECT
 
@@ -85,8 +81,7 @@ void test_CLimit::userChangeMarksChanged() {
   auto getMax = [](const QString&) { return 10.0; };
   CLimit limit(
       "Test", getMin, getMax, getMin, getMax, [](const QString&) { return QString(); },
-      [&cntChanged]() { ++cntChanged; });
-  limit.setSource("src");
+      [&cntChanged]() { ++cntChanged; }, "src");
   limit.setMode(CLimit::eModeUser);
   cntChanged = 0;
 
@@ -107,8 +102,7 @@ void test_CLimit::userChangeFromNoValue() {
   auto getNone = [](const QString&) { return NOFLOAT; };
   CLimit limit(
       "Test", getNone, getNone, getNone, getNone, [](const QString&) { return QString(); },
-      [&cntChanged]() { ++cntChanged; });
-  limit.setSource("src");
+      [&cntChanged]() { ++cntChanged; }, "src");
   limit.setMode(CLimit::eModeUser);
   cntChanged = 0;
 

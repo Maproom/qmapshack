@@ -122,6 +122,9 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   limit_widgets_t widgetsGraph1;
   limit_widgets_t widgetsGraph2;
   limit_widgets_t widgetsGraph3;
+
+  /** to the limits of the current colorize source */
+  QMetaObject::Connection connectionColorLimit;
 };
 
 #endif  // CDETAILSTRK_H

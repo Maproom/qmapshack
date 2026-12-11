@@ -636,9 +636,7 @@ void CDetailsTrk::enableTabFilter() {
 
 void CDetailsTrk::setMouseClickFocus(const CTrackData::trkpt_t* pt) {
   if (nullptr != pt) {
-    treeTrackPoint->blockSignals(true);
-    treeTrackPoint->setCurrentItem(treeTrackPoint->topLevelItem(pt->idxTotal));
-    treeTrackPoint->blockSignals(false);
+    treeTrackPoint->selectPoint(pt->idxTotal);
   }
 }
 

@@ -101,11 +101,6 @@
        <height>200</height>
       </size>
      </property>
-     <column>
-      <property name="text">
-       <string notr="true">1</string>
-      </property>
-     </column>
     </widget>
    </item>
   </layout>
@@ -113,7 +108,7 @@
  <customwidgets>
   <customwidget>
    <class>CTableTrk</class>
-   <extends>QTreeWidget</extends>
+   <extends>QTreeView</extends>
    <header>gis/trk/CTableTrk.h</header>
   </customwidget>
  </customwidgets>

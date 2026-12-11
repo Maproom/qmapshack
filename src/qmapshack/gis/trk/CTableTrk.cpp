@@ -26,14 +26,191 @@
 #include "theme/CUiTheme.h"
 #include "units/IUnit.h"
 
-CTableTrk::CTableTrk(QWidget* parent) : QTreeWidget(parent), INotifyTrk(CGisItemTrk::eVisualTrkTable) {
+/** The points of a track, the row is the index within the complete track. */
+class CTrkPtModel : public QAbstractTableModel {
+ public:
+  explicit CTrkPtModel(QObject* parent) : QAbstractTableModel(parent) {}
+
+  void setTrack(const CGisItemTrk* track) {
+    beginResetModel();
+    trk = track;
+    // the views must not see a new number of points before they are told
+    rows = trk == nullptr ? 0 : trk->getCntTotalPoints();
+    endResetModel();
+  }
+
+  qint32 rowCount(const QModelIndex& parent = QModelIndex()) const override { return parent.isValid() ? 0 : rows; }
+  qint32 columnCount(const QModelIndex& parent = QModelIndex()) const override {
+    return parent.isValid() ? 0 : CTableTrk::eColMax;
+  }
+  QVariant headerData(qint32 section, Qt::Orientation orientation, qint32 role) const override;
+  QVariant data(const QModelIndex& index, qint32 role) const override;
+
+  bool isInvalid(const CTrackData::trkpt_t& trkpt) const {
+    // Use all valid flags as invalid mask. By that only invalid flags for properties with valid points count.
+    const quint32 invalidMask = (trk->getAllValidFlags() & CTrackData::trkpt_t::eValidMask) << 16;
+    return trkpt.isInvalid(CTrackData::trkpt_t::invalid_e(invalidMask)) && !trkpt.isHidden();
+  }
+
+ private:
+  QString text(const CTrackData::trkpt_t& trkpt, qint32 column) const;
+
+  const CGisItemTrk* trk = nullptr;
+  qint32 rows = 0;
+};
+
+QVariant CTrkPtModel::headerData(qint32 section, Qt::Orientation orientation, qint32 role) const {
+  if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
+    return QAbstractTableModel::headerData(section, orientation, role);
+  }
+
+  switch (section) {
+    case CTableTrk::eColNum:
+      return "#";
+    case CTableTrk::eColTime:
+      return CTableTrk::tr("Time");
+    case CTableTrk::eColEle:
+      return CTableTrk::tr("Ele.");
+    case CTableTrk::eColDelta:
+      return CTableTrk::tr("Delta");
+    case CTableTrk::eColDist:
+      return CTableTrk::tr("Dist.");
+    case CTableTrk::eColSpeed:
+      return CTableTrk::tr("Speed");
+    case CTableTrk::eColSlope:
+      return CTableTrk::tr("Slope");
+    case CTableTrk::eColAscent:
+      return CTableTrk::tr("Ascent");
+    case CTableTrk::eColDescent:
+      return CTableTrk::tr("Descent");
+    case CTableTrk::eColPosition:
+      return CTableTrk::tr("Position");
+  }
+  return {};
+}
+
+QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
+  const CTrackData::trkpt_t* trkpt =
+      (trk == nullptr || !index.isValid()) ? nullptr : trk->getTrackData().getTrkPtByTotalIndex(index.row());
+  if (trkpt == nullptr) {
+    return {};
+  }
+
+  switch (role) {
+    case Qt::DisplayRole:
+      return text(*trkpt, index.column());
+
+    case Qt::TextAlignmentRole:
+      switch (index.column()) {
+        case CTableTrk::eColNum:
+          return Qt::AlignLeft;
+        case CTableTrk::eColEle:
+        case CTableTrk::eColDelta:
+        case CTableTrk::eColDist:
+        case CTableTrk::eColSpeed:
+        case CTableTrk::eColAscent:
+        case CTableTrk::eColDescent:
+          return Qt::AlignRight;
+      }
+      break;
+
+    case Qt::ToolTipRole:
+      if (index.column() == CTableTrk::eColEle && !trk->isReadOnly()) {
+        return CTableTrk::tr("Double click to edit elevation value");
+      }
+      break;
+
+    // Both colours or neither, and nothing at all for a plain row: an override the palette does
+    // not follow inverts on a dark scheme.
+    case Qt::BackgroundRole:
+      if (isInvalid(*trkpt)) {
+        return CUiTheme::background(CUiTheme::Role::eError);
+      }
+      break;
+
+    case Qt::ForegroundRole:
+      if (isInvalid(*trkpt)) {
+        return CUiTheme::foreground(CUiTheme::Role::eError);
+      }
+      if (trkpt->isHidden()) {
+        return QApplication::palette().color(QPalette::Disabled, QPalette::Text);
+      }
+      break;
+  }
+  return {};
+}
+
+QString CTrkPtModel::text(const CTrackData::trkpt_t& trkpt, qint32 column) const {
+  QString val, unit;
+
+  switch (column) {
+    case CTableTrk::eColNum:
+      return QString::number(trkpt.idxTotal);
+
+    case CTableTrk::eColTime:
+      if (!trkpt.time.isValid()) {
+        return "-";
+      }
+      return IUnit::self().datetime2string(trkpt.time, IUnit::eTimeFormatShortPlusSecs,
+                                           QPointF(trkpt.lon, trkpt.lat) * DEG_TO_RAD);
+
+    case CTableTrk::eColEle:
+      if (trkpt.ele == NOINT) {
+        return "-";
+      }
+      IUnit::self().meter2elevation(trkpt.ele, val, unit);
+      break;
+
+    case CTableTrk::eColDelta:
+      IUnit::self().meter2distance(trkpt.deltaDistance, val, unit);
+      break;
+
+    case CTableTrk::eColDist:
+      IUnit::self().meter2distance(trkpt.distance, val, unit);
+      break;
+
+    case CTableTrk::eColSpeed:
+      if (trkpt.speed == NOFLOAT) {
+        return "-";
+      }
+      IUnit::self().meter2speed(trkpt.speed, val, unit);
+      break;
+
+    case CTableTrk::eColSlope:
+      if (trkpt.slope1 == NOFLOAT || trkpt.ele == NOINT) {
+        return "-";
+      }
+      IUnit::self().slope2string(trkpt.slope1, val, unit);
+      return val + unit;
+
+    case CTableTrk::eColAscent:
+    case CTableTrk::eColDescent:
+      if (trkpt.ele == NOINT) {
+        return "-";
+      }
+      IUnit::self().meter2elevation(column == CTableTrk::eColAscent ? trkpt.ascent : trkpt.descent, val, unit);
+      break;
+
+    case CTableTrk::eColPosition:
+      IUnit::degToStr(trkpt.lon, trkpt.lat, val);
+      return val;
+  }
+
+  return CTableTrk::tr("%1%2").arg(val, unit);
+}
+
+CTableTrk::CTableTrk(QWidget* parent)
+    : QTreeView(parent), INotifyTrk(CGisItemTrk::eVisualTrkTable), model(new CTrkPtModel(this)) {
+  setModel(model);
+  setUniformRowHeights(true);
+
   SETTINGS;
   cfg.beginGroup("TrackDetails");
   header()->restoreState(cfg.value("trackPointListState").toByteArray());
   cfg.endGroup();
 
-  connect(this, &CTableTrk::itemSelectionChanged, this, &CTableTrk::slotItemSelectionChanged);
-  connect(this, &CTableTrk::itemDoubleClicked, this, &CTableTrk::slotItemDoubleClicked);
+  connect(selectionModel(), &QItemSelectionModel::selectionChanged, this, &CTableTrk::slotSelectionChanged);
+  connect(this, &CTableTrk::doubleClicked, this, &CTableTrk::slotDoubleClicked);
 }
 
 CTableTrk::~CTableTrk() {
@@ -47,200 +224,64 @@ CTableTrk::~CTableTrk() {
   }
 }
 
-void CTableTrk::showTopItem() { scrollTo(indexFromItem(topLevelItem(0), QAbstractItemView::PositionAtCenter)); }
+void CTableTrk::showTopItem() { scrollToTop(); }
 
 void CTableTrk::showNextInvalid() {
-  qint32 index = 0;
-  QTreeWidgetItem* item = currentItem();
-  if (item != nullptr) {
-    index = indexOfTopLevelItem(item) + 1;
-  }
-
-  const qint32 N = topLevelItemCount();
-  for (; index < N; index++) {
-    QTreeWidgetItem* item = topLevelItem(index);
-    if (item->data(eColNum, Qt::UserRole).toUInt() != 0) {
-      scrollTo(indexFromItem(item, QAbstractItemView::PositionAtCenter));
+  const qint32 N = model->rowCount();
+  for (qint32 row = currentIndex().row() + 1; row < N; row++) {
+    const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(row);
+    if (trkpt != nullptr && model->isInvalid(*trkpt)) {
+      scrollTo(model->index(row, eColNum), QAbstractItemView::PositionAtCenter);
       break;
     }
   }
 }
 
-void CTableTrk::showPrevInvalid() {
-  qint32 index = 0;
-  QTreeWidgetItem* item = currentItem();
-  if (item != nullptr) {
-    index = indexOfTopLevelItem(item) - 1;
-  }
-
-  for (; index >= 0; index--) {
-    QTreeWidgetItem* item = topLevelItem(index);
-    if (item->data(eColNum, Qt::UserRole).toUInt() != 0) {
-      scrollTo(indexFromItem(item, QAbstractItemView::PositionAtCenter));
-      break;
-    }
-  }
+void CTableTrk::selectPoint(qint32 idxTotal) {
+  moveFocus = false;
+  setCurrentIndex(model->index(idxTotal, eColNum));
+  moveFocus = true;
 }
 
 void CTableTrk::setTrack(CGisItemTrk* track) {
-  setColumnCount(eColMax);
-
-  QStringList labels;
-  labels << "#";
-  labels << tr("Time");
-  labels << tr("Ele.");
-  labels << tr("Delta");
-  labels << tr("Dist.");
-  labels << tr("Speed");
-  labels << tr("Slope");
-  labels << tr("Ascent");
-  labels << tr("Descent");
-  labels << tr("Position");
-  setHeaderLabels(labels);
-
   if (trk != nullptr) {
     trk->unregisterVisual(this);
   }
 
-  clear();
   trk = track;
 
   if (trk != nullptr) {
     trk->registerVisual(this);
-    updateData();
   }
+  updateData();
 
   adjustSize();
 }
 
-void CTableTrk::changeEvent(QEvent* e) {
-  QTreeWidget::changeEvent(e);
-  // the invalid and hidden rows carry a resolved colour, so they have to be rebuilt
-  if (CUiTheme::isPaletteChange(e)) {
-    updateData();
-  }
-}
-
 void CTableTrk::updateData() {
-  if (trk == nullptr) {
-    return;
-  }
-
-  // use all valid flags as invalid mask. By that only
-  // invalid flags for properties with valid points count
-  quint32 invalidMask = (trk->getAllValidFlags() & CTrackData::trkpt_t::eValidMask) << 16;
-
-  const QColor colorInvalidBack = CUiTheme::background(CUiTheme::Role::eError);
-  const QColor colorInvalidText = CUiTheme::foreground(CUiTheme::Role::eError);
-  const QColor colorHiddenText = palette().color(QPalette::Disabled, QPalette::Text);
-
-  QList<QTreeWidgetItem*> items;
-  const CTrackData& t = trk->getTrackData();
-  for (const CTrackData::trkpt_t& trkpt : t) {
-    QString val, unit;
-
-    QTreeWidgetItem* item = new QTreeWidgetItem();
-    item->setTextAlignment(eColNum, Qt::AlignLeft);
-    item->setTextAlignment(eColEle, Qt::AlignRight);
-    item->setTextAlignment(eColDelta, Qt::AlignRight);
-    item->setTextAlignment(eColDist, Qt::AlignRight);
-    item->setTextAlignment(eColAscent, Qt::AlignRight);
-    item->setTextAlignment(eColDescent, Qt::AlignRight);
-    item->setTextAlignment(eColSpeed, Qt::AlignRight);
-
-    if (!trk->isReadOnly()) {
-      item->setToolTip(eColEle, tr("Double click to edit elevation value"));
-    }
-
-    const bool isInvalid = trkpt.isInvalid(CTrackData::trkpt_t::invalid_e(invalidMask)) && !trkpt.isHidden();
-    if (isInvalid) {
-      item->setData(eColNum, Qt::UserRole, quint32(invalidMask));
-    }
-
-    // Both colours or neither, and nothing at all for a plain row: an override the palette does
-    // not follow inverts on a dark scheme.
-    for (int i = 0; i < eColMax; i++) {
-      if (isInvalid) {
-        item->setBackground(i, colorInvalidBack);
-        item->setForeground(i, colorInvalidText);
-      } else if (trkpt.isHidden()) {
-        item->setForeground(i, colorHiddenText);
-      }
-    }
-
-    item->setText(eColNum, QString::number(trkpt.idxTotal));
-
-    item->setText(eColTime, trkpt.time.isValid()
-                                ? IUnit::self().datetime2string(trkpt.time, IUnit::eTimeFormatShortPlusSecs,
-                                                                QPointF(trkpt.lon, trkpt.lat) * DEG_TO_RAD)
-                                : "-");
-
-    if (trkpt.ele != NOINT) {
-      IUnit::self().meter2elevation(trkpt.ele, val, unit);
-      item->setText(eColEle, tr("%1%2").arg(val, unit));
-    } else {
-      item->setText(eColEle, "-");
-    }
-
-    IUnit::self().meter2distance(trkpt.deltaDistance, val, unit);
-    item->setText(eColDelta, tr("%1%2").arg(val, unit));
-
-    IUnit::self().meter2distance(trkpt.distance, val, unit);
-    item->setText(eColDist, tr("%1%2").arg(val, unit));
-
-    if (trkpt.speed != NOFLOAT) {
-      IUnit::self().meter2speed(trkpt.speed, val, unit);
-      item->setText(eColSpeed, tr("%1%2").arg(val, unit));
-    } else {
-      item->setText(eColSpeed, "-");
-    }
-
-    IUnit::self().slope2string(trkpt.slope1, val, unit);
-
-    item->setText(eColSlope, (trkpt.slope1 != NOFLOAT && trkpt.ele != NOINT) ? QString("%1%2").arg(val, unit) : "-");
-
-    IUnit::self().meter2elevation(trkpt.ascent, val, unit);
-    item->setText(eColAscent, (trkpt.ele != NOINT) ? (tr("%1%2").arg(val, unit)) : "-");
-    IUnit::self().meter2elevation(trkpt.descent, val, unit);
-    item->setText(eColDescent, (trkpt.ele != NOINT) ? (tr("%1%2").arg(val, unit)) : "-");
-
-    // position
-    QString str;
-    IUnit::degToStr(trkpt.lon, trkpt.lat, str);
-    item->setText(eColPosition, str);
-
-    items << item;
-  }
-
-  clear();
-  addTopLevelItems(items);
+  model->setTrack(trk);
   header()->resizeSections(QHeaderView::ResizeToContents);
 }
 
-void CTableTrk::slotItemSelectionChanged() {
-  QTreeWidgetItem* item = currentItem();
-  if (nullptr != item) {
-    quint32 idx = item->text(eColNum).toUInt();
-    trk->setMouseFocusByTotalIndex(idx, CGisItemTrk::eFocusMouseMove, "CTableTrk");
+void CTableTrk::slotSelectionChanged() {
+  const QModelIndex& index = currentIndex();
+  if (moveFocus && index.isValid()) {
+    trk->setMouseFocusByTotalIndex(index.row(), CGisItemTrk::eFocusMouseMove, "CTableTrk");
   }
 }
 
-void CTableTrk::slotItemDoubleClicked(QTreeWidgetItem* item, int column) {
-  if (trk->isReadOnly()) {
+void CTableTrk::slotDoubleClicked(const QModelIndex& index) {
+  const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(index.row());
+  if (trk->isReadOnly() || index.column() != eColEle || trkpt == nullptr) {
     return;
   }
 
-  qint32 idx = item->text(eColNum).toInt();
-  qint32 ele = trk->getElevation(idx);
-  qreal lon, lat;
-  IUnit::strToDeg(item->text(eColPosition), lon, lat);
+  const qint32 idx = index.row();
+  const qint32 ele = trk->getElevation(idx);
+  QVariant var(ele);
+  CElevationDialog dlg(this, var, ele, {trkpt->lon, trkpt->lat});
 
-  if ((column == eColEle) && (lon != NOFLOAT) && (lat != NOFLOAT)) {
-    QVariant var(ele);
-    CElevationDialog dlg(this, var, ele, {lon, lat});
-
-    if (dlg.exec() == QDialog::Accepted) {
-      trk->setElevation(idx, var.toInt());
-    }
+  if (dlg.exec() == QDialog::Accepted) {
+    trk->setElevation(idx, var.toInt());
   }
 }

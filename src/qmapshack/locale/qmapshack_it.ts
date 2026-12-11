@@ -936,6 +936,31 @@ Per risolvere questo conflitto si può salvare una copia, forzare la versione o 
         <translation type="unfinished">&lt;b&gt;Informazioni sui punti traccia&lt;/b&gt;&lt;br/&gt;Aggiungi una breve descrizione a un punto traccia: clic destro sul punto nei grafici o clic sinistro sul punto nella mappa. I punti con una descrizione vengono numerati lungo la traccia.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="129"/>
+        <source>All points</source>
+        <translation>Tutti i punti</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="130"/>
+        <source>Visible</source>
+        <translation>Visibili</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="131"/>
+        <source>Hidden</source>
+        <translation>Nascosti</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="132"/>
+        <source>Invalid</source>
+        <translation>Non validi</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="133"/>
+        <source>With description</source>
+        <translation>Con descrizione</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="192"/>
         <source>Reduce visible track points</source>
         <translation>Riduci i punti traccia visibili</translation>

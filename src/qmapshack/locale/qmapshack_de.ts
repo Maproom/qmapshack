@@ -933,6 +933,31 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <translation>&lt;b&gt;Trackpunktinformation&lt;/b&gt;&lt;br/&gt;Fügen Sie einem Trackpunkt eine kurze Beschreibung hinzu: mit einem Rechtsklick auf den Punkt in den Graphen oder einem Linksklick auf den Punkt in der Karte. Punkte mit Beschreibung werden entlang des Tracks nummeriert markiert.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="129"/>
+        <source>All points</source>
+        <translation>Alle Punkte</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="130"/>
+        <source>Visible</source>
+        <translation>Sichtbare</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="131"/>
+        <source>Hidden</source>
+        <translation>Ausgeblendete</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="132"/>
+        <source>Invalid</source>
+        <translation>Ungültige</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="133"/>
+        <source>With description</source>
+        <translation>Mit Beschreibung</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="192"/>
         <source>Reduce visible track points</source>
         <translation>Sichtbare Trackpunkte reduzieren</translation>

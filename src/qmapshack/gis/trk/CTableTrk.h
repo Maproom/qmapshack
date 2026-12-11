@@ -31,6 +31,13 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   CTableTrk(QWidget* parent);
   virtual ~CTableTrk();
 
+  /**
+     @brief Let the user select the columns, all values of the track included
+
+     Call it before setTrack(). Without it the table shows the fixed columns.
+   */
+  void enableColumnSelection();
+
   void setTrack(CGisItemTrk* track);
 
   void updateData() override;
@@ -61,12 +68,21 @@ class CTableTrk : public QTreeView, public INotifyTrk {
  private slots:
   void slotSelectionChanged();
   void slotDoubleClicked(const QModelIndex& index);
+  void slotHeaderMenu(const QPoint& pos);
 
  private:
+  /** @brief Show and hide the columns as selected by the user. */
+  void updateColumns();
+  /** @brief Set the width to the content of the column, but not below the minimum. */
+  void widenColumn(qint32 column, qint32 minWidth);
+
   CGisItemTrk* trk = nullptr;
   CTrkPtModel* model;
   bool moveFocus = true;
   bool hasSavedColumns = false;
+  bool canSelectColumns = false;
+  /** The user's selection by CTrkPtModel::columnKey(). By default only the fixed columns are visible. */
+  QHash<QString, bool> columnVisibility;
 };
 
 #endif  // CTABLETRK_H

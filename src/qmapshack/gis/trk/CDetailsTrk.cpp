@@ -107,6 +107,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   widgetColorActivity->setTrack(&trk);
 
   connect(treeTrackPointInfo, &CTableTrkInfo::sigHasTrkPtInfo, this, &CDetailsTrk::slotHasTrkPtInfo);
+  treeTrackPoint->enableColumnSelection();
   treeTrackPoint->setTrack(&trk);
   treeTrackPointInfo->setTrack(&trk);
 

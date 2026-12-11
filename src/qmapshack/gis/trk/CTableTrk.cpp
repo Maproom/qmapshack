@@ -21,36 +21,47 @@
 #include <QtWidgets>
 
 #include "gis/proj_x.h"
+#include "gis/trk/CKnownExtension.h"
 #include "helpers/CElevationDialog.h"
 #include "helpers/CSettings.h"
 #include "theme/CUiTheme.h"
 #include "units/IUnit.h"
 
-/** The points of a track, the row is the index within the complete track. */
+/**
+   The points of a track, the row is the index within the complete track.
+
+   The fixed columns (CTableTrk::columns_t) come first, followed by one column for each other value of the track.
+ */
 class CTrkPtModel : public QAbstractTableModel {
  public:
   explicit CTrkPtModel(QObject* parent) : QAbstractTableModel(parent) {}
 
-  /** @brief Read the track again. If the number of points changed, the rows are other points: no selection is kept. */
+  /**
+     @brief Read the track again
+
+     The model is reset if the number of points or the values of the track changed.
+   */
   void setTrack(const CGisItemTrk* track) {
     const qint32 cntPoints = track == nullptr ? 0 : track->getCntTotalPoints();
-    if (track == trk && cntPoints == rows) {
+    const QStringList& newSources = extraSources(track);
+    if (track == trk && cntPoints == rows && newSources == sources) {
       if (rows > 0) {
-        emit dataChanged(index(0, 0), index(rows - 1, CTableTrk::eColMax - 1));
+        emit dataChanged(index(0, 0), index(rows - 1, columnCount() - 1));
       }
       return;
     }
 
     beginResetModel();
     trk = track;
-    // the views must not see a new number of points before they are told
+    // the views must not see a new number of points or columns before they are told
     rows = cntPoints;
+    sources = newSources;
     endResetModel();
   }
 
   qint32 rowCount(const QModelIndex& parent = QModelIndex()) const override { return parent.isValid() ? 0 : rows; }
   qint32 columnCount(const QModelIndex& parent = QModelIndex()) const override {
-    return parent.isValid() ? 0 : CTableTrk::eColMax;
+    return parent.isValid() ? 0 : CTableTrk::eColMax + sources.size();
   }
   QVariant headerData(qint32 section, Qt::Orientation orientation, qint32 role) const override;
   QVariant data(const QModelIndex& index, qint32 role) const override;
@@ -62,13 +73,40 @@ class CTrkPtModel : public QAbstractTableModel {
   }
 
  private:
+  /** @brief The values of the track that are not shown by a fixed column. */
+  static QStringList extraSources(const CGisItemTrk* track);
   QString text(const CTrackData::trkpt_t& trkpt, qint32 column) const;
 
   const CGisItemTrk* trk = nullptr;
   qint32 rows = 0;
+  QStringList sources;
 };
 
+QStringList CTrkPtModel::extraSources(const CGisItemTrk* track) {
+  if (track == nullptr) {
+    return {};
+  }
+
+  static const QSet<QString> fixed = {CKnownExtension::internalEle, CKnownExtension::internalSlope,
+                                      CKnownExtension::internalSpeedDist, CKnownExtension::internalSpeedTime,
+                                      CKnownExtension::internalProgress};
+  QStringList keys = track->getExistingDataSources();
+  keys.removeIf([](const QString& key) { return fixed.contains(key); });
+  return keys;
+}
+
 QVariant CTrkPtModel::headerData(qint32 section, Qt::Orientation orientation, qint32 role) const {
+  if (orientation == Qt::Horizontal && section >= CTableTrk::eColMax && section < columnCount()) {
+    const QString& key = sources[section - CTableTrk::eColMax];
+    const CKnownExtension& ext = CKnownExtension::get(key);
+    switch (role) {
+      case Qt::DisplayRole:
+        return ext.known ? ext.nameShortText : key;
+      case Qt::ToolTipRole:
+        return ext.known ? ext.nameLongText : key;
+    }
+  }
+
   if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
     return QAbstractTableModel::headerData(section, orientation, role);
   }
@@ -110,6 +148,10 @@ QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
       return text(*trkpt, index.column());
 
     case Qt::TextAlignmentRole:
+      if (index.column() >= CTableTrk::eColMax) {
+        const bool isName = CKnownExtension::get(sources[index.column() - CTableTrk::eColMax]).isCategorical();
+        return isName ? Qt::AlignLeft : Qt::AlignRight;
+      }
       switch (index.column()) {
         case CTableTrk::eColNum:
           return Qt::AlignLeft;
@@ -150,6 +192,13 @@ QVariant CTrkPtModel::data(const QModelIndex& index, qint32 role) const {
 }
 
 QString CTrkPtModel::text(const CTrackData::trkpt_t& trkpt, qint32 column) const {
+  if (column >= CTableTrk::eColMax) {
+    const QString& key = sources[column - CTableTrk::eColMax];
+    const CKnownExtension& ext = CKnownExtension::get(key);
+    const qreal value = ext.valueFunc(trkpt);
+    return value == NOFLOAT ? "-" : ext.toString(value, false, key);
+  }
+
   QString val, unit;
 
   switch (column) {
@@ -267,7 +316,7 @@ void CTableTrk::setTrack(CGisItemTrk* track) {
   updateData();
 
   // the saved widths can be too small for the values of this track
-  for (qint32 column = 0; column < eColMax; column++) {
+  for (qint32 column = 0; column < model->columnCount(); column++) {
     const qint32 savedWidth = hasSavedColumns ? columnWidth(column) : 0;
     // it looks at the first rows only, the last one has the largest number and distance
     resizeColumnToContents(column);
@@ -278,7 +327,16 @@ void CTableTrk::setTrack(CGisItemTrk* track) {
   adjustSize();
 }
 
-void CTableTrk::updateData() { model->setTrack(trk); }
+void CTableTrk::updateData() {
+  const qint32 row = currentIndex().row();
+  const qint32 cntPoints = model->rowCount();
+  model->setTrack(trk);
+
+  // With the same number of points the rows are still the same points, even if the columns changed.
+  if (row >= 0 && !currentIndex().isValid() && model->rowCount() == cntPoints) {
+    selectPoint(row);
+  }
+}
 
 void CTableTrk::slotSelectionChanged() {
   const QModelIndex& index = currentIndex();

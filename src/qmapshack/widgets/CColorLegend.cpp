@@ -108,7 +108,7 @@ void CColorLegend::setCategories(const QList<CKnownExtension::category_t>& newCa
 void CColorLegend::paintCategories(QPainter& p) {
   const QFontMetrics fm(p.font());
   const qint32 lineHeight = fm.height() + 4;
-  qint32 y = qMax(5, (height() - lineHeight * qint32(categories.size())) / 2);
+  qint32 y = 5;
   qint32 reqWidth = 0;
   for (const CKnownExtension::category_t& category : std::as_const(categories)) {
     const QRect swatch(xOffset, y + 2, colorWidth, fm.height());

@@ -346,8 +346,15 @@ void CDetailsTrk::updateGraphLimits(const limit_widgets_t& graph) {
 }
 
 void CDetailsTrk::setupStyleLimits() {
+  connect(radioColorSolid, &QRadioButton::clicked, this, [this]() { trk.setColorizeSource(QString()); });
+  connect(radioColorActivity, &QRadioButton::clicked, this, [this]() { trk.setColorizeSource("activity"); });
+  connect(radioColorValue, &QRadioButton::clicked, this,
+          [this]() { trk.setColorizeSource(comboColorSource->currentData().toString()); });
+
   fillLimitModes(comboLimitStyle, tr("Automatic (track's range)"));
   connect(comboLimitStyle, &QComboBox::activated, this, &CDetailsTrk::slotSetLimitModeStyle);
+  setTabOrder(comboLimitStyle, spinLimitHigh);
+  setTabOrder(spinLimitHigh, spinLimitLow);
 
   connect(spinLimitHigh, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitHighChanged);
   connect(spinLimitHigh, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitHighChanged);
@@ -448,32 +455,44 @@ void CDetailsTrk::updateData() {
   comboArrowsMode->setEnabled(!isNogo);
   comboArrowsMode->setCurrentIndex(comboArrowsMode->findData(QVariant::fromValue(trk.showArrows.getMode())));
 
+  // the value selected last stays selected if the track is colored by something else
+  QString value = comboColorSource->currentData().toString();
   comboColorSource->clear();
-  // the first entry `solid color`, it is always available
-  comboColorSource->addItem(QIcon("://icons/CSrcSolid.svgt"), tr("Color"));
-  comboColorSource->addItem(QIcon("://icons/Activity.svgt"), tr("Activity"), "activity");
   const QList<QString>& keys = trk.getExistingDataSources();
   for (const QString& key : keys) {
     const CKnownExtension& ext = CKnownExtension::get(key);
     QIcon icon(ext.icon);
     comboColorSource->addItem(icon, ext.known ? ext.nameLongText : key, key);
   }
-  int currentIdx = comboColorSource->findData(trk.getColorizeSource());
-  if (-1 == currentIdx) {
-    trk.setColorizeSource(QString());
-    currentIdx = 0;
+
+  QString source = trk.getColorizeSource();
+  const bool enabledActivity = source == "activity";
+  if (!source.isEmpty() && !enabledActivity) {
+    if (keys.contains(source)) {
+      value = source;
+    } else {
+      trk.setColorizeSource(QString());
+      source.clear();
+    }
   }
-  comboColorSource->setCurrentIndex(currentIdx);
+  comboColorSource->setCurrentIndex(qMax(0, comboColorSource->findData(value)));
 
-  QString source = comboColorSource->currentData().toString();
   const CKnownExtension extColor = CKnownExtension::get(source);
-  bool enabledCategorical = extColor.isCategorical();
-  bool enabledColorize = !source.isEmpty() && (source != "activity") && !enabledCategorical;
-  bool enabledActivity = source == "activity";
+  const bool enabledSolid = source.isEmpty();
+  const bool enabledValue = !enabledSolid && !enabledActivity;
+  const bool enabledColorize = enabledValue && !extColor.isCategorical();
 
-  comboColor->setVisible(!(enabledColorize || enabledActivity || enabledCategorical));
-  widgetColorLabel->setVisible(enabledColorize || enabledCategorical);
-  widgetColorLabel->setEnabled(enabledColorize || enabledCategorical);
+  radioColorSolid->setChecked(enabledSolid);
+  radioColorActivity->setChecked(enabledActivity);
+  radioColorValue->setChecked(enabledValue);
+  radioColorValue->setEnabled(!keys.isEmpty());
+
+  labelColorSource->setVisible(enabledValue);
+  comboColorSource->setVisible(enabledValue);
+  labelColor->setVisible(!enabledValue);
+  comboColor->setVisible(enabledSolid);
+  widgetColorLabel->setVisible(enabledValue);
+  widgetColorLabel->setEnabled(enabledValue);
   widgetColorLabel->setCategories(extColor.categories);
 
   // another colorize source has other limits
@@ -484,13 +503,16 @@ void CDetailsTrk::updateData() {
   });
 
   const CLimit::mode_e limitMode = trk.getColorLimit().getMode();
-  comboLimitStyle->setEnabled(enabledColorize);
+  labelLimitStyle->setVisible(enabledColorize);
+  comboLimitStyle->setVisible(enabledColorize);
   comboLimitStyle->setCurrentIndex(comboLimitStyle->findData(QVariant::fromValue(limitMode)));
-  spinLimitLow->setEnabled(enabledColorize && limitMode != CLimit::eModeAuto);
-  spinLimitHigh->setEnabled(enabledColorize && limitMode != CLimit::eModeAuto);
+  spinLimitLow->setVisible(enabledColorize);
+  spinLimitLow->setEnabled(limitMode != CLimit::eModeAuto);
+  spinLimitHigh->setVisible(enabledColorize);
+  spinLimitHigh->setEnabled(limitMode != CLimit::eModeAuto);
 
   if (enabledColorize) {
-    const CKnownExtension& ext = CKnownExtension::get(comboColorSource->itemData(currentIdx).toString());
+    const CKnownExtension& ext = CKnownExtension::get(source);
 
     spinLimitLow->setMinimum(ext.minimum);
     spinLimitLow->setMaximum(ext.maximum);

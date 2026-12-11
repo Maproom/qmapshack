@@ -14671,6 +14671,27 @@ Light comes from the northwest.</source>
         <translation>Origine</translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="598"/>
+        <source>Color by</source>
+        <translation>Colora per</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="607"/>
+        <source>Solid</source>
+        <translation>Tinta unita</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="621"/>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="636"/>
+        <source>Value</source>
+        <translation>Valore</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="707"/>
+        <source>Limits</source>
+        <translation>Limiti</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="746"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1245"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1342"/>

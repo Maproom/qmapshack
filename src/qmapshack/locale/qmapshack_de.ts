@@ -14834,6 +14834,27 @@ nach der Höhe.</translation>
         <translation>Quelle</translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="598"/>
+        <source>Color by</source>
+        <translation>Farbe nach</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="607"/>
+        <source>Solid</source>
+        <translation>Einfarbig</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="621"/>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="636"/>
+        <source>Value</source>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="707"/>
+        <source>Limits</source>
+        <translation>Grenzen</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="647"/>
         <source>Arrows: for this track only, or shared by all tracks with this setting</source>
         <translation>Richtungspfeile: nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>

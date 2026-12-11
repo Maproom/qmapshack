@@ -14722,6 +14722,27 @@ Light comes from the northwest.</source>
         <translation>Atributo</translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="598"/>
+        <source>Color by</source>
+        <translation>Colorear por</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="607"/>
+        <source>Solid</source>
+        <translation>Color único</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="621"/>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="636"/>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="707"/>
+        <source>Limits</source>
+        <translation>Límites</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="647"/>
         <source>Arrows: for this track only, or shared by all tracks with this setting</source>
         <translation>Flechas: solo para este track o compartidas por todos los tracks con este ajuste</translation>

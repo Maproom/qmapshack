@@ -150,6 +150,6 @@ void CTableTrkInfo::slotItemSelectionChanged() {
   QTreeWidgetItem* item = currentItem();
   if (nullptr != item) {
     trk->setMouseFocusByTotalIndex(item->data(eColDesc, Qt::UserRole).toInt(), CGisItemTrk::eFocusMouseMove,
-                                   "CTableTrk");
+                                   "CTableTrkInfo");
   }
 }

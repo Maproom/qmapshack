@@ -27,6 +27,8 @@
 #include "theme/CUiTheme.h"
 #include "units/IUnit.h"
 
+static constexpr const char* kRangeOwner = "CTableTrk";
+
 /**
    The points of a track that match the filter. Use pointIndex() to get from a row to the index within the complete
    track.
@@ -352,6 +354,8 @@ CTableTrk::CTableTrk(QWidget* parent)
   header()->setStretchLastSection(false);
 
   connect(selectionModel(), &QItemSelectionModel::selectionChanged, this, &CTableTrk::slotSelectionChanged);
+  // a click on the only selected row ends a range with points that do not match the filter
+  connect(this, &CTableTrk::clicked, this, &CTableTrk::slotSelectionChanged);
   connect(this, &CTableTrk::doubleClicked, this, &CTableTrk::slotDoubleClicked);
 }
 
@@ -363,6 +367,9 @@ CTableTrk::~CTableTrk() {
 
   if (trk != nullptr) {
     trk->unregisterVisual(this);
+    if (ownsRange) {
+      trk->setMode(CGisItemTrk::eModeNormal, kRangeOwner);
+    }
   }
 }
 
@@ -396,14 +403,16 @@ void CTableTrk::setFilter(filter_e filter) {
   model->setFilter(filter);
   updateData();
   // updateData() selects the next point if this one does not match, after a change of the filter select nothing
-  selectPoint(idxTotal);
+  if (!selectRange()) {
+    selectPoint(idxTotal);
+  }
 }
 
 qint32 CTableTrk::getCntPoints(filter_e filter) const { return CTrkPtModel::matchingPoints(trk, filter).size(); }
 
 qint32 CTableTrk::selectedPoint() const {
   // if the table gets the focus Qt makes the first row the current one without selecting it
-  return selectionModel()->hasSelection() ? model->pointIndex(currentIndex().row()) : NOIDX;
+  return selectionModel()->isSelected(currentIndex()) ? model->pointIndex(currentIndex().row()) : NOIDX;
 }
 
 void CTableTrk::selectPoint(qint32 idxTotal) {
@@ -419,14 +428,54 @@ QModelIndex CTableTrk::indexByPoint(qint32 idxTotal) const {
 void CTableTrk::setMouseFocus(const CTrackData::trkpt_t* pt) {
   idxMouseFocus = pt == nullptr ? NOIDX : pt->idxTotal;
 
-  // a row selected by a click must not move away from the mouse
-  const ScrollHint hint = idxMouseFocus == selectedPoint() ? EnsureVisible : PositionAtCenter;
-  // scrollTo() also scrolls sideways to the first column
-  const qint32 posX = horizontalScrollBar()->value();
-  scrollTo(indexByPoint(idxMouseFocus), hint);
-  horizontalScrollBar()->setValue(posX);
+  // rows selected in the table must not move away from the mouse
+  if (!isSyncing) {
+    // scrollTo() also scrolls sideways to the first column
+    const qint32 posX = horizontalScrollBar()->value();
+    scrollTo(indexByPoint(idxMouseFocus), PositionAtCenter);
+    horizontalScrollBar()->setValue(posX);
+  }
 
   viewport()->update();
+}
+
+void CTableTrk::setMouseRangeFocus(const CTrackData::trkpt_t* /*pt1*/, const CTrackData::trkpt_t* /*pt2*/) {
+  if (isSyncing || selectRange()) {
+    return;
+  }
+
+  // a step in the history drops the range, but the track stays in range mode
+  if (ownsRange) {
+    // setMode() calls this function again
+    ownsRange = false;
+    trk->setMode(CGisItemTrk::eModeNormal, kRangeOwner);
+  }
+
+  // the range is gone, a single row is the selected point and stays
+  if (selectionModel()->selectedRows().size() > 1) {
+    selectRow(-1);
+  }
+}
+
+bool CTableTrk::selectRange() {
+  qint32 idx1 = NOIDX;
+  qint32 idx2 = NOIDX;
+  if (trk != nullptr) {
+    trk->getMouseRange(idx1, idx2, true);
+  }
+  if (idx1 == idx2) {
+    return false;
+  }
+
+  // the ends of the range can be points that do not match the filter
+  const QModelIndex& first = model->index(model->rowByPoint(idx1), eColNum);
+  const QModelIndex& last = model->index(model->rowByPoint(idx2 + 1) - 1, eColNum);
+  const bool hasRows = first.isValid() && last.isValid() && first.row() <= last.row();
+
+  const QScopedValueRollback<bool> guard(isSyncing, true);
+  selectionModel()->select(hasRows ? QItemSelection(first, last) : QItemSelection(),
+                           QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+  return true;
 }
 
 void CTableTrk::drawRow(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const {
@@ -440,9 +489,8 @@ void CTableTrk::drawRow(QPainter* painter, const QStyleOptionViewItem& option, c
 }
 
 void CTableTrk::selectRow(qint32 row) {
-  moveFocus = false;
+  const QScopedValueRollback<bool> guard(isSyncing, true);
   setCurrentIndex(model->index(row, eColNum));
-  moveFocus = true;
 }
 
 void CTableTrk::setTrack(CGisItemTrk* track) {
@@ -483,6 +531,7 @@ void CTableTrk::updateData() {
   if (idxTotal != NOIDX && !currentIndex().isValid() && model->getCntPoints() == cntPoints) {
     selectRow(qMin(model->rowByPoint(idxTotal), model->rowCount() - 1));
   }
+  selectRange();
   emit sigUpdated();
 }
 
@@ -636,9 +685,38 @@ void CTableTrk::slotHeaderMenu(const QPoint& pos) {
 }
 
 void CTableTrk::slotSelectionChanged() {
-  const QModelIndex& index = currentIndex();
-  if (moveFocus && index.isValid()) {
-    trk->setMouseFocusByTotalIndex(model->pointIndex(index.row()), CGisItemTrk::eFocusMouseMove, "CTableTrk");
+  if (isSyncing) {
+    return;
+  }
+
+  // a range selected in a graph or on the map can't be changed here, show it again
+  if (!ownsRange && selectRange()) {
+    return;
+  }
+
+  const QScopedValueRollback<bool> guard(isSyncing, true);
+
+  // the selection mode allows connected rows only
+  const QItemSelection& selection = selectionModel()->selection();
+  const qint32 first = selection.isEmpty() ? -1 : selection.first().top();
+  const qint32 last = selection.isEmpty() ? -1 : selection.first().bottom();
+
+  if (first != last) {
+    ownsRange = ownsRange || trk->setMode(CGisItemTrk::eModeRange, kRangeOwner);
+    if (ownsRange) {
+      trk->setMouseRangeByTotalIndex(model->pointIndex(first), model->pointIndex(last), kRangeOwner);
+    } else {
+      clearSelection();
+    }
+    return;
+  }
+
+  if (ownsRange) {
+    trk->setMode(CGisItemTrk::eModeNormal, kRangeOwner);
+    ownsRange = false;
+  }
+  if (first != -1) {
+    trk->setMouseFocusByTotalIndex(model->pointIndex(first), CGisItemTrk::eFocusMouseMove, kRangeOwner);
   }
 }
 

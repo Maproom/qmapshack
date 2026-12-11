@@ -292,7 +292,7 @@ QString CTrkPtModel::text(const CTrackData::trkpt_t& trkpt, qint32 column) const
 QList<CTableTrk::column_t> CTableTrk::columns;
 
 CTableTrk::CTableTrk(QWidget* parent)
-    : QTreeView(parent), INotifyTrk(CGisItemTrk::eVisualTrkTable), model(new CTrkPtModel(this)) {
+    : QTreeView(parent), INotifyTrk(CGisItemTrk::eVisualTrkPoints), model(new CTrkPtModel(this)) {
   setModel(model);
   setUniformRowHeights(true);
   // a stretched last column is cut to the width of the view
@@ -490,7 +490,15 @@ void CTableTrk::widenColumn(qint32 column, qint32 minWidth) {
   // it looks at the first rows only, the last one has the largest number and distance
   resizeColumnToContents(column);
   const qint32 lastWidth = sizeHintForIndex(model->index(model->rowCount() - 1, column)).width();
-  setColumnWidth(column, qMax(minWidth, qMax(lastWidth, columnWidth(column))));
+  qint32 width = qMax(minWidth, qMax(lastWidth, columnWidth(column)));
+
+  // the names of surfaces and way types can arrive later
+  const qint32 margin = 2 * (style()->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, this) + 1);
+  const QList<CKnownExtension::category_t>& categories = CKnownExtension::get(model->columnKey(column)).categories;
+  for (const CKnownExtension::category_t& category : categories) {
+    width = qMax(width, fontMetrics().horizontalAdvance(category.name) + margin);
+  }
+  setColumnWidth(column, width);
 }
 
 void CTableTrk::slotHeaderMenu(const QPoint& pos) {

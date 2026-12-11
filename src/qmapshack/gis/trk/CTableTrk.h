@@ -71,18 +71,30 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   void slotHeaderMenu(const QPoint& pos);
 
  private:
-  /** @brief Show and hide the columns as selected by the user. */
-  void updateColumns();
+  struct column_t {
+    QString key; /**< CTrkPtModel::columnKey() */
+    bool isVisible;
+    qint32 width; /**< 0 if the column was never shown */
+  };
+
+  void loadColumns();
+  void saveColumns() const;
+  column_t* findColumn(const QString& key);
+  /** @brief Append the columns of the track that are not known yet. Values are hidden. */
+  void addMissingColumns();
+  /** @brief Take over order and widths from the header. */
+  void columnsFromHeader();
+  /** @brief Set order, visibility and widths of the header. */
+  void columnsToHeader();
   /** @brief Set the width to the content of the column, but not below the minimum. */
   void widenColumn(qint32 column, qint32 minWidth);
 
   CGisItemTrk* trk = nullptr;
   CTrkPtModel* model;
   bool moveFocus = true;
-  bool hasSavedColumns = false;
   bool canSelectColumns = false;
-  /** The user's selection by CTrkPtModel::columnKey(). By default only the fixed columns are visible. */
-  QHash<QString, bool> columnVisibility;
+  /** All known columns from left to right, also those of values the track does not have. Shared by all open tables. */
+  static QList<column_t> columns;
 };
 
 #endif  // CTABLETRK_H

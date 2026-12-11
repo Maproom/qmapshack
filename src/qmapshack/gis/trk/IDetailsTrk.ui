@@ -1203,6 +1203,9 @@
          </property>
          <item>
           <widget class="CTableTrk" name="treeTrackPoint">
+           <property name="selectionMode">
+            <enum>QAbstractItemView::ContiguousSelection</enum>
+           </property>
            <property name="alternatingRowColors">
             <bool>true</bool>
            </property>

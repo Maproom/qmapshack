@@ -43,7 +43,8 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   void updateData() override;
   /** @brief Center the row of the point and draw a frame around it. The selection does not change. */
   void setMouseFocus(const CTrackData::trkpt_t* pt) override;
-  void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override {}
+  /** @brief Select the rows of a range selected in a graph or on the map. */
+  void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override;
   void setMouseClickFocus(const CTrackData::trkpt_t* pt) override {}
 
   enum columns_t {
@@ -110,11 +111,15 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   qint32 selectedPoint() const;
   /** @brief Select a row without moving the focus of the track. */
   void selectRow(qint32 row);
+  /** @brief Select the rows of the track's range without changing the range. @return False if the track has no range.
+   */
+  bool selectRange();
 
   CGisItemTrk* trk = nullptr;
   CTrkPtModel* model;
   qint32 idxMouseFocus = NOIDX; /**< the point under the mouse in a graph or on the map */
-  bool moveFocus = true;
+  bool isSyncing = false;       /**< the selection follows the track or the other way round, ignore the echo */
+  bool ownsRange = false;       /**< the range of the track was selected in this table */
   bool canSelectColumns = false;
   /** All known columns from left to right, also those of values the track does not have. Shared by all open tables. */
   static QList<column_t> columns;

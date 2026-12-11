@@ -21,9 +21,11 @@
 
 #include <gis/trk/CGisItemTrk.h>
 
-#include <QTreeWidget>
+#include <QTreeView>
 
-class CTableTrk : public QTreeWidget, public INotifyTrk {
+class CTrkPtModel;
+
+class CTableTrk : public QTreeView, public INotifyTrk {
   Q_OBJECT
  public:
   CTableTrk(QWidget* parent);
@@ -52,17 +54,18 @@ class CTableTrk : public QTreeWidget, public INotifyTrk {
 
   void showTopItem();
   void showNextInvalid();
-  void showPrevInvalid();
 
- protected:
-  void changeEvent(QEvent* e) override;
+  /** @brief Select a point without moving the focus of the track. */
+  void selectPoint(qint32 idxTotal);
 
  private slots:
-  void slotItemSelectionChanged();
-  void slotItemDoubleClicked(QTreeWidgetItem* item, int column);
+  void slotSelectionChanged();
+  void slotDoubleClicked(const QModelIndex& index);
 
  private:
   CGisItemTrk* trk = nullptr;
+  CTrkPtModel* model;
+  bool moveFocus = true;
 };
 
 #endif  // CTABLETRK_H

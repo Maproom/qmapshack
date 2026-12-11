@@ -1218,11 +1218,6 @@
            <attribute name="headerDefaultSectionSize">
             <number>50</number>
            </attribute>
-           <column>
-            <property name="text">
-             <string notr="true">1</string>
-            </property>
-           </column>
           </widget>
          </item>
         </layout>
@@ -1316,7 +1311,7 @@
   </customwidget>
   <customwidget>
    <class>CTableTrk</class>
-   <extends>QTreeWidget</extends>
+   <extends>QTreeView</extends>
    <header>gis/trk/CTableTrk.h</header>
   </customwidget>
   <customwidget>

@@ -908,8 +908,8 @@ void CGisItemTrk::updateSurface() {
   if (propHandler != nullptr) {
     propHandler->setupData();
   }
-  // only the details (Surface tab, color source) and the legend show surfaces, plots and tables don't
-  updateVisuals(eVisualDetails | eVisualColorLegend, "updateSurface()");
+  // only the details (Surface tab, color source), the legend and the table of track points show surfaces
+  updateVisuals(eVisualDetails | eVisualColorLegend | eVisualSurface, "updateSurface()");
   // the map shows the surfaces only as color source
   if (CKnownExtension::get(getColorizeSource()).isCategorical()) {
     CSurfaceDbManager::self().triggerCanvasUpdate();

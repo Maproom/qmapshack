@@ -80,6 +80,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
     eVisualTrkTable = 0x20,
     eVisualTrkInfo = 0x40,
     eVisualRangeTool = 0x80,
+    eVisualSurface = 0x100,
+    eVisualTrkPoints = eVisualTrkTable | eVisualSurface, /**< the table of track points */
     eVisualAll = -1
   };
 

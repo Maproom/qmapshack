@@ -516,7 +516,9 @@ CMainWindow::CMainWindow() : id(QRandomGenerator::global()->generate()) {
   toolBarConfig = new CToolBarConfig(this, toolBar, availableActions, defaultActions);
   toolBarConfig->loadSettings();
 
-  shortcutConfig = new CShortcutConfig(this, availableActions);
+  QList<QAction*> shortcutableActions = availableActions;
+  shortcutableActions << widgetGisWorkspace->getWksList().shortcutActions();
+  shortcutConfig = new CShortcutConfig(this, shortcutableActions);
   shortcutConfig->loadSettings();
 
   geoSearchConfig = new CGeoSearchConfig(this);
@@ -525,16 +527,20 @@ CMainWindow::CMainWindow() : id(QRandomGenerator::global()->generate()) {
 
   prepareMenuForMac();
 
-  // make sure all actions that have a shortcut are available even when menu and toolbar are not visible
-  for (QAction* action : std::as_const(availableActions)) {
-    if (!action->shortcuts().isEmpty()) {
-      addAction(action);
-    }
-  }
+  addShortcutActions();
 
   QTimer::singleShot(100, widgetGisWorkspace, &CGisWorkspace::slotLateInit);
 
   QTimer::singleShot(100, this, &CMainWindow::slotSanityTest);
+}
+
+void CMainWindow::addShortcutActions() {
+  // makes a shortcut work while menu and toolbar are hidden
+  for (QAction* action : shortcutConfig->configurableActions()) {
+    if (!action->shortcuts().isEmpty() && action->shortcutContext() == Qt::WindowShortcut) {
+      addAction(action);
+    }
+  }
 }
 
 void CMainWindow::prepareMenuForMac() {
@@ -1291,11 +1297,7 @@ void CMainWindow::slotSetupToolbar() {
 void CMainWindow::slotSetupShortcuts() {
   CShortcutSetupDialog dlg(this, shortcutConfig);
   if (dlg.exec() == QDialog::Accepted) {
-    for (QAction* const& action : shortcutConfig->configurableActions()) {
-      if (!action->shortcuts().isEmpty()) {
-        addAction(action);
-      }
-    }
+    addShortcutActions();
   }
 }
 

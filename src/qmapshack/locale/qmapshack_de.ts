@@ -3684,9 +3684,8 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../gis/CGisListWks.cpp" line="117"/>
         <source>Edit..</source>
-        <translation>Bearbeiten..</translation>
+        <translation type="vanished">Bearbeiten..</translation>
     </message>
     <message>
         <location filename="../gis/CGisListWks.cpp" line="126"/>
@@ -3850,6 +3849,36 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <location filename="../gis/CGisListWks.cpp" line="245"/>
         <source>Change Icon...</source>
         <translation>Symbol ändern...</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="473"/>
+        <source>Workspace: Project</source>
+        <translation>Arbeitsplatz: Projekt</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="475"/>
+        <source>Workspace: Item</source>
+        <translation>Arbeitsplatz: Element</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="477"/>
+        <source>Workspace: Track</source>
+        <translation>Arbeitsplatz: Track</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="479"/>
+        <source>Workspace: Waypoint</source>
+        <translation>Arbeitsplatz: Wegpunkt</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="481"/>
+        <source>Workspace: Route</source>
+        <translation>Arbeitsplatz: Route</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="483"/>
+        <source>Workspace: Area</source>
+        <translation>Arbeitsplatz: Gebiet</translation>
     </message>
     <message>
         <location filename="../gis/CGisListWks.cpp" line="704"/>
@@ -9543,6 +9572,11 @@ Abgebrochen durch den Benutzer.
         <location filename="../helpers/CShortcutSetupDialog.cpp" line="127"/>
         <source>The shortcut &apos;%1&apos; is already assigned to &apos;%2&apos;. Do you want to reassign it to &apos;%3&apos;?</source>
         <translation>Der Kurzbefehl &apos;%1&apos; wird bereits für &apos;%2&apos; benutzt. Möchten Sie den Kurzbefehl auf &apos;%3&apos; ändern?</translation>
+    </message>
+    <message>
+        <location filename="../helpers/CShortcutSetupDialog.cpp" line="162"/>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -20779,6 +20813,11 @@ Wenn Sie das Wort &apos;wort&apos; eingeben, wird exakt nach dem Wort gesucht. W
         <location filename="../helpers/IShortcutSetupDialog.ui" line="20"/>
         <source>Filter actions...</source>
         <translation>Aktionen filtern...</translation>
+    </message>
+    <message>
+        <location filename="../helpers/IShortcutSetupDialog.ui" line="40"/>
+        <source>Category</source>
+        <translation>Kategorie</translation>
     </message>
     <message>
         <location filename="../helpers/IShortcutSetupDialog.ui" line="40"/>

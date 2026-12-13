@@ -928,9 +928,9 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <translation>Alle Tracks</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="95"/>
-        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track.</source>
-        <translation>&lt;b&gt;Trackpunktinformation&lt;/b&gt;&lt;br/&gt;Fügen Sie einem Trackpunkt eine kurze Beschreibung hinzu: mit einem Rechtsklick auf den Punkt in den Graphen oder einem Linksklick auf den Punkt in der Karte. Punkte mit Beschreibung werden entlang des Tracks nummeriert markiert.</translation>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="101"/>
+        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track. Waypoints of the project close to the track are listed as well.</source>
+        <translation>&lt;b&gt;Trackpunktinformation&lt;/b&gt;&lt;br/&gt;Fügen Sie einem Trackpunkt eine kurze Beschreibung hinzu: mit einem Rechtsklick auf den Punkt in den Graphen oder einem Linksklick auf den Punkt in der Karte. Punkte mit Beschreibung werden entlang des Tracks nummeriert markiert. Wegpunkte des Projekts in der Nähe des Tracks werden ebenfalls aufgeführt.</translation>
     </message>
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="129"/>
@@ -10323,6 +10323,16 @@ von %2, erstellt %3</translation>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="27"/>
         <source>Delete</source>
         <translation>Löschen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="60"/>
+        <source>Distance</source>
+        <translation>Entfernung</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="61"/>
+        <source>Elev.</source>
+        <translation>Höhe</translation>
     </message>
     <message>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="54"/>

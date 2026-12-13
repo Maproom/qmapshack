@@ -20,25 +20,67 @@
 
 #include <QtWidgets>
 
+#include "canvas/IDrawContext.h"
+#include "gis/trk/CGisItemTrk.h"
 #include "helpers/CDraw.h"
 
-CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent) {}
+namespace {
+constexpr qint32 kDrawDelayMs = 100;
+// [px]
+constexpr qreal kWidthLine = 2;
+constexpr qreal kWidthHalo = 5;
+constexpr qreal kWidthRange = 3;
+constexpr qreal kWidthRangeHalo = 6;
+constexpr qreal kRadiusEnd = 4;
+constexpr qreal kRadiusFocus = 5;
+}  // namespace
 
-CPlotTrack::CPlotTrack(CGisItemTrk* trk, QWidget* parent) : QWidget(parent), pos(NOPOINTF) { setTrack(trk); }
+CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent), snapshot(QSize(), this) {
+  timerDraw.setSingleShot(true);
+  timerDraw.setInterval(kDrawDelayMs);
+  connect(&timerDraw, &QTimer::timeout, this, &CPlotTrack::drawMap);
+  connect(&snapshot, &CMapSnapshot::sigDrawn, this, &CPlotTrack::slotDrawn);
+  connect(&snapshot, &CMapSnapshot::sigUnavailable, this, [this]() {
+    hasMap = false;
+    update();
+  });
+}
 
 CPlotTrack::~CPlotTrack() {}
 
-void CPlotTrack::setMouseFocus(qreal lon, qreal lat) {
-  pos.rx() = lon * DEG_TO_RAD;
-  pos.ry() = lat * DEG_TO_RAD;
+void CPlotTrack::setTrack(CGisItemTrk* track) {
+  // the outline until the map is drawn
+  ITrack::setTrack(track);
 
-  proj.transform(pos, PJ_INV);
-  if (worldWidth > 0 && !line.isEmpty()) {
-    // on the line's side of the projection's seam
-    const qreal centre = line.boundingRect().center().x();
-    pos.rx() = centre + std::remainder(pos.x() - centre, worldWidth);
+  lineRad = coords;
+  if (!lineRad.isEmpty()) {
+    qreal lon = lineRad.first().x();
+    for (QPointF& pt : lineRad) {
+      lon = IDrawContext::nearLongitude(pt.x(), lon);
+      pt.rx() = lon;
+    }
+  } else {
+    hasMap = false;
   }
+  timerDraw.start();
+  update();
+}
 
+void CPlotTrack::setTrack(const QPolygonF& track) { ITrack::setTrack(track); }
+
+void CPlotTrack::setMouseFocus(const CTrackData::trkpt_t* pt) {
+  idxFocus = pt != nullptr ? pt->idxVisible : NOIDX;
+  update();
+}
+
+void CPlotTrack::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) {
+  if (pt1 == nullptr || pt2 == nullptr) {
+    idxRange1 = NOIDX;
+    idxRange2 = NOIDX;
+  } else {
+    idxRange1 = qMin(pt1->idxVisible, pt2->idxVisible);
+    idxRange2 = qMax(pt1->idxVisible, pt2->idxVisible);
+  }
   update();
 }
 
@@ -46,7 +88,17 @@ void CPlotTrack::changeEvent(QEvent* e) {
   QWidget::changeEvent(e);
   if (e->type() == QEvent::DevicePixelRatioChange) {
     setSize(height(), height(), devicePixelRatioF());
+    timerDraw.start();
     update();
+  }
+}
+
+void CPlotTrack::hideEvent(QHideEvent* e) {
+  QWidget::hideEvent(e);
+  // not when the window is minimized; shown again, the maps may have changed
+  if (!e->spontaneous()) {
+    timerDraw.stop();
+    snapshot.stop();
   }
 }
 
@@ -54,20 +106,85 @@ void CPlotTrack::resizeEvent(QResizeEvent* e) {
   QSize s = e->size();
   setMinimumWidth(s.height());
   setSize(s.height(), s.height(), devicePixelRatioF());
+  timerDraw.start();
+}
+
+void CPlotTrack::showEvent(QShowEvent* e) {
+  QWidget::showEvent(e);
+  timerDraw.start();
 }
 
 void CPlotTrack::paintEvent(QPaintEvent* e) {
   QPainter p(this);
   USE_ANTI_ALIASING(p, true);
 
-  draw(p);
-  if (pos == NOPOINTF || line.isEmpty()) {
+  if (trk == nullptr) {
+    draw(p);
+  } else {
+    paintTrack(p);
+  }
+}
+
+void CPlotTrack::drawMap() {
+  if (trk == nullptr || lineRad.isEmpty() || !isVisible()) {
     return;
   }
+  snapshot.setSize(QSize(height(), height()));
+  snapshot.draw(CMapSnapshot::areaAround(lineRad), lineRad);
+}
 
-  p.setPen(Qt::red);
-  p.setBrush(Qt::red);
-  p.scale(scale.x(), scale.y());
-  p.translate(-xoff, -yoff);
-  p.drawEllipse(pos, 5 / scale.x(), 5 / scale.x());
+void CPlotTrack::slotDrawn(const QImage& image, const QPolygonF& shapePx) {
+  imageMap = image;
+  linePx = shapePx;
+  hasMap = true;
+  update();
+}
+
+void CPlotTrack::paintTrack(QPainter& p) {
+  const QPolygonF px = hasMap ? linePx : QTransform().scale(scale.x(), scale.y()).translate(-xoff, -yoff).map(line);
+  const QRectF box = QRectF(QPointF(0, 0), QSizeF(height(), height())).adjusted(1, 1, -1, -1);
+
+  p.save();
+  QPainterPath clip;
+  clip.addRoundedRect(box, RECT_RADIUS, RECT_RADIUS);
+  p.setClipPath(clip);
+  p.fillRect(box, Qt::white);
+  if (hasMap && !imageMap.isNull()) {
+    p.drawImage(0, 0, imageMap);
+  }
+
+  p.setBrush(Qt::NoBrush);
+  p.setPen(QPen(Qt::white, kWidthHalo, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  p.drawPolyline(px);
+  p.setPen(QPen(Qt::darkBlue, kWidthLine, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  p.drawPolyline(px);
+
+  if (idxRange1 >= 0 && idxRange2 < px.size()) {
+    const QPolygonF range = px.mid(idxRange1, idxRange2 - idxRange1 + 1);
+    p.setPen(QPen(Qt::darkGreen, kWidthRangeHalo, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawPolyline(range);
+    p.setPen(QPen(Qt::green, kWidthRange, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawPolyline(range);
+  }
+
+  if (!px.isEmpty()) {
+    // start open, end filled
+    p.setPen(QPen(Qt::darkBlue, kWidthLine));
+    p.setBrush(Qt::white);
+    p.drawEllipse(px.first(), kRadiusEnd, kRadiusEnd);
+    p.setPen(QPen(Qt::white, kWidthLine));
+    p.setBrush(Qt::darkBlue);
+    p.drawEllipse(px.last(), kRadiusEnd, kRadiusEnd);
+  }
+
+  if (idxFocus >= 0 && idxFocus < px.size()) {
+    p.setPen(QPen(Qt::white, kWidthLine));
+    p.setBrush(Qt::red);
+    p.drawEllipse(px[idxFocus], kRadiusFocus, kRadiusFocus);
+  }
+  p.restore();
+
+  p.setPen(CDraw::penBorderBlack);
+  p.setBrush(Qt::NoBrush);
+  PAINT_ROUNDED_RECT(p, box);
 }

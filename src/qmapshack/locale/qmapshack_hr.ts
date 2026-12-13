@@ -895,6 +895,101 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
         <source> - Computation needs valid time, elevation and slope data.</source>
         <translation> - Izračun zahtijeva valjane podatke o vremenu, nadmorskoj visini i nagibu.</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="217"/>
+        <source>Hide Points (Douglas Peuker)</source>
+        <translation type="unfinished">Sakrij Točke (Douglas Peuker)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
+        <source>Hide Zero Speed Drift</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="221"/>
+        <source>Hide Invalid Points</source>
+        <translation type="unfinished">Sakrij Nevažeće Točke</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="222"/>
+        <source>Reset Hidden Track Points</source>
+        <translation type="unfinished">Vrati Skrivene Točke Traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="223"/>
+        <source>Remove Track Points</source>
+        <translation type="unfinished">Ukloni Točke Traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="226"/>
+        <source>Smooth Profile (Median Method)</source>
+        <translation type="unfinished">Glatki Profil (Srednja Metoda)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="228"/>
+        <source>Interpolate Elevation Data</source>
+        <translation type="unfinished">Interpoliraj podatke o elevaciji</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="230"/>
+        <source>Replace Elevation Data</source>
+        <translation type="unfinished">Zamijeni Podatke o Elevaciji</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="232"/>
+        <source>Offset Elevation</source>
+        <translation type="unfinished">Pomaknuta elevacija</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="235"/>
+        <source>Change Time</source>
+        <translation type="unfinished">Promijeni Vrijeme</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="236"/>
+        <source>Obscure Timestamps</source>
+        <translation type="unfinished">Anonimiziraj Vremenske oznake</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="237"/>
+        <source>Change Speed</source>
+        <translation type="unfinished">Promjena Brzine</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="240"/>
+        <source>Remove Extension from all Track Points</source>
+        <translation type="unfinished">Ukloni produžetak sa svih Točaka Traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="242"/>
+        <source>Split Segments into Tracks</source>
+        <translation type="unfinished">Podijeli segmente na Tragove</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="244"/>
+        <source>Convert track subpoints to points</source>
+        <translation type="unfinished">Pretvori podtočke traga u točke</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="246"/>
+        <source>Calculate Terrain Slope</source>
+        <translation type="unfinished">Izračunaj Nagib Terena</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="248"/>
+        <source>Change Start Point</source>
+        <translation type="unfinished">Promijeni Startnu Točku</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="250"/>
+        <source>Cut Loops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="251"/>
+        <source>Split Track</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CDetailsWpt</name>
@@ -14824,6 +14919,26 @@ na temelju elevacije.</translation>
         <source>&lt;b&gt;Change Start Point&lt;/b&gt;</source>
         <translation>&lt;b&gt;Promijeni Startnu Točku&lt;/b&gt;</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterChangeStartPoint.ui" line="35"/>
+        <source>Start the track at one of the waypoints attached to it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterChangeStartPoint.ui" line="50"/>
+        <source>Start at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterChangeStartPoint.ui" line="87"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterChangeStartPoint.ui" line="90"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterDelete</name>
@@ -14846,6 +14961,16 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterDelete.ui" line="67"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDelete.ui" line="60"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDelete.ui" line="63"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -14874,6 +14999,26 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterDeleteExtension.ui" line="100"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDeleteExtension.ui" line="35"/>
+        <source>Remove the values of an extension from all track points.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDeleteExtension.ui" line="50"/>
+        <source>Extension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDeleteExtension.ui" line="87"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDeleteExtension.ui" line="90"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -14908,6 +15053,21 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDouglasPeuker.ui" line="35"/>
+        <source>Hide track points that are closer than the distance to the line between their neighboring points.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDouglasPeuker.ui" line="50"/>
+        <source>Distance</source>
+        <translation type="unfinished">Udaljenost</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterDouglasPeuker.ui" line="90"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterInterpolateElevation</name>
@@ -14941,6 +15101,16 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterInterpolateElevation.ui" line="87"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterInterpolateElevation.ui" line="90"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterInvalid</name>
@@ -14963,6 +15133,16 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterInvalid.ui" line="63"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterInvalid.ui" line="60"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterInvalid.ui" line="63"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -14997,6 +15177,16 @@ na temelju elevacije.</translation>
         <source>Cut loops into separate tracks</source>
         <translation>Izreži petlje u odvojene tragove</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterLoopsCut.ui" line="50"/>
+        <source>Minimum loop length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterLoopsCut.ui" line="113"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterMedian</name>
@@ -15024,6 +15214,26 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterMedian.ui" line="102"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterMedian.ui" line="35"/>
+        <source>Smooth the elevation of the track points with a median filter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterMedian.ui" line="50"/>
+        <source>Size</source>
+        <translation type="unfinished">Veličina</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterMedian.ui" line="93"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterMedian.ui" line="96"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -15058,6 +15268,26 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterNewDate.ui" line="35"/>
+        <source>Move the track in time so that it starts at the given time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterNewDate.ui" line="50"/>
+        <source>Start</source>
+        <translation type="unfinished">Početak</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterNewDate.ui" line="98"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterNewDate.ui" line="101"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterObscureDate</name>
@@ -15091,6 +15321,26 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterObscureDate.ui" line="35"/>
+        <source>Increase the timestamp by a fixed value with each track point. 0 sec. will remove timestamps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterObscureDate.ui" line="50"/>
+        <source>Increment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterObscureDate.ui" line="84"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterObscureDate.ui" line="87"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterOffsetElevation</name>
@@ -15119,6 +15369,26 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterOffsetElevation.ui" line="35"/>
+        <source>Add an offset to the elevation of all track points.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterOffsetElevation.ui" line="50"/>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterOffsetElevation.ui" line="90"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterOffsetElevation.ui" line="93"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterReplaceElevation</name>
@@ -15142,6 +15412,26 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterReplaceElevation.ui" line="35"/>
+        <source>Replace elevation of track points with the values from loaded DEM files in a view.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterReplaceElevation.ui" line="50"/>
+        <source>View</source>
+        <translation type="unfinished">Pogled</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterReplaceElevation.ui" line="87"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterReplaceElevation.ui" line="90"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterReset</name>
@@ -15164,6 +15454,16 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterReset.ui" line="54"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterReset.ui" line="60"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterReset.ui" line="63"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -15207,6 +15507,21 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterSpeed.ui" line="117"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSpeed.ui" line="35"/>
+        <source>Recalculate the timestamps of the track points from the speed of an activity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSpeed.ui" line="50"/>
+        <source>Activity</source>
+        <translation type="unfinished">Aktivnost</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSpeed.ui" line="130"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -15330,6 +15645,16 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSplitSegment.ui" line="60"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSplitSegment.ui" line="63"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterSplitTrack</name>
@@ -15358,6 +15683,11 @@ na temelju elevacije.</translation>
         <source>Split track into multiple shorter tracks</source>
         <translation>Podijeli trag na više kraćih tragova</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSplitTrack.ui" line="113"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterSubPt2Pt</name>
@@ -15381,6 +15711,21 @@ na temelju elevacije.</translation>
         <source>...</source>
         <translation>...</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSubPt2Pt.ui" line="35"/>
+        <source>Convert subpoints obtained from routing to ordinary track points</source>
+        <translation type="unfinished">Pretvori podtočke dobivene iz rutiranja u obične točke traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSubPt2Pt.ui" line="60"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterSubPt2Pt.ui" line="63"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>IFilterTerrainSlope</name>
@@ -15403,6 +15748,16 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterTerrainSlope.ui" line="67"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterTerrainSlope.ui" line="60"/>
+        <source>Apply filter now.</source>
+        <translation type="unfinished">Primijeni filter sada.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterTerrainSlope.ui" line="63"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -15441,6 +15796,16 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/filter/IFilterZeroSpeedDriftCleaner.ui" line="152"/>
         <source>Hide zero speed drift knots</source>
         <translation>Sakrij čvorove zanošenja pri nultoj brzini</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterZeroSpeedDriftCleaner.ui" line="35"/>
+        <source>Hide knots of track points recorded during a break.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/filter/IFilterZeroSpeedDriftCleaner.ui" line="136"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

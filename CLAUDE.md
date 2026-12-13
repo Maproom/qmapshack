@@ -46,7 +46,7 @@ src/
   nothing was run and what would settle it. GUI steps (clicks, dialogs): run the app on `Xephyr :7` with its own
   `HOME`/`XDG_*` (`-c <conf>` replaces only the settings; the workspace database stays in `userDataPath()`, and a run
   stopped by `timeout` saves its state back into `<conf>`), drive it with `xdotool`, read `import -display :7 -window root` screenshots; stop both by PID.
-  The Xephyr window goes on the user's right monitor: `-screen <w>x<h>+<x>+<y>`, its offset from `xrandr --listmonitors`.
+  The Xephyr window goes on the user's left, built-in screen (eDP at +0+0): `-screen 1600x1000+60+30`.
   QMapTool finds its helper tools (`qmt_*`, GDAL) only through `PATH` on Linux: put `build/bin` first. A second start
   hands over to a running instance and exits, so start through `bash -c '… exec qmaptool …'` to stop it by its own PID.
   A map is keyed by the MD5 of its first 4096 bytes: a swapped file needs its key renamed in the config, and an

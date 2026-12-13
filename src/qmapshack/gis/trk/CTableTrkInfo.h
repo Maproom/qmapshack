@@ -36,7 +36,7 @@ class CTableTrkInfo : public QTreeWidget, public INotifyTrk {
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override {}
   void setMouseClickFocus(const CTrackData::trkpt_t* pt) override {}
 
-  enum columns_t { eColNum, eColDesc, eColMax };
+  enum columns_t { eColNum, eColDist, eColEle, eColDesc, eColMax };
 
  signals:
   void sigHasTrkPtInfo(bool yes);
@@ -50,6 +50,8 @@ class CTableTrkInfo : public QTreeWidget, public INotifyTrk {
   void slotItemSelectionChanged();
 
  private:
+  static constexpr qint32 eRoleIsWpt = Qt::UserRole + 1; /**< true for an attached waypoint, false for an info */
+
   CGisItemTrk* trk = nullptr;
   QAction* actionDelete;
   QAction* actionEdit;

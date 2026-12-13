@@ -20,6 +20,7 @@
 
 #include <QtWidgets>
 
+#include "CMainWindow.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/prj/IGisProject.h"
 #include "gis/wpt/CGisItemWpt.h"
@@ -82,6 +83,7 @@ void CTableTrkInfo::updateData() {
   }
 
   const bool isReadOnly = trk->isReadOnly();
+  const bool showInfos = CMainWindow::self().isShowTrackInfoPoints();
   IGisProject* project = trk->getParentProject();
 
   // distance and elevation of the point, the item's index and kind
@@ -100,6 +102,7 @@ void CTableTrkInfo::updateData() {
   };
 
   qint32 cnt = 1;
+  bool hasInfo = false;
   QList<QTreeWidgetItem*> items;
   for (const CTrackData::trkpt_t& trkpt : trk->getTrackData()) {
     if (trkpt.isHidden()) {
@@ -116,7 +119,8 @@ void CTableTrkInfo::updateData() {
       }
     }
 
-    if (!trkpt.desc.isEmpty()) {
+    hasInfo = hasInfo || !trkpt.desc.isEmpty();
+    if (showInfos && !trkpt.desc.isEmpty()) {
       QTreeWidgetItem* item = newItem(trkpt, false);
       item->setIcon(eColNum, CDraw::number(cnt++, Qt::black));
       item->setText(eColDesc, trkpt.desc);
@@ -129,7 +133,8 @@ void CTableTrkInfo::updateData() {
   addTopLevelItems(items);
   header()->resizeSections(QHeaderView::ResizeToContents);
 
-  emit sigHasTrkPtInfo(!items.isEmpty());
+  // the help is for a track without any entry, not for infos switched off
+  emit sigHasTrkPtInfo(hasInfo || !items.isEmpty());
 }
 
 void CTableTrkInfo::slotContextMenu(const QPoint& point) {
@@ -202,7 +207,7 @@ void CTableTrkInfo::slotItemSelectionChanged() {
   }
 }
 
-void CTableTrkInfo::slotItemDoubleClicked(QTreeWidgetItem* item, int column) {
+void CTableTrkInfo::slotItemDoubleClicked(QTreeWidgetItem* item) {
   // an info is edited in place by the double-click itself
   if ((trk == nullptr) || !isWptItem(item)) {
     return;

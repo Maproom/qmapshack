@@ -58,10 +58,9 @@ src/
   `ninja -t compdb` with `-fsyntax-only`; a header is checked through a `.cpp`). Catches shadowing and stale identifiers; not
   moc, AUTOUIC, linking, or anything inside `#if defined(Q_OS_WIN32)`.
 - **Read `README_CODING.md` before writing code**, not at PR time: Qt types, `override`, theme colours, `tr()`.
-- **Clang-Tidy and Clazy before a PR** (`README_CODING.md`): Qt Creator's binaries in
-  `/opt/Qt/Tools/QtCreator/libexec/qtcreator/clang/bin`, not on `PATH`; `ninja -C build -t compdb > <scratch>/compile_commands.json`,
-  then `clang-tidy -p <scratch> <files>` and `clazy-standalone -p <scratch> <files>`. `#pragma pack` from `CGarminImg.h`
-  is known.
+- **Clang-Tidy and Clazy before a PR** (`README_CODING.md`): `/usr/bin/clang-tidy` and `/usr/bin/clazy-standalone`;
+  `ninja -C build -t compdb > <scratch>/compile_commands.json`, then `clang-tidy -p <scratch> <files>` and
+  `clazy-standalone -p <scratch>/compile_commands.json <files>`. `#pragma pack` from `CGarminImg.h` is known.
 - **Never commit or push** without being asked for that specific change.
 - **Folding fixes into a branch's commits**: one `--fixup` per group of whole files, into the last commit touching
   them; files using each other's new API go together. Then `rebase -i --autosquash --exec '<build>'` and check

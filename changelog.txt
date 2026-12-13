@@ -7,6 +7,7 @@ V1.XX.X
 [QMS-1444] Track details: select columns and rows in the table of track points
 [QMS-1451] Fix: Track ascent and descent show huge numbers after a point without elevation
 [QMS-1453] Track details: one list of track point infos and attached waypoints along the track
+[QMS-1455] Track details: overview map with the map behind the track and a view around the point
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

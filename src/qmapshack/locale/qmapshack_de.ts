@@ -6374,6 +6374,14 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
     </message>
 </context>
 <context>
+    <name>CPlotTrack</name>
+    <message>
+        <location filename="../plot/CPlotTrack.cpp" line="56"/>
+        <source>Show the surroundings of the point in focus</source>
+        <translation>Die Umgebung des Punkts im Fokus zeigen</translation>
+    </message>
+</context>
+<context>
     <name>CPoiFilePOI</name>
     <message>
         <location filename="../poi/CPoiFilePOI.cpp" line="85"/>

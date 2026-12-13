@@ -16,11 +16,11 @@
 
 **********************************************************************************************/
 
-#include "plot/CPlotAxisTime.h"
+#include "plot/CPlotAxisTimeOld.h"
 
 #include <QtWidgets>
 
-void CPlotAxisTime::calc() /* override */
+void CPlotAxisTimeOld::calc() /* override */
 {
   int dSec = usedMax - usedMin;
   ticStart = usedMin;
@@ -85,9 +85,9 @@ void CPlotAxisTime::calc() /* override */
   valid = true;
 }
 
-const CPlotAxis::tic_t* CPlotAxisTime::ticmark(const tic_t* t) /* override */
+const CPlotAxisOld::tic_t* CPlotAxisTimeOld::ticmark(const tic_t* t) /* override */
 {
-  const tic_t* _tic_ = CPlotAxis::ticmark(t);
+  const tic_t* _tic_ = CPlotAxisOld::ticmark(t);
   if (_tic_) {
     QDateTime time = QDateTime::fromSecsSinceEpoch(tic.val);
     time.setTimeZone(QTimeZone::LocalTime);

@@ -16,17 +16,17 @@
 
 **********************************************************************************************/
 
-#ifndef CPLOTAXISTIME_H
-#define CPLOTAXISTIME_H
+#ifndef CPLOTAXISTIMEOLD_H
+#define CPLOTAXISTIMEOLD_H
 
-#include "plot/CPlotAxis.h"
+#include "plot/CPlotAxisOld.h"
 
-class CPlotAxisTime : public CPlotAxis {
+class CPlotAxisTimeOld : public CPlotAxisOld {
   Q_OBJECT
  public:
-  CPlotAxisTime(QObject* parent) : CPlotAxis(parent) {}
+  CPlotAxisTimeOld(QObject* parent) : CPlotAxisOld(parent) {}
 
-  virtual ~CPlotAxisTime() {}
+  virtual ~CPlotAxisTimeOld() {}
 
   /// calculate format for the given value
   const QString fmtsgl(qreal /*val*/) override { return strFormat; }
@@ -41,4 +41,4 @@ class CPlotAxisTime : public CPlotAxis {
   const QString strFormat = "hh:mm:ss";
 };
 
-#endif  // CPLOTAXISTIME_H
+#endif  // CPLOTAXISTIMEOLD_H

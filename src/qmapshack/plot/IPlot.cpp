@@ -32,7 +32,7 @@
 #include "misc.h"
 #include "mouse/CMouseAdapter.h"
 #include "mouse/range/CScrOptRangeTrk.h"
-#include "plot/CPlotAxis.h"
+#include "plot/CPlotAxisOld.h"
 #include "widgets/CFadingIcon.h"
 
 const QPen IPlot::pens[] = {QPen(Qt::darkBlue, 3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin),
@@ -49,7 +49,7 @@ const QColor IPlot::colors[] = {QColor(Qt::blue), QColor(0, 0, 0, 0), QColor(0, 
 
 quint32 IPlot::lastOwnerId = 0;
 
-IPlot::IPlot(CGisItemTrk* trk, CPlotData::axistype_e type, mode_e mode, QWidget* parent)
+IPlot::IPlot(CGisItemTrk* trk, CPlotDataOld::axistype_e type, mode_e mode, QWidget* parent)
     : QWidget(parent), INotifyTrk(CGisItemTrk::eVisualPlot), mode(mode), trk(trk), fm(font()) {
   // Not the objectName, which must not depend on how many plots were built before.
   ownerTag = QString("IPlot%1").arg(++lastOwnerId);
@@ -61,7 +61,7 @@ IPlot::IPlot(CGisItemTrk* trk, CPlotData::axistype_e type, mode_e mode, QWidget*
     trk->registerVisual(this);
   }
 
-  data = new CPlotData(type, this);
+  data = new CPlotDataOld(type, this);
 
   if ((mode == eModeIcon) || (mode == eModeSimple)) {
     showScale = false;
@@ -160,7 +160,7 @@ void IPlot::newLine(const QPolygonF& line, const QString& label, const QVector<q
     return;
   }
 
-  CPlotData::line_t l;
+  CPlotDataOld::line_t l;
   l.points = line;
   l.label = label;
   l.idxTotal = idxTotal;
@@ -179,7 +179,7 @@ void IPlot::addLine(const QPolygonF& line, const QString& label) {
     return;
   }
 
-  CPlotData::line_t l;
+  CPlotDataOld::line_t l;
   l.points = line;
   l.label = label;
 
@@ -331,9 +331,9 @@ bool IPlot::setMouseFocus(qreal pos, enum CGisItemTrk::focusmode_e fm) {
     return false;
   }
 
-  if (data->axisType == CPlotData::eAxisLinear) {
+  if (data->axisType == CPlotDataOld::eAxisLinear) {
     return trk->setMouseFocusByDistance(pos, fm, ownerTag);
-  } else if (data->axisType == CPlotData::eAxisTime) {
+  } else if (data->axisType == CPlotDataOld::eAxisTime) {
     return trk->setMouseFocusByTime(pos, fm, ownerTag);
   }
 
@@ -731,7 +731,7 @@ void IPlot::draw() {
 }
 
 QPointF IPlot::getBasePoint(int ptx) const {
-  CPlotAxis& yaxis = data->y();
+  CPlotAxisOld& yaxis = data->y();
 
   if (0 >= data->ymin && 0 <= data->ymax) {
     return QPointF(ptx, bottom - yaxis.val2pt(0));
@@ -750,7 +750,7 @@ QPointF IPlot::getBasePoint(int ptx) const {
    y of a line at the track point with index idx and position x. A point the line skips (no value) is
    interpolated between its neighbours on the line. False if idx is outside the line.
  */
-static bool interpolateY(const CPlotData::line_t& line, qint32 idx, qreal x, qreal& y) {
+static bool interpolateY(const CPlotDataOld::line_t& line, qint32 idx, qreal x, qreal& y) {
   const QVector<qint32>& indices = line.idxTotal;
   if (x == NOFLOAT) {
     return false;
@@ -774,15 +774,15 @@ static bool interpolateY(const CPlotData::line_t& line, qint32 idx, qreal x, qre
 }
 
 qreal IPlot::xOfTrkPt(const CTrackData::trkpt_t& pt) const {
-  if (data->axisType == CPlotData::eAxisTime) {
+  if (data->axisType == CPlotDataOld::eAxisTime) {
     return pt.time.isValid() ? pt.time.toSecsSinceEpoch() : NOFLOAT;
   }
   return pt.distance;
 }
 
 QPolygonF IPlot::getVisiblePolygon(const QPolygonF& polyline, QPolygonF& line) const {
-  const CPlotAxis& xaxis = data->x();
-  const CPlotAxis& yaxis = data->y();
+  const CPlotAxisOld& xaxis = data->x();
+  const CPlotAxisOld& yaxis = data->y();
 
   int ptx = NOINT;
   int pty = NOINT;
@@ -835,8 +835,8 @@ QPolygonF IPlot::getVisiblePolygon(const QPolygonF& polyline, QPolygonF& line) c
 
 void IPlot::drawData(QPainter& p) {
   int penIdx = 0;
-  const QList<CPlotData::line_t>& lines = data->lines;
-  for (const CPlotData::line_t& line : lines) {
+  const QList<CPlotDataOld::line_t>& lines = data->lines;
+  for (const CPlotDataOld::line_t& line : lines) {
     QPolygonF poly;
     getVisiblePolygon(line.points, poly);
 
@@ -878,7 +878,7 @@ void IPlot::drawLabels(QPainter& p) {
 void IPlot::drawXScale(QPainter& p) {
   QRect recText;
 
-  if (data->x().getTicType() == CPlotAxis::eNoTic) {
+  if (data->x().getTicType() == CPlotAxisOld::eNoTic) {
     return;
   }
 
@@ -889,7 +889,7 @@ void IPlot::drawXScale(QPainter& p) {
   int ix_ = -1;
 
   const int iy = bottom + deadAreaY;
-  const CPlotAxis::tic_t* t = data->x().ticmark();
+  const CPlotAxisOld::tic_t* t = data->x().ticmark();
   while (t) {
     int ix = left + data->x().val2pt(t->val) - (scaleWidthX1 + 1) / 2;
     if (((ix_ < 0) || ((ix - ix_) > scaleWidthX1 + 5)) && !t->lbl.isEmpty()) {
@@ -920,7 +920,7 @@ void IPlot::drawXScale(QPainter& p) {
 void IPlot::drawYScale(QPainter& p) {
   QString format_single_prec;
   QRect recText;
-  if (data->y().getTicType() == CPlotAxis::eNoTic) {
+  if (data->y().getTicType() == CPlotAxisOld::eNoTic) {
     return;
   }
 
@@ -954,7 +954,7 @@ void IPlot::drawYScale(QPainter& p) {
   }
 
   // draw tic marks
-  const CPlotAxis::tic_t* t = data->y().ticmark();
+  const CPlotAxisOld::tic_t* t = data->y().ticmark();
   while (t) {
     iy = bottom - data->y().val2pt(t->val) - fontHeight / 2;
 
@@ -982,10 +982,10 @@ void IPlot::drawYScale(QPainter& p) {
 }
 
 void IPlot::drawGridX(QPainter& p) {
-  CPlotAxis::tictype_e oldtic = data->x().setTicType(CPlotAxis::eTicNorm);
+  CPlotAxisOld::tictype_e oldtic = data->x().setTicType(CPlotAxisOld::eTicNorm);
 
   const int dy = rectGraphArea.height();
-  const CPlotAxis::tic_t* t = data->x().ticmark();
+  const CPlotAxisOld::tic_t* t = data->x().ticmark();
 
   QPen oldpen = p.pen();
   p.setPen(QPen(QColor(0, 150, 0, 128), 1, Qt::DotLine));
@@ -1001,9 +1001,9 @@ void IPlot::drawGridX(QPainter& p) {
 }
 
 void IPlot::drawGridY(QPainter& p) {
-  CPlotAxis::tictype_e oldtic = data->y().setTicType(CPlotAxis::eTicNorm);
+  CPlotAxisOld::tictype_e oldtic = data->y().setTicType(CPlotAxisOld::eTicNorm);
   const int dx = rectGraphArea.width();
-  const CPlotAxis::tic_t* t = data->y().ticmark();
+  const CPlotAxisOld::tic_t* t = data->y().ticmark();
 
   QPen oldpen = p.pen();
   p.setPen(QPen(QColor(0, 150, 0, 128), 1, Qt::DotLine));
@@ -1033,7 +1033,7 @@ void IPlot::drawGridY(QPainter& p) {
 }
 
 void IPlot::drawXTic(QPainter& p) {
-  const CPlotAxis::tic_t* t = data->x().ticmark();
+  const CPlotAxisOld::tic_t* t = data->x().ticmark();
 
   p.setPen(QPen(Qt::black, 2));
   const int iyb = rectGraphArea.bottom();
@@ -1047,7 +1047,7 @@ void IPlot::drawXTic(QPainter& p) {
 }
 
 void IPlot::drawYTic(QPainter& p) {
-  const CPlotAxis::tic_t* t = data->y().ticmark();
+  const CPlotAxisOld::tic_t* t = data->y().ticmark();
 
   p.setPen(QPen(Qt::black, 2));
   const int ixl = rectGraphArea.left();
@@ -1072,8 +1072,8 @@ void IPlot::drawLegend(QPainter& p) {
   int x = rectGraphArea.left() + 10;
   int y = rectGraphArea.top() + 2 + h;
 
-  const QList<CPlotData::line_t>& lines = data->lines;
-  for (const CPlotData::line_t& line : lines) {
+  const QList<CPlotDataOld::line_t>& lines = data->lines;
+  for (const CPlotDataOld::line_t& line : lines) {
     p.setPen(Qt::black);
     p.drawText(x + 30, y, line.label);
     p.setPen(pens[penIdx++]);
@@ -1094,7 +1094,7 @@ void IPlot::drawDecoration(QPainter& p) {
 
       // check if the mouse is near a waypoint
       if (!showWptLabels) {
-        for (const CPlotData::point_t& tag : std::as_const(data->tags)) {
+        for (const CPlotDataOld::point_t& tag : std::as_const(data->tags)) {
           int ptx = left + data->x().val2pt(tag.point.x());
 
           if (qAbs(x - ptx) >= 10) {
@@ -1127,7 +1127,7 @@ void IPlot::drawDecoration(QPainter& p) {
     int penIdx = 3;
 
     // a line skips points without a value: select by track index, interpolate the ends
-    const CPlotData::line_t& gps = data->lines.first();
+    const CPlotDataOld::line_t& gps = data->lines.first();
     const CTrackData& trkData = trk->getTrackData();
     QPolygonF polyline;
     qreal y;
@@ -1191,10 +1191,10 @@ void IPlot::drawTags(QPainter& p) {
   f.setBold(true);
   p.setFont(f);
 
-  CPlotAxis& xaxis = data->x();
-  CPlotAxis& yaxis = data->y();
+  CPlotAxisOld& xaxis = data->x();
+  CPlotAxisOld& yaxis = data->y();
 
-  for (const CPlotData::point_t& tag : std::as_const(data->tags)) {
+  for (const CPlotDataOld::point_t& tag : std::as_const(data->tags)) {
     int ptx = left + xaxis.val2pt(tag.point.x());
     int pty = bottom - yaxis.val2pt(tag.point.y());
 
@@ -1237,9 +1237,9 @@ void IPlot::drawTagLabels(QPainter& p) {
   QFontMetrics fm(f);
   p.setFont(f);
 
-  CPlotAxis& xaxis = data->x();
+  CPlotAxisOld& xaxis = data->x();
 
-  for (const CPlotData::point_t& tag : std::as_const(data->tags)) {
+  for (const CPlotDataOld::point_t& tag : std::as_const(data->tags)) {
     int ptx = left + xaxis.val2pt(tag.point.x());
 
     if (!((left < ptx) && (ptx < right))) {

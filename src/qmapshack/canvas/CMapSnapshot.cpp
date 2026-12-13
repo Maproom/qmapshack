@@ -89,6 +89,13 @@ QRectF CMapSnapshot::areaAround(const QPolygonF& shape) {
   return area.adjusted(-dx, -dy, dx, dy);
 }
 
+void CMapSnapshot::setSize(const QSize& size) {
+  this->size = size;
+  if (!canvas.isNull()) {
+    canvas->setupMapImages(size);
+  }
+}
+
 void CMapSnapshot::draw(const QRectF& area, const QPolygonF& shape) {
   this->area = area;
   this->shape = shape;

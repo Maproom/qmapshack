@@ -606,8 +606,8 @@ void CDetailsTrk::updateData() {
 }
 
 void CDetailsTrk::setMouseFocus(const CTrackData::trkpt_t* pt) {
+  plotTrack->setMouseFocus(pt);
   if (nullptr != pt) {
-    plotTrack->setMouseFocus(pt->lon, pt->lat);
     labelInfoTrkPt->setText(trk.getInfoTrkPt(*pt));
     labelInfoProgress->setText(trk.getInfoProgress(*pt));
   } else {
@@ -619,6 +619,7 @@ void CDetailsTrk::setMouseFocus(const CTrackData::trkpt_t* pt) {
 void CDetailsTrk::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) {
   const bool isRange = trk.getTrackData().getVisibleRange(pt1, pt2);
   labelInfoRange->setText(isRange ? trk.getInfoRange(*pt1, *pt2) : "-\n-");
+  plotTrack->setMouseRangeFocus(isRange ? pt1 : nullptr, isRange ? pt2 : nullptr);
 }
 
 void CDetailsTrk::restoreVisibleTab(const QVariant& name, const QVariant& index) {
@@ -669,6 +670,7 @@ void CDetailsTrk::setMouseClickFocus(const CTrackData::trkpt_t* pt) {
 void CDetailsTrk::slotMouseClickState(int s) {
   if (s == IPlot::eMouseClickIdle) {
     labelInfoRange->setText("-\n-");
+    plotTrack->setMouseRangeFocus(nullptr, nullptr);
     plot3->setMouseRangeFocus(0, 0);
     plot1->setMouseRangeFocus(0, 0);
     plot2->setMouseRangeFocus(0, 0);

@@ -19,27 +19,58 @@
 #ifndef CPLOTTRACK_H
 #define CPLOTTRACK_H
 
+#include <QTimer>
 #include <QWidget>
 
+#include "canvas/CMapSnapshot.h"
 #include "plot/ITrack.h"
 
 class CGisItemTrk;
 
+/**
+   @brief Overview of a track
+
+   A track (setTrack(CGisItemTrk*)) is drawn on the maps of the current map view, as soon as they are drawn, with the
+   point in focus and the selected range. A list of points (setTrack(const QPolygonF&)) is drawn as an outline.
+ */
 class CPlotTrack : public QWidget, public ITrack {
  public:
-  CPlotTrack(QWidget* parent);
-  CPlotTrack(CGisItemTrk* trk, QWidget* parent);
-  virtual ~CPlotTrack();
+  explicit CPlotTrack(QWidget* parent);
+  ~CPlotTrack() override;
 
-  void setMouseFocus(qreal lon, qreal lat);
+  void setTrack(CGisItemTrk* track);
+  void setTrack(const QPolygonF& track);
+
+  void setMouseFocus(const CTrackData::trkpt_t* pt);
+  /** @param pt1, pt2  visible points, nullptr for no range */
+  void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2);
 
  protected:
   void changeEvent(QEvent* e) override;
+  void hideEvent(QHideEvent* e) override;
   void resizeEvent(QResizeEvent* e) override;
+  void showEvent(QShowEvent* e) override;
   void paintEvent(QPaintEvent* e) override;
 
  private:
-  QPointF pos = NOPOINTF;
+  void drawMap();
+  void slotDrawn(const QImage& image, const QPolygonF& shapePx);
+  void paintTrack(QPainter& p);
+
+  CMapSnapshot snapshot;
+  // the resize events of a layout come in bursts
+  QTimer timerDraw;
+  // [rad], visible points, continuous across 180°
+  QPolygonF lineRad;
+  // the track is drawn on imageMap, else as outline
+  bool hasMap = false;
+  // null without a map at this place
+  QImage imageMap;
+  // [px] of imageMap, indexed by idxVisible
+  QPolygonF linePx;
+  qint32 idxFocus = NOIDX;
+  qint32 idxRange1 = NOIDX;
+  qint32 idxRange2 = NOIDX;
 };
 
 #endif  // CPLOTTRACK_H

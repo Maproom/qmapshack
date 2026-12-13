@@ -49,6 +49,8 @@ class CMapSnapshot : public QObject {
   /** @return [rad], the area to draw for a shape [rad]: with a margin, and an extent for a shape at one place */
   static QRectF areaAround(const QPolygonF& shape);
 
+  /** @brief Size of the images drawn from now on, in logical pixels */
+  void setSize(const QSize& size);
   /**
      @brief Draw the maps of an area, in place of a draw not finished
      @param area   [rad]
@@ -76,7 +78,7 @@ class CMapSnapshot : public QObject {
   void poll();
   void drawMaps(bool redraw);
 
-  const QSize size;
+  QSize size;
   QWidget* parent;
   QPointer<CCanvas> canvas;
   // [rad]

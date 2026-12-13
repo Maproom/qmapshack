@@ -842,8 +842,8 @@ Pour résoudre ce conflit vous pouvez créer et sauvegarder un clone, forcer vot
         <translation type="vanished">&lt;b&gt;Information sur les étapes de la trace&lt;/b&gt;&lt;br/&gt;Pour documenter votre trace vous pouvez choisir certains points particuliers et en faire une «étape». Les étapes d&apos;une trace sont numérotées et vous pouvez leur ajouter une courte description.&lt;br/&gt;Pour ajouter une description à un point dans une trace et en faire une étape, vous pouvez soit faire un clic droit sur le graphe du profil de la trace, soit faire un clic gauche sur le point sur la carte.&lt;br/&gt;Ce message d&apos;information sera remplacé par un tableau récapitulatif des étapes de la trace dès que vous aurez créé une étape. Ce tableau permet de modifier et de supprimer les étapes.&lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="95"/>
-        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track.</source>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="101"/>
+        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track. Waypoints of the project close to the track are listed as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9937,6 +9937,16 @@ from %2, built %3</source>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="27"/>
         <source>Delete</source>
         <translation type="unfinished">Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="60"/>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="61"/>
+        <source>Elev.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="54"/>

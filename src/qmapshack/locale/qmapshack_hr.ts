@@ -851,8 +851,8 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
         <translation type="vanished">&lt;b&gt;Informacije o Točki Traga&lt;/b&gt;&lt;br/&gt;Za dokumentiranje svojih tragova možeš dodati kratki opis točke traga. Sve točke s opisom bit će označene duž traga automatski numeriranim grafičkim oznakama.&lt;br/&gt;Opis možeš dodati desnim klikom na točku traga u grafovima. Ili lijevom tipkom miša klikni na točku traga u prikazu karte.&lt;br/&gt;S prvom točkom traga kojoj dodaš informacije, ovaj tekst bit će zamijenjen tablicom. Koristi je za uređivanje i brisanje informacija o točki traga.&lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="95"/>
-        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track.</source>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="101"/>
+        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track. Waypoints of the project close to the track are listed as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9962,6 +9962,16 @@ from %2, built %3</source>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="27"/>
         <source>Delete</source>
         <translation>Izbriši</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="60"/>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="61"/>
+        <source>Elev.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="54"/>

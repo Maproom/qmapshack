@@ -850,8 +850,8 @@ To solve this conflict you can create and save a clone, force your version or dr
         <translation type="vanished">&lt;b&gt;Информация о точках трека&lt;/b&gt;&lt;br/&gt;Для документирования ваших треков вы можете добавить краткое описание к точке трека. Все точки с описанием будут отмечены вдоль трека с нумерованными маркерами.&lt;br/&gt;Вы можете добавить описание, щелкнув правой кнопкой мышки точку трека на одном из графиков трека этого окна. Или вы щелкаете левой кнопкой мышки на точке трека в виде карты и выбираете икон добавления информации на панели инструментов.&lt;br/&gt;При первом добавлении информации точки трека этот текст будет заменен таблицей. Используйте эту таблицу для редактирования и удаления информации о точке трека.br/&gt;</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="95"/>
-        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track.</source>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="101"/>
+        <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track. Waypoints of the project close to the track are listed as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9973,6 +9973,16 @@ from %2, built %3</source>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="27"/>
         <source>Delete</source>
         <translation>Удалить</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="60"/>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrkInfo.cpp" line="61"/>
+        <source>Elev.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/trk/CTableTrkInfo.cpp" line="54"/>

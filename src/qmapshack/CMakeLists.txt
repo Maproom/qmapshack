@@ -287,9 +287,9 @@ set( SRCS
     mouse/line/ILineOp.cpp
     mouse/line/IMouseEditLine.cpp
     plot/CPlot.cpp
-    plot/CPlotAxis.cpp
-    plot/CPlotAxisTime.cpp
-    plot/CPlotData.cpp
+    plot/CPlotAxisOld.cpp
+    plot/CPlotAxisTimeOld.cpp
+    plot/CPlotDataOld.cpp
     plot/CPlotProfile.cpp
     plot/CPlotTrack.cpp
     plot/IPlot.cpp
@@ -720,9 +720,9 @@ set( HDRS
     mouse/line/ILineOp.h
     mouse/line/IMouseEditLine.h
     plot/CPlot.h
-    plot/CPlotAxis.h
-    plot/CPlotAxisTime.h
-    plot/CPlotData.h
+    plot/CPlotAxisOld.h
+    plot/CPlotAxisTimeOld.h
+    plot/CPlotDataOld.h
     plot/CPlotProfile.h
     plot/CPlotTrack.h
     plot/IPlot.h

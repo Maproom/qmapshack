@@ -22,7 +22,7 @@
 #include <QWidget>
 
 #include "gis/trk/CGisItemTrk.h"
-#include "plot/CPlotData.h"
+#include "plot/CPlotDataOld.h"
 
 class QMenu;
 class CScrOptRangeTrk;
@@ -33,7 +33,7 @@ class IPlot : public QWidget, public INotifyTrk {
   enum mode_e { eModeNormal, eModeIcon, eModeWindow, eModeSimple };
   enum mouse_click_state_e { eMouseClickIdle, eMouseClick1st, eMouseClick2nd };
 
-  IPlot(CGisItemTrk* trk, CPlotData::axistype_e type, mode_e mode, QWidget* parent);
+  IPlot(CGisItemTrk* trk, CPlotDataOld::axistype_e type, mode_e mode, QWidget* parent);
   virtual ~IPlot();
 
   void setMouseRangeFocus(const CTrackData::trkpt_t* ptRange1, const CTrackData::trkpt_t* ptRange2) override;
@@ -162,7 +162,7 @@ class IPlot : public QWidget, public INotifyTrk {
            See CGisItem::registeredPlots for details.
    */
   CGisItemTrk* trk;
-  CPlotData* data;
+  CPlotDataOld* data;
 
   QFontMetrics fm;
 

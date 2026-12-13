@@ -1020,11 +1020,15 @@ void CGisItemTrk::deriveSecondaryData() {
       trkpt.elapsedSeconds = trkpt.time.toMSecsSinceEpoch() / 1000.0 - timestampStart;
 
       // ascent descent
-      if (lastEle != NOINT) {
-        qint32 delta = trkpt.ele - lastEle;
+      trkpt.ascent = lastTrkpt->ascent;
+      trkpt.descent = lastTrkpt->descent;
 
-        trkpt.ascent = lastTrkpt->ascent;
-        trkpt.descent = lastTrkpt->descent;
+      if (trkpt.ele == NOINT) {
+        // no elevation: keep the sums, continue from the last valid elevation
+      } else if (lastEle == NOINT) {
+        lastEle = trkpt.ele;
+      } else {
+        qint32 delta = trkpt.ele - lastEle;
 
         if (qAbs(delta) >= ASCENT_THRESHOLD) {
           const qint32 step = (delta / ASCENT_THRESHOLD) * ASCENT_THRESHOLD;

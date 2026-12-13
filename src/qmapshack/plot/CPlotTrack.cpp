@@ -42,10 +42,18 @@ void CPlotTrack::setMouseFocus(qreal lon, qreal lat) {
   update();
 }
 
+void CPlotTrack::changeEvent(QEvent* e) {
+  QWidget::changeEvent(e);
+  if (e->type() == QEvent::DevicePixelRatioChange) {
+    setSize(height(), height(), devicePixelRatioF());
+    update();
+  }
+}
+
 void CPlotTrack::resizeEvent(QResizeEvent* e) {
   QSize s = e->size();
   setMinimumWidth(s.height());
-  setSize(s.height(), s.height());
+  setSize(s.height(), s.height(), devicePixelRatioF());
 }
 
 void CPlotTrack::paintEvent(QPaintEvent* e) {
@@ -53,6 +61,9 @@ void CPlotTrack::paintEvent(QPaintEvent* e) {
   USE_ANTI_ALIASING(p, true);
 
   draw(p);
+  if (pos == NOPOINTF || line.isEmpty()) {
+    return;
+  }
 
   p.setPen(Qt::red);
   p.setBrush(Qt::red);

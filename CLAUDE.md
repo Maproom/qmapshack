@@ -171,6 +171,11 @@ libc++, ASan).
 
 ---
 
+## Stored data — compatibility
+
+New versions must read data written by old versions (`.qms`, databases, settings). Old versions need not read new
+data, but do not break that on purpose when it can be avoided.
+
 ## Code style
 
 **All C++ is formatted with clang-format.** After editing any `.cpp` or `.h`:
@@ -290,6 +295,15 @@ file.
   cancelled.
 - `waypoint-icon-resolution-plan.md` — 32 → 96 px waypoint icons, gated on storing `icon_t::focus`
   relative.
+
+### Track details redesign
+
+`.notes/track-details-plan.md`, branch `QMS-1459`: goals, constraints, open questions, the inventory of
+`CDetailsTrk` with a decision per function, the decided concepts (main widget, arrange, plot rework, limits, readout,
+overview, info list, point table), the plot class review and "Work to do — plot classes" checklist.
+"State" at the top of the plan says where to continue. A plan change goes into the commit of the work it
+belongs to, never into a commit of its own. Development PRs go to `Maproom` `QMS-1459`, not `dev`; after each merge
+the fork's `QMS-1459` is updated from `upstream`.
 
 ### CMake — remaining
 

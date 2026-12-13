@@ -48,8 +48,12 @@ class CTableTrkInfo : public QTreeWidget, public INotifyTrk {
 
   void slotItemChanged(QTreeWidgetItem* item, int column);
   void slotItemSelectionChanged();
+  void slotItemDoubleClicked(QTreeWidgetItem* item, int column);
 
  private:
+  static bool isWptItem(const QTreeWidgetItem* item);
+  void editWpt(const QTreeWidgetItem* item);
+
   static constexpr qint32 eRoleIsWpt = Qt::UserRole + 1; /**< true for an attached waypoint, false for an info */
 
   CGisItemTrk* trk = nullptr;

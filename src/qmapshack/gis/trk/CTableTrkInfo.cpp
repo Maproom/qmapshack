@@ -20,6 +20,7 @@
 
 #include <QtWidgets>
 
+#include "gis/CGisWorkspace.h"
 #include "gis/prj/IGisProject.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
@@ -41,6 +42,7 @@ CTableTrkInfo::CTableTrkInfo(QWidget* parent) : QTreeWidget(parent), INotifyTrk(
   connect(this, &CTableTrkInfo::customContextMenuRequested, this, &CTableTrkInfo::slotContextMenu);
   connect(this, &CTableTrkInfo::itemChanged, this, &CTableTrkInfo::slotItemChanged);
   connect(this, &CTableTrkInfo::itemSelectionChanged, this, &CTableTrkInfo::slotItemSelectionChanged);
+  connect(this, &CTableTrkInfo::itemDoubleClicked, this, &CTableTrkInfo::slotItemDoubleClicked);
 }
 
 CTableTrkInfo::~CTableTrkInfo() {
@@ -137,8 +139,11 @@ void CTableTrkInfo::slotContextMenu(const QPoint& point) {
 
   const QList<QTreeWidgetItem*>& items = selectedItems();
   const bool isReadOnly = trk->isReadOnly();
-  actionEdit->setEnabled(!isReadOnly && items.count() == 1);
-  actionDelete->setEnabled(!isReadOnly && !items.isEmpty());
+  const bool isWpt = items.count() == 1 && isWptItem(items.first());
+  const bool hasInfo = std::any_of(items.begin(), items.end(), [](QTreeWidgetItem* item) { return !isWptItem(item); });
+  // a waypoint has its own read-only mode
+  actionEdit->setEnabled(items.count() == 1 && (isWpt || !isReadOnly));
+  actionDelete->setEnabled(!isReadOnly && hasInfo);
 
   const QPoint& p = mapToGlobal(point);
   menu->exec(p);
@@ -150,7 +155,15 @@ void CTableTrkInfo::slotEdit() {
   }
 
   QTreeWidgetItem* item = currentItem();
-  editItem(item, eColDesc);
+  if (item == nullptr) {
+    return;
+  }
+
+  if (isWptItem(item)) {
+    editWpt(item);
+  } else {
+    editItem(item, eColDesc);
+  }
 }
 
 void CTableTrkInfo::slotDelete() {
@@ -161,14 +174,16 @@ void CTableTrkInfo::slotDelete() {
   QList<int> indices;
   const QList<QTreeWidgetItem*>& items = selectedItems();
   for (QTreeWidgetItem* item : items) {
-    indices << item->data(eColDesc, Qt::UserRole).toInt();
+    if (!isWptItem(item)) {
+      indices << item->data(eColDesc, Qt::UserRole).toInt();
+    }
   }
 
   trk->delTrkPtDesc(indices);
 }
 
 void CTableTrkInfo::slotItemChanged(QTreeWidgetItem* item, int column) {
-  if ((trk == nullptr) || (column != eColDesc) || item->data(eColDesc, eRoleIsWpt).toBool()) {
+  if ((trk == nullptr) || (column != eColDesc) || isWptItem(item)) {
     return;
   }
 
@@ -185,4 +200,27 @@ void CTableTrkInfo::slotItemSelectionChanged() {
     trk->setMouseFocusByTotalIndex(item->data(eColDesc, Qt::UserRole).toInt(), CGisItemTrk::eFocusMouseMove,
                                    "CTableTrkInfo");
   }
+}
+
+void CTableTrkInfo::slotItemDoubleClicked(QTreeWidgetItem* item, int column) {
+  // an info is edited in place by the double-click itself
+  if ((trk == nullptr) || !isWptItem(item)) {
+    return;
+  }
+
+  editWpt(item);
+}
+
+bool CTableTrkInfo::isWptItem(const QTreeWidgetItem* item) { return item->data(eColDesc, eRoleIsWpt).toBool(); }
+
+void CTableTrkInfo::editWpt(const QTreeWidgetItem* item) {
+  const CTrackData::trkpt_t* trkpt =
+      trk->getTrackData().getTrkPtByTotalIndex(item->data(eColDesc, Qt::UserRole).toInt());
+  if (trkpt == nullptr || trkpt->keyWpt.item.isEmpty()) {
+    return;
+  }
+
+  // a copy: the dialog's changes rebuild this list and the track data
+  const IGisItem::key_t key = trkpt->keyWpt;
+  CGisWorkspace::self().editItemByKey(key);
 }

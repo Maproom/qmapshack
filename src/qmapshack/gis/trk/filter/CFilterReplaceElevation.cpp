@@ -21,14 +21,12 @@
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
-#include "svgticon/CSvgtIcon.h"
 
 CFilterReplaceElevation::CFilterReplaceElevation(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/SetEle.svgt");
   updateUi();
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterReplaceElevation::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterReplaceElevation::slotApply);
   connect(comboView, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CFilterReplaceElevation::updateUi);
 }
@@ -56,6 +54,6 @@ void CFilterReplaceElevation::updateUi() {
     comboView->setCurrentIndex(comboView->findText(current));
   }
 
-  toolApply->setEnabled(comboView->currentIndex() != NOIDX);
+  pushApply->setEnabled(comboView->currentIndex() != NOIDX);
   comboView->blockSignals(false);
 }

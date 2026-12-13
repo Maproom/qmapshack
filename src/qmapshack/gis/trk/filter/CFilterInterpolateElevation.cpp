@@ -21,12 +21,10 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
-#include "svgticon/CSvgtIcon.h"
 
 CFilterInterpolateElevation::CFilterInterpolateElevation(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/SetEle.svgt");
 
   comboQuality->addItem(tr("coarse"), CGisItemTrk::eQualityCoarse);
   comboQuality->addItem(tr("medium"), CGisItemTrk::eQualityMedium);
@@ -34,13 +32,13 @@ CFilterInterpolateElevation::CFilterInterpolateElevation(CGisItemTrk& trk, QWidg
 
   bool enabled = trk.isInterpolationEnabled();
   checkPreview->setChecked(enabled);
-  toolApply->setEnabled(enabled);
+  pushApply->setEnabled(enabled);
 
   SETTINGS;
   comboQuality->setCurrentIndex(
       comboQuality->findData(cfg.value("TrackDetails/Filter/Interp/quality", CGisItemTrk::eQualityCoarse)));
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterInterpolateElevation::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterInterpolateElevation::slotApply);
   connect(checkPreview, &QCheckBox::toggled, this, &CFilterInterpolateElevation::slotPreview);
   connect(comboQuality, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CFilterInterpolateElevation::slotPreview);
@@ -66,5 +64,5 @@ void CFilterInterpolateElevation::slotPreview() {
 
   yes = trk.isInterpolationEnabled();
   checkPreview->setChecked(yes);
-  toolApply->setEnabled(yes);
+  pushApply->setEnabled(yes);
 }

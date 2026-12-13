@@ -21,19 +21,17 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
-#include "svgticon/CSvgtIcon.h"
 #include "units/IUnit.h"
 
 CFilterOffsetElevation::CFilterOffsetElevation(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_4, "://icons/SetEle.svgt");
 
   spinBox->setSuffix(IUnit::self().elevationUnit);
 
   SETTINGS;
   spinBox->setValue(cfg.value("TrackDetails/Filter/OffsetElevation/offset", 0).toInt());
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterOffsetElevation::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterOffsetElevation::slotApply);
 }
 
 CFilterOffsetElevation::~CFilterOffsetElevation() {

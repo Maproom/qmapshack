@@ -48,7 +48,7 @@ class CTableTrkInfo : public QTreeWidget, public INotifyTrk {
 
   void slotItemChanged(QTreeWidgetItem* item, int column);
   void slotItemSelectionChanged();
-  void slotItemDoubleClicked(QTreeWidgetItem* item, int column);
+  void slotItemDoubleClicked(QTreeWidgetItem* item);
 
  private:
   static bool isWptItem(const QTreeWidgetItem* item);

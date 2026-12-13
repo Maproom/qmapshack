@@ -100,7 +100,8 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   labelHelpTrackPointInfo->setText(
       tr("<b>Track Point Information</b><br/>"
          "Add a short description to a track point: right click on it in the graphs, "
-         "or left click on it on the map. Points with a description get numbered bullets along the track."));
+         "or left click on it on the map. Points with a description get numbered bullets along the track. "
+         "Waypoints of the project close to the track are listed as well."));
 
   widgetColorLayout->setAlignment(Qt::AlignTop);
 
@@ -427,7 +428,7 @@ void CDetailsTrk::updateData() {
   bool isReadOnly = trk.isReadOnly();
   bool isNogo = trk.isNogo();
 
-  frameTrackInfo->setVisible(CMainWindow::self().isShowTrackInfoPoints());
+  treeTrackPointInfo->updateData();
 
   tabWidget->widget(eTabFilter)->setEnabled(!isReadOnly);
 

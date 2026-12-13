@@ -133,3 +133,36 @@ palette.
 Good probe: a DEM property panel with "Enable color shading" on and the grades combo at its **last**
 entry, where the slope spins go read-write and underlined in `Role::eInfo`. The panel is cached on
 the DEM (`IDem::getSetup()`), so it holds a stale scheme until the DEM is unloaded.
+
+---
+
+## Colour scheme — `CUiTheme`
+
+`CUiTheme` (`src/common/theme/`) is the only source of status colours for rich text, label
+stylesheets and `setTextColor()`. Roles `Neutral/Ok/Warn/Error/Info/Code`, each a fixed light/dark
+pair. Tune there, never per site.
+
+`--color-scheme light|dark` is a normal option of both apps (`CUiTheme::pinColorSchemeOption()` from `main()`, after
+`initLogHandler()` so a wrong value is logged; passed on to QMapTool). It sets the scheme hint and installs Fusion's palette only
+where the palette does not follow; a doc run always installs Fusion's, so output cannot depend on the desktop.
+Before the first window; not a scope, not undoable. The palette is what
+matters (`paletteIsDark()` reads it): `setColorScheme()` is inert on X11 and `standardPalette()`
+asks the platform theme.
+
+### Choosing the entry point
+
+| The widget… | Use |
+|---|---|
+| is permanently a status message, only shown/hidden | `markLabel(label, role)` |
+| is a value that is *sometimes* a status | `span()` / `spanBold()`, so the colour travels with the string |
+| fills a background (table cell, banner) | `css()` |
+| draws text on its own background | `cssForeground()` / `foreground()` |
+| is a row or cell in an item view | `setForeground()` / `setBackground()` |
+
+Set **both** colours or neither — a hardcoded background inherits the palette's text colour and
+inverts on dark. Set **nothing** on a plain item-view row so it keeps the palette. Grey out with
+`QPalette::Disabled, QPalette::Text`, never `Qt::gray`. Never bake a colour into a `tr()` string or
+a `.ui` `<string>`; the translation carries it.
+
+Following a live scheme switch, `CQmsStyle` cues, canvas and printing, the surfaces that stay light on
+purpose and how to test a switch: `src/common/theme/CLAUDE.md`.

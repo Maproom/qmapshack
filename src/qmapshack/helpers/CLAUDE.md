@@ -151,3 +151,55 @@ small sources.
   dialog is `show()`n, so a second layer's queued `sigOverviewAdvisory` still arrives). It searches
   from `CMainWindow`, not the canvas, because a second canvas parents its own dialogs. A dropped
   advisory keeps its tree badge, so the file stays reachable through *Overview Info…*.
+
+---
+
+## Elevation smoothing — `CSmoothingSpline`
+
+`helpers/CSmoothingSpline.{h,cpp}`, a penalized regression spline over equidistant nodes. Used only
+by `CGisItemTrk::interp`, which feeds the "Interpolate elevation" filter and `CPlotProfile`'s
+preview curve.
+
+- **`m` counts nodes, not basis functions**: m − 1 spans, m + 2 coefficients.
+- **The penalty is `D2'D2`, the second difference of the coefficients.** The exact curvature Gram
+  matrix `∫B''_i B''_j` fits measurably worse — do not swap it in.
+- **`lambda` is normalized against `trace(B'B)` and `numSpans^3`**, so it is independent of the point
+  count, the node count and the units of x and y. The tuned value is `kElevationSmoothing` in
+  `CGisItemTrk.cpp`; doubling it roughly doubles the smoothing.
+- **Only points with `ele != NOINT` enter the fit**, appended in order — indexing the input arrays by
+  `idxVisible` leaves holes for points without elevation.
+
+---
+
+## Folder watchers — `CFolderWatcher`
+
+Maps, DEM, POI, Routino and surface folders reload by themselves; there is no manual reload. `setPaths()` takes the
+folders' files as seen, so it is called only where every view rescans (`setupXPath(list)`, `loadXPath(cfg)` at start,
+`buildDatabaseList()`, `rescan()`), never in one view's scan: that would swallow a change the others have not seen.
+A builder writing into a watched folder never shows half a result under a watched name: Create Routino Database builds
+in a `QTemporaryDir` inside the target, the VRT Builder as `<name>.vrt.part`. Qt's inotify folder mask has no
+`IN_MODIFY`, so a file overwritten in place is noticed only at the next start.
+**A folder that does not respond (hung network share) must not block the GUI thread**: the watcher, each folder listing,
+`resolvedPath()` and a map's or DEM's file go through `CFolderProbe::isDir()` first (5 s, detached thread); a hung
+folder counts as missing and is named once in a message box. A folder that answers the probe and hangs right after
+still blocks the listing that follows: accepted. A thread blocked in such a call keeps the quit process alive and its
+instance lock held (Linux: even against SIGKILL); a second start that gets no answer then says so. Test with a FUSE
+folder (`python3-fuse`) whose `getattr` sleeps.
+`QFileSystemWatcher` never adds a missing path and drops a folder once it is removed or unmounted; `updateWatch()`
+re-adds against `watcher.directories()` and a timer checks missing folders until they appear. A configured mount
+point stays an empty folder while unmounted, so its mount is not noticed. Test mounts without root through FUSE:
+`gocryptfs -init`, mount and `fusermount -u` a scratch folder while `build/bin/qmapshack -n -d -c <conf>` runs
+offscreen (`unshare`/`bwrap` are blocked by AppArmor).
+
+---
+
+### ZIP archives — `CGdalZip`
+
+`helpers/CGdalZip.{h,cpp}` reads ZIP archives through GDAL's `/vsizip/`. No ZIP library is needed.
+Used by the BRouter installer only.
+
+- **Address an archive as `/vsizip/{<absolute path>}/<entry>`.** The braces bypass GDAL's list of
+  accepted archive suffixes, which lacks `.jar`.
+- `VSIReadDirRecursive()` marks directories with a trailing slash; `fileList()` drops them.
+- `extractAll()` writes plain files, no permissions and no symlinks, and rejects entries pointing
+  outside the destination.

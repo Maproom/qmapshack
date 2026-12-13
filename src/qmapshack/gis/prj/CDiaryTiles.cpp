@@ -20,71 +20,35 @@
 
 #include <QtWidgets>
 
-#include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/prj/CDiaryData.h"
 #include "gis/prj/IGisProject.h"
 
 namespace {
 // edge length as in diary/diary.css [px]
 constexpr qint32 kSize = 216;
-// free space around the item, as part of its size
-constexpr qreal kMargin = 0.05;
-// about 300 m [rad]
-constexpr qreal kMinExtent = 5e-5;
-constexpr qint32 kPollMs = 10;
-// CMapItem::loadConfig() activates the maps with a delay
-constexpr qint32 kActivateMs = 400;
-// for tiles from the network
-constexpr qint32 kTimeoutMs = 10000;
-
-/** @brief Keep only the elevation data with a shading active, and no scale on top of it */
-void setupShading(QSettings& view) {
-  view.beginGroup("dem2");
-  const QStringList& keys = view.childGroups();
-  for (const QString& key : keys) {
-    view.beginGroup(key);
-    const QStringList shadings = {"doHillshading", "doSlopeShading", "doSlopeColor", "doElevationLimit",
-                                  "doElevationShading"};
-    if (std::none_of(shadings.cbegin(), shadings.cend(),
-                     [&view](const QString& shading) { return view.value(shading, false).toBool(); })) {
-      view.setValue("isActive", false);
-    }
-    view.setValue("showElevationShadeScale", false);
-    view.endGroup();
-  }
-  view.endGroup();
-}
-
-bool isEmpty(const QImage& image) {
-  for (int y = 0; y < image.height(); y++) {
-    const QRgb* row = reinterpret_cast<const QRgb*>(image.constScanLine(y));
-    if (std::any_of(row, row + image.width(), [](QRgb px) { return qAlpha(px) != 0; })) {
-      return false;
-    }
-  }
-  return true;
-}
 }  // namespace
 
-CDiaryTiles::CDiaryTiles(IGisProject& prj, QWidget* parent) : QObject(parent), prj(prj), parent(parent) {
-  timerPoll.setInterval(kPollMs);
-  connect(&timerPoll, &QTimer::timeout, this, &CDiaryTiles::poll);
-  timerStart.setInterval(kActivateMs);
-  timerStart.setSingleShot(true);
-  connect(&timerStart, &QTimer::timeout, this, &CDiaryTiles::start);
+CDiaryTiles::CDiaryTiles(IGisProject& prj, QWidget* parent)
+    : QObject(parent), prj(prj), snapshot(QSize(kSize, kSize), parent) {
+  connect(&snapshot, &CMapSnapshot::sigDrawn, this, [this](const QImage& image, const QPolygonF& shapePx) {
+    emit sigTile(key, tile(image, shapePx));
+    next();
+  });
+  connect(&snapshot, &CMapSnapshot::sigUnavailable, this, [this]() {
+    discard();
+    emit sigFinished();
+  });
 }
 
-CDiaryTiles::~CDiaryTiles() { delete canvas; }
+CDiaryTiles::~CDiaryTiles() {}
 
 void CDiaryTiles::stop() {
   discard();
-  timerStart.stop();
-  delete canvas;
+  snapshot.stop();
 }
 
 void CDiaryTiles::discard() {
-  timerPoll.stop();
+  snapshot.cancel();
   queue.clear();
   key.clear();
 }
@@ -92,48 +56,14 @@ void CDiaryTiles::discard() {
 void CDiaryTiles::slotDraw(const QStringList& keys) {
   queue = keys;
   queue.removeAll(key);
-  if (!key.isEmpty() || timerStart.isActive()) {
+  if (!key.isEmpty()) {
     return;
   }
   if (queue.isEmpty()) {
     emit sigFinished();
     return;
   }
-  start();
-}
-
-void CDiaryTiles::start() {
-  if (!canvas.isNull() || queue.isEmpty()) {
-    next();
-    return;
-  }
-  CCanvas* source = CMainWindow::self().getVisibleCanvas();
-  if (source != nullptr && (source->isMapsRunning() || setupCanvas(*source))) {
-    timerStart.start();
-  } else {
-    queue.clear();
-    emit sigFinished();
-  }
-}
-
-bool CDiaryTiles::setupCanvas(CCanvas& source) {
-  QTemporaryFile temp;
-  if (!temp.open()) {
-    return false;
-  }
-  temp.close();
-
-  // clone the canvas by a temporary configuration file, without POIs
-  QSettings view(temp.fileName(), QSettings::IniFormat);
-  source.saveConfig(view);
-  view.remove("poi");
-  setupShading(view);
-
-  canvas = new CCanvas(parent, "tiles");
-  canvas->hide();
-  canvas->loadConfig(view);
-  canvas->setupMapImages(QSize(kSize, kSize));
-  return true;
+  next();
 }
 
 void CDiaryTiles::next() {
@@ -149,58 +79,14 @@ void CDiaryTiles::next() {
     }
   }
   if (key.isEmpty()) {
-    timerPoll.stop();
     emit sigFinished();
     return;
   }
-
-  QRectF area = line.boundingRect();
-  const qreal dx = qMax(area.width() * kMargin, (kMinExtent - area.width()) / 2);
-  const qreal dy = qMax(area.height() * kMargin, (kMinExtent - area.height()) / 2);
-  area.adjust(-dx, -dy, dx, dy);
-
-  duration.start();
-  isWaitingForTiles = false;
-  canvas->zoomTo(area);
-  drawMaps(true);
-  timerPoll.start();
+  snapshot.draw(CMapSnapshot::areaAround(line), line + stops);
 }
 
-void CDiaryTiles::poll() {
-  if (canvas.isNull()) {
-    stop();
-    return;
-  }
-  if (!canvas->isMapsDrawn()) {
-    return;
-  }
-  if (duration.elapsed() < kTimeoutMs && canvas->pendingTiles() > 0) {
-    isWaitingForTiles = true;
-    return;
-  }
-  if (isWaitingForTiles) {
-    // the tiles are in the cache now
-    isWaitingForTiles = false;
-    drawMaps(true);
-    return;
-  }
-
-  drawMaps(false);
-  emit sigTile(key, tile());
-  next();
-}
-
-void CDiaryTiles::drawMaps(bool redraw) {
-  const qreal ratio = canvas->devicePixelRatio();
-  image = QImage(QSize(kSize, kSize) * ratio, QImage::Format_ARGB32_Premultiplied);
-  image.setDevicePixelRatio(ratio);
-  image.fill(Qt::transparent);
-  QPainter p(&image);
-  canvas->drawMaps(p, redraw);
-}
-
-QJsonObject CDiaryTiles::tile() {
-  if (isEmpty(image)) {
+QJsonObject CDiaryTiles::tile(QImage image, QPolygonF points) {
+  if (image.isNull()) {
     return {};
   }
   QPainter p(&image);
@@ -208,8 +94,6 @@ QJsonObject CDiaryTiles::tile() {
   p.fillRect(QRect(0, 0, kSize, kSize), Qt::white);
   p.end();
 
-  QPolygonF points = line + stops;
-  canvas->convertRad2PxShape(points);
   for (QPointF& pt : points) {
     pt *= 100.0 / kSize;
   }

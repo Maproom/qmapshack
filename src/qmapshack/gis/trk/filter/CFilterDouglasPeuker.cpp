@@ -23,19 +23,16 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
-#include "svgticon/CSvgtIcon.h"
 #include "units/IUnit.h"
 
 CFilterDouglasPeuker::CFilterDouglasPeuker(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/PointHide.svgt");
-
   spinBox->setSuffix(IUnit::self().baseUnit);
 
   SETTINGS;
   spinBox->setValue(cfg.value("TrackDetails/Filter/DouglasPeuker/distance", 5).toInt());
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterDouglasPeuker::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterDouglasPeuker::slotApply);
 }
 
 CFilterDouglasPeuker::~CFilterDouglasPeuker() {

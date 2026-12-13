@@ -20,14 +20,12 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/wpt/CGisItemWpt.h"
-#include "svgticon/CSvgtIcon.h"
 
 CFilterChangeStartPoint::CFilterChangeStartPoint(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/FilterChangeStartPoint.svgt");
   updateUi();
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterChangeStartPoint::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterChangeStartPoint::slotApply);
 }
 
 void CFilterChangeStartPoint::slotApply() {
@@ -68,8 +66,8 @@ void CFilterChangeStartPoint::updateUi() {
   }
 
   if (noOfItems == 0) {
-    toolApply->setEnabled(false);
+    pushApply->setEnabled(false);
   } else {
-    toolApply->setEnabled(true);
+    pushApply->setEnabled(true);
   }
 }

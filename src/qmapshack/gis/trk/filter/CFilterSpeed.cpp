@@ -24,20 +24,18 @@
 #include "gis/trk/filter/CFilterSpeedCycle.h"
 #include "gis/trk/filter/CFilterSpeedHike.h"
 #include "helpers/CSettings.h"
-#include "svgticon/CSvgtIcon.h"
 #include "theme/CUiTheme.h"
 
 CFilterSpeed::CFilterSpeed(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(labelTimePix, "://icons/Time.svgt");
 
   filterConst = new CFilterSpeedConst(this);
   filterCycle = new CFilterSpeedCycle(this, trk);
   filterHike = new CFilterSpeedHike(this);
 
-  stackedWidget->addWidget(filterConst);
-  stackedWidget->addWidget(filterCycle);
-  stackedWidget->addWidget(filterHike);
+  layoutActivity->addWidget(filterConst);
+  layoutActivity->addWidget(filterCycle);
+  layoutActivity->addWidget(filterHike);
 
   labelWarning->setText("");
 
@@ -48,7 +46,7 @@ CFilterSpeed::CFilterSpeed(CGisItemTrk& trk, QWidget* parent) : QWidget(parent),
 
   connect(comboActivityType, static_cast<void (QComboBox::*)(int)>(&QComboBox::activated), this,
           &CFilterSpeed::slotSetActivityType);
-  connect(toolApply, &QToolButton::clicked, this, &CFilterSpeed::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterSpeed::slotApply);
 
   cfg.beginGroup("Const");
   filterConst->loadSettings(cfg);
@@ -119,25 +117,28 @@ void CFilterSpeed::slotApply() {
 }
 
 void CFilterSpeed::slotSetActivityType(int type) {
-  stackedWidget->setCurrentIndex(type);
+  // Not a QStackedWidget: it is as high as its highest page. A layout skips hidden widgets.
+  for (int i = 0; i < layoutActivity->count(); i++) {
+    layoutActivity->itemAt(i)->widget()->setVisible(i == type);
+  }
   updateUi();
 }
 
 void CFilterSpeed::updateUi() {
   if (trk.isTrkElevationInvalid() && comboActivityType->currentIndex() > 0) {
-    const QString str =
-        CUiTheme::spanBold(CUiTheme::Role::eError,
-                           tr("Track has no or invalid elevation data. Please correct or set constant speed!")) +
-        "<br/>";
+    const QString str = CUiTheme::spanBold(
+        CUiTheme::Role::eError, tr("Track has no or invalid elevation data. Please correct or set constant speed!"));
     labelWarning->setText(str);
+    labelWarning->show();
     filterCycle->setEnabled(false);
     filterHike->setEnabled(false);
-    toolApply->setEnabled(false);
+    pushApply->setEnabled(false);
     return;
   } else {
-    labelWarning->setText("");
+    labelWarning->clear();
+    labelWarning->hide();
     filterCycle->setEnabled(true);
     filterHike->setEnabled(true);
-    toolApply->setEnabled(true);
+    pushApply->setEnabled(true);
   }
 }

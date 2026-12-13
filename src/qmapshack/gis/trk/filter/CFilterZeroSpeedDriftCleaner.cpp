@@ -23,13 +23,11 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
-#include "svgticon/CSvgtIcon.h"
 #include "units/IUnit.h"
 
 CFilterZeroSpeedDriftCleaner::CFilterZeroSpeedDriftCleaner(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/FilterZeroSpeedDriftCleaner.svgt");
 
   distance->setSuffix(IUnit::self().baseUnit);
 
@@ -39,7 +37,7 @@ CFilterZeroSpeedDriftCleaner::CFilterZeroSpeedDriftCleaner(CGisItemTrk& trk, QWi
       IUnit::self().baseFactor);
   ratio->setValue(cfg.value("TrackDetails/Filter/ZeroSpeedDriftCleaner/ratio", 2).toDouble());
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterZeroSpeedDriftCleaner::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterZeroSpeedDriftCleaner::slotApply);
   connect(help, &QToolButton::clicked, this, &CFilterZeroSpeedDriftCleaner::showHelp);
 }
 

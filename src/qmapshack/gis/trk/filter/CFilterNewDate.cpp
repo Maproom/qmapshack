@@ -21,12 +21,10 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CClock.h"
-#include "svgticon/CSvgtIcon.h"
 #include "units/IUnit.h"
 
 CFilterNewDate::CFilterNewDate(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/Time.svgt");
 
   IUnit::tz_mode_e mode;
   QByteArray zone;
@@ -61,7 +59,7 @@ CFilterNewDate::CFilterNewDate(CGisItemTrk& trk, QWidget* parent) : QWidget(pare
     }
   }
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterNewDate::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterNewDate::slotApply);
 }
 
 void CFilterNewDate::slotApply() {

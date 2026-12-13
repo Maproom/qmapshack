@@ -20,7 +20,6 @@
 
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
-#include "svgticon/CSvgtIcon.h"
 
 CFilterReset::CFilterReset(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent),
@@ -28,9 +27,8 @@ CFilterReset::CFilterReset(CGisItemTrk& trk, QWidget* parent)
 
 {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/PointHide.svgt");
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterReset::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterReset::slotApply);
 }
 
 void CFilterReset::slotApply() {

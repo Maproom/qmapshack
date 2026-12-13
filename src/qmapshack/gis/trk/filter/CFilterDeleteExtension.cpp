@@ -21,15 +21,13 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
-#include "svgticon/CSvgtIcon.h"
 
 CFilterDeleteExtension::CFilterDeleteExtension(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/FilterModifyExtension.svgt");
 
   updateUi();
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterDeleteExtension::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterDeleteExtension::slotApply);
 }
 
 void CFilterDeleteExtension::updateUi() {
@@ -45,7 +43,7 @@ void CFilterDeleteExtension::updateUi() {
   }
 
   bool enabled = (0 != comboExtensions->count());
-  toolApply->setEnabled(enabled);
+  pushApply->setEnabled(enabled);
   comboExtensions->setEnabled(enabled);
 
   if (!enabled) {

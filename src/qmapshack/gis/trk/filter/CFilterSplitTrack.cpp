@@ -24,16 +24,14 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
-#include "svgticon/CSvgtIcon.h"
 
 CFilterSplitTrack::CFilterSplitTrack(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
-  CSvgtIcon::load(label_3, "://icons/FilterSplitTrack.svgt");
 
   SETTINGS;
   spinBox->setValue(cfg.value("TrackDetails/Filter/SplitTrack/nTracks").toInt());
 
-  connect(toolApply, &QToolButton::clicked, this, &CFilterSplitTrack::slotApply);
+  connect(pushApply, &QPushButton::clicked, this, &CFilterSplitTrack::slotApply);
   connect(help, &QToolButton::clicked, this, &CFilterSplitTrack::showHelp);
 }
 

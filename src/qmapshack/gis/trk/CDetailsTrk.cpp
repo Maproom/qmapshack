@@ -54,30 +54,21 @@
 #include "units/IUnit.h"
 #include "widgets/CTextEditWidget.h"
 
-/* base case: add the filter specified in template parameter */
+/** @brief Add a group header to the filter selection: it names the group and cannot be selected. */
+static void addFilterGroup(QComboBox* combo, const QString& text, const QString& icon) {
+  combo->addItem(QIcon(icon), text);
+  QStandardItem* item = qobject_cast<QStandardItemModel*>(combo->model())->item(combo->count() - 1);
+  item->setFlags(Qt::NoItemFlags);
+  QFont font = item->font();
+  font.setBold(true);
+  item->setFont(font);
+}
+
+/** @brief Add a filter to the selection; the entry stores the index of the filter's page in the layout. */
 template <typename filter>
-static void addFilters(QTreeWidgetItem* itemGroup, CGisItemTrk& trk, qint32& minWidth) {
-  QTreeWidgetItem* item = new QTreeWidgetItem(itemGroup);
-  itemGroup->treeWidget()->setItemWidget(item, /* column = */ 0, new filter(trk, itemGroup->treeWidget()));
-  // minimumSizeHint, never sizeHint: a wrapped label prefers a wide two-line box but needs only its
-  // widest word, and a hard minimum derived from the preference is what pins the whole window.
-  minWidth = qMax(minWidth, itemGroup->treeWidget()->itemWidget(item, 0)->minimumSizeHint().width());
-}
-
-template <typename filter1, typename filter2, typename... remainingFilters>
-static void addFilters(QTreeWidgetItem* itemGroup, CGisItemTrk& trk, qint32& minWidth) {
-  addFilters<filter1>(itemGroup, trk, minWidth);
-  addFilters<filter2, remainingFilters...>(itemGroup, trk, minWidth);
-}
-
-template <typename... filters>
-static void addFilterGroup(QTreeWidget* widget, CGisItemTrk& trk, const QString& groupText, const QString& groupIcon,
-                           qint32& minWidth) {
-  QTreeWidgetItem* itemGroup = new QTreeWidgetItem(widget);
-  itemGroup->setIcon(/* column = */ 0, QIcon(groupIcon));
-  itemGroup->setText(/* column = */ 0, groupText);
-
-  addFilters<filters...>(itemGroup, trk, minWidth);
+static void addFilter(QComboBox* combo, QLayout* layout, CGisItemTrk& trk, const QString& name, const QString& icon) {
+  layout->addWidget(new filter(trk, layout->parentWidget()));
+  combo->addItem(QIcon(icon), name, layout->count() - 1);
 }
 
 static void fillLimitModes(QComboBox* combo, const QString& labelAuto) {
@@ -222,58 +213,56 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   loadGraphSource(comboGraph2, 2, CKnownExtension::internalSpeedDist);
   loadGraphSource(comboGraph3, 3, CKnownExtension::internalProgress);
 
-  // this will the largest minimum width of all filter widgets
-  qint32 minWidth = 0;
-  addFilterGroup<CFilterDouglasPeuker, CFilterZeroSpeedDriftCleaner, CFilterInvalid, CFilterReset, CFilterDelete>(
-      treeFilter, trk, tr("Reduce visible track points"), "://icons/PointHide.svgt", minWidth);
+  addFilterGroup(comboFilter, tr("Reduce visible track points"), "://icons/PointHide.svgt");
+  addFilter<CFilterDouglasPeuker>(comboFilter, layoutFilter, trk, tr("Hide Points (Douglas Peuker)"),
+                                  "://icons/PointHide.svgt");
+  addFilter<CFilterZeroSpeedDriftCleaner>(comboFilter, layoutFilter, trk, tr("Hide Zero Speed Drift"),
+                                          "://icons/FilterZeroSpeedDriftCleaner.svgt");
+  addFilter<CFilterInvalid>(comboFilter, layoutFilter, trk, tr("Hide Invalid Points"), "://icons/PointHide.svgt");
+  addFilter<CFilterReset>(comboFilter, layoutFilter, trk, tr("Reset Hidden Track Points"), "://icons/PointHide.svgt");
+  addFilter<CFilterDelete>(comboFilter, layoutFilter, trk, tr("Remove Track Points"), "://icons/PointHide.svgt");
 
-  addFilterGroup<CFilterMedian, CFilterInterpolateElevation, CFilterReplaceElevation, CFilterOffsetElevation>(
-      treeFilter, trk, tr("Change elevation of track points"), "://icons/SetEle.svgt", minWidth);
+  addFilterGroup(comboFilter, tr("Change elevation of track points"), "://icons/SetEle.svgt");
+  addFilter<CFilterMedian>(comboFilter, layoutFilter, trk, tr("Smooth Profile (Median Method)"),
+                           "://icons/SetEle.svgt");
+  addFilter<CFilterInterpolateElevation>(comboFilter, layoutFilter, trk, tr("Interpolate Elevation Data"),
+                                         "://icons/SetEle.svgt");
+  addFilter<CFilterReplaceElevation>(comboFilter, layoutFilter, trk, tr("Replace Elevation Data"),
+                                     "://icons/SetEle.svgt");
+  addFilter<CFilterOffsetElevation>(comboFilter, layoutFilter, trk, tr("Offset Elevation"), "://icons/SetEle.svgt");
 
-  addFilterGroup<CFilterNewDate, CFilterObscureDate, CFilterSpeed>(
-      treeFilter, trk, tr("Change timestamp of track points"), "://icons/Time.svgt", minWidth);
+  addFilterGroup(comboFilter, tr("Change timestamp of track points"), "://icons/Time.svgt");
+  addFilter<CFilterNewDate>(comboFilter, layoutFilter, trk, tr("Change Time"), "://icons/Time.svgt");
+  addFilter<CFilterObscureDate>(comboFilter, layoutFilter, trk, tr("Obscure Timestamps"), "://icons/Time.svgt");
+  addFilter<CFilterSpeed>(comboFilter, layoutFilter, trk, tr("Change Speed"), "://icons/Time.svgt");
 
-  addFilterGroup<CFilterDeleteExtension, CFilterSplitSegment, CFilterSubPt2Pt, CFilterTerrainSlope,
-                 CFilterChangeStartPoint, CFilterLoopsCut, CFilterSplitTrack>(treeFilter, trk, tr("Miscellaneous"),
-                                                                              "://icons/CSrcUnknown.svgt", minWidth);
+  addFilterGroup(comboFilter, tr("Miscellaneous"), "://icons/CSrcUnknown.svgt");
+  addFilter<CFilterDeleteExtension>(comboFilter, layoutFilter, trk, tr("Remove Extension from all Track Points"),
+                                    "://icons/FilterModifyExtension.svgt");
+  addFilter<CFilterSplitSegment>(comboFilter, layoutFilter, trk, tr("Split Segments into Tracks"),
+                                 "://icons/TrkCut.svgt");
+  addFilter<CFilterSubPt2Pt>(comboFilter, layoutFilter, trk, tr("Convert track subpoints to points"),
+                             "://icons/FilterSubPt2Pt.svgt");
+  addFilter<CFilterTerrainSlope>(comboFilter, layoutFilter, trk, tr("Calculate Terrain Slope"),
+                                 "://icons/CSrcSlope.svgt");
+  addFilter<CFilterChangeStartPoint>(comboFilter, layoutFilter, trk, tr("Change Start Point"),
+                                     "://icons/FilterChangeStartPoint.svgt");
+  addFilter<CFilterLoopsCut>(comboFilter, layoutFilter, trk, tr("Cut Loops"), "://icons/FilterLoopsCut.svgt");
+  addFilter<CFilterSplitTrack>(comboFilter, layoutFilter, trk, tr("Split Track"), "://icons/FilterSplitTrack.svgt");
 
-  // limit tree widget horizontal size to the filter widget with the largest minimum size
-  treeFilter->setMinimumWidth(minWidth + treeFilter->indentation());
-
-  // The rows are as high as their width makes them, so they have to be measured again whenever it
-  // changes. The viewport is what carries the width; the tree itself also counts its frame.
-  treeFilter->viewport()->installEventFilter(this);
+  connect(comboFilter, &QComboBox::currentIndexChanged, this, &CDetailsTrk::slotFilterSelected);
+  // Entry 0 is the first group's header.
+  comboFilter->setCurrentIndex(1);
 
   slotShowPlots();
 }
 
-void CDetailsTrk::updateFilterRowHeights() {
-  // A group per row of addFilterGroup(), a filter per row below it. Nothing else is in this tree.
-  for (int g = 0; g < treeFilter->topLevelItemCount(); g++) {
-    QTreeWidgetItem* group = treeFilter->topLevelItem(g);
-
-    for (int f = 0; f < group->childCount(); f++) {
-      QTreeWidgetItem* item = group->child(f);
-      const QWidget* filter = treeFilter->itemWidget(item, 0);
-      if (nullptr == filter) {
-        continue;
-      }
-
-      const int height =
-          filter->hasHeightForWidth() ? filter->heightForWidth(filter->width()) : filter->sizeHint().height();
-      // Only on a change: setSizeHint schedules a layout, and a layout is what got us here.
-      if (item->sizeHint(0).height() != height) {
-        item->setSizeHint(0, QSize(0, height));
-      }
-    }
+void CDetailsTrk::slotFilterSelected(int index) {
+  const int page = comboFilter->itemData(index).toInt();
+  // Not a QStackedWidget: its height for a width is the largest of all pages. A layout skips hidden widgets.
+  for (int i = 0; i < layoutFilter->count(); i++) {
+    layoutFilter->itemAt(i)->widget()->setVisible(i == page);
   }
-}
-
-bool CDetailsTrk::eventFilter(QObject* watched, QEvent* event) {
-  if (watched == treeFilter->viewport() && QEvent::Resize == event->type()) {
-    updateFilterRowHeights();
-  }
-  return QWidget::eventFilter(watched, event);
 }
 
 void CDetailsTrk::changeEvent(QEvent* e) {
@@ -570,12 +559,12 @@ void CDetailsTrk::updateData() {
   setGraphLimit(widgetsGraph2, comboGraph2->currentData().toString());
   setGraphLimit(widgetsGraph3, comboGraph3->currentData().toString());
 
-  CFilterDeleteExtension* filterDeleteExtension = treeFilter->findChild<CFilterDeleteExtension*>();
+  CFilterDeleteExtension* filterDeleteExtension = widgetFilter->findChild<CFilterDeleteExtension*>();
   if (nullptr != filterDeleteExtension) {
     filterDeleteExtension->updateUi();
   }
 
-  CFilterReplaceElevation* filterReplaceElevation = treeFilter->findChild<CFilterReplaceElevation*>();
+  CFilterReplaceElevation* filterReplaceElevation = widgetFilter->findChild<CFilterReplaceElevation*>();
   if (nullptr != filterReplaceElevation) {
     filterReplaceElevation->updateUi();
   }

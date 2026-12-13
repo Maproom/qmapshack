@@ -34,6 +34,7 @@ class CPlotTrack : public QWidget, public ITrack {
   void setMouseFocus(qreal lon, qreal lat);
 
  protected:
+  void changeEvent(QEvent* e) override;
   void resizeEvent(QResizeEvent* e) override;
   void paintEvent(QPaintEvent* e) override;
 

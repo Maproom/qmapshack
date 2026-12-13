@@ -24,38 +24,18 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CDraw.h"
 
-void ITrack::save(QImage& image, const CTrackData::trkpt_t* pTrkpt) {
-  setSize(image.width(), image.height());
-  draw();
-  if (pTrkpt != nullptr) {
-    QPointF pos(pTrkpt->lon * DEG_TO_RAD, pTrkpt->lat * DEG_TO_RAD);
-    proj.transform(pos, PJ_INV);
-    if (worldWidth > 0) {
-      // on the line's side of the projection's seam
-      const qreal centre = line.boundingRect().center().x();
-      pos.rx() = centre + std::remainder(pos.x() - centre, worldWidth);
-    }
-
-    QPainter p(&buffer);
-    USE_ANTI_ALIASING(p, true);
-    p.setPen(Qt::red);
-    p.setBrush(Qt::red);
-    p.scale(scale.x(), scale.y());
-    p.translate(-xoff, -yoff);
-    p.drawEllipse(pos, 5 / scale.x(), 5 / scale.x());
-  }
-  image = buffer;
-}
-
-void ITrack::setSize(int w, int h) {
-  buffer = QImage(w, h, QImage::Format_ARGB32);
+void ITrack::setSize(int w, int h, qreal ratio) {
+  buffer = QImage(QSize(w, h) * ratio, QImage::Format_ARGB32);
+  buffer.setDevicePixelRatio(ratio);
   updateData();
 }
 
 void ITrack::setupProjection(const QRectF& boundingBox) {
-  if (boundingBox.top() > (60 * DEG_TO_RAD)) {
+  // y is the latitude: a normalized box has its south at the top, whichever way it was built
+  const QRectF box = boundingBox.normalized();
+  if (box.bottom() > (60 * DEG_TO_RAD)) {
     proj.init("EPSG:32661", "EPSG:4326");
-  } else if (boundingBox.bottom() < (-60 * DEG_TO_RAD)) {
+  } else if (box.top() < (-60 * DEG_TO_RAD)) {
     proj.init("EPSG:32761", "EPSG:4326");
   } else {
     proj.init("EPSG:3857", "EPSG:4326");
@@ -83,7 +63,7 @@ void ITrack::setTrack(const QPolygonF& track) {
 }
 
 void ITrack::updateData() {
-  if (!proj.isValid() || (nullptr == trk && coords.isEmpty())) {
+  if (!proj.isValid()) {
     return;
   }
 
@@ -110,11 +90,22 @@ void ITrack::updateData() {
     line << pt;
   }
 
+  needsRedraw = true;
+  if (line.isEmpty()) {
+    return;
+  }
+
   QRectF r1 = line.boundingRect();
+  // a track at one place gets an extent, or its scale is infinite
+  constexpr qreal kMinExtent = 100;  // [m]
+  if (qMax(r1.width(), r1.height()) < kMinExtent) {
+    const QPointF center = r1.center();
+    r1 = QRectF(center - QPointF(kMinExtent, kMinExtent) / 2, QSizeF(kMinExtent, kMinExtent));
+  }
   qreal w1 = r1.width();
   qreal h1 = r1.height();
 
-  QRectF r2 = buffer.rect();
+  const QRectF r2(QPointF(0, 0), buffer.deviceIndependentSize());
   qreal w2 = r2.width();
   qreal h2 = r2.height();
 
@@ -132,8 +123,6 @@ void ITrack::updateData() {
 
   xoff += r1.left() - 5 / scale.x();
   yoff += r1.bottom() - 5 / scale.y();
-
-  needsRedraw = true;
 }
 
 void ITrack::draw(QPainter& p) {
@@ -152,7 +141,11 @@ void ITrack::draw() {
 
   p.setPen(CDraw::penBorderBlack);
   p.setBrush(QColor(255, 255, 255, 255));
-  PAINT_ROUNDED_RECT(p, buffer.rect().adjusted(1, 1, -1, -1));
+  PAINT_ROUNDED_RECT(p, QRectF(QPointF(0, 0), buffer.deviceIndependentSize()).adjusted(1, 1, -1, -1));
+
+  if (line.isEmpty()) {
+    return;
+  }
 
   p.setPen(QPen(Qt::darkBlue, 2 / scale.x()));
   p.scale(scale.x(), scale.y());

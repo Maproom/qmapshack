@@ -34,11 +34,14 @@ class ITrack {
   ITrack() = default;
   virtual ~ITrack() = default;
 
-  void setSize(int w, int h);
+  /**
+     @param w      width in logical pixels
+     @param h      height in logical pixels
+     @param ratio  device pixels per logical pixel
+   */
+  void setSize(int w, int h, qreal ratio);
   void setTrack(CGisItemTrk* track);
   void setTrack(const QPolygonF& track);
-
-  void save(QImage& image, const CTrackData::trkpt_t* pTrkpt);
 
  protected:
   void setupProjection(const QRectF& boundingBox);

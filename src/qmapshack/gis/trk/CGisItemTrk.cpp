@@ -957,6 +957,13 @@ void CGisItemTrk::consolidatePoints() {
 
     seg.pts.first().unsetFlag(CTrackData::trkpt_t::eFlagSubpt);
     seg.pts.last().unsetFlag(CTrackData::trkpt_t::eFlagSubpt);
+
+    // a point with a description is never hidden; a file may still carry one
+    for (CTrackData::trkpt_t& pt : seg.pts) {
+      if (!pt.desc.isEmpty()) {
+        pt.unsetFlag(CTrackData::trkpt_t::eFlagHidden);
+      }
+    }
   }
 }
 

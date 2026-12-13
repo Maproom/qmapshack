@@ -558,15 +558,9 @@
                <property name="itemsExpandable">
                 <bool>false</bool>
                </property>
-               <property name="headerHidden">
-                <bool>true</bool>
-               </property>
                <property name="expandsOnDoubleClick">
                 <bool>false</bool>
                </property>
-               <attribute name="headerVisible">
-                <bool>false</bool>
-               </attribute>
                <attribute name="headerMinimumSectionSize">
                 <number>21</number>
                </attribute>

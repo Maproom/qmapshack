@@ -20,7 +20,10 @@
 
 #include <QtWidgets>
 
+#include "gis/prj/IGisProject.h"
+#include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
+#include "units/IUnit.h"
 
 CTableTrkInfo::CTableTrkInfo(QWidget* parent) : QTreeWidget(parent), INotifyTrk(CGisItemTrk::eVisualTrkTable) {
   actionEdit = new QAction(QIcon("://icons/EditText.svgt"), tr("Edit..."), this);
@@ -51,6 +54,8 @@ void CTableTrkInfo::setTrack(CGisItemTrk* track) {
 
   QStringList labels;
   labels << "#";
+  labels << tr("Distance");
+  labels << tr("Elev.");
   labels << tr("Description");
   setHeaderLabels(labels);
 
@@ -75,26 +80,54 @@ void CTableTrkInfo::updateData() {
   }
 
   const bool isReadOnly = trk->isReadOnly();
+  IGisProject* project = trk->getParentProject();
+
+  // distance and elevation of the point, the item's index and kind
+  auto newItem = [](const CTrackData::trkpt_t& trkpt, bool isWpt) {
+    QTreeWidgetItem* item = new QTreeWidgetItem();
+    QString val, unit;
+    IUnit::self().meter2distance(trkpt.distance, val, unit);
+    item->setText(eColDist, val + unit);
+    item->setTextAlignment(eColDist, Qt::AlignRight | Qt::AlignVCenter);
+    IUnit::self().meter2elevation(trkpt.ele, val, unit);
+    item->setText(eColEle, val + unit);
+    item->setTextAlignment(eColEle, Qt::AlignRight | Qt::AlignVCenter);
+    item->setData(eColDesc, Qt::UserRole, trkpt.idxTotal);
+    item->setData(eColDesc, eRoleIsWpt, isWpt);
+    return item;
+  };
+
   qint32 cnt = 1;
   QList<QTreeWidgetItem*> items;
   for (const CTrackData::trkpt_t& trkpt : trk->getTrackData()) {
-    if (trkpt.desc.isEmpty()) {
+    if (trkpt.isHidden()) {
       continue;
     }
 
-    QTreeWidgetItem* item = new QTreeWidgetItem();
-    item->setIcon(eColNum, CDraw::number(cnt++, Qt::black));
-    item->setText(eColDesc, trkpt.desc);
-    item->setFlags(item->flags().setFlag(Qt::ItemIsEditable, !isReadOnly));
-    item->setData(eColDesc, Qt::UserRole, trkpt.idxTotal);
-    items << item;
+    if (project != nullptr && !trkpt.keyWpt.item.isEmpty()) {
+      const CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(project->getItemByKey(trkpt.keyWpt));
+      if (wpt != nullptr) {
+        QTreeWidgetItem* item = newItem(trkpt, true);
+        item->setIcon(eColNum, QIcon(wpt->getDisplayIcon()));
+        item->setText(eColDesc, wpt->getName());
+        items << item;
+      }
+    }
+
+    if (!trkpt.desc.isEmpty()) {
+      QTreeWidgetItem* item = newItem(trkpt, false);
+      item->setIcon(eColNum, CDraw::number(cnt++, Qt::black));
+      item->setText(eColDesc, trkpt.desc);
+      item->setFlags(item->flags().setFlag(Qt::ItemIsEditable, !isReadOnly));
+      items << item;
+    }
   }
 
   clear();
   addTopLevelItems(items);
   header()->resizeSections(QHeaderView::ResizeToContents);
 
-  emit sigHasTrkPtInfo(cnt > 1);
+  emit sigHasTrkPtInfo(!items.isEmpty());
 }
 
 void CTableTrkInfo::slotContextMenu(const QPoint& point) {
@@ -135,7 +168,7 @@ void CTableTrkInfo::slotDelete() {
 }
 
 void CTableTrkInfo::slotItemChanged(QTreeWidgetItem* item, int column) {
-  if ((trk == nullptr) || (column != eColDesc)) {
+  if ((trk == nullptr) || (column != eColDesc) || item->data(eColDesc, eRoleIsWpt).toBool()) {
     return;
   }
 

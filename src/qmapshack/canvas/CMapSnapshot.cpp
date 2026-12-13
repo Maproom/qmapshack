@@ -121,6 +121,8 @@ void CMapSnapshot::stop() {
   delete canvas;
 }
 
+bool CMapSnapshot::isBusy() const { return isPending || timerStart.isActive() || timerPoll.isActive(); }
+
 void CMapSnapshot::start() {
   CCanvas* source = CMainWindow::self().getVisibleCanvas();
   if (source != nullptr && (source->isMapsRunning() || setupCanvas(*source))) {

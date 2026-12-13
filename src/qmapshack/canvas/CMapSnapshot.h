@@ -57,6 +57,8 @@ class CMapSnapshot : public QObject {
      @param shape  [rad], returned in the pixels of the image
    */
   void draw(const QRectF& area, const QPolygonF& shape);
+  /** @return a draw is waiting or running */
+  bool isBusy() const;
   /** @brief Draw nothing more, keep the copy of the map view */
   void cancel();
   /** @brief Draw nothing more and forget the copy of the map view */

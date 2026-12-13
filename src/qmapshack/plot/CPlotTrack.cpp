@@ -26,6 +26,10 @@
 
 namespace {
 constexpr qint32 kDrawDelayMs = 100;
+// half the extent around the point in focus [rad], about 500 m
+constexpr qreal kAroundHalf = 500.0 / 6371000.0;
+// [px]
+constexpr qint32 kToolOffset = 4;
 // [px]
 constexpr qreal kWidthLine = 2;
 constexpr qreal kWidthHalo = 5;
@@ -44,6 +48,14 @@ CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent), snapshot(QSize(), thi
     hasMap = false;
     update();
   });
+
+  toolAround = new QToolButton(this);
+  toolAround->setIcon(QIcon("://icons/Zoom.svgt"));
+  toolAround->setCheckable(true);
+  toolAround->setAutoRaise(true);
+  toolAround->setToolTip(tr("Show the surroundings of the point in focus"));
+  toolAround->hide();
+  connect(toolAround, &QToolButton::toggled, this, &CPlotTrack::drawMap);
 }
 
 CPlotTrack::~CPlotTrack() {}
@@ -62,6 +74,7 @@ void CPlotTrack::setTrack(CGisItemTrk* track) {
   } else {
     hasMap = false;
   }
+  toolAround->show();
   timerDraw.start();
   update();
 }
@@ -70,6 +83,10 @@ void CPlotTrack::setTrack(const QPolygonF& track) { ITrack::setTrack(track); }
 
 void CPlotTrack::setMouseFocus(const CTrackData::trkpt_t* pt) {
   idxFocus = pt != nullptr ? pt->idxVisible : NOIDX;
+  if (toolAround->isChecked()) {
+    drawMap();
+  }
+
   update();
 }
 
@@ -106,6 +123,7 @@ void CPlotTrack::resizeEvent(QResizeEvent* e) {
   QSize s = e->size();
   setMinimumWidth(s.height());
   setSize(s.height(), s.height(), devicePixelRatioF());
+  toolAround->move(s.height() - toolAround->width() - kToolOffset, kToolOffset);
   timerDraw.start();
 }
 
@@ -125,12 +143,27 @@ void CPlotTrack::paintEvent(QPaintEvent* e) {
   }
 }
 
+QRectF CPlotTrack::areaWanted() const {
+  if (toolAround->isChecked() && idxFocus >= 0 && idxFocus < lineRad.size()) {
+    const QPointF& center = lineRad[idxFocus];
+    const qreal dx = kAroundHalf / qMax(qCos(center.y()), 0.01);
+    return QRectF(center - QPointF(dx, kAroundHalf), center + QPointF(dx, kAroundHalf));
+  }
+  return CMapSnapshot::areaAround(lineRad);
+}
+
 void CPlotTrack::drawMap() {
   if (trk == nullptr || lineRad.isEmpty() || !isVisible()) {
     return;
   }
+  // one draw at a time: slotDrawn() draws again
+  if (snapshot.isBusy()) {
+    isOutdated = true;
+    return;
+  }
+  isOutdated = false;
   snapshot.setSize(QSize(height(), height()));
-  snapshot.draw(CMapSnapshot::areaAround(lineRad), lineRad);
+  snapshot.draw(areaWanted(), lineRad);
 }
 
 void CPlotTrack::slotDrawn(const QImage& image, const QPolygonF& shapePx) {
@@ -138,6 +171,9 @@ void CPlotTrack::slotDrawn(const QImage& image, const QPolygonF& shapePx) {
   linePx = shapePx;
   hasMap = true;
   update();
+  if (isOutdated) {
+    drawMap();
+  }
 }
 
 void CPlotTrack::paintTrack(QPainter& p) {

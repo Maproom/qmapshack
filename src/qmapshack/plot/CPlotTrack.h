@@ -19,6 +19,7 @@
 #ifndef CPLOTTRACK_H
 #define CPLOTTRACK_H
 
+#include <QCoreApplication>
 #include <QTimer>
 #include <QWidget>
 
@@ -26,14 +27,18 @@
 #include "plot/ITrack.h"
 
 class CGisItemTrk;
+class QToolButton;
 
 /**
    @brief Overview of a track
 
    A track (setTrack(CGisItemTrk*)) is drawn on the maps of the current map view, as soon as they are drawn, with the
-   point in focus and the selected range. A list of points (setTrack(const QPolygonF&)) is drawn as an outline.
+   point in focus and the selected range: the whole track, or the surroundings of the point in focus. A list of points
+   (setTrack(const QPolygonF&)) is drawn as an outline.
  */
 class CPlotTrack : public QWidget, public ITrack {
+  Q_DECLARE_TR_FUNCTIONS(CPlotTrack)
+
  public:
   explicit CPlotTrack(QWidget* parent);
   ~CPlotTrack() override;
@@ -53,6 +58,8 @@ class CPlotTrack : public QWidget, public ITrack {
   void paintEvent(QPaintEvent* e) override;
 
  private:
+  /** @return [rad], the area the map should show, null if none */
+  QRectF areaWanted() const;
   void drawMap();
   void slotDrawn(const QImage& image, const QPolygonF& shapePx);
   void paintTrack(QPainter& p);
@@ -60,8 +67,11 @@ class CPlotTrack : public QWidget, public ITrack {
   CMapSnapshot snapshot;
   // the resize events of a layout come in bursts
   QTimer timerDraw;
+  QToolButton* toolAround;
   // [rad], visible points, continuous across 180°
   QPolygonF lineRad;
+  // something has changed during a draw
+  bool isOutdated = false;
   // the track is drawn on imageMap, else as outline
   bool hasMap = false;
   // null without a map at this place

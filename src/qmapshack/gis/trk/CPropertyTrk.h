@@ -22,7 +22,6 @@
 #include <QObject>
 
 #include "gis/trk/CGisItemTrk.h"
-#include "plot/CPlotData.h"
 
 class QComboBox;
 class CPlot;

@@ -25,11 +25,11 @@
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
 #include "helpers/CSettings.h"
-#include "plot/CPlotAxis.h"
+#include "plot/CPlotAxisOld.h"
 #include "units/IUnit.h"
 
 CPlotProfile::CPlotProfile(CGisItemTrk* trk, mode_e mode, QWidget* parent)
-    : IPlot(trk, CPlotData::eAxisLinear, mode, parent), limit(trk->getGraphLimit(CKnownExtension::internalEle)) {
+    : IPlot(trk, CPlotDataOld::eAxisLinear, mode, parent), limit(trk->getGraphLimit(CKnownExtension::internalEle)) {
   init();
   connect(&limit, &CLimit::sigChanged, this, &CPlotProfile::setLimits);
   setWindowTitle(trk->getNameEx());
@@ -101,7 +101,7 @@ void CPlotProfile::updateData() {
 
     CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(project->getItemByKey(trkpt.keyWpt));
     if (wpt) {
-      CPlotData::point_t tag;
+      CPlotDataOld::point_t tag;
       tag.point = lineEle.last();
       tag.icon = wpt->getDisplayIcon();
       tag.label = wpt->getName();
@@ -116,7 +116,7 @@ void CPlotProfile::updateData() {
         continue;
       }
 
-      CPlotData::point_t tag;
+      CPlotDataOld::point_t tag;
       tag.point = QPointF(trkpt.distance, trkpt.ele * elevationFactor);
       tag.icon = CDraw::number(cnt++, Qt::black);
       tag.label = trkpt.desc.size() < 20 ? trkpt.desc : trkpt.desc.left(17) + "...";

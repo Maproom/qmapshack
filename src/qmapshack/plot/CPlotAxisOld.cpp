@@ -16,18 +16,18 @@
 
 **********************************************************************************************/
 
-#include "plot/CPlotAxis.h"
+#include "plot/CPlotAxisOld.h"
 
 #include <QtWidgets>
 
 inline qreal qLog10(qreal x) { return qLn(x) / qLn(10); }
 
-void CPlotAxis::setLimits(qreal min, qreal max) {
+void CPlotAxisOld::setLimits(qreal min, qreal max) {
   limitMin = min;
   limitMax = max;
 }
 
-void CPlotAxis::setMinMax(qreal givenMin, qreal givenMax) {
+void CPlotAxisOld::setMinMax(qreal givenMin, qreal givenMax) {
   if (givenMin == givenMax) {
     if (0.0 != givenMin) {
       givenMin -= givenMin / 10.0;
@@ -50,7 +50,7 @@ void CPlotAxis::setMinMax(qreal givenMin, qreal givenMax) {
   initialized = true;
 }
 
-void CPlotAxis::calc() {
+void CPlotAxisOld::calc() {
   qreal tmpAbs = qFabs(usedMax - usedMin) * ticScale;
   qreal tmp = qLog10(tmpAbs / 10.0);
 
@@ -82,7 +82,7 @@ void CPlotAxis::calc() {
   valid = true;
 }
 
-const QString CPlotAxis::fmtsgl(qreal val) {
+const QString CPlotAxisOld::fmtsgl(qreal val) {
   QString f;
   int exponent = (0. == val) ? 0 : (int)qLog10(qFabs(val));
 
@@ -114,7 +114,7 @@ const QString CPlotAxis::fmtsgl(qreal val) {
    @return a zero terminated format string
 
  */
-const QString CPlotAxis::fmtdbl(qreal val) {
+const QString CPlotAxisOld::fmtdbl(qreal val) {
   int exponent = 0;
 
   qreal residue = 0;
@@ -137,7 +137,7 @@ const QString CPlotAxis::fmtdbl(qreal val) {
   return f;
 }
 
-int CPlotAxis::getScaleWidth(const QFontMetrics& fm) {
+int CPlotAxisOld::getScaleWidth(const QFontMetrics& fm) {
   if (!valid) {
     return 0;
   }
@@ -159,14 +159,14 @@ int CPlotAxis::getScaleWidth(const QFontMetrics& fm) {
   return width;
 }
 
-void CPlotAxis::getLimits(qreal& limMin, qreal& limMax, qreal& useMin, qreal& useMax) {
+void CPlotAxisOld::getLimits(qreal& limMin, qreal& limMax, qreal& useMin, qreal& useMax) {
   limMin = limitMin;
   limMax = limitMax;
   useMin = usedMin;
   useMax = usedMax;
 }
 
-const CPlotAxis::tic_t* CPlotAxis::ticmark(const tic_t* t) {
+const CPlotAxisOld::tic_t* CPlotAxisOld::ticmark(const tic_t* t) {
   QString format_single_prec = ((interval * ticScale) < 1) ? fmtdbl(interval) : fmtsgl(interval);
 
   switch (ticType) {
@@ -188,7 +188,7 @@ const CPlotAxis::tic_t* CPlotAxis::ticmark(const tic_t* t) {
 
     case eTicNorm:
       if (0. == interval) {
-        // qWarning() << "CPlotAxis::ticmark() mode 'norm': interval == 0";
+        // qWarning() << "CPlotAxisOld::ticmark() mode 'norm': interval == 0";
         return nullptr;
       }
       if (nullptr == t) {
@@ -226,16 +226,16 @@ const CPlotAxis::tic_t* CPlotAxis::ticmark(const tic_t* t) {
   return &tic;
 }
 
-void CPlotAxis::setScale(const unsigned int pts) {
+void CPlotAxisOld::setScale(const unsigned int pts) {
   // if ( !initialized )
   // qWarning( "you try to set the scale before defining the min & max value. not very sensible." );
   points = pts;
   scale = pts / (usedMax - usedMin);
 }
 
-void CPlotAxis::resetZoom() { setMinMax(limitMin, limitMax); }
+void CPlotAxisOld::resetZoom() { setMinMax(limitMin, limitMax); }
 
-void CPlotAxis::zoom(bool in, int point) {
+void CPlotAxisOld::zoom(bool in, int point) {
   qreal factor = in ? (1 / 1.1) : 1.1;
 
   qreal p = pt2val(point);
@@ -249,7 +249,7 @@ void CPlotAxis::zoom(bool in, int point) {
   }
 }
 
-void CPlotAxis::move(int delta_pt) {
+void CPlotAxisOld::move(int delta_pt) {
   qreal delta_val = pt2val(delta_pt) - pt2val(0);
   bool f = !(usedMax - usedMin < limitMax - limitMin);
   if (f ^ (usedMin + delta_val < limitMin)) {

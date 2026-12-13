@@ -19,14 +19,14 @@
 #include "plot/CPlot.h"
 
 #include "helpers/CLimit.h"
-#include "plot/CPlotAxis.h"
+#include "plot/CPlotAxisOld.h"
 
 CPlot::CPlot(CGisItemTrk* trk, IPlot::mode_e mode, QWidget* parent)
-    : IPlot(trk, CPlotData::eAxisLinear, mode, parent) {}
+    : IPlot(trk, CPlotDataOld::eAxisLinear, mode, parent) {}
 
 void CPlot::setup(const CPropertyTrk::property_t& p) {
   if (p.axisType == CPropertyTrk::property_t::eAxisDistance) {
-    data->setXAxisType(CPlotData::eAxisLinear);
+    data->setXAxisType(CPlotDataOld::eAxisLinear);
 
     qreal scale;
     QString unit;
@@ -34,7 +34,7 @@ void CPlot::setup(const CPropertyTrk::property_t& p) {
     setXTicScale(scale);
     setXLabel(tr("Distance [%1]").arg(unit));
   } else if (p.axisType == CPropertyTrk::property_t::eAxisTime) {
-    data->setXAxisType(CPlotData::eAxisTime);
+    data->setXAxisType(CPlotDataOld::eAxisTime);
     setXLabel(tr("Time"));
   }
 

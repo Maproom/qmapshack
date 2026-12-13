@@ -16,27 +16,27 @@
 
 **********************************************************************************************/
 
-#ifndef CPLOTDATA_H
-#define CPLOTDATA_H
+#ifndef CPLOTDATAOLD_H
+#define CPLOTDATAOLD_H
 
 #include <QColor>
 #include <QObject>
 #include <QPixmap>
 #include <QPolygonF>
 
-class CPlotAxis;
+class CPlotAxisOld;
 
-class CPlotData : public QObject {
+class CPlotDataOld : public QObject {
  public:
   enum axistype_e { eAxisLinear, eAxisTime };
 
-  CPlotData(axistype_e type, QObject* parent);
-  virtual ~CPlotData();
+  CPlotDataOld(axistype_e type, QObject* parent);
+  virtual ~CPlotDataOld();
 
   /// get a reference to the x axis
-  CPlotAxis& x() const { return *xaxis; }
+  CPlotAxisOld& x() const { return *xaxis; }
   /// get a reference to the y axis
-  CPlotAxis& y() const { return *yaxis; }
+  CPlotAxisOld& y() const { return *yaxis; }
 
   /// create a new x axis
   void setXAxisType(axistype_e type);
@@ -84,8 +84,8 @@ class CPlotData : public QObject {
   qreal ymax = 0;
 
  protected:
-  CPlotAxis* xaxis = nullptr;
-  CPlotAxis* yaxis = nullptr;
+  CPlotAxisOld* xaxis = nullptr;
+  CPlotAxisOld* yaxis = nullptr;
 };
 
-#endif  // CPLOTDATA_H
+#endif  // CPLOTDATAOLD_H

@@ -16,8 +16,8 @@
 
 **********************************************************************************************/
 
-#ifndef CPLOTAXIS_H
-#define CPLOTAXIS_H
+#ifndef CPLOTAXISOLD_H
+#define CPLOTAXISOLD_H
 
 #include <QObject>
 
@@ -25,12 +25,12 @@
 
 class QFontMetrics;
 
-class CPlotAxis : public QObject {
+class CPlotAxisOld : public QObject {
   Q_OBJECT
  public:
-  CPlotAxis(QObject* parent) : QObject(parent) {}
+  CPlotAxisOld(QObject* parent) : QObject(parent) {}
 
-  virtual ~CPlotAxis() {}
+  virtual ~CPlotAxisOld() {}
 
   /// tic mark information structure
   struct tic_t {
@@ -142,4 +142,4 @@ class CPlotAxis : public QObject {
   bool lastTic = false;   ///< used by ticmark()
 };
 
-#endif  // CPLOTAXIS_H
+#endif  // CPLOTAXISOLD_H

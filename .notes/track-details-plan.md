@@ -11,8 +11,9 @@ QMS-1436, PR #1437 merged. Limits: QMS-1439, PR #1440 merged. Style tab: QMS-144
 merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1446, PR #1448 merged. Point
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
-Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1465 written. Next: QMS-1460 (a), its size checked before the work starts
-(Tickets, "Feature branch").
+Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): step 1
+done, next step 2 ("a1 (QMS-1460): interfaces", Steps).
 
 ## Goals
 
@@ -76,7 +77,17 @@ Parent ticket QMS-1459 (mockups of the main view, arrange and graph dialog in it
 (`QMS-1460`, …) starts from it in the fork, its PR goes from `kiozen:<branch>` to `Maproom` `QMS-1459`; after each merge
 the fork's `QMS-1459` is updated from `upstream`. `QMS-1459` goes to `dev` by PR when all are done.
 
-a. QMS-1460: New plot classes (Plot rework); map profile, range tool, screenshot moved to them.
+a. New plot classes (Plot rework); map profile, range tool, screenshot moved to them. Too large for one PR (old
+   `plot/` 3380 lines, 8 user files); split into one development ticket each, merged in order:
+   1. QMS-1460: `CPlotData`, `CPlotStyle`, `CPlotRenderer`, no widget; unit tests for B8–B14, axis label function, tics
+      list. No user yet.
+   2. QMS-1466: `CPlotWidget`, `CPlotController`; range tool (`CScrOptRangeTool`) and `CScreenshotDialog` moved to them.
+   3. QMS-1467: Canvas profile: window/icon behaviour into `CCanvas` (B7); `CShotSelfTest`, `CShotHandlers`, `CShotReplay`,
+      `shoot/CLAUDE.md`; image of `quickstart-load-file.md`.
+   4. QMS-1468: `CDetailsTrk`: graphs in a loop, no `sender()`; `CPropertyTrk::setupPlot` gone; context menu in the controller
+      (B15).
+   5. QMS-1469: `IPlot`, `CPlot`, `CPlotProfile` deleted, `ITrack` merged into `CPlotTrack`; `CLimit` without `QSettings` per
+      call and global registry; remaining dead code.
 b. QMS-1461: Graphs: any number, graph dialog, two y axes, activity bands; readout (L2).
 c. QMS-1462: Main widget: parts in a grid, header buttons, filter pane.
 d. QMS-1463: Arrange dialog.
@@ -325,9 +336,54 @@ Users today (grep): `CDetailsTrk.cpp:107-109` (3 interactive plots), `CCanvas.cp
    `IPlot::slotStopRange` by name) move to the new classes on the branch. `CCombineTrk` keeps its preview
    (`CPlotTrack`, `gis/trk/ICombineTrk.ui:207`). Old classes deleted before merge.
 10. Names: `CPlotData` (new content), `CPlotStyle`, `CPlotRenderer`, `CPlotWidget` (replaces `IPlot`, `CPlot`,
-    `CPlotProfile`), `CPlotController`; `CPlotAxis`/`CPlotAxisTime` kept; `ITrack` merged into `CPlotTrack`.
+    `CPlotProfile`), `CPlotController`; `CPlotAxis` (new content: one value class for linear and time axes,
+    replaces `CPlotAxisTime`); `ITrack` merged into `CPlotTrack`.
 11. An x dimension may have no track mapping (e.g. duration for a best-effort curve): no hover sync, no range.
 12. One range statistics function feeds the summary, the readout line, the range bubble and later a lap table.
+
+### a1 (QMS-1460): interfaces
+
+None of the three knows `CMainWindow`, `IUnit`, `CGisItemTrk` or a widget: the controller (a2) resolves units, time
+zone, map font and track data and hands over plain values. That keeps them linkable into a unit test (`IUnit.cpp`
+includes `CMainWindow.h`).
+
+- `CPlotData`, a copyable value, no `QObject`:
+  - `enum class XKind { eLinear, eTime }`: one x type; replaces `CPlotData::axistype_e`, later `property_t::axistype_e`.
+  - `axis_t { label, unit, scale }` for x and for each y side (`enum class YSide { eLeft, eRight }`); `scale` turns the
+    stored value into the shown one (m → km).
+  - `series_t { label, side, points, idxTotal, color }`: y `NOFLOAT` is a gap; an invalid colour takes the renderer's
+    series colour by index. `addSeries()` drops points with x `NOFLOAT` (B11).
+  - `marker_t { x, y, icon (QIcon), label }`: y `NOFLOAT` draws no stem (B10).
+  - `xrange_t { x1, x2, color, icon, label }` for activities; selection and focus as x values of their own.
+  - `xExtent()`, `yExtent(side)` ignore `NOFLOAT`; `valueAt(series, x)` interpolates (selection ends, later readout).
+- `CPlotStyle`, a plain value: font, line width, which parts show (axis labels, scales, legend, markers, marker
+  labels, activities), frame (none, rounded for the icon), activity bar size. `normal()`, `icon()`, `window()`,
+  `simple()` give today's four modes. No colour: colours are resolved at render time (README_CODING rule 3).
+- Colours (decided): the renderer resolves them from the `QPalette` passed to `render()` (background `Base`, text and
+  axes `Text`, grid `Mid`); series, selection, focus and zoom bar colours are light/dark pairs in `CPlotRenderer`, chosen
+  by the passed palette's lightness. Plots follow a dark scheme from a2 on.
+- `CPlotRenderer(const CPlotData&, const CPlotStyle&)`:
+  - view: visible x range and y range per side; default the data extent.
+  - `layout(QRect)` gives the graph area and the margins it needs; `setMinMargins()` lets graphs in a column align.
+  - `render(QPainter&, QRect, QPalette)`; `xAt(px)`, `pxOf(x)` for the widget.
+  - clipping and interpolation in `qreal`, not `int` (B8, B9); "No or bad data" draws nothing else.
+  - series colour by index from a list long enough to repeat without reading past it (B14).
+- `CPlotAxis`, a value class for both x kinds (decided): range, tics as a list from a const function, label by a
+  function, no printf formats, `std::log10`; time with a `QTimeZone` (B13) and day/date steps past 60 h (B12).
+
+Tests `src/qmapshack/plot/test/` (`QT_QPA_PLATFORM=offscreen`, the renderer draws text): B8–B14 as above, tic lists
+and labels of both axis kinds, empty/flat/one-point data.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Rename the old classes (Names).
+2. [ ] `CPlotAxis` with its tests (tics, labels, B12, B13).
+3. [ ] `CPlotData` with its tests (B11, extents, `valueAt`).
+4. [ ] `CPlotStyle` and `CPlotRenderer` with their tests (B8, B9, B10, B14, empty data).
+
+Names (decided): the old `CPlotData`, `CPlotAxis`, `CPlotAxisTime` become `CPlotDataOld`, `CPlotAxisOld`,
+`CPlotAxisTimeOld` (files renamed alike, a mechanical rename in their users; `CPropertyTrk.h` drops its unused
+include); the new classes take `CPlotData` and `CPlotAxis`. a5 deletes the `*Old` classes.
 
 ## Limits
 

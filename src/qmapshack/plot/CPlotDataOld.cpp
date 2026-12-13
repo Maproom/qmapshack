@@ -16,33 +16,33 @@
 
 **********************************************************************************************/
 
-#include "plot/CPlotData.h"
+#include "plot/CPlotDataOld.h"
 
-#include "plot/CPlotAxis.h"
-#include "plot/CPlotAxisTime.h"
+#include "plot/CPlotAxisOld.h"
+#include "plot/CPlotAxisTimeOld.h"
 #include "units/IUnit.h"
 
-CPlotData::CPlotData(axistype_e type, QObject* parent) : QObject(parent), axisType(type) {
+CPlotDataOld::CPlotDataOld(axistype_e type, QObject* parent) : QObject(parent), axisType(type) {
   setXAxisType(type);
-  yaxis = new CPlotAxis(this);
+  yaxis = new CPlotAxisOld(this);
 }
 
-CPlotData::~CPlotData() {}
+CPlotDataOld::~CPlotDataOld() {}
 
-void CPlotData::setXAxisType(axistype_e type) {
+void CPlotDataOld::setXAxisType(axistype_e type) {
   delete xaxis;
 
   if (type == eAxisLinear) {
-    xaxis = new CPlotAxis(this);
+    xaxis = new CPlotAxisOld(this);
   } else {
-    xaxis = new CPlotAxisTime(this);
+    xaxis = new CPlotAxisTimeOld(this);
   }
   xaxis->setAutoscale(false);
 
   axisType = type;
 }
 
-void CPlotData::setLimits() {
+void CPlotDataOld::setLimits() {
   if (lines.size() == 0 || badData) {
     return;
   }

@@ -19,21 +19,18 @@
 #ifndef CDIARYTILES_H
 #define CDIARYTILES_H
 
-#include <QElapsedTimer>
-#include <QImage>
 #include <QJsonObject>
-#include <QPointer>
 #include <QPolygonF>
 #include <QStringList>
-#include <QTimer>
 
-class CCanvas;
+#include "canvas/CMapSnapshot.h"
+
 class IGisProject;
 
 /** @brief Draws the maps behind the pictures of tracks, routes and areas, one by one
 
-   The maps and the shading of the elevation data are those of the current map view. They are drawn by a hidden copy of
-   it that stays until stop().
+   The maps and the shading of the elevation data are those of the current map view (CMapSnapshot). The copy of it
+   stays until stop().
  */
 class CDiaryTiles : public QObject {
   Q_OBJECT
@@ -58,16 +55,12 @@ class CDiaryTiles : public QObject {
   void sigFinished();
 
  private:
-  void start();
-  bool setupCanvas(CCanvas& source);
   void next();
-  void poll();
-  void drawMaps(bool redraw);
-  QJsonObject tile();
+  /** @param points  line and stops in the pixels of the image */
+  QJsonObject tile(QImage image, QPolygonF points);
 
   IGisProject& prj;
-  QWidget* parent;
-  QPointer<CCanvas> canvas;
+  CMapSnapshot snapshot;
   QStringList queue;
 
   // the item being drawn, empty if none
@@ -76,13 +69,6 @@ class CDiaryTiles : public QObject {
   QPolygonF line;
   // [rad]
   QPolygonF stops;
-  QImage image;
-  QElapsedTimer duration;
-  bool isWaitingForTiles = false;
-
-  QTimer timerPoll;
-  // waits for the map view to be at rest, and for the maps of its copy to be active
-  QTimer timerStart;
 };
 
 #endif  // CDIARYTILES_H

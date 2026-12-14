@@ -26,7 +26,8 @@
 #include "ui_IScrOptRangeTool.h"
 
 class CCanvas;
-class CPlot;
+class CPlotController;
+class CPlotWidget;
 class CGisItemTrk;
 class CMouseRangeTrk;
 
@@ -69,7 +70,8 @@ class CScrOptRangeTool : public IScrOpt, public INotifyTrk, private Ui::IScrOptR
   const QString owner;
   CGisItemTrk& trk;
   CCanvas* canvas;
-  CPlot* plot = nullptr;
+  CPlotWidget* plot = nullptr;
+  CPlotController* plotController = nullptr;
   CMouseRangeTrk* myMouse;
 
   enum class eSelState {

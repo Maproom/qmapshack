@@ -20,13 +20,16 @@
 
 #include <QtWidgets>
 
+#include "CMainWindow.h"
 #include "canvas/CCanvas.h"
 #include "gis/CGisWorkspace.h"
+#include "gis/trk/CKnownExtension.h"
 #include "helpers/CDraw.h"
 #include "helpers/CSettings.h"
 #include "mouse/CMouseRangeTrk.h"
 #include "mouse/range/CRangeToolSetup.h"
-#include "plot/CPlot.h"
+#include "plot/CPlotController.h"
+#include "plot/CPlotWidget.h"
 
 CScrOptRangeTool::CScrOptRangeTool(CGisItemTrk& trk, CMouseRangeTrk* mouse, CCanvas* canvas)
     : IScrOpt(mouse),
@@ -51,12 +54,12 @@ CScrOptRangeTool::CScrOptRangeTool(CGisItemTrk& trk, CMouseRangeTrk* mouse, CCan
 
   widgetTable->setTrack(&trk);
 
-  plot = new CPlot(&trk, IPlot::eModeSimple, this);
+  plot = new CPlotWidget(this);
   plot->setObjectName(owner);
-  plot->setOwnerTag(owner);
   plot->setMinimumHeight(50);
-  plot->setup(trk.getPropertyHandler()->propBySource("ql:ele"));
-  plot->updateData();
+  plot->setStyle(CPlotStyle::simple(CMainWindow::self().getMapFont()));
+  plotController = new CPlotController(trk, plot, owner, this);
+  plotController->setProperty(CKnownExtension::internalEle);
 
   QBoxLayout* l = dynamic_cast<QBoxLayout*>(layout());
   l->insertWidget(0, plot);

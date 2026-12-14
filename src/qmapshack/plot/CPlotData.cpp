@@ -32,18 +32,12 @@ void grow(CPlotData::extent_t& extent, qreal val) {
 
 qsizetype CPlotData::addSeries(const series_t& newSeries) {
   const QPolygonF& points = newSeries.points;
-  const bool hasIdx = newSeries.idxTotal.size() == points.size();
-  Q_ASSERT(hasIdx || newSeries.idxTotal.isEmpty());
-
-  series_t added{newSeries.label, newSeries.side, {}, {}, newSeries.color};
+  series_t added{newSeries.label, newSeries.side, {}, newSeries.color};
   for (qsizetype i = 0; i < points.size(); i++) {
     if (points[i].x() == NOFLOAT) {
       continue;
     }
     added.points << points[i];
-    if (hasIdx) {
-      added.idxTotal << newSeries.idxTotal[i];
-    }
   }
 
   seriesList << added;

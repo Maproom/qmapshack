@@ -97,13 +97,8 @@ QFontMetrics fontMetrics(const QFont& font, const QPaintDevice* device) {
   return device != nullptr ? QFontMetrics(font, device) : QFontMetrics(font);
 }
 
-/** @return device pixels per logical pixel (96 dpi) of @p device; 1 for the screen */
-qreal scaleOf(const QPaintDevice* device) { return device != nullptr ? device->logicalDpiX() / 96.0 : 1.0; }
-
 /** @return the space the rounded frame takes on each side, device pixels */
-qint32 frameInset(const CPlotStyle& style, qreal scale) {
-  return style.frame == CPlotStyle::Frame::eRounded ? qRound(kFrameInset * scale) : 0;
-}
+qint32 frameInset(const CPlotStyle& style) { return style.frame == CPlotStyle::Frame::eRounded ? kFrameInset : 0; }
 
 /** The one gap between the graph, its labels and the border. */
 qint32 gap(const CPlotStyle& style, const QFontMetrics& fm) { return style.showMargins ? qMax(2, fm.height() / 4) : 0; }
@@ -152,7 +147,6 @@ bool CPlotRenderer::hasData() const {
 
 QMargins CPlotRenderer::requiredMargins(const QRect& rect, const QPaintDevice* device) const {
   const QFontMetrics fm = fontMetrics(style.font, device);
-  const qreal scale = scaleOf(device);
   const axes_t a = makeAxes();
 
   const qint32 dx = gap(style, fm);
@@ -176,12 +170,12 @@ QMargins CPlotRenderer::requiredMargins(const QRect& rect, const QPaintDevice* d
   const bool labelLeft = style.showAxisLabels && a.yLeft.isValid() && !data.yAxisLeft.label.isEmpty();
   const bool labelRight = style.showAxisLabels && a.yRight.isValid() && !data.yAxisRight.label.isEmpty();
 
-  const qint32 frame = frameInset(style, scale);
+  const qint32 frame = frameInset(style);
   // a y label at the top tic reaches half its height above the graph area
   const qint32 halfText = (widthLeft > 0 || widthRight > 0) ? textHeight / 2 : 0;
   const qint32 left = frame + (labelLeft ? textHeight : 0) + widthLeft + dx;
   const qint32 right = frame + dx + widthRight + (labelRight ? textHeight : 0);
-  const qint32 bar = markerBarHeight(rect, scale);
+  const qint32 bar = markerBarHeight(rect);
   const qint32 legend = hasLegend() ? dy + textHeight : 0;
   const qint32 top = frame + legend + (bar > 0 ? dy + bar : 0) + qMax(dy, halfText);
   const qint32 lines = (labelX ? 1 : 0) + (title ? 1 : 0);
@@ -193,13 +187,12 @@ QMargins CPlotRenderer::requiredMargins(const QRect& rect, const QPaintDevice* d
 
 QRectF CPlotRenderer::layout(const QRect& rect, const QPaintDevice* device) {
   paintDevice = device;
-  pixelScale = scaleOf(device);
   axes = makeAxes();
   graphArea = QRectF(rect).marginsRemoved(requiredMargins(rect, device).toMarginsF());
   return graphArea;
 }
 
-void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight) {
+void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight, bool withFocus) {
   p.save();
   p.setRenderHint(QPainter::Antialiasing, true);
   p.setRenderHint(QPainter::TextAntialiasing, true);
@@ -207,9 +200,9 @@ void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palet
 
   if (style.frame == CPlotStyle::Frame::eRounded) {
     p.setOpacity(highlight ? 1.0 : kIconOpacity);
-    p.setPen(QPen(palette.color(highlight ? QPalette::Highlight : QPalette::Text), dp(2)));
+    p.setPen(QPen(palette.color(highlight ? QPalette::Highlight : QPalette::Text), 2));
     p.setBrush(palette.color(QPalette::Base));
-    p.drawRoundedRect(QRectF(rect).adjusted(dp(2), dp(2), -dp(2), -dp(2)), dp(kRectRadius), dp(kRectRadius));
+    p.drawRoundedRect(QRectF(rect).adjusted(2, 2, -2, -2), kRectRadius, kRectRadius);
   } else {
     p.fillRect(rect, palette.color(QPalette::Base));
   }
@@ -237,12 +230,29 @@ void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palet
   drawScales(p, palette, fm);
   drawGrid(p, palette);
 
-  p.setPen(QPen(palette.color(QPalette::Text), dp(2)));
+  p.setPen(QPen(palette.color(QPalette::Text), 2));
   p.setBrush(Qt::NoBrush);
   p.drawRect(graphArea);
 
   drawLegend(p, palette, rect, fm);
   drawMarkerLabels(p, palette);
+  p.restore();
+  if (withFocus) {
+    renderFocus(p, rect, palette, highlight);
+  }
+}
+
+void CPlotRenderer::renderFocus(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight) const {
+  if (!hasData() || !graphArea.isValid()) {
+    return;
+  }
+  p.save();
+  if (style.frame == CPlotStyle::Frame::eRounded) {
+    p.setOpacity(highlight ? 1.0 : kIconOpacity);
+  }
+  p.setRenderHint(QPainter::Antialiasing, true);
+  p.setRenderHint(QPainter::TextAntialiasing, true);
+  p.setFont(style.font);
   drawFocus(p, palette);
   drawFocusLabel(p, palette, rect);
   p.restore();
@@ -336,11 +346,11 @@ qreal CPlotRenderer::pyOf(CPlotData::YSide side, qreal y) const {
   return mapY(axis, graphArea, y);
 }
 
-qint32 CPlotRenderer::markerBarHeight(const QRect& rect, qreal scale) const {
+qint32 CPlotRenderer::markerBarHeight(const QRect& rect) const {
   if (!style.showMarkers || data.markers.isEmpty()) {
     return 0;
   }
-  return qRound((rect.height() > kMarkerBarMinHeight * scale ? kMarkerBarLarge : kMarkerBarSmall) * scale);
+  return rect.height() > kMarkerBarMinHeight ? kMarkerBarLarge : kMarkerBarSmall;
 }
 
 void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primary) const {
@@ -379,7 +389,7 @@ void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primar
         p.drawPolygon(area, Qt::WindingFill);
       }
 
-      p.setPen(QPen(color, dp(style.lineWidth), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+      p.setPen(QPen(color, style.lineWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
       p.setBrush(Qt::NoBrush);
       if (line.size() == 1) {
         p.drawPoint(line.first());
@@ -455,12 +465,12 @@ void CPlotRenderer::drawSelection(QPainter& p, const QPalette& palette) const {
     p.setBrush(pick(kSelectionFill, palette));
     p.drawPolygon(area, Qt::WindingFill);
 
-    p.setPen(QPen(pick(kSelectionLine, palette), dp(style.lineWidth), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setPen(QPen(pick(kSelectionLine, palette), style.lineWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p.setBrush(Qt::NoBrush);
     p.drawPolyline(line);
   }
 
-  p.setPen(QPen(seriesColor(0, palette), dp(2)));
+  p.setPen(QPen(seriesColor(0, palette), 2));
   for (const qreal x : {data.selectionX1, data.selectionX2}) {
     const qreal px = pxOf(x);
     if (px != NOFLOAT) {
@@ -477,9 +487,9 @@ void CPlotRenderer::drawMarkers(QPainter& p, const QPalette& palette, const QRec
 
   // icons one gap below the top or the legend, as in requiredMargins()
   const QFontMetrics fm = fontMetrics(style.font, paintDevice);
-  const qint32 barHeight = markerBarHeight(rect, pixelScale);
+  const qint32 barHeight = markerBarHeight(rect);
   const qint32 legend = hasLegend() ? gap(style, fm) + fm.height() : 0;
-  const qreal iconTop = rect.top() + frameInset(style, pixelScale) + legend + gap(style, fm);
+  const qreal iconTop = rect.top() + frameInset(style) + legend + gap(style, fm);
 
   // a marker's y is on the axis of the first series
   const CPlotData::YSide side = data.series().isEmpty() ? CPlotData::YSide::eLeft : data.series().first().side;
@@ -500,9 +510,9 @@ void CPlotRenderer::drawMarkers(QPainter& p, const QPalette& palette, const QRec
     }
     const QPointF top(px, graphArea.top());
     const QPointF bottom(px, qBound(graphArea.top(), py, graphArea.bottom()));
-    p.setPen(QPen(palette.color(QPalette::Base), dp(3)));
+    p.setPen(QPen(palette.color(QPalette::Base), 3));
     p.drawLine(top, bottom);
-    p.setPen(QPen(palette.color(QPalette::Text), dp(1)));
+    p.setPen(QPen(palette.color(QPalette::Text), 1));
     p.drawLine(top, bottom);
   }
 }
@@ -534,7 +544,7 @@ void CPlotRenderer::drawMarkerLabels(QPainter& p, const QPalette& palette) const
 
 void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
   p.save();
-  p.setPen(QPen(palette.color(QPalette::Mid), dp(1), Qt::DotLine));
+  p.setPen(QPen(palette.color(QPalette::Mid), 1, Qt::DotLine));
 
   const QList<CPlotAxis::tic_t>& ticsX = axes.x.tics();
   for (const CPlotAxis::tic_t& tic : ticsX) {
@@ -560,16 +570,16 @@ void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
   }
 
   // tic marks inside the frame
-  p.setPen(QPen(palette.color(QPalette::Text), dp(2)));
+  p.setPen(QPen(palette.color(QPalette::Text), 2));
   for (const CPlotAxis::tic_t& tic : ticsX) {
     const qreal px = mapX(axes.x, graphArea, tic.val);
-    p.drawLine(QPointF(px, graphArea.bottom()), QPointF(px, graphArea.bottom() - dp(kTicLength)));
-    p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.top() + dp(kTicLength)));
+    p.drawLine(QPointF(px, graphArea.bottom()), QPointF(px, graphArea.bottom() - kTicLength));
+    p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.top() + kTicLength));
   }
   for (const CPlotAxis::tic_t& tic : ticsY) {
     const qreal py = mapY(axisYGrid, graphArea, tic.val);
-    p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.left() + dp(kTicLength), py));
-    p.drawLine(QPointF(graphArea.right(), py), QPointF(graphArea.right() - dp(kTicLength), py));
+    p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.left() + kTicLength, py));
+    p.drawLine(QPointF(graphArea.right(), py), QPointF(graphArea.right() - kTicLength, py));
   }
   p.restore();
 }
@@ -636,7 +646,7 @@ void CPlotRenderer::drawScales(QPainter& p, const QPalette& palette, const QFont
 void CPlotRenderer::drawAxisLabels(QPainter& p, const QPalette& palette, const QRect& outer,
                                    const QFontMetrics& fm) const {
   // inside the rounded frame, as in requiredMargins()
-  const qint32 frame = frameInset(style, pixelScale);
+  const qint32 frame = frameInset(style);
   const QRect rect = outer.adjusted(frame, frame, -frame, -frame);
   p.save();
   p.setPen(palette.color(QPalette::Text));
@@ -705,28 +715,28 @@ void CPlotRenderer::drawLegend(QPainter& p, const QPalette& palette, const QRect
   const QList<CPlotData::series_t>& series = data.series();
   const qsizetype seriesCount = series.size() < 2 ? 0 : series.size();
   const qreal h = fm.ascent() * 0.8;
-  const qreal y = rect.top() + frameInset(style, pixelScale) + gap(style, fm) + fm.ascent();
+  const qreal y = rect.top() + frameInset(style) + gap(style, fm) + fm.ascent();
   qreal x = graphArea.left();
 
   p.save();
   p.setClipRect(rect);
   auto label = [&](const QString& text) {
     p.setPen(palette.color(QPalette::Text));
-    p.drawText(QPointF(x + dp(kSwatchWidth + 4), y), text);
-    x += dp(kSwatchWidth + 4) + fm.horizontalAdvance(text) + 2 * fm.horizontalAdvance('X');
+    p.drawText(QPointF(x + (kSwatchWidth + 4), y), text);
+    x += (kSwatchWidth + 4) + fm.horizontalAdvance(text) + 2 * fm.horizontalAdvance('X');
   };
   for (qsizetype idx = 0; idx < seriesCount; idx++) {
     const CPlotData::series_t& item = series[idx];
-    p.setPen(QPen(item.color.isValid() ? item.color : seriesColor(idx, palette), dp(style.lineWidth)));
-    p.drawLine(QPointF(x, y - h / 2), QPointF(x + dp(kSwatchWidth), y - h / 2));
+    p.setPen(QPen(item.color.isValid() ? item.color : seriesColor(idx, palette), style.lineWidth));
+    p.drawLine(QPointF(x, y - h / 2), QPointF(x + kSwatchWidth, y - h / 2));
     label(item.label);
   }
   for (const CPlotData::xrange_t* range : legendActivities()) {
     // as in the graph, framed in the text colour to show on any background
     const QColor fill = activityFill(range->color, palette);
-    p.setPen(QPen(palette.color(QPalette::Text), dp(1)));
+    p.setPen(QPen(palette.color(QPalette::Text), 1));
     p.setBrush(fill);
-    p.drawRect(QRectF(x + dp(0.5), y - h + dp(0.5), dp(kSwatchWidth - 1), h - dp(1)));
+    p.drawRect(QRectF(x + 0.5, y - h + 0.5, (kSwatchWidth - 1), h - 1));
     label(range->label);
   }
   p.restore();
@@ -738,7 +748,7 @@ void CPlotRenderer::drawFocus(QPainter& p, const QPalette& palette) const {
     return;
   }
   p.save();
-  p.setPen(QPen(pick(kFocus, palette), dp(2)));
+  p.setPen(QPen(pick(kFocus, palette), 2));
   p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.bottom()));
   p.restore();
 }
@@ -750,7 +760,7 @@ void CPlotRenderer::drawFocusLabel(QPainter& p, const QPalette& palette, const Q
   }
 
   const CPlotData::marker_t* nearest = nullptr;
-  qreal distance = dp(kFocusLabelReach);
+  qreal distance = kFocusLabelReach;
   for (const CPlotData::marker_t& marker : data.markers) {
     const qreal px = pxOf(marker.x);
     if ((px == NOFLOAT) || marker.label.isEmpty() || (qAbs(px - pxFocus) >= distance)) {
@@ -770,7 +780,7 @@ void CPlotRenderer::drawFocusLabel(QPainter& p, const QPalette& palette, const Q
   const QFontMetrics fm = fontMetrics(font, paintDevice);
 
   // centred on the marker just above the graph, kept inside the rect
-  QRectF box = fm.boundingRect(nearest->label).toRectF().adjusted(-dp(3), -dp(2), dp(3), 0);
+  QRectF box = fm.boundingRect(nearest->label).toRectF().adjusted(-3, -2, 3, 0);
   box.moveCenter(QPointF(pxOf(nearest->x), graphArea.top() - fm.height() / 2.0 - fm.descent()));
   if (box.left() < rect.left()) {
     box.moveLeft(rect.left());
@@ -780,7 +790,7 @@ void CPlotRenderer::drawFocusLabel(QPainter& p, const QPalette& palette, const Q
 
   p.setPen(Qt::NoPen);
   p.setBrush(palette.color(QPalette::Base));
-  p.drawRoundedRect(box, dp(kRectRadius), dp(kRectRadius));
+  p.drawRoundedRect(box, kRectRadius, kRectRadius);
   p.setPen(palette.color(QPalette::Text));
   p.drawText(box, Qt::AlignCenter, nearest->label);
   p.restore();

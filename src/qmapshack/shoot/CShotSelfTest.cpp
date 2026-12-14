@@ -120,6 +120,7 @@
 #include "shoot/CShotWait.h"
 #include "shoot/CShotWarnings.h"
 #include "shoot/CShotWriter.h"
+#include "units/IUnit.h"
 #include "widgets/CIconGrid.h"
 
 namespace {
@@ -2494,6 +2495,26 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
+    const QString name = "a time graph takes the time zone set up for the application";
+    CPlotController* controller = plots[2]->findChild<CPlotController*>();
+    IUnit::tz_mode_e mode;
+    QByteArray zone;
+    bool shortFormat;
+    IUnit::getTimeZoneSetup(mode, zone, shortFormat);
+    IUnit::setTimeZoneSetup(IUnit::eTZSelected, "Asia/Tokyo", shortFormat);
+    if (nullptr != controller) {
+      controller->updateData();
+    }
+    const QByteArray shown = plots[2]->getData().timeZone.id();
+    const bool isTime = plots[2]->getData().xKind == CPlotAxis::Kind::eTime;
+    IUnit::setTimeZoneSetup(mode, zone, shortFormat);
+    if (nullptr != controller) {
+      controller->updateData();
+    }
+    verdict(name, isTime && "Asia/Tokyo" == shown, QString("time axis %1, zone %2").arg(isTime).arg(QString(shown)));
+  }
+
+  {
     const QString name = "only the details profile has Show Labels in its menu";
     QStringList has;
     for (qint32 i = 0; i < plots.size(); i++) {
@@ -2627,8 +2648,38 @@ void checkScenarioTwice(CHarness& h) {
                   .arg(replayFailures)
                   .arg(recorded, firstState, secondState, cleared));
     }
+    QTabWidget* tabs = nullptr;
+    for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
+      tabs = qobject_cast<QTabWidget*>(w);
+    }
+    while (nullptr != tabs && tabs->count() > 1) {
+      emit tabs->tabCloseRequested(tabs->count() - 1);
+      settle(100);
+    }
+  }
+}
 
-    if (nullptr != plot) {
+/** The track details and the map profile in the running application, beyond what the recorder records. */
+void checkTrackDetails(CHarness& h) {
+  CMainWindow* main = h.main;
+  CCanvas* canvas = h.canvas;
+  CGisItemTrk* trk = h.trk;
+  const auto resetMap = [&h]() { h.resetMap(); };
+
+  {
+    resetMap();
+    trk->edit();
+    settle(500);
+    CPlotWidget* plot = nullptr;
+    for (CPlotWidget* candidate : main->findChildren<CPlotWidget*>("plotGraph1")) {
+      if (candidate->isVisible() && NOFLOAT != candidate->xAt(center(candidate).x())) {
+        plot = candidate;
+        break;
+      }
+    }
+    if (nullptr == plot) {
+      verdict("the details tab shows its graphs", false, "the details tab shows no profile");
+    } else {
       checkDetailsGraphsShareX(plot);
       checkDetailsGraphs(*trk, plot);
     }
@@ -2639,6 +2690,85 @@ void checkScenarioTwice(CHarness& h) {
     while (nullptr != tabs && tabs->count() > 1) {
       emit tabs->tabCloseRequested(tabs->count() - 1);
       settle(100);
+    }
+  }
+
+  {
+    const QString name = "the details close with a range half-selected in a graph, and the track's range mode ends";
+    resetMap();
+    trk->edit();
+    settle(500);
+    CPlotWidget* plot = nullptr;
+    for (CPlotWidget* candidate : main->findChildren<CPlotWidget*>("plotGraph1")) {
+      if (candidate->isVisible() && NOFLOAT != candidate->xAt(center(candidate).x())) {
+        plot = candidate;
+        break;
+      }
+    }
+    CPlotController* controller = (nullptr == plot) ? nullptr : plot->findChild<CPlotController*>();
+    if (nullptr == controller) {
+      verdict(name, false, "the details tab shows no profile");
+    } else {
+      CShotSynth::move(plot, center(plot));
+      click(plot, center(plot));
+      settle(100);
+      const bool started = controller->isSelectingRange();
+      QTabWidget* tabs = nullptr;
+      for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
+        tabs = qobject_cast<QTabWidget*>(w);
+      }
+      while (nullptr != tabs && tabs->count() > 1) {
+        emit tabs->tabCloseRequested(tabs->count() - 1);
+        settle(100);
+      }
+      const bool normal = CGisItemTrk::eModeNormal == trk->getMode();
+      verdict(name, started && normal,
+              QString("range started %1, track back in normal mode %2").arg(started).arg(normal));
+    }
+  }
+
+  {
+    const QString name = "the map profile window closes by Esc with a range half-selected, and the range mode ends";
+    resetMap();
+    QAction* actionWindow = main->findChild<QAction*>("actionProfileIsWindow");
+    QAction* actionShow = main->findChild<QAction*>("actionShowTrackProfile");
+    if (nullptr == actionWindow || nullptr == actionShow) {
+      verdict(name, false, "no action to show the profile as a window");
+    } else {
+      const bool wasWindow = actionWindow->isChecked();
+      const bool wasShown = actionShow->isChecked();
+      actionShow->setChecked(true);
+      actionWindow->setChecked(true);
+      trk->gainUserFocus(true);
+      canvas->slotTriggerCompleteUpdate(CCanvas::eRedrawGis);
+      // the canvas looks for the focused track once a second
+      settle(1200);
+
+      CPlotWidget* plot = canvas->findChild<CPlotWidget*>("plotTrackProfile");
+      CPlotController* controller = (nullptr == plot) ? nullptr : plot->findChild<CPlotController*>();
+      if (nullptr == controller || !plot->isWindow()) {
+        verdict(name, false, "the focused track shows no profile window");
+      } else {
+        CShotSynth::move(plot, center(plot));
+        click(plot, center(plot));
+        settle(100);
+        const bool started = controller->isSelectingRange();
+        QTest::keyClick(plot, Qt::Key_Escape);
+        settle(200);
+        const bool closed = nullptr == canvas->findChild<CPlotWidget*>("plotTrackProfile");
+        const bool normal = CGisItemTrk::eModeNormal == trk->getMode();
+        verdict(name, started && closed && normal,
+                QString("range started %1, window gone %2, track back in normal mode %3")
+                    .arg(started)
+                    .arg(closed)
+                    .arg(normal));
+      }
+
+      trk->gainUserFocus(false);
+      actionWindow->setChecked(wasWindow);
+      actionShow->setChecked(wasShown);
+      canvas->slotTriggerCompleteUpdate(CCanvas::eRedrawGis);
+      settle(200);
     }
   }
 }
@@ -3411,6 +3541,7 @@ const QList<group_t>& allGroups() {
                                      {"geo-search-menus", checkGeoSearchMenus},
                                      {"map-pois", checkMapPois},
                                      {"scenario-twice", checkScenarioTwice},
+                                     {"track-details", checkTrackDetails},
                                      {"render-all", checkRenderAll},
                                      {"replay-refuses", checkReplayRefuses},
                                      {"shoot-scenario", checkShootScenario},

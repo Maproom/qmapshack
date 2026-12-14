@@ -23,11 +23,10 @@
 using YSide = CPlotData::YSide;
 
 namespace {
-CPlotData::series_t makeSeries(const QPolygonF& points, YSide side = YSide::eLeft, const QList<qint32>& idx = {}) {
+CPlotData::series_t makeSeries(const QPolygonF& points, YSide side = YSide::eLeft) {
   CPlotData::series_t series;
   series.points = points;
   series.side = side;
-  series.idxTotal = idx;
   return series;
 }
 }  // namespace
@@ -37,7 +36,6 @@ class test_CPlotData : public QObject {
 
  private slots:
   void addSeriesDropsPointsWithoutX();
-  void addSeriesWithoutTrackIndex();
   void extentsOfNoData();
   void extentsSkipGaps();
   void extentsPerSide();
@@ -49,25 +47,16 @@ class test_CPlotData : public QObject {
 // B11: a point without time has x NOFLOAT on a time axis
 void test_CPlotData::addSeriesDropsPointsWithoutX() {
   CPlotData data(CPlotAxis::Kind::eTime);
-  const qsizetype idx =
-      data.addSeries(makeSeries({{100, 1}, {NOFLOAT, 2}, {300, 3}, {NOFLOAT, 4}}, YSide::eLeft, {10, 11, 12, 13}));
+  const qsizetype idx = data.addSeries(makeSeries({{100, 1}, {NOFLOAT, 2}, {300, 3}, {NOFLOAT, 4}}));
 
   QCOMPARE(idx, 0);
   QCOMPARE(data.series()[0].points, (QPolygonF{{100, 1}, {300, 3}}));
-  QCOMPARE(data.series()[0].idxTotal, QList<qint32>({10, 12}));
 
   const CPlotData::extent_t x = data.xExtent();
   QCOMPARE(x.min, 100.0);
   QCOMPARE(x.max, 300.0);
 
   QCOMPARE(data.addSeries(makeSeries({{0, 0}})), 1);
-}
-
-void test_CPlotData::addSeriesWithoutTrackIndex() {
-  CPlotData data;
-  data.addSeries(makeSeries({{0, 1}, {NOFLOAT, 2}, {2, 3}}));
-  QCOMPARE(data.series()[0].points.size(), 2);
-  QVERIFY(data.series()[0].idxTotal.isEmpty());
 }
 
 void test_CPlotData::extentsOfNoData() {

@@ -464,7 +464,7 @@ Settled from the code (open points were Decisions 1 to 4):
 - `CPlotWidget`: `pxOf(x)` public (shot handler); `setHighlight(bool)` for the frame, set by the widget itself while
   under the mouse, by the controller while focused; an overlay painted after the graph for the bubble's pointer.
 - `CPlotController`:
-  - `setProfile()`: `profileData()` plus the `internalEle` limit (`applyLimit()`, rebuilt on `sigChanged`), as an
+  - `setProfile()`: `profileData()` plus the `internalEle` limit (`limitRange()`, rebuilt on `sigChanged`), as an
     alternative to `setProperty()`.
   - Click mode as `IPlot`: range (window, probe; `IPlot.cpp:410-494`), focus (range tool, as a2; `388-408`), none
     (icon; `364`).

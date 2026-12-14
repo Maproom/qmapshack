@@ -62,6 +62,7 @@ class test_CPlotWidget : public QObject {
   void hoverOutside();
   void leave();
   void click();
+  void clickOutsideGraph();
   void dragAtExtent();
   void dragPans();
   void dragStopsAtEdge();
@@ -72,6 +73,7 @@ class test_CPlotWidget : public QObject {
   void zoomOutStopsAtExtent();
   void resetZoom();
   void focusKeepsZoom();
+  void focusOverCachedGraph();
   void setDataResetsZoom();
   void paints();
   void pxOfIsInverse();
@@ -166,6 +168,15 @@ void test_CPlotWidget::click() {
   QCOMPARE(spy.count(), 1);
   QCOMPARE(spy.at(0).at(0).toReal(), widget->xAt(center().x()));
   QCOMPARE(spy.at(0).at(1).toPoint(), center().toPoint());
+}
+
+void test_CPlotWidget::clickOutsideGraph() {
+  QSignalSpy spy(widget, &CPlotWidget::sigClicked);
+  const QPointF corner(1, 1);
+  sendMouse(*widget, QEvent::MouseButtonPress, corner, Qt::LeftButton, Qt::LeftButton);
+  sendMouse(*widget, QEvent::MouseButtonRelease, corner, Qt::LeftButton, Qt::NoButton);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.at(0).at(0).toReal(), NOFLOAT);
 }
 
 void test_CPlotWidget::drag(const QPointF& offset) {
@@ -300,6 +311,21 @@ void test_CPlotWidget::resetZoom() {
   QVERIFY(!widget->isZoomed());
   QCOMPARE(widget->xView().min, 0.0);
   QCOMPARE(widget->xView().max, 1000.0);
+}
+
+// the focus is drawn over the cached graph, so a focus set after the first paint shows as well
+void test_CPlotWidget::focusOverCachedGraph() {
+  const QImage before = widget->grab().toImage();
+  widget->setFocusX(500);
+  const QImage after = widget->grab().toImage();
+  const qint32 px = qRound(widget->pxOf(500));
+  qint32 changed = 0;
+  for (qint32 y = 0; y < before.height(); y++) {
+    changed += before.pixel(px, y) != after.pixel(px, y) ? 1 : 0;
+  }
+  QVERIFY(changed > 0);
+  widget->setFocusX(NOFLOAT);
+  QCOMPARE(widget->grab().toImage(), before);
 }
 
 void test_CPlotWidget::focusKeepsZoom() {

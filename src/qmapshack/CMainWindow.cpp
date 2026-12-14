@@ -58,6 +58,7 @@
 #include "map/CMapItem.h"
 #include "map/CMapList.h"
 #include "misc.h"
+#include "plot/CPlotController.h"
 #include "poi/CPoiDraw.h"
 #include "poi/CPoiFilePOI.h"
 #include "poi/CPoiList.h"
@@ -1214,6 +1215,10 @@ void CMainWindow::slotSetupMapFont() {
   QFont f = QFontDialog::getFont(&ok, mapFont, this);
   if (ok) {
     mapFont = f;
+    // a plot outside the track details, e.g. the map's profile, takes the font with its data
+    for (CPlotController* controller : findChildren<CPlotController*>()) {
+      controller->updateData();
+    }
     slotUpdateTabWidgets();
   }
 }

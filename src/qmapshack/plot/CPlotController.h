@@ -91,12 +91,10 @@ class CPlotController : public QObject, public INotifyTrk {
   static CPlotData propertyData(const CGisItemTrk& trk, const CPropertyTrk::property_t& prop);
 
   /**
-     @brief Show the left y axis within @p limit, the data's extent where it sets no bound
+     @return the left y range within @p limit, the data's extent where it sets no bound; invalid if the limit gives none
 
      @param factor  shown unit of the limit per stored unit of the data
    */
-  static void applyLimit(CPlotRenderer& renderer, const CPlotData& data, const CLimit& limit, qreal factor);
-  /** @return the left y range within @p limit as for applyLimit(), invalid if the limit gives none */
   static CPlotData::extent_t limitRange(const CPlotData& data, const CLimit& limit, qreal factor);
 
  public slots:

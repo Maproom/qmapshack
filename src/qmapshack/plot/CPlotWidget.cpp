@@ -101,7 +101,9 @@ void CPlotWidget::setFocusX(qreal x) {
     return;
   }
   data.focusX = x;
-  rebuild();
+  // drawn over the cached graph
+  renderer.setFocusX(x);
+  update();
 }
 
 void CPlotWidget::setSelection(qreal x1, qreal x2) {
@@ -174,12 +176,13 @@ void CPlotWidget::paintEvent(QPaintEvent* /*e*/) {
   if (needsRedraw) {
     buffer.fill(Qt::transparent);
     QPainter p(&buffer);
-    renderer.render(p, rect(), palette(), highlight || mouseInside);
+    renderer.render(p, rect(), palette(), highlight || mouseInside, false);
     needsRedraw = false;
   }
 
   QPainter p(this);
   p.drawImage(0, 0, buffer);
+  renderer.renderFocus(p, rect(), palette(), highlight || mouseInside);
   if (overlay) {
     overlay(p);
   }
@@ -236,10 +239,7 @@ void CPlotWidget::mouseMoveEvent(QMouseEvent* e) {
 void CPlotWidget::mouseReleaseEvent(QMouseEvent* e) {
   if (e->button() == Qt::LeftButton) {
     if (!mouseDidMove) {
-      const qreal x = xUnder(e->position());
-      if (x != NOFLOAT) {
-        emit sigClicked(x, e->position().toPoint());
-      }
+      emit sigClicked(xUnder(e->position()), e->position().toPoint());
     }
     mouseDidMove = false;
   }

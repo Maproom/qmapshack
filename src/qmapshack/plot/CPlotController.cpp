@@ -112,8 +112,13 @@ CPlotController::~CPlotController() {
   trk.unregisterVisual(this);
 }
 
-void CPlotController::setProperty(const QString& newKey) {
+void CPlotController::setProperty(const QString& newKey, bool newWithLimit) {
   key = newKey;
+  withLimit = newWithLimit;
+  disconnect(connectionLimit);
+  if (withLimit && !key.isEmpty()) {
+    connectionLimit = connect(&trk.getGraphLimit(key), &CLimit::sigChanged, this, &CPlotController::updateData);
+  }
   updateData();
 }
 
@@ -134,7 +139,11 @@ void CPlotController::updateData() {
                       limitRange(data, trk.getGraphLimit(CKnownExtension::internalEle), IUnit::self().elevationFactor));
   } else {
     const CPropertyTrk::property_t* prop = property();
-    widget->setData(prop == nullptr ? CPlotData() : propertyData(trk, *prop));
+    const CPlotData data = (prop == nullptr) ? CPlotData() : propertyData(trk, *prop);
+    widget->setData(data);
+    widget->setYRange(CPlotData::YSide::eLeft, (withLimit && (prop != nullptr))
+                                                   ? limitRange(data, trk.getGraphLimit(key), prop->factor)
+                                                   : CPlotData::extent_t());
   }
   // the range and the focus stay over a change of the track
   applySelection();

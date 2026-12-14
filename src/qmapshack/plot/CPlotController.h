@@ -54,8 +54,12 @@ class CPlotController : public QObject, public INotifyTrk {
   CPlotController(CGisItemTrk& trk, CPlotWidget* widget, const QString& ownerTag, QObject* parent);
   virtual ~CPlotController();
 
-  /** @brief Show the property with @p key, e.g. CKnownExtension::internalEle */
-  void setProperty(const QString& key);
+  /**
+     @brief Show the property with @p key, e.g. CKnownExtension::internalEle
+
+     @param withLimit  show y within the track's graph limit of @p key, and follow its changes
+   */
+  void setProperty(const QString& key, bool withLimit);
   /** @brief Show the elevation profile (profileData()) within the elevation limit, the track's name as title */
   void setProfile();
 
@@ -134,6 +138,9 @@ class CPlotController : public QObject, public INotifyTrk {
   const QString ownerTag;
   QString key;
   bool isProfile = false;
+  /** a property's y within its graph limit */
+  bool withLimit = false;
+  QMetaObject::Connection connectionLimit;
   ClickMode clickMode = ClickMode::eFocus;
   RangeState rangeState = RangeState::eIdle;
   QPointer<CScrOptRangeTrk> bubble;

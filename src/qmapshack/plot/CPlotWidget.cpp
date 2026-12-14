@@ -133,6 +133,25 @@ void CPlotWidget::setOverlay(const std::function<void(QPainter&)>& paint) {
   update();
 }
 
+void CPlotWidget::setXView(const CPlotData::extent_t& view) {
+  const CPlotData::extent_t extent = data.xExtent();
+  if (!view.isValid() || !extent.isValid()) {
+    return;
+  }
+
+  const CPlotData::extent_t newView = (rangeOf(view) < rangeOf(extent)) ? moved(view, extent, 0) : extent;
+  const CPlotData::extent_t oldView = renderer.xView();
+  if ((newView.min == oldView.min) && (newView.max == oldView.max)) {
+    return;
+  }
+
+  renderer.setXView(newView.min, newView.max);
+  updateLayout();
+  needsRedraw = true;
+  update();
+  emit sigViewChanged();
+}
+
 bool CPlotWidget::isZoomed() const {
   // as the old plot: zoomed while a view is narrower than the data
   return (rangeOf(renderer.xView()) < rangeOf(data.xExtent())) ||

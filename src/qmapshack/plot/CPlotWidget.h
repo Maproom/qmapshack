@@ -66,6 +66,12 @@ class CPlotWidget : public QWidget {
   /** @brief Zoom in with the wheel turned towards the user */
   void setFlipWheel(bool yes) { flipWheel = yes; }
 
+  /**
+     @brief Show x within @p view, kept inside the data's extent; emits sigViewChanged() if the view changes
+
+     For graphs that share their x view: what one shows after a pan or zoom is set on the others.
+   */
+  void setXView(const CPlotData::extent_t& view);
   CPlotData::extent_t xView() const { return renderer.xView(); }
   CPlotData::extent_t yView(CPlotData::YSide side) const { return renderer.yView(side); }
 
@@ -92,7 +98,7 @@ class CPlotWidget : public QWidget {
   void sigClicked(qreal x, const QPoint& pos);
   /** @brief The mouse entered the widget (true) or left it (false) */
   void sigMouseInside(bool inside);
-  /** @brief The user panned or zoomed */
+  /** @brief The user panned or zoomed, or setXView() changed the x view */
   void sigViewChanged();
   /** @brief The context menu opens at x @p x, NOFLOAT outside the graph area */
   void sigMenuAboutToShow(qreal x);

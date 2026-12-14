@@ -59,7 +59,7 @@ CScrOptRangeTool::CScrOptRangeTool(CGisItemTrk& trk, CMouseRangeTrk* mouse, CCan
   plot->setMinimumHeight(50);
   plot->setStyle(CPlotStyle::simple(CMainWindow::self().getMapFont()));
   plotController = new CPlotController(trk, plot, owner, this);
-  plotController->setProperty(CKnownExtension::internalEle);
+  plotController->setProperty(CKnownExtension::internalEle, false);
 
   QBoxLayout* l = dynamic_cast<QBoxLayout*>(layout());
   l->insertWidget(0, plot);

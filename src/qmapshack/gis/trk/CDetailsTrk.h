@@ -19,14 +19,16 @@
 #ifndef CDETAILSTRK_H
 #define CDETAILSTRK_H
 
+#include <QPointer>
 #include <QWidget>
+#include <array>
 
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CLimit.h"
 #include "ui_IDetailsTrk.h"
 
-class CPlot;
-class CPlotProfile;
+class CPlotController;
+class CPlotWidget;
 
 class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   Q_OBJECT
@@ -53,7 +55,6 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotColorChanged(int idx);
   void slotChangeReadOnlyMode(bool on);
   void slotLinkActivated(const QUrl& url);
-  void slotMouseClickState(int);
   void slotSetActivities();
   void slotSetEnergyCycling();
 
@@ -61,7 +62,6 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotColorLimitHighChanged();
   void slotColorLimitLowChanged();
 
-  void slotSetupGraph(int idx);
   void slotSetLimitModeStyle();
 
   void slotLineWidthMode();
@@ -84,6 +84,26 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
     QMetaObject::Connection connection;
   };
 
+  /** one graph in the plot frame with its widgets in the tab "Graphs" */
+  struct graph_t {
+    /** 1 for the first graph, as in the settings */
+    qint32 number = 0;
+    CPlotWidget* widget = nullptr;
+    /** deleted by the track before this dialog */
+    QPointer<CPlotController> controller;
+    QCheckBox* checkShow = nullptr;
+    /** the property shown, nullptr for the elevation profile */
+    QComboBox* comboSource = nullptr;
+    /** the property shown if the settings name none */
+    QString sourceDefault;
+    limit_widgets_t limits;
+  };
+
+  /** @brief Show the property selected at @p idx of the graph's combo box */
+  void setupGraph(graph_t& graph, int idx);
+  /** @brief Show the x view of @p source on the other graphs with the same x axis */
+  void linkXView(const graph_t& source);
+
   void setupGraphLimits(limit_widgets_t& graph);
   /** @brief Let the widgets of a graph edit the limits of another value. */
   void setGraphLimit(limit_widgets_t& graph, const QString& source);
@@ -105,13 +125,9 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
 
   bool originator = false;
 
-  CPlotProfile* plot1;
-  CPlot* plot2;
-  CPlot* plot3;
-
-  limit_widgets_t widgetsGraph1;
-  limit_widgets_t widgetsGraph2;
-  limit_widgets_t widgetsGraph3;
+  std::array<graph_t, 3> graphs;
+  /** true while linkXView() sets the other graphs, whose sigViewChanged() it ignores */
+  bool linkingXView = false;
 
   /** to the limits of the current colorize source */
   QMetaObject::Connection connectionColorLimit;

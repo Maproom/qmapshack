@@ -19,6 +19,7 @@
 #include "gis/trk/CDetailsTrk.h"
 
 #include <QtWidgets>
+#include <limits>
 
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
@@ -47,8 +48,8 @@
 #include "helpers/CLinksDialog.h"
 #include "helpers/CSettings.h"
 #include "helpers/Signals.h"
-#include "plot/CPlot.h"
-#include "plot/CPlotProfile.h"
+#include "plot/CPlotController.h"
+#include "plot/CPlotWidget.h"
 #include "svgticon/CSvgtIcon.h"
 #include "theme/CUiTheme.h"
 #include "units/IUnit.h"
@@ -127,19 +128,40 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   treeTrackPointInfo->setTrack(&trk);
 
-  plot1 = new CPlotProfile(&trk, IPlot::eModeNormal, this);
-  plot2 = new CPlot(&trk, IPlot::eModeNormal, this);
-  plot3 = new CPlot(&trk, IPlot::eModeNormal, this);
+  graphs[0].checkShow = checkGraph1;
+  graphs[0].limits = {comboLimitGraph1, spinMinGraph1, spinMaxGraph1};
+  graphs[1].checkShow = checkGraph2;
+  graphs[1].comboSource = comboGraph2;
+  graphs[1].sourceDefault = CKnownExtension::internalSpeedDist;
+  graphs[1].limits = {comboLimitGraph2, spinMinGraph2, spinMaxGraph2};
+  graphs[2].checkShow = checkGraph3;
+  graphs[2].comboSource = comboGraph3;
+  graphs[2].sourceDefault = CKnownExtension::internalProgress;
+  graphs[2].limits = {comboLimitGraph3, spinMinGraph3, spinMaxGraph3};
 
-  for (IPlot* plot : {static_cast<IPlot*>(plot1), static_cast<IPlot*>(plot2), static_cast<IPlot*>(plot3)}) {
-    plot->setMinimumSize(QSize(0, 100));
-    plot->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::MinimumExpanding);
-    plot->show();
-    framePlot->layout()->addWidget(plot);
+  const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
+  trk.getMouseRange(ptRange1, ptRange2);
+  const QFont& font = CMainWindow::self().getMapFont();
+  for (qsizetype i = 0; i < qsizetype(graphs.size()); i++) {
+    graph_t& graph = graphs[i];
+    graph.number = i + 1;
+    const QString& name = QString("plotGraph%1").arg(graph.number);
 
-    const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
-    trk.getMouseRange(ptRange1, ptRange2);
-    plot->setMouseRangeFocus(ptRange1, ptRange2);
+    graph.widget = new CPlotWidget(framePlot);
+    graph.widget->setObjectName(name);
+    graph.widget->setStyle(CPlotStyle::normal(font));
+    graph.widget->setMinimumSize(QSize(0, 100));
+    graph.widget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::MinimumExpanding);
+    framePlot->layout()->addWidget(graph.widget);
+    connect(graph.widget, &CPlotWidget::sigViewChanged, this, [this, &graph]() { linkXView(graph); });
+
+    graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
+    graph.controller->setClickMode(CPlotController::ClickMode::eRange);
+    if (graph.comboSource == nullptr) {
+      graph.controller->setProfile();
+    }
+    graph.controller->addTrackActions(graph.comboSource == nullptr);
+    graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
   }
 
   if (trk.isOnDevice()) {
@@ -148,18 +170,18 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   SETTINGS;
   cfg.beginGroup("TrackDetails");
-  checkGraph1->setChecked(cfg.value("showGraph1", true).toBool());
-  checkGraph2->setChecked(cfg.value("showGraph2", true).toBool());
-  checkGraph3->setChecked(cfg.value("showGraph3", true).toBool());
+  for (const graph_t& graph : graphs) {
+    graph.checkShow->setChecked(cfg.value(QString("showGraph%1").arg(graph.number), true).toBool());
+  }
   splitter1->restoreState(cfg.value("splitterSizes1").toByteArray());
   splitter2->restoreState(cfg.value("splitterSizes2").toByteArray());
   splitter3->restoreState(cfg.value("splitterSizes3").toByteArray());
   restoreVisibleTab(cfg.value("visibleTabName"), cfg.value("visibleTab"));
   cfg.endGroup();
 
-  connect(checkGraph1, &QCheckBox::clicked, this, &CDetailsTrk::slotShowPlots);
-  connect(checkGraph2, &QCheckBox::clicked, this, &CDetailsTrk::slotShowPlots);
-  connect(checkGraph3, &QCheckBox::clicked, this, &CDetailsTrk::slotShowPlots);
+  for (const graph_t& graph : graphs) {
+    connect(graph.checkShow, &QCheckBox::clicked, this, &CDetailsTrk::slotShowPlots);
+  }
 
   connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsTrk::slotChangeReadOnlyMode);
   connect(textCmtDesc, &QTextBrowser::anchorClicked, this, &CDetailsTrk::slotLinkActivated);
@@ -170,10 +192,6 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   connect(lineName, &QLineEdit::textEdited, this, &CDetailsTrk::slotNameChanged);
   connect(lineName, &QLineEdit::editingFinished, this, &CDetailsTrk::slotNameChangeFinished);
-
-  connect(plot1, &CPlot::sigMouseClickState, this, &CDetailsTrk::slotMouseClickState);
-  connect(plot2, &CPlot::sigMouseClickState, this, &CDetailsTrk::slotMouseClickState);
-  connect(plot3, &CPlot::sigMouseClickState, this, &CDetailsTrk::slotMouseClickState);
 
   connect(spinLineWidth, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), this,
           &CDetailsTrk::slotLineWidth);
@@ -194,24 +212,17 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
           &CDetailsTrk::slotColorChanged);
   connect(comboColorSource, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CDetailsTrk::slotColorSourceChanged);
-  connect(comboGraph2, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
-          &CDetailsTrk::slotSetupGraph);
-  connect(comboGraph3, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
-          &CDetailsTrk::slotSetupGraph);
-
-  widgetsGraph1 = {comboLimitGraph1, spinMinGraph1, spinMaxGraph1};
-  widgetsGraph2 = {comboLimitGraph2, spinMinGraph2, spinMaxGraph2};
-  widgetsGraph3 = {comboLimitGraph3, spinMinGraph3, spinMaxGraph3};
-  for (limit_widgets_t* graph : {&widgetsGraph1, &widgetsGraph2, &widgetsGraph3}) {
-    setupGraphLimits(*graph);
+  for (graph_t& graph : graphs) {
+    setupGraphLimits(graph.limits);
+    if (graph.comboSource == nullptr) {
+      setGraphLimit(graph.limits, CKnownExtension::internalEle);
+      continue;
+    }
+    connect(graph.comboSource, &QComboBox::currentIndexChanged, this,
+            [this, &graph](int idx) { setupGraph(graph, idx); });
+    // restoring the source changes the combo box, so its signal sets up the graph
+    loadGraphSource(graph.comboSource, graph.number, graph.sourceDefault);
   }
-  setGraphLimit(widgetsGraph1, CKnownExtension::internalEle);
-
-  // setting up the graph properties will trigger the signals
-  // this is good because the signals are connected at this point
-  // invoking the slots
-  loadGraphSource(comboGraph2, 2, CKnownExtension::internalSpeedDist);
-  loadGraphSource(comboGraph3, 3, CKnownExtension::internalProgress);
 
   addFilterGroup(comboFilter, tr("Reduce visible track points"), "://icons/PointHide.svgt");
   addFilter<CFilterDouglasPeuker>(comboFilter, layoutFilter, trk, tr("Hide Points (Douglas Peuker)"),
@@ -278,9 +289,9 @@ void CDetailsTrk::changeEvent(QEvent* e) {
 CDetailsTrk::~CDetailsTrk() {
   SETTINGS;
   cfg.beginGroup("TrackDetails");
-  cfg.setValue("showGraph1", checkGraph1->isChecked());
-  cfg.setValue("showGraph2", checkGraph2->isChecked());
-  cfg.setValue("showGraph3", checkGraph3->isChecked());
+  for (const graph_t& graph : graphs) {
+    cfg.setValue(QString("showGraph%1").arg(graph.number), graph.checkShow->isChecked());
+  }
   cfg.setValue("splitterSizes1", splitter1->saveState());
   cfg.setValue("splitterSizes2", splitter2->saveState());
   cfg.setValue("splitterSizes3", splitter3->saveState());
@@ -288,8 +299,11 @@ CDetailsTrk::~CDetailsTrk() {
   cfg.setValue("visibleTabName", tabWidget->currentWidget()->objectName());
   cfg.endGroup();
 
-  saveGraphSource(comboGraph2, 2);
-  saveGraphSource(comboGraph3, 3);
+  for (const graph_t& graph : graphs) {
+    if (graph.comboSource != nullptr) {
+      saveGraphSource(graph.comboSource, graph.number);
+    }
+  }
 
   // Note: Maybe we have a race condition here.
   // Usually the QPointer to "dlgDetails" should be cleared if the object is destroyed.
@@ -456,9 +470,11 @@ void CDetailsTrk::updateData() {
     }
   }
 
-  plot1->updateData();
-  plot2->updateData();
-  plot3->updateData();
+  for (const graph_t& graph : graphs) {
+    if (!graph.controller.isNull()) {
+      graph.controller->updateData();
+    }
+  }
 
   X______________BlockAllSignals______________X(this);
 
@@ -550,14 +566,16 @@ void CDetailsTrk::updateData() {
 
   X_____________UnBlockAllSignals_____________X(this);
 
-  // refill comboboxes to select track property to be displayed by graphs
-  loadGraphSource(comboGraph2, 2, CKnownExtension::internalSpeedDist);
-  loadGraphSource(comboGraph3, 3, CKnownExtension::internalProgress);
-
-  // a value can be gone without a signal of its combobox
-  updateGraphLimits(widgetsGraph1);
-  setGraphLimit(widgetsGraph2, comboGraph2->currentData().toString());
-  setGraphLimit(widgetsGraph3, comboGraph3->currentData().toString());
+  for (graph_t& graph : graphs) {
+    if (graph.comboSource == nullptr) {
+      updateGraphLimits(graph.limits);
+      continue;
+    }
+    // refill the combo box with the track's properties
+    loadGraphSource(graph.comboSource, graph.number, graph.sourceDefault);
+    // a value can be gone without a signal of its combo box
+    setGraphLimit(graph.limits, graph.comboSource->currentData().toString());
+  }
 
   CFilterDeleteExtension* filterDeleteExtension = widgetFilter->findChild<CFilterDeleteExtension*>();
   if (nullptr != filterDeleteExtension) {
@@ -656,16 +674,6 @@ void CDetailsTrk::setMouseClickFocus(const CTrackData::trkpt_t* pt) {
   }
 }
 
-void CDetailsTrk::slotMouseClickState(int s) {
-  if (s == IPlot::eMouseClickIdle) {
-    labelInfoRange->setText("-\n-");
-    plotTrack->setMouseRangeFocus(nullptr, nullptr);
-    plot3->setMouseRangeFocus(0, 0);
-    plot1->setMouseRangeFocus(0, 0);
-    plot2->setMouseRangeFocus(0, 0);
-  }
-}
-
 void CDetailsTrk::slotNameChanged(const QString& name) {
   QTabWidget* tabWidget_ = dynamic_cast<QTabWidget*>(parentWidget() ? parentWidget()->parentWidget() : nullptr);
   if (nullptr != tabWidget_) {
@@ -691,9 +699,9 @@ void CDetailsTrk::slotNameChangeFinished() {
 }
 
 void CDetailsTrk::slotShowPlots() {
-  plot1->setVisible(checkGraph1->isChecked());
-  plot2->setVisible(checkGraph2->isChecked());
-  plot3->setVisible(checkGraph3->isChecked());
+  for (const graph_t& graph : graphs) {
+    graph.widget->setVisible(graph.checkShow->isChecked());
+  }
   CDetailsTrk::updateData();
 }
 
@@ -769,19 +777,33 @@ void CDetailsTrk::slotSetEnergyCycling() {
   }
 }
 
-void CDetailsTrk::slotSetupGraph(int idx) {
-  QObject* s = sender();
-  if (s == comboGraph2) {
-    saveGraphSource(comboGraph2, 2);
-    const QString& source = comboGraph2->itemData(idx).toString();
-    trk.getPropertyHandler()->setupPlot(plot2, source);
-    setGraphLimit(widgetsGraph2, source);
-  } else if (s == comboGraph3) {
-    saveGraphSource(comboGraph3, 3);
-    const QString& source = comboGraph3->itemData(idx).toString();
-    trk.getPropertyHandler()->setupPlot(plot3, source);
-    setGraphLimit(widgetsGraph3, source);
+void CDetailsTrk::setupGraph(graph_t& graph, int idx) {
+  saveGraphSource(graph.comboSource, graph.number);
+  const QString& source = graph.comboSource->itemData(idx).toString();
+  graph.controller->setProperty(source, true);
+  setGraphLimit(graph.limits, source);
+}
+
+void CDetailsTrk::linkXView(const graph_t& source) {
+  if (linkingXView) {
+    return;
   }
+
+  const CPlotData& data = source.widget->getData();
+  CPlotData::extent_t view = source.widget->xView();
+  const CPlotData::extent_t extent = data.xExtent();
+  if ((view.min == extent.min) && (view.max == extent.max)) {
+    // a graph showing all of its x shows all of the others' too, though their extents may differ
+    view = {std::numeric_limits<qreal>::lowest(), std::numeric_limits<qreal>::max()};
+  }
+
+  linkingXView = true;
+  for (const graph_t& graph : graphs) {
+    if ((&graph != &source) && (graph.widget->getData().xKind == data.xKind)) {
+      graph.widget->setXView(view);
+    }
+  }
+  linkingXView = false;
 }
 
 void CDetailsTrk::slotLineWidthMode() {

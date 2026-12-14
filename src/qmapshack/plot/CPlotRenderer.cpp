@@ -1,0 +1,742 @@
+/**********************************************************************************************
+    Copyright (C) 2026 Oliver Eichler <oliver.eichler@gmx.de>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+**********************************************************************************************/
+
+#include "plot/CPlotRenderer.h"
+
+#include <QFontMetrics>
+#include <QPaintDevice>
+#include <QPainter>
+#include <QPalette>
+#include <algorithm>
+#include <iterator>
+#include <limits>
+
+namespace {
+constexpr qreal kRectRadius = 3;
+constexpr qreal kTicLength = 5;
+constexpr qreal kIconOpacity = 0.6;
+constexpr qint32 kMarkerBarSmall = 9;
+constexpr qint32 kMarkerBarLarge = 21;
+constexpr qint32 kMarkerBarMinHeight = 350; /**< rect height above which markers get the large icon */
+constexpr qint32 kFrameInset = 4;           /**< the rounded frame: 2 px inset, 2 px wide */
+constexpr qreal kSwatchWidth = 20;          /**< legend: line or colour box before a label */
+
+struct color_pair_t {
+  QRgb light;
+  QRgb dark;
+};
+
+constexpr color_pair_t kSeriesColors[] = {
+    {0xff00008b, 0xff6fa8ff},  // blue
+    {0xffc00000, 0xffff6b6b},  // red
+    {0xffb09000, 0xffffd84d},  // yellow
+    {0xff008000, 0xff5bd75b},  // green
+    {0xff8000a0, 0xffd08cff},  // purple
+    {0xff00808a, 0xff4dd0d8},  // cyan
+    {0xffa05000, 0xffffa64d},  // orange
+    {0xff505050, 0xffc0c0c0},  // grey
+};
+constexpr qint32 kActivityLightness = 175;                /**< HSL lightness (0-255) of an activity fill */
+constexpr qint32 kActivityLightnessDark = 95;             /**< the same on a dark background */
+constexpr qreal kNoActivityFill = 0.14;                   /**< opacity of the fill in a part without activity */
+constexpr color_pair_t kFill = {0xff0000ff, 0xff1f4fbf};  // below the first series
+constexpr color_pair_t kSelectionFill = {0xff006400, 0xff2e8b57};
+constexpr color_pair_t kSelectionLine = {0xff00ff00, 0xff7cfc00};
+constexpr color_pair_t kFocus = {0xffff0000, 0xffff5050};
+
+bool isDark(const QPalette& palette) { return palette.color(QPalette::Base).lightness() < 128; }
+
+QColor pick(const color_pair_t& pair, const QPalette& palette) {
+  return QColor::fromRgba(isDark(palette) ? pair.dark : pair.light);
+}
+
+/** @return the fill of an activity: its hue at a fixed lightness, vivid on the light and on the dark background */
+QColor activityFill(const QColor& color, const QPalette& palette) {
+  const QColor hsl = color.toHsl();
+  return QColor::fromHsl(hsl.hslHue(), hsl.hslSaturation(),
+                         isDark(palette) ? kActivityLightnessDark : kActivityLightness);
+}
+
+qreal mapX(const CPlotAxis& axis, const QRectF& area, qreal x) {
+  return area.left() + (x - axis.min()) * area.width() / (axis.max() - axis.min());
+}
+
+qreal mapY(const CPlotAxis& axis, const QRectF& area, qreal y) {
+  return area.bottom() - (y - axis.min()) * area.height() / (axis.max() - axis.min());
+}
+
+qint32 scaleWidth(const CPlotAxis& axis, const QFontMetrics& fm) {
+  if (!axis.isValid()) {
+    return 0;
+  }
+  qint32 width = 0;
+  for (const CPlotAxis::tic_t& tic : axis.tics()) {
+    width = qMax(width, fm.horizontalAdvance(tic.label));
+  }
+  return width;
+}
+
+/** @return metrics of @p font on @p device, or on the screen if it is nullptr */
+QFontMetrics fontMetrics(const QFont& font, const QPaintDevice* device) {
+  return device != nullptr ? QFontMetrics(font, device) : QFontMetrics(font);
+}
+
+/** @return device pixels per logical pixel (96 dpi) of @p device; 1 for the screen */
+qreal scaleOf(const QPaintDevice* device) { return device != nullptr ? device->logicalDpiX() / 96.0 : 1.0; }
+
+/** @return the space the rounded frame takes on each side, device pixels */
+qint32 frameInset(const CPlotStyle& style, qreal scale) {
+  return style.frame == CPlotStyle::Frame::eRounded ? qRound(kFrameInset * scale) : 0;
+}
+
+/** The one gap between the graph, its labels and the border. */
+qint32 gap(const CPlotStyle& style, const QFontMetrics& fm) { return style.showMargins ? qMax(2, fm.height() / 4) : 0; }
+
+QString axisText(const CPlotData::axis_t& axis) {
+  return axis.unit.isEmpty() ? axis.label : QString("%1 [%2]").arg(axis.label, axis.unit);
+}
+
+/** Text with a halo in the background colour, readable on the series' fill. */
+void drawHaloText(QPainter& p, const QPointF& pos, const QString& text, const QPalette& palette) {
+  p.setPen(palette.color(QPalette::Base));
+  for (const QPointF& d : {QPointF(-1, -1), QPointF(0, -1), QPointF(1, -1), QPointF(-1, 0), QPointF(1, 0),
+                           QPointF(-1, 1), QPointF(0, 1), QPointF(1, 1)}) {
+    p.drawText(pos + d, text);
+  }
+  p.setPen(palette.color(QPalette::Text));
+  p.drawText(pos, text);
+}
+}  // namespace
+
+CPlotRenderer::CPlotRenderer(const CPlotData& plotData, const CPlotStyle& plotStyle)
+    : data(plotData), style(plotStyle) {
+  resetView();
+}
+
+void CPlotRenderer::setXView(qreal min, qreal max) { viewX = {min, max}; }
+
+void CPlotRenderer::setYView(CPlotData::YSide side, qreal min, qreal max) {
+  (side == CPlotData::YSide::eLeft ? viewYLeft : viewYRight) = {min, max};
+}
+
+void CPlotRenderer::resetView() {
+  viewX = data.xExtent();
+  viewYLeft = data.yExtent(CPlotData::YSide::eLeft);
+  viewYRight = data.yExtent(CPlotData::YSide::eRight);
+}
+
+CPlotData::extent_t CPlotRenderer::yView(CPlotData::YSide side) const {
+  return side == CPlotData::YSide::eLeft ? viewYLeft : viewYRight;
+}
+
+bool CPlotRenderer::hasData() const {
+  const axes_t a = makeAxes();
+  return a.x.isValid() && (a.yLeft.isValid() || a.yRight.isValid());
+}
+
+QMargins CPlotRenderer::requiredMargins(const QRect& rect, const QPaintDevice* device) const {
+  const QFontMetrics fm = fontMetrics(style.font, device);
+  const qreal scale = scaleOf(device);
+  const axes_t a = makeAxes();
+
+  const qint32 dx = gap(style, fm);
+  const qint32 dy = dx;
+  const qint32 textHeight = fm.height();
+
+  qint32 widthX = 0;
+  qint32 widthLeft = 0;
+  qint32 widthRight = 0;
+  if (style.showScales) {
+    widthX = scaleWidth(a.x, fm);
+    widthLeft = scaleWidth(a.yLeft, fm);
+    widthRight = scaleWidth(a.yRight, fm);
+    // the first and the last x label reach half their width beyond the graph area
+    widthLeft = qMax(widthLeft, widthX / 2);
+    widthRight = widthRight > 0 ? qMax(widthRight, widthX / 2) : widthX / 2;
+  }
+
+  const bool labelX = style.showAxisLabels && !data.xAxis.label.isEmpty();
+  const bool title = style.showTitle && !data.title.isEmpty();
+  const bool labelLeft = style.showAxisLabels && a.yLeft.isValid() && !data.yAxisLeft.label.isEmpty();
+  const bool labelRight = style.showAxisLabels && a.yRight.isValid() && !data.yAxisRight.label.isEmpty();
+
+  const qint32 frame = frameInset(style, scale);
+  // a y label at the top tic reaches half its height above the graph area
+  const qint32 halfText = (widthLeft > 0 || widthRight > 0) ? textHeight / 2 : 0;
+  const qint32 left = frame + (labelLeft ? textHeight : 0) + widthLeft + dx;
+  const qint32 right = frame + dx + widthRight + (labelRight ? textHeight : 0);
+  const qint32 bar = markerBarHeight(rect, scale);
+  const qint32 legend = hasLegend() ? dy + textHeight : 0;
+  const qint32 top = frame + legend + (bar > 0 ? dy + bar : 0) + qMax(dy, halfText);
+  const qint32 lines = (labelX ? 1 : 0) + (title ? 1 : 0);
+  const qint32 bottom = frame + dy + (widthX > 0 ? textHeight : 0) + lines * textHeight;
+
+  return {qMax(left, minMargins.left()), qMax(top, minMargins.top()), qMax(right, minMargins.right()),
+          qMax(bottom, minMargins.bottom())};
+}
+
+QRectF CPlotRenderer::layout(const QRect& rect, const QPaintDevice* device) {
+  paintDevice = device;
+  pixelScale = scaleOf(device);
+  axes = makeAxes();
+  graphArea = QRectF(rect).marginsRemoved(requiredMargins(rect, device).toMarginsF());
+  return graphArea;
+}
+
+void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight) {
+  p.save();
+  p.setRenderHint(QPainter::Antialiasing, true);
+  p.setRenderHint(QPainter::TextAntialiasing, true);
+  p.setFont(style.font);
+
+  if (style.frame == CPlotStyle::Frame::eRounded) {
+    p.setOpacity(highlight ? 1.0 : kIconOpacity);
+    p.setPen(QPen(palette.color(highlight ? QPalette::Highlight : QPalette::Text), dp(2)));
+    p.setBrush(palette.color(QPalette::Base));
+    p.drawRoundedRect(QRectF(rect).adjusted(dp(2), dp(2), -dp(2), -dp(2)), dp(kRectRadius), dp(kRectRadius));
+  } else {
+    p.fillRect(rect, palette.color(QPalette::Base));
+  }
+
+  layout(rect, p.device());
+  if (!hasData()) {
+    p.setPen(palette.color(QPalette::Text));
+    p.drawText(rect, Qt::AlignCenter, tr("No or bad data."));
+    p.restore();
+    return;
+  }
+  // too small for the margins
+  if (!graphArea.isValid()) {
+    p.restore();
+    return;
+  }
+
+  const QFontMetrics fm = fontMetrics(style.font, paintDevice);
+  drawMarkers(p, palette, rect);
+  // the selection covers the first series and its fill, the other lines stay on top
+  drawSeries(p, palette, true);
+  drawSelection(p, palette);
+  drawSeries(p, palette, false);
+  drawAxisLabels(p, palette, rect, fm);
+  drawScales(p, palette, fm);
+  drawGrid(p, palette);
+
+  p.setPen(QPen(palette.color(QPalette::Text), dp(2)));
+  p.setBrush(Qt::NoBrush);
+  p.drawRect(graphArea);
+
+  drawLegend(p, palette, rect, fm);
+  drawMarkerLabels(p, palette);
+  drawFocus(p, palette);
+  p.restore();
+}
+
+qreal CPlotRenderer::xAt(qreal px) const {
+  if (!axes.x.isValid() || graphArea.width() <= 0 || px < graphArea.left() || px > graphArea.right()) {
+    return NOFLOAT;
+  }
+  return axes.x.min() + (px - graphArea.left()) * (axes.x.max() - axes.x.min()) / graphArea.width();
+}
+
+qreal CPlotRenderer::pxOf(qreal x) const {
+  if (!axes.x.isValid() || x == NOFLOAT || x < axes.x.min() || x > axes.x.max()) {
+    return NOFLOAT;
+  }
+  return mapX(axes.x, graphArea, x);
+}
+
+QColor CPlotRenderer::seriesColor(qsizetype idx, const QPalette& palette) {
+  constexpr qsizetype n = std::size(kSeriesColors);
+  return pick(kSeriesColors[idx % n], palette);
+}
+
+QList<QPolygonF> CPlotRenderer::visibleRuns(const QPolygonF& points, qreal x1, qreal x2) {
+  QList<QPolygonF> runs;
+  QPolygonF run;
+  auto flush = [&]() {
+    if (!run.isEmpty()) {
+      runs << run;
+      run.clear();
+    }
+  };
+
+  for (qsizetype i = 0; i < points.size(); i++) {
+    const QPointF& b = points[i];
+    if (b.y() == NOFLOAT) {
+      flush();
+      continue;
+    }
+    if (i == 0 || points[i - 1].y() == NOFLOAT) {
+      if (x1 <= b.x() && b.x() <= x2) {
+        run << b;
+      }
+      continue;
+    }
+
+    const QPointF& a = points[i - 1];
+    if ((a.x() < x1 && b.x() < x1) || (a.x() > x2 && b.x() > x2)) {
+      flush();
+      continue;
+    }
+
+    // one end outside means a.x() != b.x()
+    auto at = [&](qreal x) { return QPointF(x, a.y() + (b.y() - a.y()) * (x - a.x()) / (b.x() - a.x())); };
+    const QPointF ca = a.x() < x1 ? at(x1) : (a.x() > x2 ? at(x2) : a);
+    const QPointF cb = b.x() < x1 ? at(x1) : (b.x() > x2 ? at(x2) : b);
+    if (run.isEmpty() || run.last() != ca) {
+      flush();
+      run << ca;
+    }
+    run << cb;
+  }
+  flush();
+  return runs;
+}
+
+CPlotRenderer::axes_t CPlotRenderer::makeAxes() const {
+  axes_t a;
+  if (viewX.isValid()) {
+    a.x = CPlotAxis(data.xKind, viewX.min, viewX.max, data.xAxis.scale, data.timeZone);
+  }
+  if (viewYLeft.isValid()) {
+    a.yLeft = CPlotAxis(CPlotAxis::Kind::eLinear, viewYLeft.min, viewYLeft.max, data.yAxisLeft.scale);
+  }
+  if (viewYRight.isValid()) {
+    a.yRight = CPlotAxis(CPlotAxis::Kind::eLinear, viewYRight.min, viewYRight.max, data.yAxisRight.scale);
+  }
+  return a;
+}
+
+const CPlotAxis& CPlotRenderer::axisY(CPlotData::YSide side) const {
+  return side == CPlotData::YSide::eLeft ? axes.yLeft : axes.yRight;
+}
+
+qreal CPlotRenderer::pyOf(CPlotData::YSide side, qreal y) const {
+  const CPlotAxis& axis = axisY(side);
+  if (!axis.isValid() || y == NOFLOAT) {
+    return NOFLOAT;
+  }
+  return mapY(axis, graphArea, y);
+}
+
+qint32 CPlotRenderer::markerBarHeight(const QRect& rect, qreal scale) const {
+  if (!style.showMarkers || data.markers.isEmpty()) {
+    return 0;
+  }
+  return qRound((rect.height() > kMarkerBarMinHeight * scale ? kMarkerBarLarge : kMarkerBarSmall) * scale);
+}
+
+void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primary) const {
+  p.save();
+  p.setClipRect(graphArea);
+
+  const QList<CPlotData::series_t>& series = data.series();
+  const qsizetype end = primary ? qMin(series.size(), qsizetype(1)) : series.size();
+  for (qsizetype idx = primary ? 0 : 1; idx < end; idx++) {
+    const CPlotData::series_t& item = series[idx];
+    const CPlotAxis& axisYItem = axisY(item.side);
+    if (!axisYItem.isValid()) {
+      continue;
+    }
+
+    const qreal base = mapY(axisYItem, graphArea, qBound(axisYItem.min(), 0.0, axisYItem.max()));
+    const QColor color = item.color.isValid() ? item.color : seriesColor(idx, palette);
+    // the first series is filled down to the base, in the activity colours if there are activities
+    const bool fillActivities = idx == 0 && style.showActivities && !data.xranges.isEmpty();
+    if (fillActivities) {
+      drawActivityFill(p, palette, item, axisYItem, base);
+    }
+
+    for (const QPolygonF& run : visibleRuns(item.points, axes.x.min(), axes.x.max())) {
+      QPolygonF line;
+      for (const QPointF& pt : run) {
+        line << QPointF(mapX(axes.x, graphArea, pt.x()), mapY(axisYItem, graphArea, pt.y()));
+      }
+
+      if (idx == 0 && !fillActivities) {
+        QPolygonF area = line;
+        area.prepend(QPointF(line.first().x(), base));
+        area.append(QPointF(line.last().x(), base));
+        p.setPen(Qt::NoPen);
+        p.setBrush(pick(kFill, palette));
+        p.drawPolygon(area, Qt::WindingFill);
+      }
+
+      p.setPen(QPen(color, dp(style.lineWidth), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+      p.setBrush(Qt::NoBrush);
+      if (line.size() == 1) {
+        p.drawPoint(line.first());
+      } else {
+        p.drawPolyline(line);
+      }
+    }
+  }
+  p.restore();
+}
+
+void CPlotRenderer::drawActivityFill(QPainter& p, const QPalette& palette, const CPlotData::series_t& item,
+                                     const CPlotAxis& axisYItem, qreal base) const {
+  p.setPen(Qt::NoPen);
+  for (const CPlotData::xrange_t& range : data.xranges) {
+    if (range.x1 == NOFLOAT || range.x2 == NOFLOAT) {
+      continue;
+    }
+    const qreal x1 = qMax(qMin(range.x1, range.x2), axes.x.min());
+    const qreal x2 = qMin(qMax(range.x1, range.x2), axes.x.max());
+    if (x1 >= x2) {
+      continue;
+    }
+
+    // a range without a colour is a part without activity
+    QColor fill = palette.color(QPalette::Text);
+    fill.setAlphaF(kNoActivityFill);
+    if (range.color.isValid()) {
+      fill = activityFill(range.color, palette);
+    }
+    p.setBrush(fill);
+    for (const QPolygonF& run : visibleRuns(item.points, x1, x2)) {
+      QPolygonF area;
+      area << QPointF(mapX(axes.x, graphArea, run.first().x()), base);
+      for (const QPointF& pt : run) {
+        area << QPointF(mapX(axes.x, graphArea, pt.x()), mapY(axisYItem, graphArea, pt.y()));
+      }
+      area << QPointF(mapX(axes.x, graphArea, run.last().x()), base);
+      p.drawPolygon(area, Qt::WindingFill);
+    }
+  }
+}
+
+void CPlotRenderer::drawSelection(QPainter& p, const QPalette& palette) const {
+  if (data.selectionX1 == NOFLOAT || data.selectionX2 == NOFLOAT || data.series().isEmpty()) {
+    return;
+  }
+
+  const CPlotData::series_t& item = data.series().first();
+  const CPlotAxis& axisYItem = axisY(item.side);
+  if (!axisYItem.isValid()) {
+    return;
+  }
+
+  const qreal x1 = qMax(qMin(data.selectionX1, data.selectionX2), axes.x.min());
+  const qreal x2 = qMin(qMax(data.selectionX1, data.selectionX2), axes.x.max());
+  if (x1 > x2) {
+    return;
+  }
+
+  p.save();
+  p.setClipRect(graphArea);
+  const qreal base = mapY(axisYItem, graphArea, qBound(axisYItem.min(), 0.0, axisYItem.max()));
+  for (const QPolygonF& run : visibleRuns(item.points, x1, x2)) {
+    QPolygonF line;
+    for (const QPointF& pt : run) {
+      line << QPointF(mapX(axes.x, graphArea, pt.x()), mapY(axisYItem, graphArea, pt.y()));
+    }
+    QPolygonF area = line;
+    area.prepend(QPointF(line.first().x(), base));
+    area.append(QPointF(line.last().x(), base));
+    p.setPen(Qt::NoPen);
+    p.setBrush(pick(kSelectionFill, palette));
+    p.drawPolygon(area, Qt::WindingFill);
+
+    p.setPen(QPen(pick(kSelectionLine, palette), dp(style.lineWidth), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(Qt::NoBrush);
+    p.drawPolyline(line);
+  }
+
+  p.setPen(QPen(seriesColor(0, palette), dp(2)));
+  for (const qreal x : {data.selectionX1, data.selectionX2}) {
+    const qreal px = pxOf(x);
+    if (px != NOFLOAT) {
+      p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.bottom()));
+    }
+  }
+  p.restore();
+}
+
+void CPlotRenderer::drawMarkers(QPainter& p, const QPalette& palette, const QRect& rect) const {
+  if (!style.showMarkers) {
+    return;
+  }
+
+  // icons one gap below the top or the legend, as in requiredMargins()
+  const QFontMetrics fm = fontMetrics(style.font, paintDevice);
+  const qint32 barHeight = markerBarHeight(rect, pixelScale);
+  const qint32 legend = hasLegend() ? gap(style, fm) + fm.height() : 0;
+  const qreal iconTop = rect.top() + frameInset(style, pixelScale) + legend + gap(style, fm);
+
+  // a marker's y is on the axis of the first series
+  const CPlotData::YSide side = data.series().isEmpty() ? CPlotData::YSide::eLeft : data.series().first().side;
+  for (const CPlotData::marker_t& marker : data.markers) {
+    const qreal px = pxOf(marker.x);
+    if (px == NOFLOAT) {
+      continue;
+    }
+
+    if (!marker.icon.isNull()) {
+      const QRectF rectIcon(px - barHeight / 2.0, iconTop, barHeight, barHeight);
+      marker.icon.paint(&p, rectIcon.toRect());
+    }
+
+    const qreal py = pyOf(side, marker.y);
+    if (py == NOFLOAT) {
+      continue;
+    }
+    const QPointF top(px, graphArea.top());
+    const QPointF bottom(px, qBound(graphArea.top(), py, graphArea.bottom()));
+    p.setPen(QPen(palette.color(QPalette::Base), dp(3)));
+    p.drawLine(top, bottom);
+    p.setPen(QPen(palette.color(QPalette::Text), dp(1)));
+    p.drawLine(top, bottom);
+  }
+}
+
+void CPlotRenderer::drawMarkerLabels(QPainter& p, const QPalette& palette) const {
+  if (!style.showMarkers || !style.showMarkerLabels) {
+    return;
+  }
+
+  p.save();
+  QFont font = style.font;
+  font.setBold(true);
+  p.setFont(font);
+  const QFontMetrics fm = fontMetrics(font, paintDevice);
+
+  for (const CPlotData::marker_t& marker : data.markers) {
+    const qreal px = pxOf(marker.x);
+    if (px == NOFLOAT || marker.label.isEmpty()) {
+      continue;
+    }
+    p.save();
+    p.translate(px, graphArea.top());
+    p.rotate(90);
+    drawHaloText(p, QPointF(5, fm.ascent() / 2.0 - 3), marker.label, palette);
+    p.restore();
+  }
+  p.restore();
+}
+
+void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
+  p.save();
+  p.setPen(QPen(palette.color(QPalette::Mid), dp(1), Qt::DotLine));
+
+  const QList<CPlotAxis::tic_t>& ticsX = axes.x.tics();
+  for (const CPlotAxis::tic_t& tic : ticsX) {
+    const qreal px = mapX(axes.x, graphArea, tic.val);
+    p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.bottom()));
+  }
+
+  const CPlotData::YSide side = axes.yLeft.isValid() ? CPlotData::YSide::eLeft : CPlotData::YSide::eRight;
+  const CPlotAxis& axisYGrid = axisY(side);
+  const QList<CPlotAxis::tic_t>& ticsY = axisYGrid.tics();
+  for (const CPlotAxis::tic_t& tic : ticsY) {
+    const qreal py = mapY(axisYGrid, graphArea, tic.val);
+    p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.right(), py));
+  }
+
+  // minimum and maximum of the data, when the view shows more
+  const CPlotData::extent_t extent = data.yExtent(side);
+  for (const qreal y : {extent.min, extent.max}) {
+    if (extent.isValid() && axisYGrid.min() < y && y < axisYGrid.max()) {
+      const qreal py = mapY(axisYGrid, graphArea, y);
+      p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.right(), py));
+    }
+  }
+
+  // tic marks inside the frame
+  p.setPen(QPen(palette.color(QPalette::Text), dp(2)));
+  for (const CPlotAxis::tic_t& tic : ticsX) {
+    const qreal px = mapX(axes.x, graphArea, tic.val);
+    p.drawLine(QPointF(px, graphArea.bottom()), QPointF(px, graphArea.bottom() - dp(kTicLength)));
+    p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.top() + dp(kTicLength)));
+  }
+  for (const CPlotAxis::tic_t& tic : ticsY) {
+    const qreal py = mapY(axisYGrid, graphArea, tic.val);
+    p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.left() + dp(kTicLength), py));
+    p.drawLine(QPointF(graphArea.right(), py), QPointF(graphArea.right() - dp(kTicLength), py));
+  }
+  p.restore();
+}
+
+void CPlotRenderer::drawScales(QPainter& p, const QPalette& palette, const QFontMetrics& fm) const {
+  if (!style.showScales) {
+    return;
+  }
+
+  p.save();
+  p.setPen(palette.color(QPalette::Text));
+  const qreal dx = gap(style, fm);
+  const qreal dy = dx;
+
+  // x: skip a label that would overlap the one before
+  qreal lastRight = -std::numeric_limits<qreal>::max();
+  for (const CPlotAxis::tic_t& tic : axes.x.tics()) {
+    const qreal width = fm.horizontalAdvance(tic.label);
+    const QRectF rectText(mapX(axes.x, graphArea, tic.val) - width / 2, graphArea.bottom() + dy, width, fm.height());
+    if (rectText.left() < lastRight + 5) {
+      continue;
+    }
+    p.drawText(rectText, Qt::AlignCenter, tic.label);
+    lastRight = rectText.right();
+  }
+
+  // y: the minimum and maximum of the data first, tics where they leave room
+  for (const CPlotData::YSide side : {CPlotData::YSide::eLeft, CPlotData::YSide::eRight}) {
+    const CPlotAxis& axis = axisY(side);
+    if (!axis.isValid()) {
+      continue;
+    }
+    const bool isLeft = side == CPlotData::YSide::eLeft;
+    const Qt::Alignment align = (isLeft ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter;
+    // wider than any label; the alignment puts the text next to the graph area
+    constexpr qreal kWidth = 10000;
+    auto rectAt = [&](qreal y) {
+      const qreal top = mapY(axis, graphArea, y) - fm.height() / 2.0;
+      return isLeft ? QRectF(graphArea.left() - dx - kWidth, top, kWidth, fm.height())
+                    : QRectF(graphArea.right() + dx, top, kWidth, fm.height());
+    };
+
+    QList<QRectF> used;
+    const CPlotData::extent_t extent = data.yExtent(side);
+    if (extent.isValid()) {
+      for (const qreal y : {extent.min, extent.max}) {
+        if (axis.min() <= y && y <= axis.max()) {
+          const QRectF r = rectAt(y);
+          p.drawText(r, align, axis.label(y));
+          used << r;
+        }
+      }
+    }
+    for (const CPlotAxis::tic_t& tic : axis.tics()) {
+      const QRectF r = rectAt(tic.val);
+      if (std::none_of(used.begin(), used.end(), [&](const QRectF& u) { return u.intersects(r); })) {
+        p.drawText(r, align, tic.label);
+      }
+    }
+  }
+  p.restore();
+}
+
+void CPlotRenderer::drawAxisLabels(QPainter& p, const QPalette& palette, const QRect& outer,
+                                   const QFontMetrics& fm) const {
+  // inside the rounded frame, as in requiredMargins()
+  const qint32 frame = frameInset(style, pixelScale);
+  const QRect rect = outer.adjusted(frame, frame, -frame, -frame);
+  p.save();
+  p.setPen(palette.color(QPalette::Text));
+  const qreal dy = gap(style, fm);
+
+  // bottom up: title, then the x label above it
+  qreal y = rect.bottom() + 1 - dy;
+  if (style.showTitle && !data.title.isEmpty()) {
+    y -= fm.height();
+    p.drawText(QRectF(graphArea.left(), y, graphArea.width(), fm.height()), Qt::AlignCenter, data.title);
+  }
+
+  if (!style.showAxisLabels) {
+    p.restore();
+    return;
+  }
+
+  if (!data.xAxis.label.isEmpty()) {
+    y -= fm.height();
+    p.drawText(QRectF(graphArea.left(), y, graphArea.width(), fm.height()), Qt::AlignCenter, axisText(data.xAxis));
+  }
+
+  if (axes.yLeft.isValid() && !data.yAxisLeft.label.isEmpty()) {
+    p.save();
+    p.translate(rect.left(), graphArea.bottom());
+    p.rotate(-90);
+    p.drawText(QRectF(0, 0, graphArea.height(), fm.height()), Qt::AlignCenter, axisText(data.yAxisLeft));
+    p.restore();
+  }
+
+  if (axes.yRight.isValid() && !data.yAxisRight.label.isEmpty()) {
+    p.save();
+    p.translate(rect.right() + 1, graphArea.top());
+    p.rotate(90);
+    p.drawText(QRectF(0, 0, graphArea.height(), fm.height()), Qt::AlignCenter, axisText(data.yAxisRight));
+    p.restore();
+  }
+  p.restore();
+}
+
+QList<const CPlotData::xrange_t*> CPlotRenderer::legendActivities() const {
+  QList<const CPlotData::xrange_t*> activities;
+  if (!style.showActivities) {
+    return activities;
+  }
+  QStringList seen;
+  for (const CPlotData::xrange_t& range : data.xranges) {
+    if (range.color.isValid() && !seen.contains(range.label)) {
+      seen << range.label;
+      activities << &range;
+    }
+  }
+  return activities;
+}
+
+bool CPlotRenderer::hasLegend() const {
+  return style.showLegend && (data.series().size() >= 2 || !legendActivities().isEmpty());
+}
+
+void CPlotRenderer::drawLegend(QPainter& p, const QPalette& palette, const QRect& rect, const QFontMetrics& fm) const {
+  if (!hasLegend()) {
+    return;
+  }
+
+  // one row above the graph: the series if there are two or more, each activity once
+  const QList<CPlotData::series_t>& series = data.series();
+  const qsizetype seriesCount = series.size() < 2 ? 0 : series.size();
+  const qreal h = fm.ascent() * 0.8;
+  const qreal y = rect.top() + frameInset(style, pixelScale) + gap(style, fm) + fm.ascent();
+  qreal x = graphArea.left();
+
+  p.save();
+  p.setClipRect(rect);
+  auto label = [&](const QString& text) {
+    p.setPen(palette.color(QPalette::Text));
+    p.drawText(QPointF(x + dp(kSwatchWidth + 4), y), text);
+    x += dp(kSwatchWidth + 4) + fm.horizontalAdvance(text) + 2 * fm.horizontalAdvance('X');
+  };
+  for (qsizetype idx = 0; idx < seriesCount; idx++) {
+    const CPlotData::series_t& item = series[idx];
+    p.setPen(QPen(item.color.isValid() ? item.color : seriesColor(idx, palette), dp(style.lineWidth)));
+    p.drawLine(QPointF(x, y - h / 2), QPointF(x + dp(kSwatchWidth), y - h / 2));
+    label(item.label);
+  }
+  for (const CPlotData::xrange_t* range : legendActivities()) {
+    // as in the graph, framed in the text colour to show on any background
+    const QColor fill = activityFill(range->color, palette);
+    p.setPen(QPen(palette.color(QPalette::Text), dp(1)));
+    p.setBrush(fill);
+    p.drawRect(QRectF(x + dp(0.5), y - h + dp(0.5), dp(kSwatchWidth - 1), h - dp(1)));
+    label(range->label);
+  }
+  p.restore();
+}
+
+void CPlotRenderer::drawFocus(QPainter& p, const QPalette& palette) const {
+  const qreal px = pxOf(data.focusX);
+  if (px == NOFLOAT) {
+    return;
+  }
+  p.save();
+  p.setPen(QPen(pick(kFocus, palette), dp(2)));
+  p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.bottom()));
+  p.restore();
+}

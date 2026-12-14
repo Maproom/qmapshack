@@ -6298,6 +6298,39 @@ struttura sconosciuta.</translation>
     </message>
 </context>
 <context>
+    <name>CPlotController</name>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="43"/>
+        <source>Distance</source>
+        <translation>Distanza</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="131"/>
+        <source>Ele.</source>
+        <translation>Quota</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="136"/>
+        <source>GPS</source>
+        <translation>GPS</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="138"/>
+        <source>DEM</source>
+        <translation>DEM</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="193"/>
+        <source>Interp.</source>
+        <translation>Interp.</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="215"/>
+        <source>Time</source>
+        <translation>Tempo</translation>
+    </message>
+</context>
+<context>
     <name>CPlotProfile</name>
     <message>
         <location filename="../plot/CPlotProfile.cpp" line="50"/>
@@ -6329,6 +6362,21 @@ struttura sconosciuta.</translation>
         <location filename="../plot/CPlotTrack.cpp" line="56"/>
         <source>Show the surroundings of the point in focus</source>
         <translation>Mostra i dintorni del punto selezionato</translation>
+    </message>
+</context>
+<context>
+    <name>CPlotWidget</name>
+    <message>
+        <location filename="../plot/CPlotWidget.cpp" line="79"/>
+        <source>Reset Zoom</source>
+        <translation>Ripristina zoom</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotWidget.cpp" line="214"/>
+        <source>Hold CTRL key for vertical zoom, only.
+Hold ALT key for horizontal zoom, only.</source>
+        <translation>Premere CTRL per lo zoom verticale.
+Premere ALT per lo zoom orizzontale.</translation>
     </message>
 </context>
 <context>

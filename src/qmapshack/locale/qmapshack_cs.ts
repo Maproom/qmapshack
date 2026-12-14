@@ -6044,6 +6044,39 @@ Neznámá stavba.</translation>
     </message>
 </context>
 <context>
+    <name>CPlotController</name>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="43"/>
+        <source>Distance</source>
+        <translation type="unfinished">Vzdálenost</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="131"/>
+        <source>Ele.</source>
+        <translation type="unfinished">Výška</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="136"/>
+        <source>GPS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="138"/>
+        <source>DEM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="193"/>
+        <source>Interp.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="215"/>
+        <source>Time</source>
+        <translation type="unfinished">Čas</translation>
+    </message>
+</context>
+<context>
     <name>CPlotProfile</name>
     <message>
         <location filename="../plot/CPlotProfile.cpp" line="50"/>
@@ -6075,6 +6108,21 @@ Neznámá stavba.</translation>
         <location filename="../plot/CPlotTrack.cpp" line="56"/>
         <source>Show the surroundings of the point in focus</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CPlotWidget</name>
+    <message>
+        <location filename="../plot/CPlotWidget.cpp" line="79"/>
+        <source>Reset Zoom</source>
+        <translation type="unfinished">Nastavit znovu zvětšení</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotWidget.cpp" line="214"/>
+        <source>Hold CTRL key for vertical zoom, only.
+Hold ALT key for horizontal zoom, only.</source>
+        <translation type="unfinished">Pro (pouze) svislé přiblížení podržte klávesu Ctrl.
+Pro (pouze) vodorovné přiblížení podržte klávesu Alt.</translation>
     </message>
 </context>
 <context>

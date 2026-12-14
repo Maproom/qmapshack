@@ -6453,34 +6453,69 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
 <context>
     <name>CPlotController</name>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="43"/>
+        <location filename="../plot/CPlotController.cpp" line="54"/>
         <source>Distance</source>
         <translation type="unfinished">Entfernung</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="131"/>
+        <location filename="../plot/CPlotController.cpp" line="171"/>
         <source>Ele.</source>
         <translation type="unfinished">Höhe</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="136"/>
+        <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation type="unfinished">GPS</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="138"/>
+        <location filename="../plot/CPlotController.cpp" line="178"/>
         <source>DEM</source>
         <translation type="unfinished">DEM</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="193"/>
+        <location filename="../plot/CPlotController.cpp" line="233"/>
         <source>Interp.</source>
         <translation type="unfinished">Interp.</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="215"/>
+        <location filename="../plot/CPlotController.cpp" line="255"/>
         <source>Time</source>
         <translation type="unfinished">Zeit</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="464"/>
+        <source>Reset Range</source>
+        <translation type="unfinished">Bereich zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="465"/>
+        <source>Save...</source>
+        <translation type="unfinished">Speichern ...</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="467"/>
+        <source>Add Waypoint</source>
+        <translation type="unfinished">Wegpunkt hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="468"/>
+        <source>Add Trackpoint Info</source>
+        <translation type="unfinished">Trackpunktinformation hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="470"/>
+        <source>Cut Track...</source>
+        <translation type="unfinished">Track teilen...</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="478"/>
+        <source>Show Labels</source>
+        <translation type="unfinished">Text anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="508"/>
+        <source>Select output file</source>
+        <translation type="unfinished">Ausgabedatei auswählen</translation>
     </message>
 </context>
 <context>

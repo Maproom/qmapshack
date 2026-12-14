@@ -6298,34 +6298,69 @@ Estructura desconocida.</translation>
 <context>
     <name>CPlotController</name>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="43"/>
+        <location filename="../plot/CPlotController.cpp" line="54"/>
         <source>Distance</source>
         <translation>Distancia</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="131"/>
+        <location filename="../plot/CPlotController.cpp" line="171"/>
         <source>Ele.</source>
         <translation>Alt.</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="136"/>
+        <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation>GPS</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="138"/>
+        <location filename="../plot/CPlotController.cpp" line="178"/>
         <source>DEM</source>
         <translation>MDT</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="193"/>
+        <location filename="../plot/CPlotController.cpp" line="233"/>
         <source>Interp.</source>
         <translation>Interp.</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="215"/>
+        <location filename="../plot/CPlotController.cpp" line="255"/>
         <source>Time</source>
         <translation>Hora</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="464"/>
+        <source>Reset Range</source>
+        <translation>Reiniciar intervalo</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="465"/>
+        <source>Save...</source>
+        <translation>Guardar...</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="467"/>
+        <source>Add Waypoint</source>
+        <translation>Añadir waypoint</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="468"/>
+        <source>Add Trackpoint Info</source>
+        <translation>Añadir información al punto de track</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="470"/>
+        <source>Cut Track...</source>
+        <translation>Dividir Track...</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="478"/>
+        <source>Show Labels</source>
+        <translation>Mostrar nombres</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="508"/>
+        <source>Select output file</source>
+        <translation>Nombre del archivo de salida</translation>
     </message>
 </context>
 <context>

@@ -12,8 +12,8 @@ merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
-(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470); a2 (QMS-1466)
-on branch `QMS-1466`: interfaces decided (a2 interfaces), steps 2 to 4, translations, Clang-Tidy and Clazy done; next: PR.
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472).
+a4 (QMS-1468) on branch `QMS-1468`: steps 1 to 5 done (a4 interfaces), old plot classes deleted with it; next: PR.
 
 ## Goals
 
@@ -87,9 +87,9 @@ a. New plot classes (Plot rework); map profile, range tool, screenshot moved to 
       in widget and controller; context menu in the controller (B15); `CShotSelfTest`, `CShotHandlers`, `CShotReplay`,
       `shoot/CLAUDE.md`; image of `quickstart-load-file.md`.
    4. QMS-1468: `CDetailsTrk`: graphs in a loop, no `sender()`; x zoom shared by graphs of one x dimension;
-      `CPropertyTrk::setupPlot` gone; the controller's context menu (a3) on the details graphs.
-   5. QMS-1469: `IPlot`, `CPlot`, `CPlotProfile` deleted, `ITrack` merged into `CPlotTrack`; `CLimit` without `QSettings` per
-      call and global registry; remaining dead code.
+      `CPropertyTrk::setupPlot` gone; the controller's context menu (a3) on the details graphs; `IPlot`, `CPlot`,
+      `CPlotProfile` and the `*Old` classes deleted, dead with it.
+   5. QMS-1469: `ITrack` merged into `CPlotTrack`; `CLimit` without `QSettings` per call and global registry.
 b. QMS-1461: Graphs: any number, graph dialog, two y axes, activity bands; readout (L2).
 c. QMS-1462: Main widget: parts in a grid, header buttons, filter pane.
 d. QMS-1463: Arrange dialog.
@@ -502,6 +502,57 @@ Steps, each stopped for a build and test before the next:
 
 Run by hand: the bubble's four options, Save, Add Waypoint, Add Trackpoint Info, Cut Track, and the profile when
 its track is deleted (`profileGone`).
+
+### a4 (QMS-1468): interfaces
+
+User: `CDetailsTrk`'s three graphs. After it nothing builds `IPlot`, `CPlot` or `CPlotProfile`, so a4 deletes them, the
+`*Old` classes only they use, and the shot framework's `IPlot` loop (`CShotReplay::clear()`) and handler
+(`CShotHandlers`), which fails `selftest` once no case can replay it (`shots.py:767-768`).
+
+Today (read): `plot1` `CPlotProfile`, `plot2`/`plot3` `CPlot`, each its own owner tag (`CDetailsTrk.cpp:130-143`);
+`slotSetupGraph()` tells the combos apart by `sender()` and calls `CPropertyTrk::setupPlot()` (`:772-785`); `CPlot`
+applies the property's graph limit and follows its `sigChanged` (`CPlot.cpp:44-50`, `99-108`), the range tool's plot
+none; `slotMouseClickState()` clears the range label and the other plots when a range ends (`:659-667`), which
+`CGisItemTrk::resetMouseRange()` already does through every visual (`CGisItemTrk.cpp:2631`).
+
+Decided:
+
+1. One controller per graph, as a2/a3 (Plot rework Decision 2 moves to b): `CPlotWidget::setXView(extent_t)`; in its
+   loop `CDetailsTrk` hands a graph's `sigViewChanged` to the other graphs of the same x kind (`CPlotAxis::Kind`).
+   `setXView()` keeps the view inside the data's extent and emits `sigViewChanged` only on a change, so a linked graph's
+   bubble closes; a guard in `CDetailsTrk` keeps the link from feeding back, as graphs whose extents differ clamp
+   differently. Reset Zoom resets the x view of all linked graphs; a data update resets each (`setData()`), as today.
+   A range is started and ended in one graph, as today.
+2. Dead code goes in a4 (`CLAUDE.md`), not a5.
+
+Settled from the code:
+
+- `CDetailsTrk`: `struct graph_t { CPlotWidget*, CPlotController*, QCheckBox*, QComboBox*, limit_widgets_t }`, three
+  in an array; graph 1 `setProfile()`, graphs 2 and 3 `setProperty(key, true)`; click mode range;
+  `addTrackActions()`, Show Labels on graph 1 only (as `CPlotProfile`); combos connected by lambdas with the index, no
+  `sender()`; `objectName` `plotGraph1` to `plotGraph3`. `slotMouseClickState()` gone; settings keys unchanged.
+- `CPlotController::setProperty(key, bool withLimit)`: with the limit, the graph limit of `key` (`limitRange()` with
+  the property's factor), rebuilt on its `sigChanged`; the range tool passes false. Data is built while hidden too
+  (`CPlotProfile` did; `propertyData()` is one loop).
+- `CPropertyTrk::setupPlot()` and its `plot/CPlot.h` include gone.
+- Shot framework: the self test case "a range started in a plot…" (`CShotSelfTest.cpp:2440`) uses `plotGraph1` and
+  its controller; `shoot/CLAUDE.md:309-313` names the details graphs' address. A case after it checks the x link:
+  a wheel on graph 1 zooms graph 2 (distance) alike, not graph 3 (time); Reset Zoom on graph 2 resets graph 1's x.
+  Further cases: graphs 2 and 3 within their graph limit, a graph hidden and shown by its check box, Show Labels on
+  graph 1 only. No scenario addresses them
+  (`grep -rl 'CPlotProfile\|framePlot' doc/`).
+- Tests: `test_CPlotWidget.cpp`: `setXView()` clamps, emits once on a change, none when equal.
+- Documentation: no page shows the track details dialog.
+- Size (estimate): about 250 lines changed.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Interfaces (this section).
+2. [x] `CPlotWidget::setXView()` with its test; `CPlotController::setProperty(key, withLimit)`.
+3. [x] `CDetailsTrk`: graphs in a loop, x zoom link; `CPropertyTrk::setupPlot()` gone.
+4. [x] Shot framework: self test case, `shoot/CLAUDE.md`; old plot classes and their shot handler deleted; `selftest` run.
+5. [x] Translations: no new strings, the contexts of the deleted classes removed; Clang-Tidy and Clazy.
+
 
 ## Limits
 

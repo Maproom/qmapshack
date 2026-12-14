@@ -13,7 +13,7 @@ table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR 
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470); a2 (QMS-1466)
-on branch `QMS-1466`: interfaces decided (a2 interfaces), step 2 done, next step 3.
+on branch `QMS-1466`: interfaces decided (a2 interfaces), steps 2 and 3 done, next step 4.
 
 ## Goals
 
@@ -399,8 +399,9 @@ palette.
     (`devicePixelRatioF()`), redrawn on a data, view, size or palette change.
   - hover: `sigHover(qreal x)`, `NOFLOAT` outside the graph area and on leave; a left click without move:
     `sigClicked(qreal x, QPoint pos)`.
-  - left drag pans x and y; wheel zooms around the cursor (no modifier both, Ctrl y, Alt x), by the size of
-    `angleDelta`, modifiers from the event; `setFlipWheel(bool)`; the tooltip as today.
+  - pan and zoom as the old plot (decided): left drag pans x and y, wheel zooms around the cursor (no modifier both,
+    Ctrl y, Alt x), one step per event by the delta's sign, `QApplication::keyboardModifiers()`, Alt reads the wheel's
+    x; both kept inside the data's extent (`CPlotAxisOld::zoom()`, `move()`); `setFlipWheel(bool)`; the tooltip as today.
   - context menu: "Reset Zoom", enabled while zoomed. Today's simple mode lists the other actions disabled.
 - `CPlotController : QObject, INotifyTrk(eVisualPlot)`, one widget in a2:
   - `CPlotController(CGisItemTrk&, CPlotWidget*, const QString& ownerTag, QObject* parent)`, `setProperty(key)`.
@@ -425,7 +426,7 @@ Steps, each stopped for a build and test before the next:
 
 1. [x] Interfaces (this section).
 2. [x] `CPlotController::profileData()`, `propertyData()`; the screenshot moved to them.
-3. [ ] `CPlotWidget` with its tests.
+3. [x] `CPlotWidget` with its tests.
 4. [ ] `CPlotController` track wiring; the range tool moved to widget and controller.
 
 ## Limits
@@ -718,10 +719,10 @@ agents' reports, not re-checked line by line.
 ### Bugs — minor or latent
 
 - Zoom-in has no lower bound: int overflow in tics (`CPlotAxis.cpp:76`), `qRound` in `val2pt`, possible tic loop hang;
-  time axis < 1 s → "No or bad data" (agents, plausible).
+  time axis < 1 s → "No or bad data" (agents, plausible). Kept in `CPlotWidget` (decided: zoom as the old plot).
 - Wheel ignores the delta size (touchpad zooms far too fast); delta 0 means zoom out; reads
-  `QApplication::keyboardModifiers()` instead of `e->modifiers()`, Shift+wheel does nothing (`IPlot.cpp:493-513`,
-  checked).
+  `QApplication::keyboardModifiers()` instead of `e->modifiers()`, Shift+wheel does nothing (`IPlot.cpp:497-537`,
+  checked). Kept in `CPlotWidget` (decided: zoom as the old plot).
 - Override cursor stack unbalanced with the range bubble (`IPlot.cpp:217-226`, `IScrOpt`) (agents, plausible).
 - `setMouseRangeFocus()` drops a reset while the plot has no data; the old highlight comes back (`IPlot.cpp:1430`,
   checked).
@@ -839,10 +840,10 @@ From "Plot classes — review"; details and file:line there.
 - [ ] B13 time labels in the `IUnit` time zone
 - [ ] B14 more than 4 lines (palette)
 - [ ] B15 "Add Trackpoint Info" uses `ownerTag`
-- [ ] minor/latent list: zoom-in lower bound, wheel delta and modifiers, cursor stack, dropped range reset, `NOFLOAT`
-      y at the bottom, flat `addLine`, `setScale()` with invalid area, `qRound` zoom limit, 2038, `ITrack` stale
-      preview / zero extent / pole test, HiDPI buffers, destructor focus reset, non-monotonic time, decorations over
-      "No or bad data", `rectX1Label`, `posMouse1.ry()`, duplicate 600 s interval
+- [ ] minor/latent list: cursor stack, dropped range reset, `NOFLOAT` y at the bottom, flat `addLine`, `setScale()`
+      with invalid area, 2038, `ITrack` stale preview / zero extent / pole test, HiDPI buffers, destructor focus reset,
+      non-monotonic time, decorations over "No or bad data", `rectX1Label`, `posMouse1.ry()`, duplicate 600 s
+      interval. Zoom-in bound, wheel delta and modifiers and the `qRound` zoom limit stay (decided: zoom as the old plot).
 
 ### Clean up
 

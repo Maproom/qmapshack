@@ -13,7 +13,7 @@ table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR 
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): steps 1
-to 4 done ("a1 (QMS-1460): interfaces", Steps); lupdate for the new tr context `CPlotRenderer` open.
+to 4 done ("a1 (QMS-1460): interfaces", Steps).
 
 ## Goals
 
@@ -315,7 +315,7 @@ Users today (grep): `CDetailsTrk.cpp:107-109` (3 interactive plots), `CCanvas.cp
 | Layer | Class | Knows | Does |
 |-------|-------------------|-------|------|
 | Data | `CPlotData` with a list of series | nothing of Qt widgets or tracks | series (label, unit, colour, points in x space, y axis id), y axes, x markers (waypoints, info points), x ranges (any labelled, coloured range: activities, selection; later laps, climbs), y bands per y axis (later zones), focus x |
-| Style | `CPlotStyle` | — | a value instead of `eModeNormal/Icon/Window/Simple`: scales, labels, legend, line width, activity bar size, interaction on/off |
+| Style | `CPlotStyle` | — | a value instead of `eModeNormal/Icon/Window/Simple`: scales, labels, legend, line width, interaction on/off |
 | Render | `CPlotRenderer` | data + style | layout (margins, axes, legend) and painting into any `QPainter`/`QRect`; used by widget, screenshot, print, export |
 | Widget | `CPlotWidget : QWidget` | renderer, data | buffer (DPR-aware), shows the zoom range, reports wheel and drag; mouse → signals in x values (hover, click, range by two clicks, context menu); no track, no singletons |
 | Track | `CPlotController : QObject, INotifyTrk` | track, properties, limits | builds series from the track (elevation, DEM, interpolated, any property), maps x ↔ track point, holds the shared zoom range per x dimension, range state, context menu actions |
@@ -345,7 +345,7 @@ Users today (grep): `CDetailsTrk.cpp:107-109` (3 interactive plots), `CCanvas.cp
 
 None of the three knows `CMainWindow`, `IUnit`, `CGisItemTrk` or a widget: the controller (a2) resolves units, time
 zone, map font and track data and hands over plain values. That keeps them linkable into a unit test (`IUnit.cpp`
-includes `CMainWindow.h`).
+includes `CMainWindow.h`). `NOFLOAT` comes from `units/IUnit.h`, macro only.
 
 - `CPlotData`, a copyable value, no `QObject`:
   - `CPlotAxis::Kind { eLinear, eTime }` is the x type; replaces `CPlotData::axistype_e`, later `property_t::axistype_e`.
@@ -354,11 +354,11 @@ includes `CMainWindow.h`).
   - `series_t { label, side, points, idxTotal, color }`: y `NOFLOAT` is a gap; an invalid colour takes the renderer's
     series colour by index. `addSeries()` drops points with x `NOFLOAT` (B11).
   - `marker_t { x, y, icon (QIcon), label }`: y `NOFLOAT` draws no stem (B10).
-  - `xrange_t { x1, x2, color, icon, label }` for activities; selection and focus as x values of their own.
+  - `xrange_t { x1, x2, color, label }` for activities (invalid colour: no activity); selection and focus as x values of their own.
   - `xExtent()`, `yExtent(side)` ignore `NOFLOAT`; `valueAt(series, x)` interpolates (selection ends, later readout).
 - `CPlotStyle`, a plain value: font, line width, which parts show (axis labels, scales, legend, markers, marker
-  labels, activities), frame (none, rounded for the icon), activity bar size. `normal()`, `icon()`, `window()`,
-  `simple()` give today's four modes. No colour: colours are resolved at render time (README_CODING rule 3).
+  labels, activities), frame (none, rounded for the icon). `normal()`, `icon()` and `simple()` give today's modes;
+  the window mode is the same as `normal()`. No colour: colours are resolved at render time (README_CODING rule 3).
 - Colours (decided): the renderer resolves them from the `QPalette` passed to `render()` (background `Base`, text and
   axes `Text`, grid `Mid`); series, selection, focus and zoom bar colours are light/dark pairs in `CPlotRenderer`, chosen
   by the passed palette's lightness. Plots follow a dark scheme from a2 on.
@@ -456,7 +456,7 @@ green, 26 px high; per range a 3 px line in the activity colour, a start line, t
 - Per graph, chosen in the graph dialog ("Show activities"), stored in the scenario; the default scenario shows them in
   one graph only.
 - As in project details (`diary/diary.js:178-182`): the fill below the first series takes each activity's hue and
-  saturation at a fixed HSL lightness (175 light, 95 dark scheme), opaque; a part without activity text colour at 14 %.
+  saturation at a fixed HSL lightness (175 light, 95 dark scheme), opaque; a part without activity takes the text colour at 14 % opacity.
   No icons in the graph; the legend (one row above the graph) lists each activity once, the readout names the activity
   at the cursor. Replaces the bar and its hard-coded greens.
 - Open: the fixed lightness merges Black/LightGray/DarkGray and DarkRed/Red; a legend row wider than the graph is cut

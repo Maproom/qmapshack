@@ -52,7 +52,8 @@
 #include "mouse/CMouseRuler.h"
 #include "mouse/CMouseSelect.h"
 #include "mouse/CMouseWptBubble.h"
-#include "plot/CPlotProfile.h"
+#include "plot/CPlotController.h"
+#include "plot/CPlotWidget.h"
 #include "poi/CPoiDraw.h"
 #include "poi/IPoiItem.h"
 #include "realtime/CRtDraw.h"
@@ -222,7 +223,7 @@ CCanvas::CCanvas(QWidget* parent, const QString& storedKey) : QWidget(parent) {
 }
 
 CCanvas::~CCanvas() {
-  saveSizeTrackProfile();
+  deleteTrackProfile();
 
   /* stop running drawing-threads and don't destroy unless they have finished*/
   for (IDrawContext* context : std::as_const(allDrawContext)) {
@@ -962,7 +963,7 @@ void CCanvas::slotCheckTrackOnFocus() {
   // any changes?
   if (key != keyTrackOnFocus) {
     // get access to current track object
-    delete plotTrackProfile;
+    deleteTrackProfile();
     delete colorLegend;
     keyTrackOnFocus.clear();
     labelTrackStatistic->clear();
@@ -977,9 +978,36 @@ void CCanvas::slotCheckTrackOnFocus() {
       return;
     }
 
-    // create new profile plot, the plot will register itself at the track
-    plotTrackProfile =
-        new CPlotProfile(trk2, CMainWindow::self().profileIsWindow() ? IPlot::eModeWindow : IPlot::eModeIcon, this);
+    // the profile as a tool window or as an icon on the map; its controller registers at the track
+    const bool isWindow = CMainWindow::self().profileIsWindow();
+    const QFont& font = CMainWindow::self().getMapFont();
+    plotTrackProfile = new CPlotWidget(this);
+    plotTrackProfile->setObjectName("plotTrackProfile");
+    plotTrackProfile->setStyle(isWindow ? CPlotStyle::normal(font) : CPlotStyle::icon(font));
+    CPlotController* controller =
+        new CPlotController(*trk2, plotTrackProfile, "CCanvasProfile_" + objectName(), plotTrackProfile);
+    controller->setClickMode(isWindow ? CPlotController::ClickMode::eRange : CPlotController::ClickMode::eNone);
+    controller->setProfile();
+    controller->addTrackActions(isWindow);
+    // the track deletes its controller with it; later, as the controller is a child of the profile
+    profileGone = connect(controller, &QObject::destroyed, this, [this]() {
+      saveSizeTrackProfile();
+      plotTrackProfile->deleteLater();
+    });
+
+    if (isWindow) {
+      plotTrackProfile->setWindowFlags(Qt::Tool);
+      plotTrackProfile->setAttribute(Qt::WA_DeleteOnClose, true);
+      plotTrackProfile->setWindowTitle(trk2->getNameEx());
+      plotTrackProfile->installEventFilter(this);
+    } else {
+      connect(plotTrackProfile, &CPlotWidget::sigClicked, plotTrackProfile, [key]() {
+        CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(CGisWorkspace::self().getItemByKey(key));
+        if ((trk != nullptr) && !trk->isOnDevice()) {
+          trk->edit();
+        }
+      });
+    }
     setSizeTrackProfile();
     // track profile visibility is set in slotUpdateTrackInfo()
 
@@ -1272,11 +1300,40 @@ void CCanvas::showProfileAsWindow() {
   if (plotTrackProfile) {
     const IGisItem::key_t key = CGisItemTrk::getKeyUserFocus();
 
-    delete plotTrackProfile;
+    deleteTrackProfile();
     keyTrackOnFocus.clear();
 
     CGisWorkspace::self().focusTrkByKey(true, key);
   }
+}
+
+void CCanvas::deleteTrackProfile() {
+  saveSizeTrackProfile();
+  disconnect(profileGone);
+  delete plotTrackProfile;
+}
+
+bool CCanvas::eventFilter(QObject* watched, QEvent* e) {
+  if ((watched != plotTrackProfile) || !plotTrackProfile->isWindow()) {
+    return QWidget::eventFilter(watched, e);
+  }
+
+  if ((e->type() == QEvent::KeyPress) && (static_cast<QKeyEvent*>(e)->key() == Qt::Key_Escape)) {
+    plotTrackProfile->close();
+    return true;
+  }
+
+  if (e->type() == QEvent::Close) {
+    // closed by the user: the track loses the focus that shows the profile
+    saveSizeTrackProfile();
+    disconnect(profileGone);
+    CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(CGisWorkspace::self().getItemByKey(keyTrackOnFocus));
+    if (trk != nullptr) {
+      trk->looseUserFocus();
+    }
+    slotTriggerCompleteUpdate(CCanvas::eRedrawGis);
+  }
+  return QWidget::eventFilter(watched, e);
 }
 
 void CCanvas::showProfile(bool yes) {

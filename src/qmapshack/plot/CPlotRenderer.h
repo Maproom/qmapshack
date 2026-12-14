@@ -123,6 +123,8 @@ class CPlotRenderer {
   bool hasLegend() const;
   void drawLegend(QPainter& p, const QPalette& palette, const QRect& rect, const QFontMetrics& fm) const;
   void drawFocus(QPainter& p, const QPalette& palette) const;
+  /** @brief The label of the marker nearest the focus above the graph, while marker labels are off */
+  void drawFocusLabel(QPainter& p, const QPalette& palette, const QRect& rect) const;
 
   CPlotData data;
   CPlotStyle style;

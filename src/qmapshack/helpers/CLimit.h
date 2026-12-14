@@ -20,7 +20,6 @@
 #define CLIMIT_H
 
 #include <QObject>
-#include <QSet>
 #include <QString>
 #include <QVariant>
 #include <functional>
@@ -31,12 +30,15 @@ using fGetLimit = std::function<qreal(const QString&)>;
 using fGetUnit = std::function<QString(const QString&)>;
 using fMarkChanged = std::function<void(void)>;
 
+class CLimitShared;
+
 class CLimit : public QObject {
   Q_OBJECT
  public:
-  CLimit(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
+  /** @param shared  the limits of all tracks, used in eModeSys; must outlive the limit */
+  CLimit(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
          fGetUnit getUnit, fMarkChanged markChanged, const QString& source);
-  virtual ~CLimit();
+  ~CLimit() override = default;
 
   enum mode_e { eModeSys, eModeUser, eModeAuto };
 
@@ -70,11 +72,9 @@ class CLimit : public QObject {
 
  private:
   friend class CLimitSet;
-  void updateSys();
-  void updateSys(const QString& src);
 
   mode_e mode = eModeAuto;
-  QString cfgPath;
+  CLimitShared& shared;
   qreal minUser = NOFLOAT;
   qreal maxUser = NOFLOAT;
 
@@ -86,8 +86,6 @@ class CLimit : public QObject {
   fMarkChanged funcMarkChanged;
 
   const QString source;
-
-  static QSet<CLimit*> allLimits;
 };
 
 #endif  // CLIMIT_H

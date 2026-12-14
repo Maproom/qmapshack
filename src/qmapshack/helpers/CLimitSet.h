@@ -30,7 +30,8 @@ class QDataStream;
  */
 class CLimitSet {
  public:
-  CLimitSet(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
+  /** @param shared  the limits of all tracks, see CLimit; must outlive the set */
+  CLimitSet(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
             fGetUnit getUnit, fMarkChanged markChanged);
 
   /**
@@ -71,7 +72,7 @@ class CLimitSet {
   void dropUnusedRanges();
 
  private:
-  const QString cfgPath;
+  CLimitShared& shared;
   const fGetLimit funcGetMin;
   const fGetLimit funcGetMax;
   const fGetLimit funcGetMinAuto;

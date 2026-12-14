@@ -22,6 +22,7 @@
 #include <QTest>
 
 #include "helpers/CLimitSet.h"
+#include "helpers/CLimitShared.h"
 #include "setup/CAppOpts.h"
 
 // CSettings reads the config file from here.
@@ -57,7 +58,8 @@ static QString noUnit(const QString&) { return QString(); }
 /** A set that counts how often it marks its track as changed. */
 struct set_t {
   int cntChanged = 0;
-  CLimitSet set{"Test", dataMin, dataMax, dataMin, dataMax, noUnit, [this]() { ++cntChanged; }};
+  CLimitShared shared{"Test"};
+  CLimitSet set{shared, dataMin, dataMax, dataMin, dataMax, noUnit, [this]() { ++cntChanged; }};
 };
 
 static void setUser(CLimit& limit, qreal min, qreal max) {

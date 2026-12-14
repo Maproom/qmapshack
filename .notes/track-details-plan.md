@@ -12,8 +12,8 @@ merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
-(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): steps 1
-to 4 done ("a1 (QMS-1460): interfaces", Steps).
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470); next: a2
+(QMS-1466).
 
 ## Goals
 

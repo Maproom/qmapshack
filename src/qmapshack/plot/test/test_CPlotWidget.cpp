@@ -79,6 +79,9 @@ class test_CPlotWidget : public QObject {
   void highlight();
   void yRange();
   void viewChangedByUser();
+  void setXView();
+  void setXViewKeptInExtent();
+  void setXViewWiderThanExtent();
 
  private:
   CPlotWidget* widget = nullptr;
@@ -405,6 +408,45 @@ void test_CPlotWidget::viewChangedByUser() {
   QCOMPARE(spy.count(), 1);
   drag(QPointF(30, 0));
   QVERIFY(spy.count() > 1);
+}
+
+void test_CPlotWidget::setXView() {
+  QSignalSpy spy(widget, &CPlotWidget::sigViewChanged);
+  widget->setXView({200, 400});
+  QCOMPARE(widget->xView().min, 200.0);
+  QCOMPARE(widget->xView().max, 400.0);
+  QVERIFY(widget->isZoomed());
+  QCOMPARE(spy.count(), 1);
+
+  // the same view again: no signal
+  widget->setXView({200, 400});
+  QCOMPARE(spy.count(), 1);
+}
+
+void test_CPlotWidget::setXViewKeptInExtent() {
+  widget->setXView({900, 1100});
+  QCOMPARE(widget->xView().min, 800.0);
+  QCOMPARE(widget->xView().max, 1000.0);
+
+  widget->setXView({-100, 100});
+  QCOMPARE(widget->xView().min, 0.0);
+  QCOMPARE(widget->xView().max, 200.0);
+}
+
+void test_CPlotWidget::setXViewWiderThanExtent() {
+  widget->setXView({200, 400});
+  QSignalSpy spy(widget, &CPlotWidget::sigViewChanged);
+  widget->setXView({-500, 2000});
+  QCOMPARE(widget->xView().min, 0.0);
+  QCOMPARE(widget->xView().max, 1000.0);
+  QVERIFY(!widget->isZoomed());
+  QCOMPARE(spy.count(), 1);
+
+  // invalid views and an empty graph change nothing
+  widget->setXView({});
+  widget->setData(CPlotData());
+  widget->setXView({200, 400});
+  QCOMPARE(spy.count(), 1);
 }
 
 QTEST_MAIN(test_CPlotWidget)

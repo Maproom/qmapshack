@@ -12,8 +12,8 @@ merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
-(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): steps 1
-and 2 done, next step 3 ("a1 (QMS-1460): interfaces", Steps).
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): steps 1,
+2 and 3 done, next step 4 ("a1 (QMS-1460): interfaces", Steps).
 
 ## Goals
 
@@ -378,7 +378,7 @@ Steps, each stopped for a build and test before the next:
 
 1. [x] Rename the old classes (Names).
 2. [x] `CPlotAxis` with its tests (tics, labels, B12, B13).
-3. [ ] `CPlotData` with its tests (B11, extents, `valueAt`).
+3. [x] `CPlotData` with its tests (B11, extents, `valueAt`).
 4. [ ] `CPlotStyle` and `CPlotRenderer` with their tests (B8, B9, B10, B14, empty data).
 
 Names (decided): the old `CPlotData`, `CPlotAxis`, `CPlotAxisTime` become `CPlotDataOld`, `CPlotAxisOld`,

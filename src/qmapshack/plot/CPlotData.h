@@ -1,0 +1,119 @@
+/**********************************************************************************************
+    Copyright (C) 2026 Oliver Eichler <oliver.eichler@gmx.de>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+**********************************************************************************************/
+
+#ifndef CPLOTDATA_H
+#define CPLOTDATA_H
+
+#include <QColor>
+#include <QIcon>
+#include <QList>
+#include <QPolygonF>
+#include <QString>
+#include <QTimeZone>
+
+#include "plot/CPlotAxis.h"
+#include "units/IUnit.h"
+
+/**
+   @brief Everything one graph shows, in stored units
+
+   A value class without widgets or tracks. A missing value is NOFLOAT.
+ */
+class CPlotData {
+ public:
+  enum class YSide { eLeft, eRight };
+
+  struct axis_t {
+    QString label;     /**< e.g. "Elevation" */
+    QString unit;      /**< shown unit, e.g. "m" */
+    qreal scale = 1.0; /**< stored to shown unit */
+  };
+
+  struct series_t {
+    QString label;
+    YSide side = YSide::eLeft;
+    QPolygonF points;       /**< y NOFLOAT is a gap */
+    QList<qint32> idxTotal; /**< track point of each point; empty without track mapping */
+    QColor color;           /**< invalid: the renderer's colour by index */
+  };
+
+  struct marker_t {
+    qreal x = NOFLOAT;
+    qreal y = NOFLOAT; /**< on the axis of the first series; NOFLOAT: no stem */
+    QIcon icon;
+    QString label;
+  };
+
+  struct xrange_t {
+    qreal x1 = NOFLOAT;
+    qreal x2 = NOFLOAT;
+    QColor color; /**< invalid: a part without activity */
+    QString label;
+  };
+
+  struct extent_t {
+    qreal min = NOFLOAT;
+    qreal max = NOFLOAT;
+    bool isValid() const { return min != NOFLOAT; }
+  };
+
+  explicit CPlotData(CPlotAxis::Kind kind = CPlotAxis::Kind::eLinear) : xKind(kind) {}
+
+  /**
+     @brief Append a series; points without x are dropped with their track index
+
+     @return the index of the series
+   */
+  qsizetype addSeries(const series_t& newSeries);
+
+  const QList<series_t>& series() const { return seriesList; }
+
+  /** @return x range of all points with a value, invalid if there is none */
+  extent_t xExtent() const;
+
+  /** @return y range of all series on @p side, invalid if there is none */
+  extent_t yExtent(YSide side) const;
+
+  /**
+     @brief y of a series at x, linear between its two neighbours
+
+     @return NOFLOAT outside the series, in a gap or for a bad index
+   */
+  qreal valueAt(qsizetype idxSeries, qreal xVal) const;
+
+  CPlotAxis::Kind xKind;
+  QTimeZone timeZone = QTimeZone::UTC; /**< labels of a time axis */
+
+  QString title; /**< text below the graph, e.g. the track name */
+
+  axis_t xAxis;
+  axis_t yAxisLeft;
+  axis_t yAxisRight;
+
+  QList<marker_t> markers; /**< waypoints, info points */
+  QList<xrange_t> xranges; /**< activities */
+
+  qreal selectionX1 = NOFLOAT;
+  qreal selectionX2 = NOFLOAT;
+  qreal focusX = NOFLOAT;
+
+ private:
+  QList<series_t> seriesList;
+};
+
+#endif  // CPLOTDATA_H

@@ -290,6 +290,7 @@ set( SRCS
     plot/CPlotAxis.cpp
     plot/CPlotAxisOld.cpp
     plot/CPlotAxisTimeOld.cpp
+    plot/CPlotData.cpp
     plot/CPlotDataOld.cpp
     plot/CPlotProfile.cpp
     plot/CPlotTrack.cpp
@@ -724,6 +725,7 @@ set( HDRS
     plot/CPlotAxis.h
     plot/CPlotAxisOld.h
     plot/CPlotAxisTimeOld.h
+    plot/CPlotData.h
     plot/CPlotDataOld.h
     plot/CPlotProfile.h
     plot/CPlotTrack.h

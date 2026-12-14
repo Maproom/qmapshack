@@ -12,8 +12,8 @@ merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
-(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470); next: a2
-(QMS-1466).
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470); a2 (QMS-1466)
+on branch `QMS-1466`: interfaces decided (a2 interfaces), step 2 done, next step 3.
 
 ## Goals
 
@@ -82,10 +82,12 @@ a. New plot classes (Plot rework); map profile, range tool, screenshot moved to 
    1. QMS-1460: `CPlotData`, `CPlotStyle`, `CPlotRenderer`, no widget; unit tests for B8–B14, axis label function, tics
       list. No user yet.
    2. QMS-1466: `CPlotWidget`, `CPlotController`; range tool (`CScrOptRangeTool`) and `CScreenshotDialog` moved to them.
-   3. QMS-1467: Canvas profile: window/icon behaviour into `CCanvas` (B7); `CShotSelfTest`, `CShotHandlers`, `CShotReplay`,
-      `shoot/CLAUDE.md`; image of `quickstart-load-file.md`.
-   4. QMS-1468: `CDetailsTrk`: graphs in a loop, no `sender()`; `CPropertyTrk::setupPlot` gone; context menu in the controller
-      (B15).
+      No range selection, no zoom shared by graphs (a2 interfaces).
+   3. QMS-1467: Canvas profile: window/icon behaviour into `CCanvas` (B7); two-click range, range bubble and range state
+      in widget and controller; `CShotSelfTest`, `CShotHandlers`, `CShotReplay`, `shoot/CLAUDE.md`; image of
+      `quickstart-load-file.md`.
+   4. QMS-1468: `CDetailsTrk`: graphs in a loop, no `sender()`; x zoom shared by graphs of one x dimension;
+      `CPropertyTrk::setupPlot` gone; context menu in the controller (B15).
    5. QMS-1469: `IPlot`, `CPlot`, `CPlotProfile` deleted, `ITrack` merged into `CPlotTrack`; `CLimit` without `QSettings` per
       call and global registry; remaining dead code.
 b. QMS-1461: Graphs: any number, graph dialog, two y axes, activity bands; readout (L2).
@@ -384,6 +386,47 @@ Steps, each stopped for a build and test before the next:
 Names (decided): the old `CPlotData`, `CPlotAxis`, `CPlotAxisTime` become `CPlotDataOld`, `CPlotAxisOld`,
 `CPlotAxisTimeOld` (files renamed alike, a mechanical rename in their users; `CPropertyTrk.h` drops its unused
 include); the new classes take `CPlotData` and `CPlotAxis`. a5 deletes the `*Old` classes.
+
+### a2 (QMS-1466): interfaces
+
+Users: the range tool and the screenshot dialog. Decided: no two-click range, range bubble or range state (a3, first
+user the canvas profile window); no zoom shared by graphs (a4, `CDetailsTrk`); the screenshot gets no widget and no track
+registration, and paints with a light palette (white paper, today's white background); the range tool passes the app's
+palette.
+
+- `CPlotWidget : QWidget`, no track, no singletons:
+  - `setData(const CPlotData&)`, `setStyle(const CPlotStyle&)`; owns a `CPlotRenderer`; buffer in device pixels
+    (`devicePixelRatioF()`), redrawn on a data, view, size or palette change.
+  - hover: `sigHover(qreal x)`, `NOFLOAT` outside the graph area and on leave; a left click without move:
+    `sigClicked(qreal x, QPoint pos)`.
+  - left drag pans x and y; wheel zooms around the cursor (no modifier both, Ctrl y, Alt x), by the size of
+    `angleDelta`, modifiers from the event; `setFlipWheel(bool)`; the tooltip as today.
+  - context menu: "Reset Zoom", enabled while zoomed. Today's simple mode lists the other actions disabled.
+- `CPlotController : QObject, INotifyTrk(eVisualPlot)`, one widget in a2:
+  - `CPlotController(CGisItemTrk&, CPlotWidget*, const QString& ownerTag, QObject* parent)`, `setProperty(key)`.
+  - `static CPlotData profileData(const CGisItemTrk&)`: GPS, DEM, interpolated, waypoints, info points, as
+    `CPlotProfile::updateData()` in normal mode; a3's canvas profile uses it too.
+  - `static CPlotData propertyData(const CGisItemTrk&, const CPropertyTrk::property_t&)`, as `CPlot::updateData()`.
+  - `updateData()` rebuilds; `setMouseFocus()` sets `focusX`; `setMouseRangeFocus()` sets `selectionX1/X2` through
+    `getVisibleRange()`.
+  - hover: `setMouseFocusByDistance/Time(…, eFocusMouseMove, ownerTag)` behind the range state test of
+    `IPlot.cpp:324-332`; click: `eFocusMouseClick`, refused: `CFadingIcon` "NotPossible" on the widget; the visible
+    canvas is updated after both, as today.
+  - resolves map font, units, `IUnit` time zone, `flipMouseWheel()`, the arrow cursor on enter and leave.
+- Screenshot: `CPlotRenderer(CPlotController::profileData(*trk), CPlotStyle::normal(mapFont))` into the image, a
+  light `QPalette` built there (`CUiTheme` has none, `common/theme/CUiTheme.h`).
+- Range tool: widget and controller, `CPlotStyle::simple()`, property `"ql:ele"`, minimum height 50.
+- Tests: `plot/test/test_CPlotWidget.cpp` (offscreen): hover and click in x values, pan, wheel by modifier and delta,
+  reset, buffer size by DPR. The controller reads a `CGisItemTrk` (`CGisItemTrk.cpp:25` includes `CMainWindow.h`):
+  no unit test, checked by a run of the range tool and the screenshot.
+- Size (estimate): about 1000 lines added (widget 350, controller 350, widget test 250, users 80); a1 added 2529.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Interfaces (this section).
+2. [x] `CPlotController::profileData()`, `propertyData()`; the screenshot moved to them.
+3. [ ] `CPlotWidget` with its tests.
+4. [ ] `CPlotController` track wiring; the range tool moved to widget and controller.
 
 ## Limits
 
@@ -690,8 +733,8 @@ agents' reports, not re-checked line by line.
 - `ITrack`: stale preview when all tracks are removed (`ITrack.cpp:86`); infinite scale for a zero-extent line
   (`121-133`); pole test differs between track and polygon input (`56-59`, top = north vs south).
 - HiDPI: buffers in logical pixels (`IPlot.cpp:214`, `ITrack.cpp:51`).
-- The destructor resets the track's focus and range whenever the track has no owner (`IPlot.cpp:98-107`), e.g. every
-  screenshot temp plot.
+- The destructor resets the track's range and redraws the canvas whenever no one owns the range (`IPlot.cpp:105`,
+  `CGisItemTrk.cpp:2318-2328`), e.g. every screenshot temp plot.
 - Non-monotonic time cuts the curve at the first point ≥ right (`IPlot.cpp:789-791`).
 - Decorations drawn over "No or bad data" when an axis is invalid.
 - `setSizeYLabel()` clears `rectX1Label` (`IPlot.cpp:616-618`).

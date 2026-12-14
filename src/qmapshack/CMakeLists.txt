@@ -287,6 +287,7 @@ set( SRCS
     mouse/line/ILineOp.cpp
     mouse/line/IMouseEditLine.cpp
     plot/CPlot.cpp
+    plot/CPlotAxis.cpp
     plot/CPlotAxisOld.cpp
     plot/CPlotAxisTimeOld.cpp
     plot/CPlotDataOld.cpp
@@ -720,6 +721,7 @@ set( HDRS
     mouse/line/ILineOp.h
     mouse/line/IMouseEditLine.h
     plot/CPlot.h
+    plot/CPlotAxis.h
     plot/CPlotAxisOld.h
     plot/CPlotAxisTimeOld.h
     plot/CPlotDataOld.h
@@ -1278,4 +1280,5 @@ if(BUILD_TESTING)
     add_subdirectory(gis/trk/test)
     add_subdirectory(helpers/test)
     add_subdirectory(map/garmin/test)
+    add_subdirectory(plot/test)
 endif()

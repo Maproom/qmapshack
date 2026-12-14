@@ -22,6 +22,7 @@
 #include <QPixmap>
 #include <QSet>
 #include <QTest>
+#include <QtMath>
 #include <cmath>
 
 #include "plot/CPlotRenderer.h"
@@ -110,6 +111,7 @@ class test_CPlotRenderer : public QObject {
   void crossingFill();
   void markerWithoutValue();
   void markerIconPosition();
+  void focusLabel();
   void activityFill();
   void legendRow();
   void smokeAllParts();
@@ -327,6 +329,33 @@ void test_CPlotRenderer::markerIconPosition() {
   QVERIFY(first >= 0);
   QCOMPARE(first, gap(QFont()));
   QVERIFY(last < area.top() - gap(QFont()));
+}
+
+// with marker labels off, the label of the marker nearest the focus shows above the graph
+void test_CPlotRenderer::focusLabel() {
+  // the part of the image above the graph area, without the cap of the focus line
+  auto above = [](const QList<CPlotData::marker_t>& markers, qreal focus, bool labels) {
+    CPlotData data = lineData({{0, 0}, {100, 10}});
+    data.markers = markers;
+    data.focusX = focus;
+    CPlotStyle style = CPlotStyle::normal(QFont());
+    style.showMarkerLabels = labels;
+    CPlotRenderer renderer(data, style);
+    const QImage image = render(renderer);
+    return image.copy(0, 0, image.width(), qFloor(renderer.layout(kRect).top()) - 3);
+  };
+  const CPlotData::marker_t a{48, 5, QIcon(), "A"};
+  const CPlotData::marker_t b{52, 5, QIcon(), "B"};
+  const CPlotData::marker_t bNoLabel{52, 5, QIcon(), ""};
+
+  QVERIFY(above({b}, 52, false) != above({b}, NOFLOAT, false));
+  QCOMPARE(above({bNoLabel}, 52, false), above({bNoLabel}, NOFLOAT, false));
+  // too far from the focus
+  QCOMPARE(above({b}, 90, false), above({b}, NOFLOAT, false));
+  // all labels shown: none extra
+  QCOMPARE(above({b}, 52, true), above({b}, NOFLOAT, true));
+  // the nearest of two
+  QCOMPARE(above({a, b}, 52.5, false), above({CPlotData::marker_t{48, 5, QIcon(), ""}, b}, 52.5, false));
 }
 
 // the fill below the first series: per activity its hue at a fixed lightness, else the text colour faintly

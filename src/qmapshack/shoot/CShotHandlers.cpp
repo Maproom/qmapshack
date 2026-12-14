@@ -76,7 +76,6 @@
 #include "map/CMapList.h"
 #include "mouse/CMouseAdapter.h"
 #include "plot/CPlotWidget.h"
-#include "plot/IPlot.h"
 #include "shoot/CShotAddress.h"
 #include "shoot/CShotApplication.h"
 #include "shoot/CShotContext.h"
@@ -1584,7 +1583,7 @@ class CSurfaceHandler : public IShotHandler {
     if (step.isEmpty()) {
       return;
     }
-    // Both deltas: Alt turns the wheel sideways, and IPlot zooms one axis by it.
+    // Both deltas: Alt turns the wheel sideways, and CPlotWidget zooms one axis by it.
     step["angle"] = QJsonArray({wheel->angleDelta().x(), wheel->angleDelta().y()});
     CShotHandlers::putMods(step, wheel->modifiers());
     recorder.record(surface, step);
@@ -1721,33 +1720,7 @@ class CCanvasHandler : public CSurfaceHandler {
   }
 };
 
-/** A track plot: the x axis value where IPlot::xValueAt() reads one, else a fraction of the widget. */
-class CPlotHandler : public CSurfaceHandler {
- public:
-  const QMetaObject* handles() const override { return &IPlot::staticMetaObject; }
-
- protected:
-  QJsonObject where(QWidget* surface, const QPoint& pixel) const override {
-    const qreal x = static_cast<IPlot*>(surface)->xValueAt(pixel);
-    if (NOFLOAT != x) {
-      return QJsonObject{{"x", x}};
-    }
-    return QJsonObject{{"at", fractionIn(surface->rect(), pixel)}};
-  }
-
-  std::optional<QPoint> pixelOf(QWidget* surface, const QJsonObject& step) const override {
-    if (step.contains("x")) {
-      const QPoint& pixel = static_cast<IPlot*>(surface)->pointOfXValue(step["x"].toDouble());
-      return (NOPOINT == pixel) ? std::nullopt : std::optional<QPoint>(pixel);
-    }
-    if (step["at"].isArray()) {
-      return pointAt(surface->rect(), step["at"].toArray());
-    }
-    return std::nullopt;
-  }
-};
-
-/** A plot of the new plot classes: the x value a press reads, else a fraction of the widget. */
+/** A plot: the x value a press reads, else a fraction of the widget. */
 class CPlotWidgetHandler : public CSurfaceHandler {
  public:
   const QMetaObject* handles() const override { return &CPlotWidget::staticMetaObject; }
@@ -1884,12 +1857,11 @@ const QHash<const QMetaObject*, const IShotHandler*>& handlers() {
   static const CNamedRowsHandler<CMapTreeWidget, CMapItemDelegate> maps;
   static const CNamedRowsHandler<CDemTreeWidget, CMapItemDelegate> dems;
   static const CCanvasHandler canvas;
-  static const CPlotHandler plot;
   static const CPlotWidgetHandler plotWidget;
   static const CIconGridHandler grid;
   static const QList<const IShotHandler*> all = {
-      &action, &button, &group, &combo, &edit,     &spin, &doubleSpin, &dateTime, &slider, &splitter,   &dock,
-      &tabs,   &header, &view,  &wks,   &database, &maps, &dems,       &canvas,   &plot,   &plotWidget, &grid};
+      &action, &button, &group, &combo, &edit,     &spin, &doubleSpin, &dateTime, &slider,     &splitter, &dock,
+      &tabs,   &header, &view,  &wks,   &database, &maps, &dems,       &canvas,   &plotWidget, &grid};
 
   static QHash<const QMetaObject*, const IShotHandler*> byClass;
   if (byClass.isEmpty()) {

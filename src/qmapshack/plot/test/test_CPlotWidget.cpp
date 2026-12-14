@@ -174,7 +174,7 @@ void test_CPlotWidget::drag(const QPointF& offset) {
   sendMouse(*widget, QEvent::MouseButtonRelease, center() + offset, Qt::LeftButton, Qt::NoButton);
 }
 
-// as the old plot: no pan at the data's extent
+// no pan at the data's extent
 void test_CPlotWidget::dragAtExtent() {
   QSignalSpy spyClick(widget, &CPlotWidget::sigClicked);
   drag(QPointF(50, 20));

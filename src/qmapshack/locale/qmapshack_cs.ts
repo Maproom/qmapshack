@@ -6031,19 +6031,6 @@ Neznámá stavba.</translation>
     </message>
 </context>
 <context>
-    <name>CPlot</name>
-    <message>
-        <location filename="../plot/CPlot.cpp" line="48"/>
-        <source>Distance [%1]</source>
-        <translation>Vzdálenost [%1]</translation>
-    </message>
-    <message>
-        <location filename="../plot/CPlot.cpp" line="51"/>
-        <source>Time</source>
-        <translation>Čas</translation>
-    </message>
-</context>
-<context>
     <name>CPlotController</name>
     <message>
         <location filename="../plot/CPlotController.cpp" line="54"/>
@@ -6109,24 +6096,6 @@ Neznámá stavba.</translation>
         <location filename="../plot/CPlotController.cpp" line="508"/>
         <source>Select output file</source>
         <translation type="unfinished">Vybrat výstupní soubor</translation>
-    </message>
-</context>
-<context>
-    <name>CPlotProfile</name>
-    <message>
-        <location filename="../plot/CPlotProfile.cpp" line="50"/>
-        <source>Show Labels</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../plot/CPlotProfile.cpp" line="85"/>
-        <source>Distance [%1]</source>
-        <translation>Vzdálenost [%1]</translation>
-    </message>
-    <message>
-        <location filename="../plot/CPlotProfile.cpp" line="86"/>
-        <source>Ele. [%1]</source>
-        <translation>Výška [%1]</translation>
     </message>
 </context>
 <context>
@@ -17569,56 +17538,6 @@ Any modifications done will be discarded.</source>
         <location filename="../widgets/IPhotoAlbum.ui" line="77"/>
         <source>...</source>
         <translation>...</translation>
-    </message>
-</context>
-<context>
-    <name>IPlot</name>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="80"/>
-        <source>Reset Zoom</source>
-        <translation>Nastavit znovu zvětšení</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="82"/>
-        <source>Reset Range</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="84"/>
-        <source>Save...</source>
-        <translation>Uložit...</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="87"/>
-        <source>Add Waypoint</source>
-        <translation>Přidat cestovní bod</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="90"/>
-        <source>Add Trackpoint Info</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="92"/>
-        <source>Cut Track...</source>
-        <translation type="unfinished">Rozdělit stopu...</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="528"/>
-        <source>Hold CTRL key for vertical zoom, only.
-Hold ALT key for horizontal zoom, only.</source>
-        <translation>Pro (pouze) svislé přiblížení podržte klávesu Ctrl.
-Pro (pouze) vodorovné přiblížení podržte klávesu Alt.</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="700"/>
-        <source>No or bad data.</source>
-        <translation>Žádná nebo špatná data.</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="1316"/>
-        <source>Select output file</source>
-        <translation>Vybrat výstupní soubor</translation>
     </message>
 </context>
 <context>

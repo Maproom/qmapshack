@@ -308,7 +308,7 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   entry's `text`, replayed by the text with `activated`; typing is `key` with the final text; a moved
   dock is `arrange` with `saveState()` (`dockWidgetArea()` lies while floating).
 - **A surface is recorded in its own units, never a position**: canvas (geographic point plus item
-  hit), `IPlot` and `CPlotWidget` (x value), `CIconGrid` (icon name), row buttons (delegate name). Press to release is
+  hit), `CPlotWidget` (x value), `CIconGrid` (icon name), row buttons (delegate name). Press to release is
   one `click`, `drag` or `dclick`; something happening mid-gesture splits it into `press`, `move`, …,
   `release`. Not covered: `CDateTimeEditor`, `CPhotoViewer`, `CRouterBRouterTilesSelectArea`.
 - **Plot names**: the track details' graphs are `plotGraph1` to `plotGraph3`, the map's profile is

@@ -157,8 +157,8 @@ small sources.
 ## Elevation smoothing — `CSmoothingSpline`
 
 `helpers/CSmoothingSpline.{h,cpp}`, a penalized regression spline over equidistant nodes. Used only
-by `CGisItemTrk::interp`, which feeds the "Interpolate elevation" filter and `CPlotProfile`'s
-preview curve.
+by `CGisItemTrk::interp`, which feeds the "Interpolate elevation" filter and the elevation profile's
+interpolated curve (`CPlotController::profileData()`).
 
 - **`m` counts nodes, not basis functions**: m − 1 spans, m + 2 coefficients.
 - **The penalty is `D2'D2`, the second difference of the coefficients.** The exact curvature Gram

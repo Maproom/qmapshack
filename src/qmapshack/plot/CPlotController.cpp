@@ -309,7 +309,7 @@ CPlotData::extent_t CPlotController::limitRange(const CPlotData& data, const CLi
 }
 
 void CPlotController::slotHover(qreal x) {
-  // leaving the graph keeps the track's focus, as in the old plot
+  // leaving the graph keeps the track's focus
   if (x == NOFLOAT) {
     return;
   }

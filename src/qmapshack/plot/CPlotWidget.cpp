@@ -76,13 +76,17 @@ CPlotWidget::CPlotWidget(QWidget* parent) : QWidget(parent), renderer(data, styl
   setContextMenuPolicy(Qt::CustomContextMenu);
 
   menu = new QMenu(this);
-  actionResetZoom = menu->addAction(QIcon("://icons/Zoom.svgt"), tr("Reset Zoom"), this, &CPlotWidget::resetZoom);
+  actionResetZoom = menu->addAction(QIcon("://icons/Zoom.svgt"), tr("Reset Zoom"), this, [this]() {
+    resetZoom();
+    emit sigViewChanged();
+  });
   connect(this, &CPlotWidget::customContextMenuRequested, this, &CPlotWidget::slotContextMenu);
 }
 
 void CPlotWidget::setData(const CPlotData& newData) {
   data = newData;
   renderer = CPlotRenderer(data, style);
+  applyYRanges();
   updateLayout();
   needsRedraw = true;
   update();
@@ -110,15 +114,35 @@ void CPlotWidget::setSelection(qreal x1, qreal x2) {
   rebuild();
 }
 
+void CPlotWidget::setYRange(CPlotData::YSide side, const CPlotData::extent_t& range) {
+  (side == CPlotData::YSide::eLeft ? yRangeLeft : yRangeRight) = range;
+  resetZoom();
+}
+
+void CPlotWidget::setHighlight(bool yes) {
+  if (highlight == yes) {
+    return;
+  }
+  highlight = yes;
+  needsRedraw = true;
+  update();
+}
+
+void CPlotWidget::setOverlay(const std::function<void(QPainter&)>& paint) {
+  overlay = paint;
+  update();
+}
+
 bool CPlotWidget::isZoomed() const {
   // as the old plot: zoomed while a view is narrower than the data
   return (rangeOf(renderer.xView()) < rangeOf(data.xExtent())) ||
-         (rangeOf(renderer.yView(CPlotData::YSide::eLeft)) < rangeOf(data.yExtent(CPlotData::YSide::eLeft))) ||
-         (rangeOf(renderer.yView(CPlotData::YSide::eRight)) < rangeOf(data.yExtent(CPlotData::YSide::eRight)));
+         (rangeOf(renderer.yView(CPlotData::YSide::eLeft)) < rangeOf(yLimit(CPlotData::YSide::eLeft))) ||
+         (rangeOf(renderer.yView(CPlotData::YSide::eRight)) < rangeOf(yLimit(CPlotData::YSide::eRight)));
 }
 
 void CPlotWidget::resetZoom() {
   renderer.resetView();
+  applyYRanges();
   updateLayout();
   needsRedraw = true;
   update();
@@ -132,12 +156,15 @@ void CPlotWidget::paintEvent(QPaintEvent* /*e*/) {
   if (needsRedraw) {
     buffer.fill(Qt::transparent);
     QPainter p(&buffer);
-    renderer.render(p, rect(), palette());
+    renderer.render(p, rect(), palette(), highlight || mouseInside);
     needsRedraw = false;
   }
 
   QPainter p(this);
   p.drawImage(0, 0, buffer);
+  if (overlay) {
+    overlay(p);
+  }
 }
 
 void CPlotWidget::resizeEvent(QResizeEvent* e) {
@@ -155,9 +182,13 @@ void CPlotWidget::changeEvent(QEvent* e) {
   }
 }
 
-void CPlotWidget::enterEvent(QEnterEvent* /*e*/) { emit sigMouseInside(true); }
+void CPlotWidget::enterEvent(QEnterEvent* /*e*/) {
+  setMouseInside(true);
+  emit sigMouseInside(true);
+}
 
 void CPlotWidget::leaveEvent(QEvent* /*e*/) {
+  setMouseInside(false);
   emit sigHover(NOFLOAT);
   emit sigMouseInside(false);
 }
@@ -217,6 +248,7 @@ void CPlotWidget::wheelEvent(QWheelEvent* e) {
 }
 
 void CPlotWidget::slotContextMenu(const QPoint& pos) {
+  emit sigMenuAboutToShow(xUnder(pos));
   actionResetZoom->setEnabled(isZoomed());
   menu->exec(mapToGlobal(pos));
 }
@@ -234,6 +266,29 @@ void CPlotWidget::rebuild() {
   updateLayout();
   needsRedraw = true;
   update();
+}
+
+void CPlotWidget::setMouseInside(bool inside) {
+  mouseInside = inside;
+  // only the rounded frame shows it
+  if (style.frame == CPlotStyle::Frame::eRounded) {
+    needsRedraw = true;
+    update();
+  }
+}
+
+CPlotData::extent_t CPlotWidget::yLimit(CPlotData::YSide side) const {
+  const CPlotData::extent_t& range = side == CPlotData::YSide::eLeft ? yRangeLeft : yRangeRight;
+  return range.isValid() ? range : data.yExtent(side);
+}
+
+void CPlotWidget::applyYRanges() {
+  for (CPlotData::YSide side : {CPlotData::YSide::eLeft, CPlotData::YSide::eRight}) {
+    const CPlotData::extent_t& range = side == CPlotData::YSide::eLeft ? yRangeLeft : yRangeRight;
+    if (range.isValid()) {
+      renderer.setYView(side, range.min, range.max);
+    }
+  }
 }
 
 bool CPlotWidget::ensureBuffer() {
@@ -276,7 +331,7 @@ void CPlotWidget::pan(const QPointF& delta) {
     const CPlotData::extent_t viewY = renderer.yView(side);
     if (viewY.isValid()) {
       const qreal dy = delta.y() * rangeOf(viewY) / graphArea.height();
-      const CPlotData::extent_t view = moved(viewY, data.yExtent(side), dy);
+      const CPlotData::extent_t view = moved(viewY, yLimit(side), dy);
       renderer.setYView(side, view.min, view.max);
     }
   }
@@ -284,6 +339,7 @@ void CPlotWidget::pan(const QPointF& delta) {
   updateLayout();
   needsRedraw = true;
   update();
+  emit sigViewChanged();
 }
 
 void CPlotWidget::zoom(const QPointF& pos, qreal factor, bool horizontal, bool vertical) {
@@ -306,7 +362,7 @@ void CPlotWidget::zoom(const QPointF& pos, qreal factor, bool horizontal, bool v
       }
       const qreal center = viewY.max - (pos.y() - graphArea.top()) * rangeOf(viewY) / graphArea.height();
       const qreal scale = side == CPlotData::YSide::eLeft ? data.yAxisLeft.scale : data.yAxisRight.scale;
-      const CPlotData::extent_t view = zoomed(viewY, data.yExtent(side), center, factor, scale);
+      const CPlotData::extent_t view = zoomed(viewY, yLimit(side), center, factor, scale);
       renderer.setYView(side, view.min, view.max);
     }
   }
@@ -314,4 +370,5 @@ void CPlotWidget::zoom(const QPointF& pos, qreal factor, bool horizontal, bool v
   updateLayout();
   needsRedraw = true;
   update();
+  emit sigViewChanged();
 }

@@ -35,6 +35,7 @@ constexpr qint32 kMarkerBarLarge = 21;
 constexpr qint32 kMarkerBarMinHeight = 350; /**< rect height above which markers get the large icon */
 constexpr qint32 kFrameInset = 4;           /**< the rounded frame: 2 px inset, 2 px wide */
 constexpr qreal kSwatchWidth = 20;          /**< legend: line or colour box before a label */
+constexpr qreal kFocusLabelReach = 10;      /**< a marker closer to the focus than this shows its label */
 
 struct color_pair_t {
   QRgb light;
@@ -243,6 +244,7 @@ void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palet
   drawLegend(p, palette, rect, fm);
   drawMarkerLabels(p, palette);
   drawFocus(p, palette);
+  drawFocusLabel(p, palette, rect);
   p.restore();
 }
 
@@ -738,5 +740,48 @@ void CPlotRenderer::drawFocus(QPainter& p, const QPalette& palette) const {
   p.save();
   p.setPen(QPen(pick(kFocus, palette), dp(2)));
   p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.bottom()));
+  p.restore();
+}
+
+void CPlotRenderer::drawFocusLabel(QPainter& p, const QPalette& palette, const QRect& rect) const {
+  const qreal pxFocus = pxOf(data.focusX);
+  if (!style.showMarkers || style.showMarkerLabels || (pxFocus == NOFLOAT)) {
+    return;
+  }
+
+  const CPlotData::marker_t* nearest = nullptr;
+  qreal distance = dp(kFocusLabelReach);
+  for (const CPlotData::marker_t& marker : data.markers) {
+    const qreal px = pxOf(marker.x);
+    if ((px == NOFLOAT) || marker.label.isEmpty() || (qAbs(px - pxFocus) >= distance)) {
+      continue;
+    }
+    distance = qAbs(px - pxFocus);
+    nearest = &marker;
+  }
+  if (nearest == nullptr) {
+    return;
+  }
+
+  p.save();
+  QFont font = style.font;
+  font.setBold(true);
+  p.setFont(font);
+  const QFontMetrics fm = fontMetrics(font, paintDevice);
+
+  // centred on the marker just above the graph, kept inside the rect
+  QRectF box = fm.boundingRect(nearest->label).toRectF().adjusted(-dp(3), -dp(2), dp(3), 0);
+  box.moveCenter(QPointF(pxOf(nearest->x), graphArea.top() - fm.height() / 2.0 - fm.descent()));
+  if (box.left() < rect.left()) {
+    box.moveLeft(rect.left());
+  } else if (box.right() > rect.right()) {
+    box.moveRight(rect.right());
+  }
+
+  p.setPen(Qt::NoPen);
+  p.setBrush(palette.color(QPalette::Base));
+  p.drawRoundedRect(box, dp(kRectRadius), dp(kRectRadius));
+  p.setPen(palette.color(QPalette::Text));
+  p.drawText(box, Qt::AlignCenter, nearest->label);
   p.restore();
 }

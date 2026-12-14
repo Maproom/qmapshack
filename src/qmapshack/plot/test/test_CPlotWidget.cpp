@@ -18,6 +18,7 @@
 
 #include <QApplication>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QSignalSpy>
 #include <QTest>
 #include <QWheelEvent>
@@ -73,6 +74,11 @@ class test_CPlotWidget : public QObject {
   void focusKeepsZoom();
   void setDataResetsZoom();
   void paints();
+  void pxOfIsInverse();
+  void overlay();
+  void highlight();
+  void yRange();
+  void viewChangedByUser();
 
  private:
   CPlotWidget* widget = nullptr;
@@ -322,6 +328,83 @@ void test_CPlotWidget::paints() {
     other = image.pixel(x, image.height() / 2) != background;
   }
   QVERIFY(other);
+}
+
+void test_CPlotWidget::pxOfIsInverse() {
+  const qreal x = widget->xAt(200);
+  QVERIFY(x != NOFLOAT);
+  QVERIFY(qAbs(widget->pxOf(x) - 200) < 1e-6);
+  QCOMPARE(widget->pxOf(5000), NOFLOAT);
+}
+
+void test_CPlotWidget::overlay() {
+  const QRect box(10, 10, 20, 20);
+  auto isRed = [this]() {
+    const QImage image = widget->grab().toImage();
+    const qreal dpr = widget->devicePixelRatioF();
+    return QColor(image.pixel(qRound(20 * dpr), qRound(20 * dpr))) == QColor(Qt::red);
+  };
+
+  widget->setOverlay([box](QPainter& p) { p.fillRect(box, Qt::red); });
+  QVERIFY(isRed());
+  widget->setOverlay({});
+  QVERIFY(!isRed());
+}
+
+// the rounded frame is highlighted on request and while the mouse is over the widget
+void test_CPlotWidget::highlight() {
+  widget->setStyle(CPlotStyle::icon(QFont()));
+  // the window may have got an enter event when it was shown
+  QEvent leave(QEvent::Leave);
+  QApplication::sendEvent(widget, &leave);
+  const QImage plain = widget->grab().toImage();
+
+  widget->setHighlight(true);
+  const QImage highlighted = widget->grab().toImage();
+  QVERIFY(highlighted != plain);
+  widget->setHighlight(false);
+  QCOMPARE(widget->grab().toImage(), plain);
+
+  QEnterEvent enter(QPointF(200, 150), QPointF(200, 150), widget->mapToGlobal(QPointF(200, 150)));
+  QApplication::sendEvent(widget, &enter);
+  QCOMPARE(widget->grab().toImage(), highlighted);
+  QApplication::sendEvent(widget, &leave);
+  QCOMPARE(widget->grab().toImage(), plain);
+}
+
+// a range set by the user: shown after a reset and the bound of zoom and pan, as the data's extent without it
+void test_CPlotWidget::yRange() {
+  widget->setYRange(YSide::eLeft, {-50, 150});
+  QCOMPARE(widget->yView(YSide::eLeft).min, -50.0);
+  QCOMPARE(widget->yView(YSide::eLeft).max, 150.0);
+  QVERIFY(!widget->isZoomed());
+
+  wheelWith(QPoint(0, 120), Qt::ControlModifier);
+  QVERIFY(widget->isZoomed());
+  drag(QPointF(0, 1000));
+  QCOMPARE(widget->yView(YSide::eLeft).max, 150.0);
+
+  widget->resetZoom();
+  QCOMPARE(widget->yView(YSide::eLeft).min, -50.0);
+  widget->setData(lineData());
+  QCOMPARE(widget->yView(YSide::eLeft).min, -50.0);
+
+  widget->setYRange(YSide::eLeft, {});
+  QCOMPARE(widget->yView(YSide::eLeft).min, 0.0);
+  QCOMPARE(widget->yView(YSide::eLeft).max, 100.0);
+}
+
+void test_CPlotWidget::viewChangedByUser() {
+  QSignalSpy spy(widget, &CPlotWidget::sigViewChanged);
+  widget->setData(lineData());
+  widget->setFocusX(500);
+  widget->resetZoom();
+  QCOMPARE(spy.count(), 0);
+
+  wheelWith(QPoint(0, 120), Qt::NoModifier);
+  QCOMPARE(spy.count(), 1);
+  drag(QPointF(30, 0));
+  QVERIFY(spy.count() > 1);
 }
 
 QTEST_MAIN(test_CPlotWidget)

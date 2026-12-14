@@ -47,9 +47,8 @@ class CPlotData {
   struct series_t {
     QString label;
     YSide side = YSide::eLeft;
-    QPolygonF points;       /**< y NOFLOAT is a gap */
-    QList<qint32> idxTotal; /**< track point of each point; empty without track mapping */
-    QColor color;           /**< invalid: the renderer's colour by index */
+    QPolygonF points; /**< y NOFLOAT is a gap */
+    QColor color;     /**< invalid: the renderer's colour by index */
   };
 
   struct marker_t {
@@ -75,7 +74,7 @@ class CPlotData {
   explicit CPlotData(CPlotAxis::Kind kind = CPlotAxis::Kind::eLinear) : xKind(kind) {}
 
   /**
-     @brief Append a series; points without x are dropped with their track index
+     @brief Append a series; points without x are dropped
 
      @return the index of the series
    */

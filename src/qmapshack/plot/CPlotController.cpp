@@ -23,6 +23,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QToolButton>
+#include <algorithm>
 #include <functional>
 
 #include "CMainWindow.h"
@@ -54,6 +55,29 @@ CPlotData::axis_t distanceAxis(const CGisItemTrk& trk) {
   axis.label = CPlotController::tr("Distance");
   IUnit::self().meter2unit(trk.getTotalDistance(), axis.scale, axis.unit);
   return axis;
+}
+
+/** @brief The zone the user set up for times (IUnit); in automatic mode the zone at the track's first point */
+QTimeZone timeZoneOf(const CGisItemTrk& trk) {
+  IUnit::tz_mode_e mode;
+  QByteArray zone;
+  bool shortFormat;
+  IUnit::getTimeZoneSetup(mode, zone, shortFormat);
+
+  switch (mode) {
+    case IUnit::eTZUtc:
+      return QTimeZone::UTC;
+    case IUnit::eTZLocal:
+      return QTimeZone::LocalTime;
+    case IUnit::eTZAuto:
+      for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
+        return QTimeZone(IUnit::pos2timezone(trkpt.radPoint()));
+      }
+      break;
+    case IUnit::eTZSelected:
+      return QTimeZone(zone);
+  }
+  return QTimeZone::LocalTime;
 }
 
 /** @brief An x range per activity, placed by the x of its first and last track point */
@@ -93,6 +117,8 @@ void updateVisibleCanvas() {
 CPlotController::CPlotController(CGisItemTrk& trk, CPlotWidget* widget, const QString& ownerTag, QObject* parent)
     : QObject(parent), INotifyTrk(CGisItemTrk::eVisualPlot), trk(trk), widget(widget), ownerTag(ownerTag) {
   trk.registerVisual(this);
+  // the widget's members are gone before a child controller is deleted, though the QPointer still points at it
+  connect(widget, &QObject::destroyed, this, [this]() { this->widget = nullptr; });
   connect(widget, &CPlotWidget::sigHover, this, &CPlotController::slotHover);
   connect(widget, &CPlotWidget::sigClicked, this, &CPlotController::slotClicked);
   connect(widget, &CPlotWidget::sigMouseInside, this, &CPlotController::slotMouseInside);
@@ -106,10 +132,11 @@ CPlotController::~CPlotController() {
   if (!widget.isNull()) {
     widget->setOverlay({});
   }
+  // first, so the track's reset of the range calls back no more
+  trk.unregisterVisual(this);
   if (rangeState != RangeState::eIdle) {
     trk.setMode(CGisItemTrk::eModeNormal, ownerTag);
   }
-  trk.unregisterVisual(this);
 }
 
 void CPlotController::setProperty(const QString& newKey, bool newWithLimit) {
@@ -131,6 +158,11 @@ void CPlotController::setProfile() {
 }
 
 void CPlotController::updateData() {
+  CPlotStyle style = widget->getStyle();
+  if (style.font != CMainWindow::self().getMapFont()) {
+    style.font = CMainWindow::self().getMapFont();
+    widget->setStyle(style);
+  }
   if (isProfile) {
     CPlotData data = profileData(trk);
     data.title = trk.getName();
@@ -194,7 +226,6 @@ CPlotData CPlotController::profileData(CGisItemTrk& trk) {
     }
 
     seriesEle.points << QPointF(trkpt.distance, trkpt.ele);
-    seriesEle.idxTotal << trkpt.idxTotal;
     seriesDem.points << QPointF(trkpt.distance, NOFLOAT);
     coords << QPointF(trkpt.lon * DEG_TO_RAD, trkpt.lat * DEG_TO_RAD);
 
@@ -246,7 +277,9 @@ CPlotData CPlotController::profileData(CGisItemTrk& trk) {
   }
 
   data.addSeries(seriesEle);
-  if (!seriesDem.points.isEmpty()) {
+  // without a DEM every value is NOFLOAT
+  if (std::any_of(seriesDem.points.cbegin(), seriesDem.points.cend(),
+                  [](const QPointF& pt) { return pt.y() != NOFLOAT; })) {
     data.addSeries(seriesDem);
   }
   if (!seriesInterp.points.isEmpty()) {
@@ -262,6 +295,7 @@ CPlotData CPlotController::propertyData(const CGisItemTrk& trk, const CPropertyT
   CPlotData data(isTime ? CPlotAxis::Kind::eTime : CPlotAxis::Kind::eLinear);
   if (isTime) {
     data.xAxis.label = tr("Time");
+    data.timeZone = timeZoneOf(trk);
   } else {
     data.xAxis = distanceAxis(trk);
   }
@@ -281,19 +315,11 @@ CPlotData CPlotController::propertyData(const CGisItemTrk& trk, const CPropertyT
       continue;
     }
     series.points << QPointF(prop.getX(trkpt), y);
-    series.idxTotal << trkpt.idxTotal;
   }
   data.addSeries(series);
 
   data.xranges = activityRanges(trk, prop.getX);
   return data;
-}
-
-void CPlotController::applyLimit(CPlotRenderer& renderer, const CPlotData& data, const CLimit& limit, qreal factor) {
-  const CPlotData::extent_t range = limitRange(data, limit, factor);
-  if (range.isValid()) {
-    renderer.setYView(CPlotData::YSide::eLeft, range.min, range.max);
-  }
 }
 
 CPlotData::extent_t CPlotController::limitRange(const CPlotData& data, const CLimit& limit, qreal factor) {
@@ -318,6 +344,9 @@ void CPlotController::slotHover(qreal x) {
 }
 
 void CPlotController::slotClicked(qreal x, const QPoint& pos) {
+  if (x == NOFLOAT) {
+    return;
+  }
   bool taken = false;
   switch (clickMode) {
     case ClickMode::eNone:

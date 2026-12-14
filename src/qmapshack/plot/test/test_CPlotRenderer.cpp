@@ -112,6 +112,7 @@ class test_CPlotRenderer : public QObject {
   void markerWithoutValue();
   void markerIconPosition();
   void focusLabel();
+  void focusOverGraph();
   void activityFill();
   void legendRow();
   void smokeAllParts();
@@ -267,7 +268,7 @@ void test_CPlotRenderer::flatData() {
 // with only a right y axis the left margin still holds half the first x label
 void test_CPlotRenderer::rightAxisOnly() {
   CPlotData data;
-  data.addSeries({"Speed", YSide::eRight, {{0, 0}, {100, 10}}, {}, QColor()});
+  data.addSeries({"Speed", YSide::eRight, {{0, 0}, {100, 10}}, QColor()});
   data.markers << CPlotData::marker_t{50, 5, QIcon(), "W"};
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
   const QFontMetrics fm(QFont{});
@@ -329,6 +330,26 @@ void test_CPlotRenderer::markerIconPosition() {
   QVERIFY(first >= 0);
   QCOMPARE(first, gap(QFont()));
   QVERIFY(last < area.top() - gap(QFont()));
+}
+
+// the graph without focus plus renderFocus() gives the whole graph
+void test_CPlotRenderer::focusOverGraph() {
+  CPlotData data = lineData({{0, 0}, {100, 10}});
+  data.markers = {{52, 5, QIcon(), "B"}};
+  data.focusX = 52;
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  const QImage whole = render(renderer);
+
+  QImage parts(kRect.size(), QImage::Format_ARGB32);
+  parts.fill(Qt::transparent);
+  QPainter p(&parts);
+  renderer.render(p, kRect, lightPalette(), false, false);
+  const QImage withoutFocus = parts.copy();
+  renderer.renderFocus(p, kRect, lightPalette());
+  p.end();
+
+  QVERIFY(withoutFocus != whole);
+  QCOMPARE(parts, whole);
 }
 
 // with marker labels off, the label of the marker nearest the focus shows above the graph
@@ -400,7 +421,7 @@ void test_CPlotRenderer::legendRow() {
 
   const CPlotData one = lineData({{0, 0}, {100, 10}});
   CPlotData two = one;
-  two.addSeries({"DEM", YSide::eLeft, {{0, 1}, {100, 11}}, {}, QColor()});
+  two.addSeries({"DEM", YSide::eLeft, {{0, 1}, {100, 11}}, QColor()});
   CPlotData activity = one;
   activity.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"};
   CPlotData noColor = one;
@@ -412,25 +433,24 @@ void test_CPlotRenderer::legendRow() {
   QCOMPARE(top(two, false), top(one));
 }
 
-// on a 300 dpi device the margins grow with the text, so no label is cut off at the edge
+// at a device pixel ratio of 3 everything grows with it, so no label is cut off at the edge, whatever the dpi
 void test_CPlotRenderer::highResolution() {
   CPlotData data = lineData({{0, 0}, {10000, 500}});
   data.xAxis = {"Distance", "km", 0.001};
   data.yAxisLeft = {"Elevation", "m", 1.0};
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
 
-  QImage image(kRect.size() * 3, QImage::Format_ARGB32);
-  image.setDotsPerMeterX(qRound(300 / 0.0254));
-  image.setDotsPerMeterY(qRound(300 / 0.0254));
+  constexpr qint32 kRatio = 3;
+  QImage image(kRect.size() * kRatio, QImage::Format_ARGB32);
+  image.setDevicePixelRatio(kRatio);
+  // 72 dpi as on macOS: only the ratio scales
+  image.setDotsPerMeterX(qRound(72 / 0.0254));
+  image.setDotsPerMeterY(qRound(72 / 0.0254));
   image.fill(Qt::white);
+  const QRectF area = renderer.layout(kRect, &image);
   QPainter p(&image);
-  renderer.render(p, image.rect(), lightPalette());
+  renderer.render(p, kRect, lightPalette());
   p.end();
-
-  const QMargins screen = renderer.requiredMargins(image.rect());
-  const QMargins device = renderer.requiredMargins(image.rect(), &image);
-  QVERIFY(device.left() > 2 * screen.left());
-  QVERIFY(device.bottom() > 2 * screen.bottom());
 
   for (qint32 y = 0; y < image.height(); y++) {
     QCOMPARE(QColor(image.pixel(0, y)), QColor(Qt::white));
@@ -439,14 +459,20 @@ void test_CPlotRenderer::highResolution() {
     QCOMPARE(QColor(image.pixel(x, image.height() - 1)), QColor(Qt::white));
   }
 
-  // the 2 px frame of the graph area grows with the resolution as well
-  const QRectF area = renderer.layout(image.rect(), &image);
-  const qint32 y = qRound(area.center().y());
+  // the 2 px frame of the graph area is 2 px at the ratio
+  const qint32 y = qRound(area.center().y() * kRatio);
   qint32 black = 0;
-  for (qint32 x = qRound(area.left()) - 10; x <= qRound(area.left()) + 10; x++) {
+  for (qint32 x = qRound(area.left() * kRatio) - 10; x <= qRound(area.left() * kRatio) + 10; x++) {
     black += QColor(image.pixel(x, y)) == QColor(Qt::black) ? 1 : 0;
   }
   QVERIFY(black >= 5);
+
+  // the rounded frame's inset is in logical pixels as well
+  CPlotStyle frameOnly = CPlotStyle::icon(QFont());
+  frameOnly.showTitle = false;
+  frameOnly.showMargins = false;
+  const CPlotRenderer framed(data, frameOnly);
+  QCOMPARE(framed.requiredMargins(kRect, &image), framed.requiredMargins(kRect));
 }
 
 void test_CPlotRenderer::linesOverSelection_data() {
@@ -460,7 +486,7 @@ void test_CPlotRenderer::linesOverSelection() {
   QFETCH(qint32, side);
 
   CPlotData data = lineData({{0, 10}, {100, 10}});
-  data.addSeries({"Second", YSide(side), {{0, 5}, {100, 5}}, {}, QColor()});
+  data.addSeries({"Second", YSide(side), {{0, 5}, {100, 5}}, QColor()});
   data.selectionX1 = 20;
   data.selectionX2 = 80;
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
@@ -509,10 +535,10 @@ void test_CPlotRenderer::smokeAllParts() {
     ele << QPointF(1.7e9 + i * 60, 500 + 100 * std::sin(i / 10.0));
     speed << QPointF(1.7e9 + i * 60, i % 10 == 5 ? NOFLOAT : 3 + std::cos(i / 7.0));
   }
-  data.addSeries({"Elevation", YSide::eLeft, ele, {}, QColor()});
-  data.addSeries({"Speed", YSide::eRight, speed, {}, QColor()});
+  data.addSeries({"Elevation", YSide::eLeft, ele, QColor()});
+  data.addSeries({"Speed", YSide::eRight, speed, QColor()});
   for (qint32 i = 0; i < 20; i++) {
-    data.addSeries({QString::number(i), YSide::eLeft, ele, {}, QColor()});
+    data.addSeries({QString::number(i), YSide::eLeft, ele, QColor()});
   }
   data.markers << CPlotData::marker_t{1.7e9 + 600, 550, QIcon(), "A"}
                << CPlotData::marker_t{1.7e9 + 3000, NOFLOAT, QIcon(), "B"};

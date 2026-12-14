@@ -294,7 +294,6 @@ set( SRCS
     plot/CPlotStyle.cpp
     plot/CPlotTrack.cpp
     plot/CPlotWidget.cpp
-    plot/ITrack.cpp
     poi/CPoiCategory.cpp
     poi/CPoiDraw.cpp
     poi/CPoiFileItem.cpp
@@ -728,7 +727,6 @@ set( HDRS
     plot/CPlotStyle.h
     plot/CPlotTrack.h
     plot/CPlotWidget.h
-    plot/ITrack.h
     poi/CPoiCategory.h
     poi/CPoiDraw.h
     poi/CPoiFileItem.h

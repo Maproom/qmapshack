@@ -20,11 +20,14 @@
 #define CPLOTTRACK_H
 
 #include <QCoreApplication>
+#include <QImage>
+#include <QPolygonF>
 #include <QTimer>
 #include <QWidget>
 
 #include "canvas/CMapSnapshot.h"
-#include "plot/ITrack.h"
+#include "gis/proj_x.h"
+#include "gis/trk/CTrackData.h"
 
 class CGisItemTrk;
 class QToolButton;
@@ -36,7 +39,7 @@ class QToolButton;
    point in focus and the selected range: the whole track, or the surroundings of the point in focus. A list of points
    (setTrack(const QPolygonF&)) is drawn as an outline.
  */
-class CPlotTrack : public QWidget, public ITrack {
+class CPlotTrack : public QWidget {
   Q_DECLARE_TR_FUNCTIONS(CPlotTrack)
 
  public:
@@ -58,11 +61,37 @@ class CPlotTrack : public QWidget, public ITrack {
   void paintEvent(QPaintEvent* e) override;
 
  private:
+  /**
+     @param w      width in logical pixels
+     @param h      height in logical pixels
+     @param ratio  device pixels per logical pixel
+   */
+  void setSize(int w, int h, qreal ratio);
+  void setupProjection(const QRectF& boundingBox);
+  void updateData();
+  /** @brief Draw the outline buffer, rendered first if outdated. */
+  void drawOutline(QPainter& p);
+  void renderOutline();
+
   /** @return [rad], the area the map should show, null if none */
   QRectF areaWanted() const;
   void drawMap();
   void slotDrawn(const QImage& image, const QPolygonF& shapePx);
   void paintTrack(QPainter& p);
+
+  CProj proj;
+  qreal worldWidth = 0; /**< x of proj repeats every worldWidth; 0 if it does not */
+
+  bool needsRedraw = true;
+  CGisItemTrk* trk = nullptr;
+  QPolygonF coords;
+  QPolygonF line;
+
+  QImage buffer;
+
+  QPointF scale;
+  qint32 xoff = 0;
+  qint32 yoff = 0;
 
   CMapSnapshot snapshot;
   // the resize events of a layout come in bursts

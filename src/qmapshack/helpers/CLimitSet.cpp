@@ -26,9 +26,9 @@ static void writeRecord(QDataStream& stream, CLimit::mode_e mode, const QString&
   stream << kVersionLimit << quint8(mode) << source << min << max;
 }
 
-CLimitSet::CLimitSet(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto,
+CLimitSet::CLimitSet(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto,
                      fGetLimit getMaxAuto, fGetUnit getUnit, fMarkChanged markChanged)
-    : cfgPath(cfgPath),
+    : shared(shared),
       funcGetMin(getMin),
       funcGetMax(getMax),
       funcGetMinAuto(getMinAuto),
@@ -39,8 +39,8 @@ CLimitSet::CLimitSet(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax,
 CLimit& CLimitSet::get(const QString& source) {
   // creates the limit only if there is none yet
   return limits
-      .try_emplace(source, cfgPath, funcGetMin, funcGetMax, funcGetMinAuto, funcGetMaxAuto, funcGetUnit,
-                   funcMarkChanged, source)
+      .try_emplace(source, shared, funcGetMin, funcGetMax, funcGetMinAuto, funcGetMaxAuto, funcGetUnit, funcMarkChanged,
+                   source)
       .first->second;
 }
 

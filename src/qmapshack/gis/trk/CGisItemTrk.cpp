@@ -41,6 +41,7 @@
 #include "gis/trk/surface/CSurfaceDbManager.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
+#include "helpers/CLimitShared.h"
 #include "misc.h"
 #include "svgticon/CSvgtIcon.h"
 #include "theme/CUiTheme.h"
@@ -1972,6 +1973,9 @@ void CGisItemTrk::drawColorized(QPainter& p) const {
   colorsPainter.fillRect(colors.rect(), colorsGradient);
 
   const qreal factor = CKnownExtension::get(getColorizeSource()).factor;
+  // once per draw: one range for the whole line, even if it changes meanwhile
+  const qreal limitLow = getColorizeLimitLow();
+  const qreal limitHigh = getColorizeLimitHigh();
 
   for (const CTrackData::trkseg_t& segment : trk.segs) {
     const CTrackData::trkpt_t* ptPrev = nullptr;
@@ -1986,8 +1990,7 @@ void CGisItemTrk::drawColorized(QPainter& p) const {
         continue;
       }
 
-      float colorAt =
-          (factor * valueFunc(pt) - getColorizeLimitLow()) / (getColorizeLimitHigh() - getColorizeLimitLow());
+      float colorAt = (factor * valueFunc(pt) - limitLow) / (limitHigh - limitLow);
       colorAt = qMin(qMax(colorAt, 0.f), 1.f);
 
       const QColor& colorEnd = colors.pixel(0, ((1.f - colorAt) * 255.f));
@@ -2011,6 +2014,16 @@ void CGisItemTrk::drawColorized(QPainter& p) const {
       colorStart = colorEnd;
     }
   }
+}
+
+CLimitShared& CGisItemTrk::sharedGraphLimits() {
+  static CLimitShared shared("TrackDetails/Limits");
+  return shared;
+}
+
+CLimitShared& CGisItemTrk::sharedColorLimits() {
+  static CLimitShared shared("TrackDetails/Style");
+  return shared;
 }
 
 qreal CGisItemTrk::getMin(const QString& source) const {

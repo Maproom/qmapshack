@@ -18,16 +18,27 @@
 
 #include "plot/CPlotController.h"
 
+#include <QAction>
+#include <QFileDialog>
+#include <QMenu>
+#include <QPainter>
+#include <QToolButton>
+#include <functional>
+
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
+#include "gis/CGisWorkspace.h"
 #include "gis/prj/IGisProject.h"
 #include "gis/proj_x.h"
 #include "gis/trk/CActivityTrk.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/CKnownExtension.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
 #include "helpers/CLimit.h"
+#include "helpers/CSettings.h"
 #include "misc.h"
+#include "mouse/range/CScrOptRangeTrk.h"
 #include "plot/CPlotRenderer.h"
 #include "plot/CPlotWidget.h"
 #include "units/IUnit.h"
@@ -85,33 +96,62 @@ CPlotController::CPlotController(CGisItemTrk& trk, CPlotWidget* widget, const QS
   connect(widget, &CPlotWidget::sigHover, this, &CPlotController::slotHover);
   connect(widget, &CPlotWidget::sigClicked, this, &CPlotController::slotClicked);
   connect(widget, &CPlotWidget::sigMouseInside, this, &CPlotController::slotMouseInside);
+  connect(widget, &CPlotWidget::sigMenuAboutToShow, this, &CPlotController::slotMenuAboutToShow);
+  // the bubble points at a place a pan or zoom moves
+  connect(widget, &CPlotWidget::sigViewChanged, this, &CPlotController::closeBubble);
 }
 
-CPlotController::~CPlotController() { trk.unregisterVisual(this); }
+CPlotController::~CPlotController() {
+  // the overlay paints through this controller
+  if (!widget.isNull()) {
+    widget->setOverlay({});
+  }
+  if (rangeState != RangeState::eIdle) {
+    trk.setMode(CGisItemTrk::eModeNormal, ownerTag);
+  }
+  trk.unregisterVisual(this);
+}
 
 void CPlotController::setProperty(const QString& newKey) {
   key = newKey;
   updateData();
 }
 
+void CPlotController::setProfile() {
+  if (!isProfile) {
+    connect(&trk.getGraphLimit(CKnownExtension::internalEle), &CLimit::sigChanged, this, &CPlotController::updateData);
+  }
+  isProfile = true;
+  updateData();
+}
+
 void CPlotController::updateData() {
-  const CPropertyTrk::property_t* prop = property();
-  widget->setData(prop == nullptr ? CPlotData() : propertyData(trk, *prop));
+  if (isProfile) {
+    CPlotData data = profileData(trk);
+    data.title = trk.getName();
+    widget->setData(data);
+    widget->setYRange(CPlotData::YSide::eLeft,
+                      limitRange(data, trk.getGraphLimit(CKnownExtension::internalEle), IUnit::self().elevationFactor));
+  } else {
+    const CPropertyTrk::property_t* prop = property();
+    widget->setData(prop == nullptr ? CPlotData() : propertyData(trk, *prop));
+  }
   // the range and the focus stay over a change of the track
   applySelection();
   const CTrackData::trkpt_t* pt = trk.getTrackData().getTrkPtByTotalIndex(idxFocus);
-  widget->setFocusX(((prop == nullptr) || (pt == nullptr)) ? NOFLOAT : prop->getX(*pt));
+  widget->setFocusX((!hasX() || (pt == nullptr)) ? NOFLOAT : xOf(*pt));
 }
 
 void CPlotController::setMouseFocus(const CTrackData::trkpt_t* pt) {
-  const CPropertyTrk::property_t* prop = property();
-  if ((prop == nullptr) || (pt == nullptr) || pt->isHidden()) {
+  if (!hasX() || (pt == nullptr) || pt->isHidden()) {
     idxFocus = NOIDX;
     widget->setFocusX(NOFLOAT);
+    widget->setHighlight(false);
     return;
   }
   idxFocus = pt->idxTotal;
-  widget->setFocusX(prop->getX(*pt));
+  widget->setFocusX(xOf(*pt));
+  widget->setHighlight(true);
 }
 
 void CPlotController::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) {
@@ -241,15 +281,22 @@ CPlotData CPlotController::propertyData(const CGisItemTrk& trk, const CPropertyT
 }
 
 void CPlotController::applyLimit(CPlotRenderer& renderer, const CPlotData& data, const CLimit& limit, qreal factor) {
+  const CPlotData::extent_t range = limitRange(data, limit, factor);
+  if (range.isValid()) {
+    renderer.setYView(CPlotData::YSide::eLeft, range.min, range.max);
+  }
+}
+
+CPlotData::extent_t CPlotController::limitRange(const CPlotData& data, const CLimit& limit, qreal factor) {
   const CPlotData::extent_t extent = data.yExtent(CPlotData::YSide::eLeft);
   const qreal limitMin = limit.getMin();
   const qreal limitMax = limit.getMax();
   const qreal min = (limitMin == NOFLOAT) ? extent.min : limitMin / factor;
   const qreal max = (limitMax == NOFLOAT) ? extent.max : limitMax / factor;
   if ((min == NOFLOAT) || (max == NOFLOAT) || (min >= max)) {
-    return;
+    return {};
   }
-  renderer.setYView(CPlotData::YSide::eLeft, min, max);
+  return {min, max};
 }
 
 void CPlotController::slotHover(qreal x) {
@@ -262,7 +309,19 @@ void CPlotController::slotHover(qreal x) {
 }
 
 void CPlotController::slotClicked(qreal x, const QPoint& pos) {
-  if (!setTrackFocus(x, CGisItemTrk::eFocusMouseClick)) {
+  bool taken = false;
+  switch (clickMode) {
+    case ClickMode::eNone:
+      return;
+    case ClickMode::eFocus:
+      taken = setTrackFocus(x, CGisItemTrk::eFocusMouseClick);
+      break;
+    case ClickMode::eRange:
+      taken = clickRange(x, pos);
+      break;
+  }
+
+  if (!taken) {
     new CFadingIcon(pos, "://icons/48x48/NotPossible.png", widget);
     return;
   }
@@ -289,8 +348,7 @@ const CPropertyTrk::property_t* CPlotController::property() const {
 }
 
 bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
-  const CPropertyTrk::property_t* prop = property();
-  if ((prop == nullptr) || !widget->getData().xExtent().isValid()) {
+  if (!hasX() || !widget->getData().xExtent().isValid()) {
     return false;
   }
 
@@ -301,20 +359,198 @@ bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
     return false;
   }
 
-  if (prop->axisType == CPropertyTrk::property_t::eAxisTime) {
+  if (!isProfile && (property()->axisType == CPropertyTrk::property_t::eAxisTime)) {
     return trk.setMouseFocusByTime(x, mode, ownerTag);
   }
   return trk.setMouseFocusByDistance(x, mode, ownerTag);
 }
 
 void CPlotController::applySelection() {
-  const CPropertyTrk::property_t* prop = property();
   const CTrackData& trkData = trk.getTrackData();
   const CTrackData::trkpt_t* pt1 = trkData.getTrkPtByTotalIndex(idxSel1);
   const CTrackData::trkpt_t* pt2 = trkData.getTrkPtByTotalIndex(idxSel2);
-  if ((prop == nullptr) || (pt1 == nullptr) || (pt2 == nullptr)) {
+  if (!hasX() || (pt1 == nullptr) || (pt2 == nullptr)) {
     widget->setSelection(NOFLOAT, NOFLOAT);
     return;
   }
-  widget->setSelection(prop->getX(*pt1), prop->getX(*pt2));
+  widget->setSelection(xOf(*pt1), xOf(*pt2));
+}
+
+qreal CPlotController::xOf(const CTrackData::trkpt_t& pt) const {
+  return isProfile ? pt.distance : property()->getX(pt);
+}
+
+bool CPlotController::clickRange(qreal x, const QPoint& pos) {
+  switch (rangeState) {
+    case RangeState::eIdle:
+      // one range per track, owned by whoever started it
+      if (!trk.setMode(CGisItemTrk::eModeRange, ownerTag)) {
+        return false;
+      }
+      setTrackFocus(x, CGisItemTrk::eFocusMouseClick);
+      rangeState = RangeState::e1st;
+      return true;
+
+    case RangeState::e1st:
+      setTrackFocus(x, CGisItemTrk::eFocusMouseClick);
+      openBubble(pos);
+      rangeState = RangeState::e2nd;
+      return true;
+
+    case RangeState::e2nd:
+      slotStopRange();
+      return true;
+  }
+  return false;
+}
+
+void CPlotController::openBubble(const QPoint& pos) {
+  closeBubble();
+  bubble = new CScrOptRangeTrk(pos, &trk, nullptr, widget);
+
+  // each option ends the range
+  const auto option = [this](QToolButton* button, const std::function<void()>& action) {
+    connect(button, &QToolButton::clicked, this, [this, action]() {
+      action();
+      slotStopRange();
+    });
+  };
+  option(bubble->toolHidePoints, [this]() { trk.hideSelectedPoints(); });
+  option(bubble->toolShowPoints, [this]() { trk.showSelectedPoints(); });
+  option(bubble->toolCopy, [this]() { trk.copySelectedPoints(); });
+  option(bubble->toolActivity, [this]() { CActivityTrk::getMenu(trk.getKey(), widget, true); });
+
+  // inside the widget; its pointer leaves the bubble above or below the click
+  const QRect rect = bubble->geometry();
+  bubble->move(qMax(0, qMin(rect.left(), widget->width() - rect.width())),
+               qMax(0, qMin(rect.top(), widget->height() - rect.height())));
+
+  widget->setOverlay([this](QPainter& p) {
+    if (!bubble.isNull()) {
+      bubble->draw(p);
+    }
+  });
+}
+
+void CPlotController::closeBubble() {
+  if (!bubble.isNull()) {
+    bubble->deleteLater();
+  }
+  if (!widget.isNull()) {
+    widget->setOverlay({});
+  }
+}
+
+void CPlotController::slotStopRange() {
+  closeBubble();
+  // ignored by the track unless this controller owns its range mode
+  trk.setMode(CGisItemTrk::eModeNormal, ownerTag);
+  rangeState = RangeState::eIdle;
+  updateVisibleCanvas();
+}
+
+void CPlotController::addTrackActions(bool withLabels) {
+  QMenu* menu = widget->getMenu();
+  const auto add = [this, menu](const QString& name, const QString& icon, const QString& text,
+                                void (CPlotController::*slot)()) {
+    QAction* action = new QAction(QIcon(icon), text, this);
+    action->setObjectName(name);
+    connect(action, &QAction::triggered, this, slot);
+    menu->addAction(action);
+    return action;
+  };
+
+  actionStopRange =
+      add("actionStopRange", "://icons/SelectReset.svgt", tr("Reset Range"), &CPlotController::slotStopRange);
+  actionSave = add("actionPrint", "://icons/Save.svgt", tr("Save..."), &CPlotController::slotSave);
+  menu->addSeparator();
+  actionAddWpt = add("actionAddWpt", "://icons/AddWpt.svgt", tr("Add Waypoint"), &CPlotController::slotAddWpt);
+  actionAddTrkPtInfo = add("actionAddTrkPtInfo", "://icons/AddPointInfo.svgt", tr("Add Trackpoint Info"),
+                           &CPlotController::slotAddTrkPtInfo);
+  actionCutTrk = add("actionCutTrk", "://icons/TrkCut.svgt", tr("Cut Track..."), &CPlotController::slotCutTrk);
+
+  if (!withLabels) {
+    return;
+  }
+  SETTINGS;
+  const bool on = cfg.value("Plot/showWptLabels", false).toBool();
+  menu->addSeparator();
+  QAction* action = new QAction(tr("Show Labels"), this);
+  action->setObjectName("actionShowWptLabels");
+  action->setCheckable(true);
+  action->setChecked(on);
+  connect(action, &QAction::toggled, this, &CPlotController::slotShowLabels);
+  menu->addAction(action);
+
+  CPlotStyle style = widget->getStyle();
+  style.showMarkerLabels = on;
+  widget->setStyle(style);
+}
+
+void CPlotController::slotMenuAboutToShow(qreal x) {
+  menuX = x;
+  if (actionStopRange == nullptr) {
+    return;
+  }
+
+  const bool hasRange = (rangeState != RangeState::eIdle) && (idxSel1 != NOIDX) && (idxSel2 != NOIDX);
+  const bool isOnDevice = trk.isOnDevice();
+  actionStopRange->setEnabled(hasRange);
+  actionSave->setEnabled(rangeState != RangeState::e2nd);
+  actionAddWpt->setEnabled(x != NOFLOAT);
+  actionAddTrkPtInfo->setEnabled((x != NOFLOAT) && !isOnDevice);
+  actionCutTrk->setEnabled((x != NOFLOAT) && !hasRange && !isOnDevice);
+}
+
+void CPlotController::slotSave() {
+  SETTINGS;
+  const QString path = cfg.value("Paths/lastGraphPath", QDir::homePath()).toString();
+  QString filename = QFileDialog::getSaveFileName(widget, tr("Select output file"), path, "PNG Image (*.png)");
+  if (filename.isEmpty()) {
+    return;
+  }
+
+  const QFileInfo fi(filename);
+  if (fi.suffix().toLower() != "png") {
+    filename += ".png";
+  }
+  widget->grab().save(filename);
+  cfg.setValue("Paths/lastGraphPath", fi.absolutePath());
+}
+
+void CPlotController::slotAddWpt() {
+  const CTrackData::trkpt_t* trkpt = trk.getMouseMoveFocusPoint();
+  if ((menuX == NOFLOAT) || (trkpt == nullptr)) {
+    return;
+  }
+  CGisWorkspace::self().addWptByPos({trkpt->lon, trkpt->lat});
+  CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
+}
+
+void CPlotController::slotAddTrkPtInfo() {
+  const CTrackData::trkpt_t* trkpt = trk.getMouseMoveFocusPoint();
+  if ((menuX == NOFLOAT) || (trkpt == nullptr)) {
+    return;
+  }
+  trk.setMouseFocusByTotalIndex(trkpt->idxTotal, CGisItemTrk::eFocusMouseClick, ownerTag);
+  CGisWorkspace::self().addTrkInfoByKey(trk.getKey());
+  CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
+}
+
+void CPlotController::slotCutTrk() {
+  if (menuX == NOFLOAT) {
+    return;
+  }
+  setTrackFocus(menuX, CGisItemTrk::eFocusMouseClick);
+  // by event: the cut may delete the track, and this controller with it
+  CGisWorkspace::self().postEventForWks(new CEvtA2WCutTrk(trk.getKey()));
+}
+
+void CPlotController::slotShowLabels(bool on) {
+  CPlotStyle style = widget->getStyle();
+  style.showMarkerLabels = on;
+  widget->setStyle(style);
+
+  SETTINGS;
+  cfg.setValue("Plot/showWptLabels", on);
 }

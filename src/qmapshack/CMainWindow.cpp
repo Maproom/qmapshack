@@ -568,9 +568,9 @@ CMainWindow::~CMainWindow() {
   }
 
   /*
-      Delete all widgets in the tab widget other than views. The IPlot objects
-      in a track detail dialog send update events to the view on destruction.
-      So it is important that these are destroyed first.
+      Delete all widgets in the tab widget other than views. The plot controllers
+      in a track detail dialog give back a range they own on destruction,
+      which updates the views. So it is important that these are destroyed first.
    */
   qDeleteAll(allOtherTabs);
   /*

@@ -39,8 +39,6 @@ CPlotData::extent_t scaled(const CPlotData::extent_t& view, qreal center, qreal 
 
 /**
    @return @p view moved by @p delta, but kept inside @p limit if it is narrower, else kept covering it
-
-   As the old plot axis moved its view on pan and after each zoom (CPlotAxisOld::move()).
  */
 CPlotData::extent_t moved(const CPlotData::extent_t& view, const CPlotData::extent_t& limit, qreal delta) {
   const bool wide = !((view.max - view.min) < (limit.max - limit.min));
@@ -57,7 +55,7 @@ CPlotData::extent_t moved(const CPlotData::extent_t& view, const CPlotData::exte
    @return @p view zoomed by @p factor around @p center and kept inside @p limit; @p view unchanged if the zoomed view
            would be wider than @p limit
 
-   @param scale  shown per stored unit; the widths are compared rounded in the shown unit, as by the old plot axis
+   @param scale  shown per stored unit; the widths are compared rounded in the shown unit
  */
 CPlotData::extent_t zoomed(const CPlotData::extent_t& view, const CPlotData::extent_t& limit, qreal center,
                            qreal factor, qreal scale) {
@@ -154,7 +152,7 @@ void CPlotWidget::setXView(const CPlotData::extent_t& view) {
 }
 
 bool CPlotWidget::isZoomed() const {
-  // as the old plot: zoomed while a view is narrower than the data
+  // zoomed while a view is narrower than the data
   return (rangeOf(renderer.xView()) < rangeOf(data.xExtent())) ||
          (rangeOf(renderer.yView(CPlotData::YSide::eLeft)) < rangeOf(yLimit(CPlotData::YSide::eLeft))) ||
          (rangeOf(renderer.yView(CPlotData::YSide::eRight)) < rangeOf(yLimit(CPlotData::YSide::eRight)));
@@ -249,7 +247,7 @@ void CPlotWidget::mouseReleaseEvent(QMouseEvent* e) {
 }
 
 void CPlotWidget::wheelEvent(QWheelEvent* e) {
-  // as the old plot: the application's modifiers, the wheel's x with Alt, one step per event by the delta's sign
+  // the application's modifiers, the wheel's x with Alt, one step per event by the delta's sign
   const Qt::KeyboardModifiers modifiers = QApplication::keyboardModifiers();
   const qint32 delta = modifiers == Qt::AltModifier ? e->angleDelta().x() : e->angleDelta().y();
   const bool zoomIn = flipWheel ? (delta < 0) : (delta > 0);

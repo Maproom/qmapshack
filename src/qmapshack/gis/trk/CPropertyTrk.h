@@ -24,7 +24,6 @@
 #include "gis/trk/CGisItemTrk.h"
 
 class QComboBox;
-class CPlot;
 class CLimit;
 
 class CPropertyTrk {
@@ -80,7 +79,6 @@ class CPropertyTrk {
   void fillComboBox(QComboBox* box) const;
 
   void setupData();
-  void setupPlot(CPlot* plot, const QString& source) const;
   const property_t& propBySource(const QString& source) const;
 
  private:

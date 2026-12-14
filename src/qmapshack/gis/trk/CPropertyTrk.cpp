@@ -22,7 +22,6 @@
 
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
-#include "plot/CPlot.h"
 #include "units/IUnit.h"
 
 CPropertyTrk::CPropertyTrk(CGisItemTrk& trk) : trk(trk) { setupData(); }
@@ -110,14 +109,4 @@ void CPropertyTrk::fillComboBox(QComboBox* box) const {
     }
     box->addItem(p.icon, p.nameLongText, p.key);
   }
-}
-
-void CPropertyTrk::setupPlot(CPlot* plot, const QString& source) const {
-  const property_t& p = propBySource(source);
-  if (p.nameLongText.isEmpty()) {
-    plot->clear();
-    return;
-  }
-
-  plot->setup(p);
 }

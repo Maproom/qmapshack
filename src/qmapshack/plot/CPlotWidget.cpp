@@ -80,6 +80,7 @@ CPlotWidget::CPlotWidget(QWidget* parent) : QWidget(parent), renderer(data, styl
     resetZoom();
     emit sigViewChanged();
   });
+  actionResetZoom->setObjectName("actionResetZoom");
   connect(this, &CPlotWidget::customContextMenuRequested, this, &CPlotWidget::slotContextMenu);
 }
 

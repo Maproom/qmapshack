@@ -6019,6 +6019,14 @@ Onbekende structuur.</translation>
     </message>
 </context>
 <context>
+    <name>CPlotRenderer</name>
+    <message>
+        <location filename="../plot/CPlotRenderer.cpp" line="205"/>
+        <source>No or bad data.</source>
+        <translation type="unfinished">Geen of ontbrekende gegevens.</translation>
+    </message>
+</context>
+<context>
     <name>CPlotTrack</name>
     <message>
         <location filename="../plot/CPlotTrack.cpp" line="56"/>

@@ -6112,6 +6112,14 @@ Unknown structure.</source>
     </message>
 </context>
 <context>
+    <name>CPlotRenderer</name>
+    <message>
+        <location filename="../plot/CPlotRenderer.cpp" line="205"/>
+        <source>No or bad data.</source>
+        <translation type="unfinished">Отсутствующие или неверные данные.</translation>
+    </message>
+</context>
+<context>
     <name>CPlotTrack</name>
     <message>
         <location filename="../plot/CPlotTrack.cpp" line="56"/>

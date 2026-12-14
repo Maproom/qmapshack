@@ -747,6 +747,11 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   void updateFromDB(quint64 id, QSqlDatabase& db) override;
 
  private:
+  /** @brief The "All tracks" limits of the graphs, one store for all tracks. */
+  static CLimitShared& sharedGraphLimits();
+  /** @brief The "All tracks" limits of the color gradient, one store for all tracks. */
+  static CLimitShared& sharedColorLimits();
+
   fGetLimit _getMin = [this](const QString& source) { return getMin(source); };
 
   fGetLimit _getMax = [this](const QString& source) { return getMax(source); };
@@ -775,8 +780,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   CLimit& getColorLimit() { return *colorLimit; }
 
  private:
-  CLimitSet graphLimits{"TrackDetails/Limits", _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
-  CLimitSet colorLimits{"TrackDetails/Style", _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
+  CLimitSet graphLimits{sharedGraphLimits(), _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
+  CLimitSet colorLimits{sharedColorLimits(), _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
   /** the limits of the current colorize source, never nullptr: its source is the colorize source */
   CLimit* colorLimit = &colorLimits.get(QString());
 

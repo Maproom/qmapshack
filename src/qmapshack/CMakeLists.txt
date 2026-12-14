@@ -200,6 +200,7 @@ set( SRCS
     helpers/CInputDialog.cpp
     helpers/CLimit.cpp
     helpers/CLimitSet.cpp
+    helpers/CLimitShared.cpp
     helpers/CLinksDialog.cpp
     helpers/CMapIconSizesSetup.cpp
     helpers/CPhotoViewer.cpp
@@ -624,6 +625,7 @@ set( HDRS
     helpers/CInputDialog.h
     helpers/CLimit.h
     helpers/CLimitSet.h
+    helpers/CLimitShared.h
     helpers/CLinksDialog.h
     helpers/CMapIconSizesSetup.h
     helpers/CPhotoViewer.h

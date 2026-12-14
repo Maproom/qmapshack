@@ -37,6 +37,8 @@ class CScreenshotDialog : public QDialog, private Ui::IScreenshotDialog {
  private:
   QPixmap getScreenshot(CGisItemTrk* trk);
   CGisItemTrk* getTrackForProfile();
+  /** @return the elevation profile of @p trk, @p width wide, in light colours */
+  static QImage getProfile(CGisItemTrk& trk, qint32 width);
 
   CCanvas& canvas;
 

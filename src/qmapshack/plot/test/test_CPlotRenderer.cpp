@@ -1,0 +1,514 @@
+/**********************************************************************************************
+    Copyright (C) 2026 Oliver Eichler <oliver.eichler@gmx.de>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+**********************************************************************************************/
+
+#include <QImage>
+#include <QPainter>
+#include <QPalette>
+#include <QPixmap>
+#include <QSet>
+#include <QTest>
+#include <cmath>
+
+#include "plot/CPlotRenderer.h"
+
+using YSide = CPlotData::YSide;
+
+namespace {
+const QRect kRect(0, 0, 400, 300);
+
+QPalette lightPalette() {
+  QPalette palette;
+  palette.setColor(QPalette::Base, Qt::white);
+  palette.setColor(QPalette::Text, Qt::black);
+  palette.setColor(QPalette::Mid, Qt::gray);
+  palette.setColor(QPalette::Highlight, Qt::blue);
+  return palette;
+}
+
+QPalette darkPalette() {
+  QPalette palette;
+  palette.setColor(QPalette::Base, QColor(0x20, 0x20, 0x20));
+  palette.setColor(QPalette::Text, Qt::white);
+  palette.setColor(QPalette::Mid, Qt::darkGray);
+  palette.setColor(QPalette::Highlight, Qt::cyan);
+  return palette;
+}
+
+CPlotData lineData(const QPolygonF& points) {
+  CPlotData data;
+  CPlotData::series_t series;
+  series.points = points;
+  data.addSeries(series);
+  return data;
+}
+
+QImage render(CPlotRenderer& renderer, const QPalette& palette = lightPalette()) {
+  QImage image(kRect.size(), QImage::Format_ARGB32);
+  image.fill(Qt::transparent);
+  QPainter p(&image);
+  renderer.render(p, kRect, palette);
+  return image;
+}
+
+/** The gap between the graph, its labels and the border, as the renderer computes it */
+qint32 gap(const QFont& font) { return qMax(2, QFontMetrics(font).height() / 4); }
+
+/** A flat line at y 10 in a y view of 0 to 20, so the fill reaches from the bottom to the middle */
+CPlotRenderer halfFilled(const CPlotData& data) {
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  renderer.setYView(YSide::eLeft, 0, 20);
+  return renderer;
+}
+
+bool isUniform(const QImage& image) {
+  const QRgb first = image.pixel(0, 0);
+  for (qint32 y = 0; y < image.height(); y++) {
+    for (qint32 x = 0; x < image.width(); x++) {
+      if (image.pixel(x, y) != first) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+}  // namespace
+
+class test_CPlotRenderer : public QObject {
+  Q_OBJECT
+
+ private slots:
+  void styles();
+  void seriesColorRepeats();
+  void visibleRuns_data();
+  void visibleRuns();
+  void pixelMapping();
+  void zoomedView();
+  void noData_data();
+  void noData();
+  void onePoint();
+  void flatData();
+  void rightAxisOnly();
+  void tooSmall();
+  void highResolution();
+  void linesOverSelection_data();
+  void linesOverSelection();
+  void crossingFill();
+  void markerWithoutValue();
+  void markerIconPosition();
+  void activityFill();
+  void legendRow();
+  void smokeAllParts();
+};
+
+void test_CPlotRenderer::styles() {
+  const QFont font("Sans", 9);
+
+  const CPlotStyle normal = CPlotStyle::normal(font);
+  QCOMPARE(normal.font, font);
+  QCOMPARE(normal.lineWidth, 3.0);
+  QVERIFY(normal.showScales && normal.showLegend && normal.showMarkers && normal.showActivities);
+  QCOMPARE(normal.frame, CPlotStyle::Frame::eNone);
+
+  const CPlotStyle icon = CPlotStyle::icon(font);
+  QCOMPARE(icon.lineWidth, 2.0);
+  QVERIFY(!icon.showAxisLabels && icon.showTitle);
+  QVERIFY(!icon.showScales && !icon.showLegend && !icon.showMarkers && !icon.showActivities);
+  QCOMPARE(icon.frame, CPlotStyle::Frame::eRounded);
+
+  const CPlotStyle simple = CPlotStyle::simple(font);
+  QCOMPARE(simple.lineWidth, 2.0);
+  QVERIFY(!simple.showMargins && !simple.showAxisLabels && !simple.showScales && !simple.showLegend);
+  QVERIFY(simple.showActivities);
+}
+
+// B14: any number of series gets a colour
+void test_CPlotRenderer::seriesColorRepeats() {
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
+    QSet<QRgb> first;
+    for (qsizetype idx = 0; idx < 8; idx++) {
+      first << CPlotRenderer::seriesColor(idx, palette).rgba();
+    }
+    QCOMPARE(first.size(), 8);
+
+    for (qsizetype idx = 0; idx < 100; idx++) {
+      const QColor color = CPlotRenderer::seriesColor(idx, palette);
+      QVERIFY(color.isValid());
+      QCOMPARE(color, CPlotRenderer::seriesColor(idx % 8, palette));
+    }
+  }
+  QVERIFY(CPlotRenderer::seriesColor(0, lightPalette()) != CPlotRenderer::seriesColor(0, darkPalette()));
+}
+
+void test_CPlotRenderer::visibleRuns_data() {
+  QTest::addColumn<QPolygonF>("points");
+  QTest::addColumn<qreal>("x1");
+  QTest::addColumn<qreal>("x2");
+  QTest::addColumn<QList<QPolygonF>>("runs");
+
+  QTest::newRow("inside") << QPolygonF{{0, 0}, {10, 10}} << 0.0 << 10.0 << QList<QPolygonF>{{{0, 0}, {10, 10}}};
+  // B8: both ends interpolated on the line
+  QTest::newRow("cut both ends") << QPolygonF{{0, 0}, {10, 100}, {20, 0}} << 5.0 << 15.0
+                                 << QList<QPolygonF>{{{5, 50}, {10, 100}, {15, 50}}};
+  // B9: the first point is right of the view's start
+  QTest::newRow("starts inside") << QPolygonF{{5, 1}, {10, 2}} << 0.0 << 20.0 << QList<QPolygonF>{{{5, 1}, {10, 2}}};
+  QTest::newRow("spans the view") << QPolygonF{{0, 0}, {100, 100}} << 40.0 << 60.0
+                                  << QList<QPolygonF>{{{40, 40}, {60, 60}}};
+  QTest::newRow("all left") << QPolygonF{{0, 0}, {1, 1}} << 5.0 << 10.0 << QList<QPolygonF>{};
+  QTest::newRow("all right") << QPolygonF{{20, 0}, {30, 1}} << 5.0 << 10.0 << QList<QPolygonF>{};
+  QTest::newRow("gap") << QPolygonF{{0, 0}, {1, 1}, {2, NOFLOAT}, {3, 3}, {4, 4}} << 0.0 << 4.0
+                       << QList<QPolygonF>{{{0, 0}, {1, 1}}, {{3, 3}, {4, 4}}};
+  QTest::newRow("lone point") << QPolygonF{{0, NOFLOAT}, {1, 5}, {2, NOFLOAT}} << 0.0 << 2.0
+                              << QList<QPolygonF>{{{1, 5}}};
+  QTest::newRow("out and back") << QPolygonF{{0, 0}, {20, 20}, {5, 5}} << 0.0 << 10.0
+                                << QList<QPolygonF>{{{0, 0}, {10, 10}, {5, 5}}};
+  QTest::newRow("empty") << QPolygonF() << 0.0 << 1.0 << QList<QPolygonF>{};
+}
+
+void test_CPlotRenderer::visibleRuns() {
+  QFETCH(QPolygonF, points);
+  QFETCH(qreal, x1);
+  QFETCH(qreal, x2);
+  QFETCH(QList<QPolygonF>, runs);
+
+  QCOMPARE(CPlotRenderer::visibleRuns(points, x1, x2), runs);
+}
+
+void test_CPlotRenderer::pixelMapping() {
+  CPlotRenderer renderer(lineData({{0, 0}, {100, 10}}), CPlotStyle::normal(QFont()));
+  const QRectF area = renderer.layout(kRect);
+  QVERIFY(area.isValid());
+  QVERIFY(QRectF(kRect).contains(area));
+
+  QCOMPARE(renderer.pxOf(0), area.left());
+  QCOMPARE(renderer.pxOf(100), area.right());
+  QVERIFY(qAbs(renderer.xAt(renderer.pxOf(37.5)) - 37.5) < 1e-9);
+
+  QCOMPARE(renderer.pxOf(-1), NOFLOAT);
+  QCOMPARE(renderer.pxOf(101), NOFLOAT);
+  QCOMPARE(renderer.pxOf(NOFLOAT), NOFLOAT);
+  QCOMPARE(renderer.xAt(area.left() - 1), NOFLOAT);
+  QCOMPARE(renderer.xAt(area.right() + 1), NOFLOAT);
+}
+
+void test_CPlotRenderer::zoomedView() {
+  CPlotRenderer renderer(lineData({{0, 0}, {100, 10}}), CPlotStyle::normal(QFont()));
+  renderer.setXView(25, 75);
+  const QRectF area = renderer.layout(kRect);
+  QCOMPARE(renderer.pxOf(25), area.left());
+  QCOMPARE(renderer.pxOf(75), area.right());
+  QCOMPARE(renderer.pxOf(10), NOFLOAT);
+
+  renderer.resetView();
+  QCOMPARE(renderer.xView().min, 0.0);
+  QCOMPARE(renderer.xView().max, 100.0);
+  QCOMPARE(renderer.yView(YSide::eLeft).max, 10.0);
+  QVERIFY(!renderer.yView(YSide::eRight).isValid());
+}
+
+void test_CPlotRenderer::noData_data() {
+  QTest::addColumn<QPolygonF>("points");
+
+  QTest::newRow("no x") << QPolygonF{{NOFLOAT, 1}};
+  QTest::newRow("empty series") << QPolygonF();
+  QTest::newRow("only gaps") << QPolygonF{{0, NOFLOAT}, {1, NOFLOAT}};
+}
+
+void test_CPlotRenderer::noData() {
+  QFETCH(QPolygonF, points);
+
+  CPlotRenderer renderer(lineData(points), CPlotStyle::normal(QFont()));
+  QVERIFY(!renderer.hasData());
+  const QImage image = render(renderer);
+  QVERIFY(!isUniform(image));  // the message
+  QCOMPARE(renderer.pxOf(0), NOFLOAT);
+  QCOMPARE(renderer.xAt(200), NOFLOAT);
+}
+
+void test_CPlotRenderer::onePoint() {
+  CPlotRenderer renderer(lineData({{50, 7}}), CPlotStyle::normal(QFont()));
+  QVERIFY(renderer.hasData());
+  const QRectF area = renderer.layout(kRect);
+  QVERIFY(qAbs(renderer.pxOf(50) - area.center().x()) < 1e-9);
+  QVERIFY(!isUniform(render(renderer)));
+}
+
+// a flat line sits in the middle of its widened y range
+void test_CPlotRenderer::flatData() {
+  CPlotRenderer renderer(lineData({{0, 7}, {10, 7}, {20, 7}}), CPlotStyle::normal(QFont()));
+  QVERIFY(renderer.hasData());
+  const QImage image = render(renderer);
+  const QRectF area = renderer.layout(kRect);
+  const QColor line = CPlotRenderer::seriesColor(0, lightPalette());
+  const qint32 px = qRound(renderer.pxOf(5));
+  bool found = false;
+  for (qint32 y = qRound(area.center().y()) - 1; y <= qRound(area.center().y()) + 1; y++) {
+    found |= QColor(image.pixel(px, y)) == line;
+  }
+  QVERIFY(found);
+}
+
+// with only a right y axis the left margin still holds half the first x label
+void test_CPlotRenderer::rightAxisOnly() {
+  CPlotData data;
+  data.addSeries({"Speed", YSide::eRight, {{0, 0}, {100, 10}}, {}, QColor()});
+  data.markers << CPlotData::marker_t{50, 5, QIcon(), "W"};
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  const QFontMetrics fm(QFont{});
+  QVERIFY(renderer.requiredMargins(kRect).left() >= fm.horizontalAdvance("100") / 2);
+
+  // the marker's y is on the right axis: it gets a stem
+  CPlotData noStem = data;
+  noStem.markers.first().y = NOFLOAT;
+  CPlotRenderer without(noStem, CPlotStyle::normal(QFont()));
+  QVERIFY(render(renderer) != render(without));
+}
+
+// a rect smaller than the margins shows nothing, not the message for bad data
+void test_CPlotRenderer::tooSmall() {
+  CPlotRenderer renderer(lineData({{0, 0}, {100, 10}}), CPlotStyle::normal(QFont()));
+  QImage image(10, 10, QImage::Format_ARGB32);
+  QPainter p(&image);
+  renderer.render(p, image.rect(), lightPalette());
+  p.end();
+  QVERIFY(!renderer.layout(image.rect()).isValid());
+  QVERIFY(isUniform(image));
+}
+
+// B10: a marker without a value draws no stem
+void test_CPlotRenderer::markerWithoutValue() {
+  auto withMarker = [](qreal x, qreal y) {
+    CPlotData data = lineData({{0, 0}, {100, 10}});
+    data.markers << CPlotData::marker_t{x, y, QIcon(), "W"};
+    CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+    return render(renderer);
+  };
+
+  const QImage outside = withMarker(1000, 5);
+  QCOMPARE(withMarker(50, NOFLOAT), outside);
+  QCOMPARE(withMarker(NOFLOAT, NOFLOAT), outside);
+  QVERIFY(withMarker(50, 5) != outside);
+}
+
+// the icon row sits one gap below the top and at least one gap above the graph
+void test_CPlotRenderer::markerIconPosition() {
+  QPixmap pixmap(32, 32);
+  pixmap.fill(Qt::red);
+  CPlotData data = lineData({{0, 0}, {100, 10}});
+  data.markers << CPlotData::marker_t{50, NOFLOAT, QIcon(pixmap), "W"};
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  const QImage image = render(renderer);
+  const QRectF area = renderer.layout(kRect);
+  const qint32 px = qRound(renderer.pxOf(50));
+
+  auto isRed = [&image, px](qint32 y) { return QColor(image.pixel(px, y)) == QColor(Qt::red); };
+  qint32 first = -1;
+  qint32 last = -1;
+  for (qint32 y = 0; y < qint32(area.top()); y++) {
+    if (isRed(y)) {
+      first = first < 0 ? y : first;
+      last = y;
+    }
+  }
+  QVERIFY(first >= 0);
+  QCOMPARE(first, gap(QFont()));
+  QVERIFY(last < area.top() - gap(QFont()));
+}
+
+// the fill below the first series: per activity its hue at a fixed lightness, else the text colour faintly
+void test_CPlotRenderer::activityFill() {
+  CPlotData data = lineData({{0, 10}, {100, 10}});
+
+  {
+    CPlotRenderer renderer = halfFilled(data);
+    const QImage image = render(renderer);
+    const QRectF area = renderer.layout(kRect);
+    QCOMPARE(QColor(image.pixel(qRound(renderer.pxOf(25)), qRound(area.bottom() - 5))), QColor(0, 0, 255));
+  }
+
+  data.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"} << CPlotData::xrange_t{50, 100, QColor(), "None"};
+  const QList<QPair<QPalette, qint32>> schemes = {{lightPalette(), 175}, {darkPalette(), 95}};
+  for (const auto& [palette, lightness] : schemes) {
+    CPlotRenderer renderer = halfFilled(data);
+    const QImage image = render(renderer, palette);
+    const QRectF area = renderer.layout(kRect);
+    const qint32 y = qRound(area.bottom() - 5);
+
+    const QColor activity(image.pixel(qRound(renderer.pxOf(25)), y));
+    QCOMPARE(activity, QColor::fromHsl(0, 255, lightness).toRgb());
+
+    const QColor none(image.pixel(qRound(renderer.pxOf(75)), y));
+    const QColor base = palette.color(QPalette::Base);
+    QVERIFY(none != base);
+    QCOMPARE(none.red(), none.green());
+    QCOMPARE(none.green(), none.blue());
+    QVERIFY(qAbs(none.red() - base.red()) < 64);  // faint
+  }
+}
+
+// the legend is one row above the graph, for two or more series or any activity
+void test_CPlotRenderer::legendRow() {
+  const qint32 row = gap(QFont()) + QFontMetrics(QFont()).height();
+  auto top = [](const CPlotData& data, bool showLegend = true) {
+    CPlotStyle style = CPlotStyle::normal(QFont());
+    style.showLegend = showLegend;
+    return CPlotRenderer(data, style).requiredMargins(kRect).top();
+  };
+
+  const CPlotData one = lineData({{0, 0}, {100, 10}});
+  CPlotData two = one;
+  two.addSeries({"DEM", YSide::eLeft, {{0, 1}, {100, 11}}, {}, QColor()});
+  CPlotData activity = one;
+  activity.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"};
+  CPlotData noColor = one;
+  noColor.xranges << CPlotData::xrange_t{0, 50, QColor(), "None"};
+
+  QCOMPARE(top(two), top(one) + row);
+  QCOMPARE(top(activity), top(one) + row);
+  QCOMPARE(top(noColor), top(one));
+  QCOMPARE(top(two, false), top(one));
+}
+
+// on a 300 dpi device the margins grow with the text, so no label is cut off at the edge
+void test_CPlotRenderer::highResolution() {
+  CPlotData data = lineData({{0, 0}, {10000, 500}});
+  data.xAxis = {"Distance", "km", 0.001};
+  data.yAxisLeft = {"Elevation", "m", 1.0};
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+
+  QImage image(kRect.size() * 3, QImage::Format_ARGB32);
+  image.setDotsPerMeterX(qRound(300 / 0.0254));
+  image.setDotsPerMeterY(qRound(300 / 0.0254));
+  image.fill(Qt::white);
+  QPainter p(&image);
+  renderer.render(p, image.rect(), lightPalette());
+  p.end();
+
+  const QMargins screen = renderer.requiredMargins(image.rect());
+  const QMargins device = renderer.requiredMargins(image.rect(), &image);
+  QVERIFY(device.left() > 2 * screen.left());
+  QVERIFY(device.bottom() > 2 * screen.bottom());
+
+  for (qint32 y = 0; y < image.height(); y++) {
+    QCOMPARE(QColor(image.pixel(0, y)), QColor(Qt::white));
+  }
+  for (qint32 x = 0; x < image.width(); x++) {
+    QCOMPARE(QColor(image.pixel(x, image.height() - 1)), QColor(Qt::white));
+  }
+
+  // the 2 px frame of the graph area grows with the resolution as well
+  const QRectF area = renderer.layout(image.rect(), &image);
+  const qint32 y = qRound(area.center().y());
+  qint32 black = 0;
+  for (qint32 x = qRound(area.left()) - 10; x <= qRound(area.left()) + 10; x++) {
+    black += QColor(image.pixel(x, y)) == QColor(Qt::black) ? 1 : 0;
+  }
+  QVERIFY(black >= 5);
+}
+
+void test_CPlotRenderer::linesOverSelection_data() {
+  QTest::addColumn<qint32>("side");
+  QTest::newRow("left axis") << qint32(YSide::eLeft);
+  QTest::newRow("right axis") << qint32(YSide::eRight);
+}
+
+// the selection covers the first series and its fill; a second line inside it stays visible
+void test_CPlotRenderer::linesOverSelection() {
+  QFETCH(qint32, side);
+
+  CPlotData data = lineData({{0, 10}, {100, 10}});
+  data.addSeries({"Second", YSide(side), {{0, 5}, {100, 5}}, {}, QColor()});
+  data.selectionX1 = 20;
+  data.selectionX2 = 80;
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  renderer.setYView(YSide::eLeft, 0, 20);
+  renderer.setYView(YSide::eRight, 0, 20);
+  const QImage image = render(renderer);
+  const QRectF area = renderer.layout(kRect);
+
+  // y 5 of 0 to 20 on either axis is a quarter up from the bottom; the second line is red, the selection green
+  QCOMPARE(CPlotRenderer::seriesColor(1, lightPalette()), QColor(0xc0, 0, 0));
+  const qint32 px = qRound(renderer.pxOf(50));
+  const qint32 py = qRound(area.bottom() - area.height() / 4);
+  bool found = false;
+  for (qint32 y = py - 2; y <= py + 2; y++) {
+    const QColor color(image.pixel(px, y));
+    found |= color.red() > 150 && color.green() < 100 && color.blue() < 100;
+  }
+  QVERIFY(found);
+}
+
+// a series that crosses itself is filled without holes (odd-even filling leaves one at x 110, y 60)
+void test_CPlotRenderer::crossingFill() {
+  CPlotRenderer renderer(lineData({{165, 56}, {72, 90}, {114, 86}, {33, 51}, {129, 54}, {93, 67}}),
+                         CPlotStyle::normal(QFont()));
+  renderer.setXView(0, 200);
+  renderer.setYView(YSide::eLeft, 0, 120);
+  const QImage image = render(renderer);
+  const QRectF area = renderer.layout(kRect);
+
+  const qint32 px = qRound(renderer.pxOf(110));
+  const qint32 py = qRound(area.bottom() - area.height() * 60 / 120);
+  QCOMPARE(QColor(image.pixel(px, py)), QColor(0, 0, 255));
+}
+
+// every part at once, light and dark, zoomed and in each style: paints without a crash
+void test_CPlotRenderer::smokeAllParts() {
+  CPlotData data(CPlotAxis::Kind::eTime);
+  data.timeZone = QTimeZone("Europe/Berlin");
+  data.xAxis = {"Time", "", 1.0};
+  data.yAxisLeft = {"Elevation", "m", 1.0};
+  data.yAxisRight = {"Speed", "km/h", 3.6};
+
+  QPolygonF ele;
+  QPolygonF speed;
+  for (qint32 i = 0; i <= 100; i++) {
+    ele << QPointF(1.7e9 + i * 60, 500 + 100 * std::sin(i / 10.0));
+    speed << QPointF(1.7e9 + i * 60, i % 10 == 5 ? NOFLOAT : 3 + std::cos(i / 7.0));
+  }
+  data.addSeries({"Elevation", YSide::eLeft, ele, {}, QColor()});
+  data.addSeries({"Speed", YSide::eRight, speed, {}, QColor()});
+  for (qint32 i = 0; i < 20; i++) {
+    data.addSeries({QString::number(i), YSide::eLeft, ele, {}, QColor()});
+  }
+  data.markers << CPlotData::marker_t{1.7e9 + 600, 550, QIcon(), "A"}
+               << CPlotData::marker_t{1.7e9 + 3000, NOFLOAT, QIcon(), "B"};
+  data.xranges << CPlotData::xrange_t{1.7e9, 1.7e9 + 3000, Qt::red, "Hike"};
+  data.selectionX1 = 1.7e9 + 1200;
+  data.selectionX2 = 1.7e9 + 2400;
+  data.focusX = 1.7e9 + 1800;
+
+  CPlotStyle style = CPlotStyle::normal(QFont());
+  style.showMarkerLabels = true;
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
+    CPlotRenderer renderer(data, style);
+    QVERIFY(renderer.hasData());
+    QVERIFY(!isUniform(render(renderer, palette)));
+
+    renderer.setXView(1.7e9 + 1000, 1.7e9 + 2000);
+    renderer.setYView(YSide::eLeft, 520, 560);
+    QVERIFY(!isUniform(render(renderer, palette)));
+  }
+
+  for (const CPlotStyle& other : {CPlotStyle::icon(QFont()), CPlotStyle::simple(QFont())}) {
+    CPlotRenderer renderer(data, other);
+    QVERIFY(!isUniform(render(renderer)));
+  }
+}
+
+QTEST_MAIN(test_CPlotRenderer)
+#include "test_CPlotRenderer.moc"

@@ -9,3 +9,11 @@ add_executable(test_CPlotData test_CPlotData.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../
 target_include_directories(test_CPlotData PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_link_libraries(test_CPlotData PRIVATE qms_options Qt6::Core Qt6::Gui Qt6::Test)
 add_test(NAME test_CPlotData COMMAND test_CPlotData)
+
+add_executable(test_CPlotRenderer test_CPlotRenderer.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../CPlotRenderer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../CPlotStyle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../CPlotData.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../CPlotAxis.cpp)
+target_include_directories(test_CPlotRenderer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+target_link_libraries(test_CPlotRenderer PRIVATE qms_options Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME test_CPlotRenderer COMMAND test_CPlotRenderer)
+set_tests_properties(test_CPlotRenderer PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)

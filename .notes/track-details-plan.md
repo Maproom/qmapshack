@@ -2,7 +2,7 @@
 
 Branch `QMS-1459`, the feature branch of the parent ticket QMS-1459.
 
-## State (2026-12-13)
+## State (2026-12-14)
 
 Tickets 1 to 8 are on `dev`, the rest is planned. Decided: inventory, plot review and work list, plot rework, main
 widget, arrange mode, limits, readout, overview map, track point info list, point table, filter pane, track info,
@@ -12,8 +12,8 @@ merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
-(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): steps 1,
-2 and 3 done, next step 4 ("a1 (QMS-1460): interfaces", Steps).
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 in progress on branch `QMS-1460` (fork): steps 1
+to 4 done ("a1 (QMS-1460): interfaces", Steps); lupdate for the new tr context `CPlotRenderer` open.
 
 ## Goals
 
@@ -379,7 +379,7 @@ Steps, each stopped for a build and test before the next:
 1. [x] Rename the old classes (Names).
 2. [x] `CPlotAxis` with its tests (tics, labels, B12, B13).
 3. [x] `CPlotData` with its tests (B11, extents, `valueAt`).
-4. [ ] `CPlotStyle` and `CPlotRenderer` with their tests (B8, B9, B10, B14, empty data).
+4. [x] `CPlotStyle` and `CPlotRenderer` with their tests (B8, B9, B10, B14, empty data).
 
 Names (decided): the old `CPlotData`, `CPlotAxis`, `CPlotAxisTime` become `CPlotDataOld`, `CPlotAxisOld`,
 `CPlotAxisTimeOld` (files renamed alike, a mechanical rename in their users; `CPropertyTrk.h` drops its unused
@@ -455,8 +455,12 @@ green, 26 px high; per range a 3 px line in the activity colour, a start line, t
 
 - Per graph, chosen in the graph dialog ("Show activities"), stored in the scenario; the default scenario shows them in
   one graph only.
-- Background bands: each activity range tints the graph background lightly in its activity colour, the icon small at
-  the top of the band. No extra height; the curve stays visible. Replaces the bar and its hard-coded greens.
+- As in project details (`diary/diary.js:178-182`): the fill below the first series takes each activity's hue and
+  saturation at a fixed HSL lightness (175 light, 95 dark scheme), opaque; a part without activity text colour at 14 %.
+  No icons in the graph; the legend (one row above the graph) lists each activity once, the readout names the activity
+  at the cursor. Replaces the bar and its hard-coded greens.
+- Open: the fixed lightness merges Black/LightGray/DarkGray and DarkRed/Red; a legend row wider than the graph is cut
+  off.
 
 ## Readout (L2)
 

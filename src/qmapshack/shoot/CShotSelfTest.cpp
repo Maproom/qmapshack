@@ -91,13 +91,14 @@
 #include "gis/proj_x.h"
 #include "gis/search/CGeoSearch.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/CKnownExtension.h"
+#include "helpers/CLimit.h"
 #include "helpers/CWptIconManager.h"
 #include "map/CMapItemDelegate.h"
 #include "map/CMapList.h"
 #include "map/IMapItem.h"
 #include "mouse/CMouseNormal.h"
 #include "plot/CPlotController.h"
-#include "plot/CPlotProfile.h"
 #include "plot/CPlotWidget.h"
 #include "poi/CPoiCategory.h"
 #include "poi/CPoiFileItem.h"
@@ -2359,6 +2360,153 @@ void checkMapPois(CHarness& h) {
 }
 
 /** A scenario replayed twice in one process. */
+/**
+   The details graphs of one x axis kind zoom together: a wheel on graph 1 (distance) zooms graph 2 (distance) alike
+   and leaves graph 3 (time); Reset Zoom on graph 2 gives graph 1 its whole x again.
+ */
+void checkDetailsGraphsShareX(CPlotWidget* plot1) {
+  const QString name = "the details graphs of one x axis zoom together, and Reset Zoom resets their x";
+  QWidget* details = plot1->parentWidget();
+  while (nullptr != details && nullptr == details->findChild<QComboBox*>("comboGraph2")) {
+    details = details->parentWidget();
+  }
+  if (nullptr == details) {
+    verdict(name, false, "no details dialog around the profile");
+    return;
+  }
+  QComboBox* combo2 = details->findChild<QComboBox*>("comboGraph2");
+  QComboBox* combo3 = details->findChild<QComboBox*>("comboGraph3");
+  CPlotWidget* plot2 = details->findChild<CPlotWidget*>("plotGraph2");
+  CPlotWidget* plot3 = details->findChild<CPlotWidget*>("plotGraph3");
+  QAction* reset2 = (nullptr == plot2) ? nullptr : plot2->getMenu()->findChild<QAction*>("actionResetZoom");
+  if (nullptr == combo3 || nullptr == plot2 || nullptr == plot3 || nullptr == reset2) {
+    verdict(name, false, "the details dialog lacks graph 2 or 3, or graph 2 its Reset Zoom");
+    return;
+  }
+
+  combo2->setCurrentIndex(combo2->findData(CKnownExtension::internalSpeedDist));
+  combo3->setCurrentIndex(combo3->findData(CKnownExtension::internalProgress));
+  settle(100);
+  for (CPlotWidget* plot : {plot1, plot2, plot3}) {
+    plot->resetZoom();
+  }
+
+  const auto showsAll = [](const CPlotWidget* plot) {
+    const CPlotData::extent_t view = plot->xView();
+    const CPlotData::extent_t extent = plot->getData().xExtent();
+    return extent.isValid() && view.min == extent.min && view.max == extent.max;
+  };
+  const auto viewOf = [](const CPlotWidget* plot) {
+    return QString("%1..%2").arg(plot->xView().min, 0, 'f', 1).arg(plot->xView().max, 0, 'f', 1);
+  };
+  const bool kinds = plot2->getData().xKind == CPlotAxis::Kind::eLinear &&
+                     plot3->getData().xKind == CPlotAxis::Kind::eTime && showsAll(plot2) && showsAll(plot3);
+
+  const QPoint& at = center(plot1);
+  CShotSynth::move(plot1, at);
+  CShotSynth::wheel(plot1, at, QPoint(0, 120), Qt::NoModifier);
+  settle(150);
+  const bool zoomed = !showsAll(plot1);
+  const bool follows = plot2->xView().min == plot1->xView().min && plot2->xView().max == plot1->xView().max;
+  const bool timeStays = showsAll(plot3);
+  const QString views = QString("%1 %2 %3").arg(viewOf(plot1), viewOf(plot2), viewOf(plot3));
+
+  reset2->trigger();
+  settle(60);
+  const bool resets = showsAll(plot1) && showsAll(plot2) && showsAll(plot3);
+
+  for (CPlotWidget* plot : {plot1, plot2, plot3}) {
+    plot->resetZoom();
+  }
+  verdict(name, kinds && zoomed && follows && timeStays && resets,
+          QString("kinds %1, zoomed %2, follows %3, time stays %4, reset %5 | %6")
+              .arg(kinds)
+              .arg(zoomed)
+              .arg(follows)
+              .arg(timeStays)
+              .arg(resets)
+              .arg(views));
+}
+
+/**
+   The details graphs 2 and 3 show y within their graph limit, a graph hides with its check box, and only graph 1 has
+   Show Labels. Runs after checkDetailsGraphsShareX(), which sets graph 2 and 3 to a distance and a time property.
+ */
+void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
+  QWidget* details = plot1->parentWidget();
+  while (nullptr != details && nullptr == details->findChild<QComboBox*>("comboGraph2")) {
+    details = details->parentWidget();
+  }
+  QList<CPlotWidget*> plots = {plot1};
+  QList<QComboBox*> combos = {nullptr};
+  QList<QCheckBox*> checks;
+  for (qint32 n = 1; n <= 3 && nullptr != details; n++) {
+    if (n > 1) {
+      plots << details->findChild<CPlotWidget*>(QString("plotGraph%1").arg(n));
+      combos << details->findChild<QComboBox*>(QString("comboGraph%1").arg(n));
+    }
+    checks << details->findChild<QCheckBox*>(QString("checkGraph%1").arg(n));
+  }
+  if (nullptr == details || plots.contains(nullptr) || combos.mid(1).contains(nullptr) || checks.contains(nullptr)) {
+    verdict("the details graphs show y within their graph limit", false, "the details dialog lacks a graph");
+    return;
+  }
+
+  {
+    const QString name = "the details graphs show y within their graph limit";
+    QStringList detail;
+    bool ok = true;
+    for (qint32 i = 1; i <= 2; i++) {
+      CPlotWidget* plot = plots[i];
+      CLimit& limit = trk.getGraphLimit(combos[i]->currentData().toString());
+      const CLimit::mode_e mode = limit.getMode();
+      const qreal min = limit.getMin();
+      const qreal max = limit.getMax();
+
+      limit.setMode(CLimit::eModeUser);
+      limit.setMin(1);
+      limit.setMax(2);
+      settle(60);
+      const qreal scale = plot->getData().yAxisLeft.scale;
+      const CPlotData::extent_t view = plot->yView(CPlotData::YSide::eLeft);
+      const bool within = scale > 0 && qFuzzyCompare(view.min * scale, 1.0) && qFuzzyCompare(view.max * scale, 2.0);
+      ok = ok && within;
+      detail << QString("graph %1: %2..%3").arg(i + 1).arg(view.min * scale).arg(view.max * scale);
+
+      limit.setMode(mode);
+      if (CLimit::eModeAuto != mode) {
+        limit.setMin(min);
+        limit.setMax(max);
+      }
+    }
+    verdict(name, ok, detail.join(", "));
+  }
+
+  {
+    const QString name = "a details graph hides and shows with its check box";
+    checks[1]->click();
+    settle(60);
+    const bool hidden = plots[1]->isHidden();
+    checks[1]->click();
+    settle(60);
+    const bool shown = !plots[1]->isHidden();
+    verdict(name, hidden && shown, QString("hidden %1, shown %2").arg(hidden).arg(shown));
+  }
+
+  {
+    const QString name = "only the details profile has Show Labels in its menu";
+    QStringList has;
+    for (qint32 i = 0; i < plots.size(); i++) {
+      for (const QAction* action : plots[i]->getMenu()->actions()) {
+        if ("actionShowWptLabels" == action->objectName()) {
+          has << QString::number(i + 1);
+        }
+      }
+    }
+    verdict(name, has == QStringList{"1"}, "graphs with it: " + has.join(' '));
+  }
+}
+
 void checkScenarioTwice(CHarness& h) {
   CShotContext& ctx = h.ctx;
   CMainWindow* main = h.main;
@@ -2443,15 +2591,17 @@ void checkScenarioTwice(CHarness& h) {
     resetMap();
     trk->edit();
     settle(500);
-    CPlotProfile* plot = nullptr;
-    const QList<CPlotProfile*>& plots = main->findChildren<CPlotProfile*>();
-    for (CPlotProfile* candidate : plots) {
-      if (candidate->isVisible() && NOFLOAT != candidate->xValueAt(center(candidate))) {
+    CPlotWidget* plot = nullptr;
+    CPlotController* controller = nullptr;
+    const QList<CPlotWidget*>& plots = main->findChildren<CPlotWidget*>("plotGraph1");
+    for (CPlotWidget* candidate : plots) {
+      if (candidate->isVisible() && NOFLOAT != candidate->xAt(center(candidate).x())) {
         plot = candidate;
+        controller = candidate->findChild<CPlotController*>();
         break;
       }
     }
-    if (nullptr == plot) {
+    if (nullptr == plot || nullptr == controller) {
       verdict(name, false, "the details tab shows no profile");
     } else {
       recorder.start();
@@ -2460,8 +2610,8 @@ void checkScenarioTwice(CHarness& h) {
       settle(200);
       const QJsonArray& steps = recorder.stop();
       qDebug().noquote() << "shoot: case" << name << "recorded" << QJsonDocument(steps).toJson(QJsonDocument::Compact);
-      const auto rangeState = [plot, trk]() {
-        return QString("%1/%2").arg(plot->isSelectingRange()).arg(int(trk->getRangState()));
+      const auto rangeState = [controller, trk]() {
+        return QString("%1/%2").arg(controller->isSelectingRange()).arg(int(trk->getRangState()));
       };
       const QString recorded = rangeState();
       qint32 replayFailures = CShotReplay::replay(steps, ctx, {});
@@ -2472,10 +2622,15 @@ void checkScenarioTwice(CHarness& h) {
       const QString cleared = rangeState();
       verdict(name,
               0 == replayFailures && recorded.startsWith("1/") && recorded == firstState && firstState == secondState &&
-                  !plot->isSelectingRange(),
+                  !controller->isSelectingRange(),
               QString("%1 replay failure(s), recorded %2, replays %3 then %4, cleared %5")
                   .arg(replayFailures)
                   .arg(recorded, firstState, secondState, cleared));
+    }
+
+    if (nullptr != plot) {
+      checkDetailsGraphsShareX(plot);
+      checkDetailsGraphs(*trk, plot);
     }
     QTabWidget* tabs = nullptr;
     for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {

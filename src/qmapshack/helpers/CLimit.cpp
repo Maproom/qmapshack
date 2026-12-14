@@ -18,13 +18,11 @@
 
 #include "helpers/CLimit.h"
 
-#include "helpers/CSettings.h"
+#include "helpers/CLimitShared.h"
 
-QSet<CLimit*> CLimit::allLimits;
-
-CLimit::CLimit(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
+CLimit::CLimit(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
                fGetUnit getUnit, fMarkChanged markChanged, const QString& source)
-    : cfgPath(cfgPath),
+    : shared(shared),
       funcGetMin(getMin),
       funcGetMax(getMax),
       funcGetMinAuto(getMinAuto),
@@ -32,10 +30,12 @@ CLimit::CLimit(const QString& cfgPath, fGetLimit getMin, fGetLimit getMax, fGetL
       funcGetUnit(getUnit),
       funcMarkChanged(markChanged),
       source(source) {
-  allLimits << this;
+  connect(&shared, &CLimitShared::sigChanged, this, [this](const QString& src) {
+    if (mode == eModeSys && src == this->source) {
+      emit sigChanged();
+    }
+  });
 }
-
-CLimit::~CLimit() { allLimits.remove(this); }
 
 void CLimit::setMode(mode_e m) {
   bool markAsChanged = mode != m;
@@ -76,7 +76,6 @@ void CLimit::takeStored(mode_e storedMode, qreal storedMin, qreal storedMax) {
 }
 
 qreal CLimit::getMin() const {
-  SETTINGS;
   qreal val = NOFLOAT;
 
   switch (mode) {
@@ -89,9 +88,11 @@ qreal CLimit::getMin() const {
       break;
 
     case eModeSys:
-      cfg.beginGroup(cfgPath);
-      val = cfg.value(source + "/min", funcGetMin(source)).toReal();
-      cfg.endGroup();
+      val = shared.getMin(source);
+      // nothing stored yet: every track shows its own range
+      if (val == NOFLOAT) {
+        val = funcGetMin(source);
+      }
       break;
   }
 
@@ -99,7 +100,6 @@ qreal CLimit::getMin() const {
 }
 
 qreal CLimit::getMax() const {
-  SETTINGS;
   qreal val = NOFLOAT;
 
   switch (mode) {
@@ -112,9 +112,10 @@ qreal CLimit::getMax() const {
       break;
 
     case eModeSys:
-      cfg.beginGroup(cfgPath);
-      val = cfg.value(source + "/max", funcGetMax(source)).toReal();
-      cfg.endGroup();
+      val = shared.getMax(source);
+      if (val == NOFLOAT) {
+        val = funcGetMax(source);
+      }
       break;
   }
 
@@ -122,8 +123,6 @@ qreal CLimit::getMax() const {
 }
 
 void CLimit::setMin(const qreal& val) {
-  SETTINGS;
-
   switch (mode) {
     case eModeUser: {
       bool markAsChanged = (minUser != NOFLOAT) && (minUser != val);
@@ -134,22 +133,16 @@ void CLimit::setMin(const qreal& val) {
       break;
     }
 
-    case eModeSys: {
-      cfg.beginGroup(cfgPath);
-      cfg.setValue(source + "/min", val);
-      cfg.endGroup();
-
-      updateSys();
-      break;
-    }
+    case eModeSys:
+      // the store signals every limit of this value, this one included
+      shared.setMin(source, val);
+      return;
   }
 
   emit sigChanged();
 }
 
 void CLimit::setMax(const qreal& val) {
-  SETTINGS;
-
   switch (mode) {
     case eModeUser: {
       bool markAsChanged = (maxUser != NOFLOAT) && (maxUser != val);
@@ -160,31 +153,13 @@ void CLimit::setMax(const qreal& val) {
       break;
     }
 
-    case eModeSys: {
-      cfg.beginGroup(cfgPath);
-      cfg.setValue(source + "/max", val);
-      cfg.endGroup();
-
-      updateSys();
-      break;
-    }
+    case eModeSys:
+      // the store signals every limit of this value, this one included
+      shared.setMax(source, val);
+      return;
   }
 
   emit sigChanged();
 }
 
 QString CLimit::getUnit() const { return funcGetUnit(source); }
-
-void CLimit::updateSys() {
-  for (CLimit* limit : std::as_const(allLimits)) {
-    if (limit != this) {
-      limit->updateSys(source);
-    }
-  }
-}
-
-void CLimit::updateSys(const QString& src) {
-  if ((mode == eModeSys) && (source == src)) {
-    emit sigChanged();
-  }
-}

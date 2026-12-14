@@ -1,0 +1,328 @@
+/**********************************************************************************************
+    Copyright (C) 2026 Oliver Eichler <oliver.eichler@gmx.de>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+**********************************************************************************************/
+
+#include <QApplication>
+#include <QMouseEvent>
+#include <QSignalSpy>
+#include <QTest>
+#include <QWheelEvent>
+#include <cmath>
+
+#include "plot/CPlotWidget.h"
+
+using YSide = CPlotData::YSide;
+
+namespace {
+/** A line from (0, 0) to (1000, 100) */
+CPlotData lineData() {
+  CPlotData data;
+  CPlotData::series_t series;
+  series.points << QPointF(0, 0) << QPointF(1000, 100);
+  data.addSeries(series);
+  return data;
+}
+
+qreal rangeOf(const CPlotData::extent_t& extent) { return extent.max - extent.min; }
+
+void sendMouse(QWidget& w, QEvent::Type type, const QPointF& pos, Qt::MouseButton button, Qt::MouseButtons buttons) {
+  QMouseEvent e(type, pos, w.mapToGlobal(pos), button, buttons, Qt::NoModifier);
+  QApplication::sendEvent(&w, &e);
+}
+
+void sendWheel(QWidget& w, const QPointF& pos, const QPoint& angle, Qt::KeyboardModifiers modifiers) {
+  QWheelEvent e(pos, w.mapToGlobal(pos), QPoint(), angle, Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+  QApplication::sendEvent(&w, &e);
+}
+}  // namespace
+
+class test_CPlotWidget : public QObject {
+  Q_OBJECT
+
+ private slots:
+  void init();
+  void cleanup();
+
+  void hover();
+  void hoverOutside();
+  void leave();
+  void click();
+  void dragAtExtent();
+  void dragPans();
+  void dragStopsAtEdge();
+  void wheel_data();
+  void wheel();
+  void wheelDeltaSize();
+  void wheelFlipped();
+  void zoomOutStopsAtExtent();
+  void resetZoom();
+  void focusKeepsZoom();
+  void setDataResetsZoom();
+  void paints();
+
+ private:
+  CPlotWidget* widget = nullptr;
+  /** The middle of the graph area */
+  QPointF center() const;
+  /** @brief A left drag from the center by @p offset */
+  void drag(const QPointF& offset);
+  /** @brief A wheel event with @p modifiers held as keys, which the widget reads from the application */
+  void wheelWith(const QPoint& angle, Qt::KeyboardModifiers modifiers, const QPointF& pos = QPointF(200, 150));
+};
+
+void test_CPlotWidget::init() {
+  widget = new CPlotWidget(nullptr);
+  widget->setStyle(CPlotStyle::normal(QFont()));
+  widget->setData(lineData());
+  widget->resize(400, 300);
+  widget->show();
+  QVERIFY(QTest::qWaitForWindowExposed(widget));
+}
+
+void test_CPlotWidget::cleanup() {
+  delete widget;
+  widget = nullptr;
+}
+
+QPointF test_CPlotWidget::center() const { return QPointF(200, 150); }
+
+void test_CPlotWidget::wheelWith(const QPoint& angle, Qt::KeyboardModifiers modifiers, const QPointF& pos) {
+  const QList<QPair<Qt::KeyboardModifier, Qt::Key>> keys = {
+      {Qt::ControlModifier, Qt::Key_Control}, {Qt::AltModifier, Qt::Key_Alt}, {Qt::ShiftModifier, Qt::Key_Shift}};
+  Qt::KeyboardModifiers held;
+  for (const auto& [modifier, key] : keys) {
+    if (modifiers.testFlag(modifier)) {
+      held |= modifier;
+      QTest::keyPress(widget->windowHandle(), key, held);
+    }
+  }
+  QCOMPARE(QApplication::keyboardModifiers(), modifiers);
+
+  sendWheel(*widget, pos, angle, modifiers);
+
+  for (const auto& [modifier, key] : keys) {
+    if (modifiers.testFlag(modifier)) {
+      held &= ~modifier;
+      QTest::keyRelease(widget->windowHandle(), key, held);
+    }
+  }
+}
+
+void test_CPlotWidget::hover() {
+  QSignalSpy spy(widget, &CPlotWidget::sigHover);
+  sendMouse(*widget, QEvent::MouseMove, center(), Qt::NoButton, Qt::NoButton);
+  QCOMPARE(spy.count(), 1);
+  const qreal x = spy.takeFirst().at(0).toReal();
+  QCOMPARE(x, widget->xAt(center().x()));
+  QVERIFY(x > 0 && x < 1000);
+}
+
+void test_CPlotWidget::hoverOutside() {
+  QSignalSpy spy(widget, &CPlotWidget::sigHover);
+  // above the graph area: no x
+  sendMouse(*widget, QEvent::MouseMove, QPointF(200, 1), Qt::NoButton, Qt::NoButton);
+  // left of the graph area, within its height: clamped to the first x
+  sendMouse(*widget, QEvent::MouseMove, QPointF(1, 150), Qt::NoButton, Qt::NoButton);
+  QCOMPARE(spy.count(), 2);
+  QCOMPARE(spy.at(0).at(0).toReal(), NOFLOAT);
+  QCOMPARE(spy.at(1).at(0).toReal(), 0.0);
+}
+
+void test_CPlotWidget::leave() {
+  QSignalSpy spy(widget, &CPlotWidget::sigHover);
+  QEvent e(QEvent::Leave);
+  QApplication::sendEvent(widget, &e);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.at(0).at(0).toReal(), NOFLOAT);
+}
+
+void test_CPlotWidget::click() {
+  QSignalSpy spy(widget, &CPlotWidget::sigClicked);
+  sendMouse(*widget, QEvent::MouseButtonPress, center(), Qt::LeftButton, Qt::LeftButton);
+  sendMouse(*widget, QEvent::MouseButtonRelease, center(), Qt::LeftButton, Qt::NoButton);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.at(0).at(0).toReal(), widget->xAt(center().x()));
+  QCOMPARE(spy.at(0).at(1).toPoint(), center().toPoint());
+}
+
+void test_CPlotWidget::drag(const QPointF& offset) {
+  sendMouse(*widget, QEvent::MouseButtonPress, center(), Qt::LeftButton, Qt::LeftButton);
+  sendMouse(*widget, QEvent::MouseMove, center() + offset, Qt::NoButton, Qt::LeftButton);
+  sendMouse(*widget, QEvent::MouseButtonRelease, center() + offset, Qt::LeftButton, Qt::NoButton);
+}
+
+// as the old plot: no pan at the data's extent
+void test_CPlotWidget::dragAtExtent() {
+  QSignalSpy spyClick(widget, &CPlotWidget::sigClicked);
+  drag(QPointF(50, 20));
+  drag(QPointF(-50, -20));
+
+  QCOMPARE(spyClick.count(), 0);
+  QCOMPARE(widget->xView().min, 0.0);
+  QCOMPARE(widget->xView().max, 1000.0);
+  QCOMPARE(widget->yView(YSide::eLeft).min, 0.0);
+  QCOMPARE(widget->yView(YSide::eLeft).max, 100.0);
+}
+
+void test_CPlotWidget::dragPans() {
+  for (qint32 i = 0; i < 5; i++) {
+    wheelWith(QPoint(0, 120), Qt::NoModifier);
+  }
+  const CPlotData::extent_t x0 = widget->xView();
+  const CPlotData::extent_t y0 = widget->yView(YSide::eLeft);
+
+  drag(QPointF(5, 5));
+
+  const CPlotData::extent_t x1 = widget->xView();
+  const CPlotData::extent_t y1 = widget->yView(YSide::eLeft);
+  // drag right shows smaller x, drag down shows larger y; the ranges stay
+  QVERIFY(x1.min < x0.min);
+  QVERIFY(y1.min > y0.min);
+  QVERIFY(qFuzzyCompare(rangeOf(x1), rangeOf(x0)));
+  QVERIFY(qFuzzyCompare(rangeOf(y1), rangeOf(y0)));
+}
+
+// a zoomed view stops at the data's edges
+void test_CPlotWidget::dragStopsAtEdge() {
+  for (qint32 i = 0; i < 5; i++) {
+    wheelWith(QPoint(0, 120), Qt::NoModifier);
+  }
+  const qreal x0 = rangeOf(widget->xView());
+  const qreal y0 = rangeOf(widget->yView(YSide::eLeft));
+
+  // right and up: the first x and the lowest y
+  drag(QPointF(1000, -1000));
+  QCOMPARE(widget->xView().min, 0.0);
+  QCOMPARE(widget->yView(YSide::eLeft).min, 0.0);
+
+  // left and down: the last x and the highest y
+  drag(QPointF(-1000, 1000));
+  QCOMPARE(widget->xView().max, 1000.0);
+  QCOMPARE(widget->yView(YSide::eLeft).max, 100.0);
+
+  QCOMPARE(rangeOf(widget->xView()), x0);
+  QCOMPARE(rangeOf(widget->yView(YSide::eLeft)), y0);
+}
+
+void test_CPlotWidget::wheel_data() {
+  QTest::addColumn<int>("modifiers");
+  QTest::addColumn<QPoint>("angle");
+  QTest::addColumn<bool>("zoomX");
+  QTest::addColumn<bool>("zoomY");
+
+  QTest::newRow("none") << int(Qt::NoModifier) << QPoint(0, 120) << true << true;
+  QTest::newRow("ctrl") << int(Qt::ControlModifier) << QPoint(0, 120) << false << true;
+  QTest::newRow("alt") << int(Qt::AltModifier) << QPoint(120, 0) << true << false;
+  // with Alt only the wheel's x counts: 0 zooms out, which the full extent refuses
+  QTest::newRow("alt, vertical wheel") << int(Qt::AltModifier) << QPoint(0, 120) << false << false;
+  QTest::newRow("shift") << int(Qt::ShiftModifier) << QPoint(0, 120) << false << false;
+}
+
+void test_CPlotWidget::wheel() {
+  QFETCH(int, modifiers);
+  QFETCH(QPoint, angle);
+  QFETCH(bool, zoomX);
+  QFETCH(bool, zoomY);
+
+  const qreal x0 = rangeOf(widget->xView());
+  const qreal y0 = rangeOf(widget->yView(YSide::eLeft));
+  wheelWith(angle, Qt::KeyboardModifiers(modifiers));
+
+  QCOMPARE(rangeOf(widget->xView()), zoomX ? x0 / 1.1 : x0);
+  QCOMPARE(rangeOf(widget->yView(YSide::eLeft)), zoomY ? y0 / 1.1 : y0);
+}
+
+// one step per event, whatever the delta's size; 0 zooms out
+void test_CPlotWidget::wheelDeltaSize() {
+  const qreal x0 = rangeOf(widget->xView());
+  wheelWith(QPoint(0, 30), Qt::NoModifier);
+  QCOMPARE(rangeOf(widget->xView()), x0 / 1.1);
+  wheelWith(QPoint(0, 480), Qt::NoModifier);
+  QCOMPARE(rangeOf(widget->xView()), x0 / 1.1 / 1.1);
+  wheelWith(QPoint(0, 0), Qt::NoModifier);
+  QCOMPARE(rangeOf(widget->xView()), x0 / 1.1);
+}
+
+void test_CPlotWidget::wheelFlipped() {
+  widget->setFlipWheel(true);
+  const qreal x0 = rangeOf(widget->xView());
+  wheelWith(QPoint(0, -120), Qt::NoModifier);
+  QCOMPARE(rangeOf(widget->xView()), x0 / 1.1);
+}
+
+// zooming out stops at the data's extent and keeps the view inside it
+void test_CPlotWidget::zoomOutStopsAtExtent() {
+  wheelWith(QPoint(0, -120), Qt::NoModifier);
+  QVERIFY(!widget->isZoomed());
+
+  for (qint32 i = 0; i < 5; i++) {
+    wheelWith(QPoint(0, 120), Qt::NoModifier, center());
+  }
+  for (qint32 i = 0; i < 10; i++) {
+    wheelWith(QPoint(0, -120), Qt::NoModifier, QPointF(widget->width() - 1, 150));
+    QVERIFY(widget->xView().min >= -1e-9);
+    QVERIFY(widget->xView().max <= 1000.0 + 1e-9);
+  }
+  QVERIFY(qAbs(widget->xView().min) < 1e-9);
+  QVERIFY(qAbs(widget->xView().max - 1000.0) < 1e-9);
+  QVERIFY(!widget->isZoomed());
+}
+
+void test_CPlotWidget::resetZoom() {
+  QVERIFY(!widget->isZoomed());
+  wheelWith(QPoint(0, 120), Qt::NoModifier);
+  QVERIFY(widget->isZoomed());
+
+  widget->resetZoom();
+  QVERIFY(!widget->isZoomed());
+  QCOMPARE(widget->xView().min, 0.0);
+  QCOMPARE(widget->xView().max, 1000.0);
+}
+
+void test_CPlotWidget::focusKeepsZoom() {
+  wheelWith(QPoint(0, 120), Qt::NoModifier);
+  const CPlotData::extent_t x0 = widget->xView();
+
+  widget->setFocusX(500);
+  widget->setSelection(100, 200);
+  QCOMPARE(widget->getData().focusX, 500.0);
+  QCOMPARE(widget->getData().selectionX1, 100.0);
+  QCOMPARE(widget->xView().min, x0.min);
+  QCOMPARE(widget->xView().max, x0.max);
+}
+
+void test_CPlotWidget::setDataResetsZoom() {
+  wheelWith(QPoint(0, 120), Qt::NoModifier);
+  QVERIFY(widget->isZoomed());
+  widget->setData(lineData());
+  QVERIFY(!widget->isZoomed());
+}
+
+void test_CPlotWidget::paints() {
+  const QImage image = widget->grab().toImage();
+  QCOMPARE(image.size(), widget->size() * widget->devicePixelRatioF());
+  // the series is drawn: not every pixel has the background colour
+  const QRgb background = widget->palette().color(QPalette::Base).rgb();
+  bool other = false;
+  for (qint32 x = 0; x < image.width() && !other; x++) {
+    other = image.pixel(x, image.height() / 2) != background;
+  }
+  QVERIFY(other);
+}
+
+QTEST_MAIN(test_CPlotWidget)
+#include "test_CPlotWidget.moc"

@@ -96,7 +96,9 @@
 #include "map/CMapList.h"
 #include "map/IMapItem.h"
 #include "mouse/CMouseNormal.h"
+#include "plot/CPlotController.h"
 #include "plot/CPlotProfile.h"
+#include "plot/CPlotWidget.h"
 #include "poi/CPoiCategory.h"
 #include "poi/CPoiFileItem.h"
 #include "poi/CPoiList.h"
@@ -222,7 +224,8 @@ struct panel_t {
   QLineEdit* dialogEdit = nullptr;
   QCheckBox* dialogCheck = nullptr;
   QWidget* surfaces = nullptr;
-  CPlotProfile* plot = nullptr;
+  CPlotWidget* plot = nullptr;
+  CPlotController* plotController = nullptr;
   CIconGrid* grid = nullptr;
   QHash<QString, qint32> counts;
 };
@@ -466,8 +469,14 @@ void buildPanel(panel_t& p, QWidget* main, CGisItemTrk* trk) {
   p.surfaces = new QWidget(main, Qt::Window);
   p.surfaces->setObjectName("probeSurfaces");
   QVBoxLayout* surfaces = new QVBoxLayout(p.surfaces);
-  p.plot = new CPlotProfile(trk, IPlot::eModeNormal, p.surfaces);
+  // as the profile window of the map
+  p.plot = new CPlotWidget(p.surfaces);
   p.plot->setObjectName("probePlot");
+  p.plot->setStyle(CPlotStyle::normal(CMainWindow::self().getMapFont()));
+  p.plotController = new CPlotController(*trk, p.plot, "probePlot", p.plot);
+  p.plotController->setClickMode(CPlotController::ClickMode::eRange);
+  p.plotController->setProfile();
+  p.plotController->addTrackActions(true);
   p.plot->setMinimumSize(500, 220);
   surfaces->addWidget(p.plot);
   // As CWptIconSelectWidget: the area's width gives the grid its columns.
@@ -727,9 +736,8 @@ void CHarness::resetMap() const {
 void CHarness::resetPlot() const {
   canvas->resetMouse();
   QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-  // Slots, not actions: IPlot enables its actions only while its context menu is open.
-  QMetaObject::invokeMethod(p.plot, "slotStopRange");
-  QMetaObject::invokeMethod(p.plot, "slotResetZoom");
+  p.plotController->slotStopRange();
+  p.plot->resetZoom();
   QTest::qWait(200);
 }
 
@@ -1822,7 +1830,7 @@ void checkPlotAndIconGrid(CHarness& h) {
     const QPoint middleOfPlot(p.plot->width() / 2, p.plot->height() / 2);
     return QString("%1 %2 %3")
         .arg(nullptr == focus ? -1 : focus->idxTotal)
-        .arg(p.plot->xValueAt(middleOfPlot), 0, 'f', 1)
+        .arg(p.plot->xUnder(middleOfPlot), 0, 'f', 1)
         .arg(int(trk->getRangState()));
   };
 

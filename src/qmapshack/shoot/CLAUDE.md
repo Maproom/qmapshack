@@ -308,11 +308,11 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   entry's `text`, replayed by the text with `activated`; typing is `key` with the final text; a moved
   dock is `arrange` with `saveState()` (`dockWidgetArea()` lies while floating).
 - **A surface is recorded in its own units, never a position**: canvas (geographic point plus item
-  hit), `IPlot` (x value), `CIconGrid` (icon name), row buttons (delegate name). Press to release is
+  hit), `IPlot` and `CPlotWidget` (x value), `CIconGrid` (icon name), row buttons (delegate name). Press to release is
   one `click`, `drag` or `dclick`; something happening mid-gesture splits it into `press`, `move`, …,
   `release`. Not covered: `CDateTimeEditor`, `CPhotoViewer`, `CRouterBRouterTilesSelectArea`.
 - **`IPlot` sets no `objectName`**: a code-built plot is addressed positionally
-  (`framePlot/CPlotProfile#0`).
+  (`framePlot/CPlotProfile#0`). The map's profile is `plotTrackProfile`.
 - **A key press no handler took is `keypress`**, held until the next frame: a matched `Shortcut`
   arrives after its key press. Editing ended by focus loss is `endedit`.
 - **A left or middle click no handler took is `mouseclick`** (`mousedclick` for a double click) at a

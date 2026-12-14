@@ -286,19 +286,13 @@ set( SRCS
     mouse/line/CScrOptRangeLine.cpp
     mouse/line/ILineOp.cpp
     mouse/line/IMouseEditLine.cpp
-    plot/CPlot.cpp
     plot/CPlotAxis.cpp
-    plot/CPlotAxisOld.cpp
-    plot/CPlotAxisTimeOld.cpp
     plot/CPlotController.cpp
     plot/CPlotData.cpp
-    plot/CPlotDataOld.cpp
-    plot/CPlotProfile.cpp
     plot/CPlotRenderer.cpp
     plot/CPlotStyle.cpp
     plot/CPlotTrack.cpp
     plot/CPlotWidget.cpp
-    plot/IPlot.cpp
     plot/ITrack.cpp
     poi/CPoiCategory.cpp
     poi/CPoiDraw.cpp
@@ -725,19 +719,13 @@ set( HDRS
     mouse/line/CScrOptRangeLine.h
     mouse/line/ILineOp.h
     mouse/line/IMouseEditLine.h
-    plot/CPlot.h
     plot/CPlotAxis.h
-    plot/CPlotAxisOld.h
-    plot/CPlotAxisTimeOld.h
     plot/CPlotController.h
     plot/CPlotData.h
-    plot/CPlotDataOld.h
-    plot/CPlotProfile.h
     plot/CPlotRenderer.h
     plot/CPlotStyle.h
     plot/CPlotTrack.h
     plot/CPlotWidget.h
-    plot/IPlot.h
     plot/ITrack.h
     poi/CPoiCategory.h
     poi/CPoiDraw.h

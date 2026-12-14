@@ -6283,19 +6283,6 @@ Estructura desconocida.</translation>
     </message>
 </context>
 <context>
-    <name>CPlot</name>
-    <message>
-        <location filename="../plot/CPlot.cpp" line="48"/>
-        <source>Distance [%1]</source>
-        <translation>Distancia [%1]</translation>
-    </message>
-    <message>
-        <location filename="../plot/CPlot.cpp" line="51"/>
-        <source>Time</source>
-        <translation>Hora</translation>
-    </message>
-</context>
-<context>
     <name>CPlotController</name>
     <message>
         <location filename="../plot/CPlotController.cpp" line="54"/>
@@ -6361,24 +6348,6 @@ Estructura desconocida.</translation>
         <location filename="../plot/CPlotController.cpp" line="508"/>
         <source>Select output file</source>
         <translation>Nombre del archivo de salida</translation>
-    </message>
-</context>
-<context>
-    <name>CPlotProfile</name>
-    <message>
-        <location filename="../plot/CPlotProfile.cpp" line="50"/>
-        <source>Show Labels</source>
-        <translation>Mostrar nombres</translation>
-    </message>
-    <message>
-        <location filename="../plot/CPlotProfile.cpp" line="85"/>
-        <source>Distance [%1]</source>
-        <translation>Distancia [%1]</translation>
-    </message>
-    <message>
-        <location filename="../plot/CPlotProfile.cpp" line="86"/>
-        <source>Ele. [%1]</source>
-        <translation>Alt. [%1]</translation>
     </message>
 </context>
 <context>
@@ -18285,56 +18254,6 @@ Se descartarán todas las modificaciones realizadas.</translation>
         <location filename="../widgets/IPhotoAlbum.ui" line="77"/>
         <source>...</source>
         <translation>...</translation>
-    </message>
-</context>
-<context>
-    <name>IPlot</name>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="80"/>
-        <source>Reset Zoom</source>
-        <translation>Restablecer Zoom</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="82"/>
-        <source>Reset Range</source>
-        <translation>Reiniciar intervalo</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="84"/>
-        <source>Save...</source>
-        <translation>Guardar...</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="87"/>
-        <source>Add Waypoint</source>
-        <translation type="unfinished">Añadir waypoint</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="90"/>
-        <source>Add Trackpoint Info</source>
-        <translation>Añadir información al punto de track</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="92"/>
-        <source>Cut Track...</source>
-        <translation>Dividir Track...</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="528"/>
-        <source>Hold CTRL key for vertical zoom, only.
-Hold ALT key for horizontal zoom, only.</source>
-        <translation>Pulsar tecla CTRL para hacer zoom sólo verticalmente.
-Pulse tecla ALT para hacer zoom sólo verticalmente</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="700"/>
-        <source>No or bad data.</source>
-        <translation>Datos incorrectos o inexistentes.</translation>
-    </message>
-    <message>
-        <location filename="../plot/IPlot.cpp" line="1316"/>
-        <source>Select output file</source>
-        <translation>Nombre del archivo de salida</translation>
     </message>
 </context>
 <context>

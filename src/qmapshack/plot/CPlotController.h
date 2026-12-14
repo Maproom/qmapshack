@@ -127,7 +127,7 @@ class CPlotController : public QObject, public INotifyTrk {
   /** @brief The bubble with the range's options at @p pos, kept inside the widget */
   void openBubble(const QPoint& pos);
   void closeBubble();
-  /** @brief Set the track's focus at @p x as the old plot did; @return false if the track refused */
+  /** @brief Set the track's focus at @p x; @return false if the track refused */
   bool setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode);
   /** @brief The widget's selection from the stored range ends */
   void applySelection();

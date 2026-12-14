@@ -113,10 +113,6 @@ palette.
 
 ## Deliberately light — do not "fix"
 
-- **`IPlot`'s sheet is white in every theme.** `eModeNormal` and `eModeSimple` both
-  `fillRect(rect(), Qt::white)`; waypoint icons are painted straight onto it and are unthemable
-  raster symbols authored for a light ground. A themed panel around a white plot is intended
-  (`CScrOptRangeTool`).
 - The halo under `CWksItemDelegate`'s progress bar and `CIconGrid`'s tiles are white by design.
 - `CIconGrid`, `CScrOptUnclutter`, `CPrintDialog`, the qmaptool overlays and `CMapIMG` are
   self-consistent light surfaces. `CDetailsOvlArea`'s white brush-style swatches are the neutral

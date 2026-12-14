@@ -293,6 +293,8 @@ set( SRCS
     plot/CPlotData.cpp
     plot/CPlotDataOld.cpp
     plot/CPlotProfile.cpp
+    plot/CPlotRenderer.cpp
+    plot/CPlotStyle.cpp
     plot/CPlotTrack.cpp
     plot/IPlot.cpp
     plot/ITrack.cpp
@@ -728,6 +730,8 @@ set( HDRS
     plot/CPlotData.h
     plot/CPlotDataOld.h
     plot/CPlotProfile.h
+    plot/CPlotRenderer.h
+    plot/CPlotStyle.h
     plot/CPlotTrack.h
     plot/IPlot.h
     plot/ITrack.h

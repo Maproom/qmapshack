@@ -19,6 +19,7 @@
 #include "plot/CPlotController.h"
 
 #include "CMainWindow.h"
+#include "canvas/CCanvas.h"
 #include "gis/prj/IGisProject.h"
 #include "gis/proj_x.h"
 #include "gis/trk/CActivityTrk.h"
@@ -26,8 +27,11 @@
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
 #include "helpers/CLimit.h"
+#include "misc.h"
 #include "plot/CPlotRenderer.h"
+#include "plot/CPlotWidget.h"
 #include "units/IUnit.h"
+#include "widgets/CFadingIcon.h"
 
 namespace {
 /** Track point infos longer than this are cut and end in "..." */
@@ -64,7 +68,62 @@ QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, const fTrkPtGe
   }
   return ranges;
 }
+/** Source of the arrow cursor over the plot, for the canvas' cursor stack */
+constexpr const char* kCursorSource = "CPlotController";
+
+void updateVisibleCanvas() {
+  CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
+  if (canvas != nullptr) {
+    canvas->update();
+  }
+}
 }  // namespace
+
+CPlotController::CPlotController(CGisItemTrk& trk, CPlotWidget* widget, const QString& ownerTag, QObject* parent)
+    : QObject(parent), INotifyTrk(CGisItemTrk::eVisualPlot), trk(trk), widget(widget), ownerTag(ownerTag) {
+  trk.registerVisual(this);
+  connect(widget, &CPlotWidget::sigHover, this, &CPlotController::slotHover);
+  connect(widget, &CPlotWidget::sigClicked, this, &CPlotController::slotClicked);
+  connect(widget, &CPlotWidget::sigMouseInside, this, &CPlotController::slotMouseInside);
+}
+
+CPlotController::~CPlotController() { trk.unregisterVisual(this); }
+
+void CPlotController::setProperty(const QString& newKey) {
+  key = newKey;
+  updateData();
+}
+
+void CPlotController::updateData() {
+  const CPropertyTrk::property_t* prop = property();
+  widget->setData(prop == nullptr ? CPlotData() : propertyData(trk, *prop));
+  // the range and the focus stay over a change of the track
+  applySelection();
+  const CTrackData::trkpt_t* pt = trk.getTrackData().getTrkPtByTotalIndex(idxFocus);
+  widget->setFocusX(((prop == nullptr) || (pt == nullptr)) ? NOFLOAT : prop->getX(*pt));
+}
+
+void CPlotController::setMouseFocus(const CTrackData::trkpt_t* pt) {
+  const CPropertyTrk::property_t* prop = property();
+  if ((prop == nullptr) || (pt == nullptr) || pt->isHidden()) {
+    idxFocus = NOIDX;
+    widget->setFocusX(NOFLOAT);
+    return;
+  }
+  idxFocus = pt->idxTotal;
+  widget->setFocusX(prop->getX(*pt));
+}
+
+void CPlotController::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) {
+  if (!trk.getTrackData().getVisibleRange(pt1, pt2)) {
+    idxSel1 = NOIDX;
+    idxSel2 = NOIDX;
+  } else {
+    idxSel1 = pt1->idxTotal;
+    idxSel2 = pt2->idxTotal;
+  }
+  applySelection();
+}
 
 CPlotData CPlotController::profileData(CGisItemTrk& trk) {
   CPlotData data(CPlotAxis::Kind::eLinear);
@@ -191,4 +250,71 @@ void CPlotController::applyLimit(CPlotRenderer& renderer, const CPlotData& data,
     return;
   }
   renderer.setYView(CPlotData::YSide::eLeft, min, max);
+}
+
+void CPlotController::slotHover(qreal x) {
+  // leaving the graph keeps the track's focus, as in the old plot
+  if (x == NOFLOAT) {
+    return;
+  }
+  setTrackFocus(x, CGisItemTrk::eFocusMouseMove);
+  updateVisibleCanvas();
+}
+
+void CPlotController::slotClicked(qreal x, const QPoint& pos) {
+  if (!setTrackFocus(x, CGisItemTrk::eFocusMouseClick)) {
+    new CFadingIcon(pos, "://icons/48x48/NotPossible.png", widget);
+    return;
+  }
+  updateVisibleCanvas();
+}
+
+void CPlotController::slotMouseInside(bool inside) {
+  if (inside) {
+    // read on each entry: the setting can change while the plot is open
+    widget->setFlipWheel(CMainWindow::self().flipMouseWheel());
+    CCanvas::setOverrideCursor(QCursor(QPixmap(":/cursors/cursorArrow.png"), 0, 0), kCursorSource);
+  } else {
+    CCanvas::restoreOverrideCursor(kCursorSource);
+  }
+}
+
+const CPropertyTrk::property_t* CPlotController::property() const {
+  const CPropertyTrk* handler = trk.getPropertyHandler();
+  if (key.isEmpty() || (handler == nullptr)) {
+    return nullptr;
+  }
+  const CPropertyTrk::property_t& prop = handler->propBySource(key);
+  return ((prop.getX == nullptr) || (prop.getY == nullptr)) ? nullptr : &prop;
+}
+
+bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
+  const CPropertyTrk::property_t* prop = property();
+  if ((prop == nullptr) || !widget->getData().xExtent().isValid()) {
+    return false;
+  }
+
+  // while a range is made elsewhere, the mouse moves the focus only in these states
+  if ((mode == CGisItemTrk::eFocusMouseMove) && (trk.getMode() == CGisItemTrk::eModeRange) &&
+      !is_in(trk.getRangState(), {CGisItemTrk::eRangeStateIdle, CGisItemTrk::eRangeStateClicked1st,
+                                  CGisItemTrk::eRangeStateMove1st, CGisItemTrk::eRangeStateMove2nd})) {
+    return false;
+  }
+
+  if (prop->axisType == CPropertyTrk::property_t::eAxisTime) {
+    return trk.setMouseFocusByTime(x, mode, ownerTag);
+  }
+  return trk.setMouseFocusByDistance(x, mode, ownerTag);
+}
+
+void CPlotController::applySelection() {
+  const CPropertyTrk::property_t* prop = property();
+  const CTrackData& trkData = trk.getTrackData();
+  const CTrackData::trkpt_t* pt1 = trkData.getTrkPtByTotalIndex(idxSel1);
+  const CTrackData::trkpt_t* pt2 = trkData.getTrkPtByTotalIndex(idxSel2);
+  if ((prop == nullptr) || (pt1 == nullptr) || (pt2 == nullptr)) {
+    widget->setSelection(NOFLOAT, NOFLOAT);
+    return;
+  }
+  widget->setSelection(prop->getX(*pt1), prop->getX(*pt2));
 }

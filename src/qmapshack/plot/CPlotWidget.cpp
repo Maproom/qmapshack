@@ -155,7 +155,12 @@ void CPlotWidget::changeEvent(QEvent* e) {
   }
 }
 
-void CPlotWidget::leaveEvent(QEvent* /*e*/) { emit sigHover(NOFLOAT); }
+void CPlotWidget::enterEvent(QEnterEvent* /*e*/) { emit sigMouseInside(true); }
+
+void CPlotWidget::leaveEvent(QEvent* /*e*/) {
+  emit sigHover(NOFLOAT);
+  emit sigMouseInside(false);
+}
 
 void CPlotWidget::mousePressEvent(QMouseEvent* e) {
   posPress = e->position();

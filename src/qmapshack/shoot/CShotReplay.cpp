@@ -35,6 +35,8 @@
 #include "gis/CGisListWks.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "plot/CPlotController.h"
+#include "plot/CPlotWidget.h"
 #include "plot/IPlot.h"
 #include "shoot/CShotAddress.h"
 #include "shoot/CShotContext.h"
@@ -237,6 +239,16 @@ void CShotReplay::clear(const QJsonArray& scenario, CShotContext& ctx) {
     if (plot->isZoomed() && !QMetaObject::invokeMethod(plot, "slotResetZoom")) {
       qWarning() << "shoot: a zoomed plot cannot be reset, so the next replay may start zoomed. "
                     "IPlot::slotResetZoom() was renamed; update CShotReplay::clear().";
+    }
+  }
+  for (CPlotController* controller : main->findChildren<CPlotController*>()) {
+    if (controller->isSelectingRange()) {
+      controller->slotStopRange();
+    }
+  }
+  for (CPlotWidget* plot : main->findChildren<CPlotWidget*>()) {
+    if (plot->isZoomed()) {
+      plot->resetZoom();
     }
   }
   // resetMouse() and slotStopRange() delete later, and processEvents() never delivers DeferredDelete.

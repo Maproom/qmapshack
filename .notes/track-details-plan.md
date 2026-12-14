@@ -84,10 +84,10 @@ a. New plot classes (Plot rework); map profile, range tool, screenshot moved to 
    2. QMS-1466: `CPlotWidget`, `CPlotController`; range tool (`CScrOptRangeTool`) and `CScreenshotDialog` moved to them.
       No range selection, no zoom shared by graphs (a2 interfaces).
    3. QMS-1467: Canvas profile: window/icon behaviour into `CCanvas` (B7); two-click range, range bubble and range state
-      in widget and controller; `CShotSelfTest`, `CShotHandlers`, `CShotReplay`, `shoot/CLAUDE.md`; image of
-      `quickstart-load-file.md`.
+      in widget and controller; context menu in the controller (B15); `CShotSelfTest`, `CShotHandlers`, `CShotReplay`,
+      `shoot/CLAUDE.md`; image of `quickstart-load-file.md`.
    4. QMS-1468: `CDetailsTrk`: graphs in a loop, no `sender()`; x zoom shared by graphs of one x dimension;
-      `CPropertyTrk::setupPlot` gone; context menu in the controller (B15).
+      `CPropertyTrk::setupPlot` gone; the controller's context menu (a3) on the details graphs.
    5. QMS-1469: `IPlot`, `CPlot`, `CPlotProfile` deleted, `ITrack` merged into `CPlotTrack`; `CLimit` without `QSettings` per
       call and global registry; remaining dead code.
 b. QMS-1461: Graphs: any number, graph dialog, two y axes, activity bands; readout (L2).
@@ -428,6 +428,80 @@ Steps, each stopped for a build and test before the next:
 2. [x] `CPlotController::profileData()`, `propertyData()`; the screenshot moved to them.
 3. [x] `CPlotWidget` with its tests.
 4. [x] `CPlotController` track wiring; the range tool moved to widget and controller.
+
+### a3 (QMS-1467): interfaces
+
+Users: the canvas profile (icon and window) and the shot framework's probe plot. `CDetailsTrk` keeps `CPlotProfile`
+and `CPlot` until a4: its graphs stay `IPlot`, and so do the self test case on the details tab's profile
+(`CShotSelfTest.cpp:2437`), the `IPlot` loop of `CShotReplay::clear()` and the `IPlot` handler in `CShotHandlers`.
+
+Today (read): `CCanvas::slotCheckTrkOnFocus()` builds `CPlotProfile` as `eModeWindow` or `eModeIcon`
+(`CCanvas.cpp:981`); `IPlot`'s constructor sets `Qt::Tool` and `WA_DeleteOnClose` for a window, its destructor resets
+the track's range mode by owner tag and, for a window, drops the track's user focus, saves the geometry through the
+parent canvas and redraws it (`IPlot.cpp:98-120`); Esc deletes the plot in every mode (B7, `IPlot.cpp:244`). The icon
+opens the track details on a left press (`IPlot.cpp:348`) and is highlighted while under the mouse or focused
+(`IPlot.cpp:689-697`). The range: first click takes the track's range mode and focuses, second click shows
+`CScrOptRangeTrk` as a child of the plot, third click ends it (`IPlot.cpp:410-494`); the bubble's pointer is painted by
+the plot (`drawDecoration()` calls `scrOptRange->draw(p)`); a drag closes it. The window's context menu: Reset Zoom,
+Reset Range, Save..., Add Waypoint, Add Trackpoint Info, Cut Track..., Show Labels (`IPlot.cpp:79-93`,
+`CPlotProfile.cpp:41-57`, setting `Plot/showWptLabels`). With labels off, the label of a waypoint within 10 px of the
+focus is drawn above the graph (`IPlot.cpp:1093-1117`). The elevation limit `internalEle` applies, and follows its
+`sigChanged` (`CPlotProfile.cpp:32-34`, `169-177`). Not in the new classes yet: range state, bubble, the context
+menu's track actions, the hover label, a limit in the controller, the icon's highlight.
+
+Settled from the code (open points were Decisions 1 to 4):
+
+- `CCanvas` holds `QPointer<CPlotWidget> plotTrackProfile` (`objectName` `plotTrackProfile`) and a `CPlotController`
+  child of it, owner tag from the canvas' `objectName`: a generated unique key (`CCanvas.cpp:125`), and every canvas
+  builds its own profile of the focused track (`CCanvas.cpp:981`). A shot address uses `plotTrackProfile` where it is
+  unique, else the canvas' path (`CShotAddress.cpp:110-134`; `key_` names are never used, `:54-56`).
+  - Window: `Qt::Tool`, `WA_DeleteOnClose`, `CPlotStyle::normal()`, the track name as window title. Icon: as today,
+    `CPlotStyle::icon()` with the track name as `title`.
+  - An event filter on the widget: Esc closes a window only (B7); `QEvent::Close` drops the track's user focus and
+    redraws. Every delete goes through one `CCanvas` function that saves a window's geometry first (today the
+    destructor does that on every delete, including a focus change and `showProfileAsWindow()`).
+  - Icon: click (`sigClicked`, no drag) opens the track details unless the track is on a device.
+- `CPlotWidget`: `pxOf(x)` public (shot handler); `setHighlight(bool)` for the frame, set by the widget itself while
+  under the mouse, by the controller while focused; an overlay painted after the graph for the bubble's pointer.
+- `CPlotController`:
+  - `setProfile()`: `profileData()` plus the `internalEle` limit (`applyLimit()`, rebuilt on `sigChanged`), as an
+    alternative to `setProperty()`.
+  - Click mode as `IPlot`: range (window, probe; `IPlot.cpp:410-494`), focus (range tool, as a2; `388-408`), none
+    (icon; `364`).
+  - Range state `eIdle`, `e1st`, `e2nd` as `IPlot`, `isSelectingRange()`, slot `slotStopRange()`; the bubble
+    `CScrOptRangeTrk` a child of the widget, closed on a drag and on stop; the destructor resets the track's range mode
+    by owner tag.
+- Renderer: the hover label of a marker near `focusX` while `showMarkerLabels` is off.
+- Shot framework: a `CPlotWidget` handler (x value through `xAt()`/`pxOf()`); `CShotReplay::clear()` stops ranges and
+  resets zoom of `CPlotController`s too; the probe plot becomes a widget and controller in click mode range;
+  `shoot/CLAUDE.md` names both surfaces.
+- Documentation: `quickstart-load-file` (text line 55 and its image) checked against a replay of the branch.
+
+Decisions:
+
+1. The window's context menu moves to the controller in a3, B15 fixed on the way; a4 reuses it for the details graphs.
+2. Hover label and Show Labels in a3: Show Labels switches `showMarkerLabels`, setting `Plot/showWptLabels` kept; the
+   renderer draws the label of the marker nearest `focusX` within 10 px while `showMarkerLabels` is off, in palette
+   colours; renderer tests for both.
+3. The bubble's pointer: `CPlotWidget::setOverlay(std::function<void(QPainter&)>)`, called in `paintEvent()` after the
+   buffer; the controller sets it to the bubble's `draw()` and clears it when the bubble closes; a widget test. The
+   bubble's placement inside the widget (`IPlot.cpp:456-478`) moves to the controller.
+4. The icon opens the track details on `sigClicked` (release without drag), not on the press; a drag only pans.
+5. Window and icon follow the app's palette (a1: dark scheme from a2 on); today's window is white.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Interfaces (this section).
+2. [x] `CPlotWidget`: `pxOf()` public, highlight, overlay; renderer hover label; their tests.
+3. [x] `CPlotController`: `setProfile()` with the limit, click modes, range state and bubble, context menu (B15).
+4. [x] `CCanvas`: profile as widget and controller, window and icon behaviour (B7), one delete function.
+5. [x] Shot framework: handler, `CShotReplay::clear()`, probe plot, `shoot/CLAUDE.md`; `selftest` run.
+6. [x] `quickstart-load-file`: replay of the branch against text and image; the zoomed image retaken in all four
+   languages (new icon look).
+7. [x] Translations of the controller's menu entries; Clang-Tidy and Clazy.
+
+Run by hand: the bubble's four options, Save, Add Waypoint, Add Trackpoint Info, Cut Track, and the profile when
+its track is deleted (`profileGone`).
 
 ## Limits
 

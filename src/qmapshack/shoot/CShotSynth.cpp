@@ -90,7 +90,7 @@ void CShotSynth::arrive(QWidget* widget, const QPoint& pos) {
 void CShotSynth::wheel(QWidget* widget, const QPoint& pos, const QPoint& angle, Qt::KeyboardModifiers mods) {
   QPoint inWindow;
   QWindow* window = windowOf(widget, pos, inWindow);
-  // Through the window so QApplication::keyboardModifiers() holds @p mods: IPlot reads that, not the event's.
+  // Through the window so QApplication::keyboardModifiers() holds @p mods: the plots read that, not the event's.
   // QTest::wheelEvent() hands logical positions on as native ones, so a scaled screen gets the wheel elsewhere.
   // The global position is the one QTest's mouse events give, or the pointer seems to move.
   const qreal factor = QHighDpiScaling::factor(window);

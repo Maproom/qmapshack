@@ -55,6 +55,7 @@
 #include <QTreeView>
 #include <QTreeWidget>
 #include <QWheelEvent>
+#include <QtMath>
 #include <functional>
 #include <memory>
 #include <numeric>
@@ -74,6 +75,7 @@
 #include "map/CMapItemDelegate.h"
 #include "map/CMapList.h"
 #include "mouse/CMouseAdapter.h"
+#include "plot/CPlotWidget.h"
 #include "plot/IPlot.h"
 #include "shoot/CShotAddress.h"
 #include "shoot/CShotApplication.h"
@@ -1745,6 +1747,37 @@ class CPlotHandler : public CSurfaceHandler {
   }
 };
 
+/** A plot of the new plot classes: the x value a press reads, else a fraction of the widget. */
+class CPlotWidgetHandler : public CSurfaceHandler {
+ public:
+  const QMetaObject* handles() const override { return &CPlotWidget::staticMetaObject; }
+
+ protected:
+  QJsonObject where(QWidget* surface, const QPoint& pixel) const override {
+    const qreal x = static_cast<CPlotWidget*>(surface)->xUnder(pixel);
+    if (NOFLOAT != x) {
+      return QJsonObject{{"x", x}};
+    }
+    return QJsonObject{{"at", fractionIn(surface->rect(), pixel)}};
+  }
+
+  std::optional<QPoint> pixelOf(QWidget* surface, const QJsonObject& step) const override {
+    if (step.contains("x")) {
+      const CPlotWidget* plot = static_cast<CPlotWidget*>(surface);
+      const qreal px = plot->pxOf(step["x"].toDouble());
+      if (NOFLOAT == px) {
+        return std::nullopt;
+      }
+      const QRectF& area = plot->getGraphArea();
+      return QPoint(qBound(qCeil(area.left()), qRound(px), qFloor(area.right())), qRound(area.center().y()));
+    }
+    if (step["at"].isArray()) {
+      return pointAt(surface->rect(), step["at"].toArray());
+    }
+    return std::nullopt;
+  }
+};
+
 /** The waypoint icon grid, by icon name: the grid reflows with its width. */
 class CIconGridHandler : public CSurfaceHandler {
  public:
@@ -1852,10 +1885,11 @@ const QHash<const QMetaObject*, const IShotHandler*>& handlers() {
   static const CNamedRowsHandler<CDemTreeWidget, CMapItemDelegate> dems;
   static const CCanvasHandler canvas;
   static const CPlotHandler plot;
+  static const CPlotWidgetHandler plotWidget;
   static const CIconGridHandler grid;
-  static const QList<const IShotHandler*> all = {&action,   &button,   &group,    &combo, &edit,   &spin,   &doubleSpin,
-                                                 &dateTime, &slider,   &splitter, &dock,  &tabs,   &header, &view,
-                                                 &wks,      &database, &maps,     &dems,  &canvas, &plot,   &grid};
+  static const QList<const IShotHandler*> all = {
+      &action, &button, &group, &combo, &edit,     &spin, &doubleSpin, &dateTime, &slider, &splitter,   &dock,
+      &tabs,   &header, &view,  &wks,   &database, &maps, &dems,       &canvas,   &plot,   &plotWidget, &grid};
 
   static QHash<const QMetaObject*, const IShotHandler*> byClass;
   if (byClass.isEmpty()) {

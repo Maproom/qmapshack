@@ -59,6 +59,9 @@ src/
 - **Never commit or push** without being asked for that specific change.
 - **Folding fixes into a branch**: one `--fixup` per group of whole files, into the last commit touching them (files using each
   other's new API together); `rebase -i --autosquash --exec '<build>'`; `git diff <before> HEAD` must be empty.
+- **No commits for bookkeeping**: `.ts` entries and Clang-Tidy/Clazy fixes go into the commit they belong to; the plan is
+  updated once per ticket, in its last commit before the PR, never after it. No notes commit after a merge: pending notes
+  ride along with the next ticket's last commit.
 - **New `tr()` strings**: `lupdate src/qmapshack src/common -ts <scratch copy>`, insert only the new contexts into the tracked
   `.ts` (a full run rewrites thousands of location lines). Review entries lupdate pre-fills from other contexts. Rewrite
   `<location>` paths to `../<path below src/qmapshack>`. German keeps `type="unfinished"` until the user checks it; Spanish

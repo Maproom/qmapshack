@@ -94,7 +94,7 @@ class CPlotWidget : public QWidget {
  signals:
   /** @brief The mouse is over x @p x, NOFLOAT once it leaves the graph area */
   void sigHover(qreal x);
-  /** @brief A left click without drag at x @p x, at @p pos in widget coordinates */
+  /** @brief A left click without drag at x @p x, NOFLOAT outside the graph area, at @p pos in widget coordinates */
   void sigClicked(qreal x, const QPoint& pos);
   /** @brief The mouse entered the widget (true) or left it (false) */
   void sigMouseInside(bool inside);

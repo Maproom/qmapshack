@@ -156,8 +156,11 @@ QImage CScreenshotDialog::getProfile(CGisItemTrk& trk, qint32 width) {
 
   const CPlotData& data = CPlotController::profileData(trk);
   CPlotRenderer renderer(data, style);
-  CPlotController::applyLimit(renderer, data, trk.getGraphLimit(CKnownExtension::internalEle),
-                              IUnit::self().elevationFactor);
+  const CPlotData::extent_t range =
+      CPlotController::limitRange(data, trk.getGraphLimit(CKnownExtension::internalEle), IUnit::self().elevationFactor);
+  if (range.isValid()) {
+    renderer.setYView(CPlotData::YSide::eLeft, range.min, range.max);
+  }
 
   // a fixed light scheme: the image is printed on white paper and appended to a map
   QPalette palette;

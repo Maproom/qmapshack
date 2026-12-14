@@ -233,6 +233,8 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   `shots.py` runs each group (`CShotSelfTest::groups()` plus `doc`) in a process of its own, side by side (`-j`):
   a group must not rely on state another left. `SELFTEST_GROUPS` is the same list, compared on every run; handler
   coverage is the union of the groups' `unreplayed` reports.
+- **`track-details` checks the app, not the recorder**: track details and map profile behaviour no unit test
+  reaches (they need `CMainWindow` and a real track).
 - **The self test has a base of its own**, `doc/tools/selftest.ini`, with the default fixture: it
   checks the recorder, so a page's base can change without moving a case. `--page` only names the
   run. Its cases assume that base's arrangement; changing it means fixing the cases that break.

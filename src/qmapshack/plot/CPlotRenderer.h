@@ -45,6 +45,8 @@ class CPlotRenderer {
 
   /** @brief Show x from @p min to @p max, stored unit */
   void setXView(qreal min, qreal max);
+  /** @brief Move the focus to @p x, NOFLOAT for none; no new layout */
+  void setFocusX(qreal x) { data.focusX = x; }
   /** @brief Show y of @p side from @p min to @p max, stored unit */
   void setYView(CPlotData::YSide side, qreal min, qreal max);
   /** @brief Back to the extent of the data */
@@ -74,8 +76,11 @@ class CPlotRenderer {
      @brief Lay out and paint the whole graph into @p rect
 
      @param highlight  draw the frame of Frame::eRounded as hovered or selected
+     @param withFocus  false: leave the focus to renderFocus()
    */
-  void render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false);
+  void render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false, bool withFocus = true);
+  /** @brief The focus line and label of the last layout(), over a graph drawn without them */
+  void renderFocus(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false) const;
 
   /** @return x of a horizontal pixel position, NOFLOAT outside the graph area */
   qreal xAt(qreal px) const;
@@ -102,9 +107,7 @@ class CPlotRenderer {
   axes_t makeAxes() const;
   const CPlotAxis& axisY(CPlotData::YSide side) const;
   qreal pyOf(CPlotData::YSide side, qreal y) const;
-  qint32 markerBarHeight(const QRect& rect, qreal scale) const;
-  /** @return @p val logical pixels in device pixels of the last layout() */
-  qreal dp(qreal val) const { return val * pixelScale; }
+  qint32 markerBarHeight(const QRect& rect) const;
 
   /** @brief The first series with its fill if @p primary, else the lines of all others */
   void drawSeries(QPainter& p, const QPalette& palette, bool primary) const;
@@ -135,7 +138,6 @@ class CPlotRenderer {
 
   QMargins minMargins;
   const QPaintDevice* paintDevice = nullptr; /**< from the last layout() */
-  qreal pixelScale = 1.0;                    /**< device pixels per logical pixel, from the last layout() */
   QRectF graphArea;
   axes_t axes;
 };

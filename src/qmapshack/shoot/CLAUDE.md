@@ -311,8 +311,8 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   hit), `IPlot` and `CPlotWidget` (x value), `CIconGrid` (icon name), row buttons (delegate name). Press to release is
   one `click`, `drag` or `dclick`; something happening mid-gesture splits it into `press`, `move`, …,
   `release`. Not covered: `CDateTimeEditor`, `CPhotoViewer`, `CRouterBRouterTilesSelectArea`.
-- **`IPlot` sets no `objectName`**: a code-built plot is addressed positionally
-  (`framePlot/CPlotProfile#0`). The map's profile is `plotTrackProfile`.
+- **Plot names**: the track details' graphs are `plotGraph1` to `plotGraph3`, the map's profile is
+  `plotTrackProfile`.
 - **A key press no handler took is `keypress`**, held until the next frame: a matched `Shortcut`
   arrives after its key press. Editing ended by focus loss is `endedit`.
 - **A left or middle click no handler took is `mouseclick`** (`mousedclick` for a double click) at a

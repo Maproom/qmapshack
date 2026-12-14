@@ -66,11 +66,14 @@ class CPlotWidget : public QWidget {
   void sigHover(qreal x);
   /** @brief A left click without drag at x @p x, at @p pos in widget coordinates */
   void sigClicked(qreal x, const QPoint& pos);
+  /** @brief The mouse entered the widget (true) or left it (false) */
+  void sigMouseInside(bool inside);
 
  protected:
   void paintEvent(QPaintEvent* e) override;
   void resizeEvent(QResizeEvent* e) override;
   void changeEvent(QEvent* e) override;
+  void enterEvent(QEnterEvent* e) override;
   void leaveEvent(QEvent* e) override;
   void mousePressEvent(QMouseEvent* e) override;
   void mouseMoveEvent(QMouseEvent* e) override;

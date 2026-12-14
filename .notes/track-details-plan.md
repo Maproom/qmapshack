@@ -12,8 +12,8 @@ merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1
 table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR #1450 merged. Ticket 6 (Track point info
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
-(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472).
-a4 (QMS-1468) on branch `QMS-1468`: steps 1 to 5 done (a4 interfaces), old plot classes deleted with it; next: PR.
+(QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
+a4 (PR #1474). a5 (QMS-1469) on branch `QMS-1469`: steps 1 to 4 done (a5 interfaces); next: PR.
 
 ## Goals
 
@@ -34,6 +34,9 @@ a4 (QMS-1468) on branch `QMS-1468`: steps 1 to 5 done (a4 interfaces), old plot 
 ## Open questions
 
 - Training data: deferred, see "Training data (goal 3) — deferred".
+- "All tracks" gradient limit changed in one track: another open track's legend and map line keep the old range
+  until its next update; only the edited track calls `updateHistory()` (`CGisItemTrk.cpp:2082-2085`), the others'
+  `sigChanged` sets the spin boxes only (`CDetailsTrk.cpp:531-534`). Seen in a run; same path before a5.
 
 ### Check when implementing
 
@@ -553,6 +556,60 @@ Steps, each stopped for a build and test before the next:
 4. [x] Shot framework: self test case, `shoot/CLAUDE.md`; old plot classes and their shot handler deleted; `selftest` run.
 5. [x] Translations: no new strings, the contexts of the deleted classes removed; Clang-Tidy and Clazy.
 
+### a5 (QMS-1469): interfaces
+
+Today (read and run):
+
+- `ITrack` has one subclass, `CPlotTrack`; users are `CDetailsTrk` (a track) and `CCombineTrk.cpp:197` (a point list,
+  drawn as outline through `ITrack::draw()` and its buffer).
+- `CLimit::getMin()`/`getMax()` create a `CSettings`, so a `QSettings`, on every call in every mode
+  (`CLimit.cpp:79`, `:102`; `CSettings.h:27-33`). `CGisItemTrk::drawColorized()` calls them per point
+  (`CGisItemTrk.cpp:1990`), on each redraw of the GIS layer, not on a paint: run, one pan of a 605 point track coloured
+  in "Automatic" gave one `drawItem()` and 1208 `getMin()` (gdb), a hover none.
+- "All tracks" reads `<cfgPath>/<source>/min|max` with the track's `getMin`/`getMax(source)` as default: until
+  someone sets a value, every track in that mode shows its own data range. `setMin`/`setMax` write the key (on disk
+  at once, run) and walk `allLimits`; `updateSys(src)` compares mode and source, not `cfgPath`, so a Style change also
+  signals the graph limits of that value.
+- Groups: `TrackDetails/Limits` (graphs), `TrackDetails/Style` (gradient), `CGisItemTrk.h:778-779`. The tests give a
+  path and a temporary config file (`qlOpts`, `test_CLimit.cpp:60-63`); `test_CLimitSet` builds its set as a member,
+  before `initTestCase()` sets `qlOpts`.
+
+Decided:
+
+1. `CLimitShared` (`helpers/CLimitShared.{h,cpp}`, `QObject`): the "All tracks" values of one settings group.
+   `CLimitShared(const QString& cfgPath)`; `qreal getMin(const QString& source) const`, `getMax` alike: the stored
+   value, else `NOFLOAT` (`CLimit` then takes the track's range, computed only then); `setMin(source, val)`,
+   `setMax(source, val)`: cache, write the key outside the lock, `emit sigChanged(source)`. `drawColorized()` reads
+   the two limits once per draw, not per point. A source is read from the settings on its first lookup (mutable cache, "not stored"
+   kept apart from a value), not in the constructor: `test_CLimitSet`'s member is built before `qlOpts`. A mutex
+   guards the cache: `drawColorized()` runs in `CGisDraw` (a `QThread`), the setters hold no `mutexItems`.
+2. `CLimit` and `CLimitSet` take a `CLimitShared&` instead of `cfgPath`. `CLimit` connects to the store's
+   `sigChanged` and emits its own when in `eModeSys` for that source; in `eModeSys` `setMin`/`setMax` leave the emit to
+   the store, so each limit emits once. `allLimits`, `updateSys()` and the `CSettings.h` include gone.
+3. `CGisItemTrk`: two stores, `static CLimitShared& sharedGraphLimits()` and `sharedColorLimits()`, function-local
+   statics in `CGisItemTrk.cpp` with the two paths of today. Settings keys unchanged.
+4. `ITrack` into `CPlotTrack`: its members and functions private there, `draw(QPainter&)`/`draw()` as
+   `drawOutline(QPainter&)`/`renderOutline()`; `plot/ITrack.{h,cpp}` and their two `CMakeLists.txt` lines gone.
+   Behaviour unchanged.
+
+Settled from the code:
+
+- Tests: `test_CLimitShared.cpp`: fallback when not stored, stored value read from the config file, set writes and
+  emits once with the source, two stores of different paths apart. `test_CLimit`, `test_CLimitSet`: a store per test
+  instead of the path; `sysLimitIsShared` unchanged in what it checks, plus one emit for the limit that was set.
+- Shot framework: `CShotSelfTest.cpp:2461-2477` uses `CLimit` only through the track; no change. The overview map
+  and the combine dialog are checked with `selftest`.
+- Translations: no new strings; `ITrack` has no `tr()`.
+- Documentation: no page shows the track details dialog or the colour limits' settings.
+- Size (estimate): about 200 lines changed.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Interfaces (this section).
+2. [x] `CLimitShared` with its test; `CLimit`, `CLimitSet`, `CGisItemTrk` use it; `test_CLimit`, `test_CLimitSet`.
+3. [x] `ITrack` merged into `CPlotTrack`.
+4. [x] Clang-Tidy and Clazy; `selftest`; plan State and work list.
+
 
 ## Limits
 
@@ -993,10 +1050,10 @@ From "Plot classes — review"; details and file:line there.
 - [ ] replace the 4 mode flags by a style value; window/icon specifics into `CCanvas`
 - [ ] one elevation plot (elevation, DEM, interpolated as series); range tool uses it
 - [x] limits keyed by value instead of `limitsGraph1..3`; `.qms` serialisation (QMS-1439)
-- [ ] `CDetailsTrk`: graphs created in a loop, no `sender()` dispatch
+- [x] `CDetailsTrk`: graphs created in a loop, no `sender()` dispatch (QMS-1468)
 - [ ] common margins so graphs in a grid column align
-- [ ] model no longer depends on the view (`CPropertyTrk::setupPlot`, `CPlot::setup` writing the limit source)
-- [ ] `CLimit`: no `QSettings` per call, no hidden global registry
+- [x] model no longer depends on the view (`CPropertyTrk::setupPlot`, `CPlot::setup` writing the limit source) (QMS-1468)
+- [x] `CLimit`: no `QSettings` per call, no hidden global registry (QMS-1469)
 - [ ] one x dimension type instead of two enums
 
 ## Observations from a run
@@ -1009,3 +1066,9 @@ Current `build/bin/qmapshack`, Vilsalpsee track from `doc/shots/fixtures/quickst
 - Style tab, solid colour: disabled Maximum `-100.0`, Minimum `100.0` (min above max).
 - Top readout: three fixed columns; the range column shows `-` until a range is selected.
 - No sample track here has heart rate, cadence or power.
+
+## UX and design quirks — own ticket
+
+Collected for one ticket that addresses all of them; not part of a to f.
+
+- Colouring by activity is not good enough (user); a better idea is needed.

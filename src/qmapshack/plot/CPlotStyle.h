@@ -49,7 +49,8 @@ class CPlotStyle {
   bool showLegend = true;     /**< with two or more series or any activity */
   bool showMarkers = true;    /**< icon and stem of each marker */
   bool showMarkerLabels = false;
-  bool showActivities = true; /**< the fill below the first series in the colour of each x range */
+  bool showFocusValues = true; /**< a box with the value of each series at the focus line */
+  bool showActivities = true;  /**< the fill below the first series in the colour of each x range */
   Frame frame = Frame::eNone;
 };
 

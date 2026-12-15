@@ -74,6 +74,7 @@ class test_CPlotWidget : public QObject {
   void resetZoom();
   void focusKeepsZoom();
   void focusOverCachedGraph();
+  void focusOfPointsAtSameX();
   void setDataResetsZoom();
   void paints();
   void pxOfIsInverse();
@@ -316,7 +317,7 @@ void test_CPlotWidget::resetZoom() {
 // the focus is drawn over the cached graph, so a focus set after the first paint shows as well
 void test_CPlotWidget::focusOverCachedGraph() {
   const QImage before = widget->grab().toImage();
-  widget->setFocusX(500);
+  widget->setFocus(500);
   const QImage after = widget->grab().toImage();
   const qint32 px = qRound(widget->pxOf(500));
   qint32 changed = 0;
@@ -324,15 +325,32 @@ void test_CPlotWidget::focusOverCachedGraph() {
     changed += before.pixel(px, y) != after.pixel(px, y) ? 1 : 0;
   }
   QVERIFY(changed > 0);
-  widget->setFocusX(NOFLOAT);
+  widget->setFocus(NOFLOAT);
   QCOMPARE(widget->grab().toImage(), before);
+}
+
+// two points at the same x: only the id differs, and the box shows the other value
+void test_CPlotWidget::focusOfPointsAtSameX() {
+  CPlotData data;
+  CPlotData::series_t series;
+  series.points = {{0, 0}, {500, 10}, {500, 90}, {1000, 100}};
+  series.ids = {0, 1, 2, 3};
+  data.addSeries(series);
+  widget->setData(data);
+
+  widget->setFocus(500, 1);
+  QCOMPARE(widget->getData().focusValue(0), 10.0);
+  const QImage first = widget->grab().toImage();
+  widget->setFocus(500, 2);
+  QCOMPARE(widget->getData().focusValue(0), 90.0);
+  QVERIFY(widget->grab().toImage() != first);
 }
 
 void test_CPlotWidget::focusKeepsZoom() {
   wheelWith(QPoint(0, 120), Qt::NoModifier);
   const CPlotData::extent_t x0 = widget->xView();
 
-  widget->setFocusX(500);
+  widget->setFocus(500);
   widget->setSelection(100, 200);
   QCOMPARE(widget->getData().focusX, 500.0);
   QCOMPARE(widget->getData().selectionX1, 100.0);
@@ -426,7 +444,7 @@ void test_CPlotWidget::yRange() {
 void test_CPlotWidget::viewChangedByUser() {
   QSignalSpy spy(widget, &CPlotWidget::sigViewChanged);
   widget->setData(lineData());
-  widget->setFocusX(500);
+  widget->setFocus(500);
   widget->resetZoom();
   QCOMPARE(spy.count(), 0);
 

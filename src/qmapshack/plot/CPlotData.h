@@ -44,18 +44,29 @@ class CPlotData {
     qreal scale = 1.0; /**< stored to shown unit */
   };
 
+  struct extent_t {
+    qreal min = NOFLOAT;
+    qreal max = NOFLOAT;
+    bool isValid() const { return min != NOFLOAT; }
+  };
+
   struct series_t {
+    /** @return y range, invalid if no point has a value */
+    extent_t yExtent() const;
+
     QString label;
     YSide side = YSide::eLeft;
     QPolygonF points; /**< y NOFLOAT is a gap */
     QColor color;     /**< invalid: the renderer's colour by index */
+    QString limitKey; /**< the value whose limits apply */
   };
 
   struct marker_t {
     qreal x = NOFLOAT;
-    qreal y = NOFLOAT; /**< on the axis of the first series; NOFLOAT: no stem */
+    qreal y = NOFLOAT; /**< NOFLOAT: no stem */
     QIcon icon;
     QString label;
+    YSide side = YSide::eLeft; /**< the axis of y */
   };
 
   struct xrange_t {
@@ -63,12 +74,6 @@ class CPlotData {
     qreal x2 = NOFLOAT;
     QColor color; /**< invalid: a part without activity */
     QString label;
-  };
-
-  struct extent_t {
-    qreal min = NOFLOAT;
-    qreal max = NOFLOAT;
-    bool isValid() const { return min != NOFLOAT; }
   };
 
   explicit CPlotData(CPlotAxis::Kind kind = CPlotAxis::Kind::eLinear) : xKind(kind) {}

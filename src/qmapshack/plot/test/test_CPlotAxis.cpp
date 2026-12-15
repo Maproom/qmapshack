@@ -52,6 +52,8 @@ class test_CPlotAxis : public QObject {
   void linearTics_data();
   void linearTics();
   void linearLocale();
+  void fineLabel_data();
+  void fineLabel();
   void timeTics_data();
   void timeTics();
   void ticsStayInRange_data();
@@ -134,6 +136,30 @@ void test_CPlotAxis::linearLocale() {
   QLocale::setDefault(QLocale(QLocale::German));
   QCOMPARE(CPlotAxis(Kind::eLinear, 0, 1).label(0.5), "0,5");
   QCOMPARE(CPlotAxis(Kind::eLinear, 0, 20000).label(12000), "12000");
+}
+
+void test_CPlotAxis::fineLabel_data() {
+  QTest::addColumn<qreal>("max");
+  QTest::addColumn<qreal>("factor");
+  QTest::addColumn<qreal>("val");
+  QTest::addColumn<QString>("text");
+
+  QTest::newRow("tics of 0.5") << 4.5 << 1.0 << 2.874 << "2.87";
+  QTest::newRow("tics of 1") << 6.3 << 1.0 << 6.24 << "6.2";
+  QTest::newRow("tics of 1, scaled") << 1.75 << 3.6 << 0.1 << "0.4";
+  QTest::newRow("tics of 5") << 45.0 << 1.0 << 41.26 << "41.3";
+  QTest::newRow("tics of 10") << 95.0 << 1.0 << 41.26 << "41";
+  QTest::newRow("tics of 1000") << 9739.0 << 1.0 << 9738.6 << "9739";
+}
+
+// a value between the tics is not rounded to a tic
+void test_CPlotAxis::fineLabel() {
+  QFETCH(qreal, max);
+  QFETCH(qreal, factor);
+  QFETCH(qreal, val);
+  QFETCH(QString, text);
+
+  QCOMPARE(CPlotAxis(Kind::eLinear, 0, max, factor).fineLabel(val), text);
 }
 
 void test_CPlotAxis::timeTics_data() {

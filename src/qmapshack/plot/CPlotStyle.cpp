@@ -46,5 +46,6 @@ CPlotStyle CPlotStyle::simple(const QFont& font) {
   style.showAxisLabels = false;
   style.showScales = false;
   style.showLegend = false;
+  style.showMarkers = false;
   return style;
 }

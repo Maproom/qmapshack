@@ -73,7 +73,11 @@ class CPlotAxis {
   /** @return any value as text in the precision of the tics */
   QString label(qreal val) const;
 
+  /** @return a linear value as text, one digit finer than the tics; whole numbers for tics of 10 and more */
+  QString fineLabel(qreal val) const;
+
  private:
+  QString toText(qreal val, qint32 digits) const;
   void calcLinear();
   void calcTime();
 

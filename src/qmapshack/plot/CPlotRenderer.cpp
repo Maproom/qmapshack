@@ -22,7 +22,6 @@
 #include <QPaintDevice>
 #include <QPainter>
 #include <QPalette>
-#include <algorithm>
 #include <iterator>
 #include <limits>
 
@@ -229,6 +228,7 @@ void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palet
   drawAxisLabels(p, palette, rect, fm);
   drawScales(p, palette, fm);
   drawGrid(p, palette);
+  drawExtents(p, palette, fm);
 
   p.setPen(QPen(palette.color(QPalette::Text), 2));
   p.setBrush(Qt::NoBrush);
@@ -491,8 +491,6 @@ void CPlotRenderer::drawMarkers(QPainter& p, const QPalette& palette, const QRec
   const qint32 legend = hasLegend() ? gap(style, fm) + fm.height() : 0;
   const qreal iconTop = rect.top() + frameInset(style) + legend + gap(style, fm);
 
-  // a marker's y is on the axis of the first series
-  const CPlotData::YSide side = data.series().isEmpty() ? CPlotData::YSide::eLeft : data.series().first().side;
   for (const CPlotData::marker_t& marker : data.markers) {
     const qreal px = pxOf(marker.x);
     if (px == NOFLOAT) {
@@ -504,7 +502,7 @@ void CPlotRenderer::drawMarkers(QPainter& p, const QPalette& palette, const QRec
       marker.icon.paint(&p, rectIcon.toRect());
     }
 
-    const qreal py = pyOf(side, marker.y);
+    const qreal py = pyOf(marker.side, marker.y);
     if (py == NOFLOAT) {
       continue;
     }
@@ -569,7 +567,8 @@ void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
     }
   }
 
-  // tic marks inside the frame
+  // tic marks inside the frame, at each edge those of its own axis
+  const CPlotAxis& axisYRight = axes.yRight.isValid() ? axes.yRight : axisYGrid;
   p.setPen(QPen(palette.color(QPalette::Text), 2));
   for (const CPlotAxis::tic_t& tic : ticsX) {
     const qreal px = mapX(axes.x, graphArea, tic.val);
@@ -579,6 +578,9 @@ void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
   for (const CPlotAxis::tic_t& tic : ticsY) {
     const qreal py = mapY(axisYGrid, graphArea, tic.val);
     p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.left() + kTicLength, py));
+  }
+  for (const CPlotAxis::tic_t& tic : axisYRight.tics()) {
+    const qreal py = mapY(axisYRight, graphArea, tic.val);
     p.drawLine(QPointF(graphArea.right(), py), QPointF(graphArea.right() - kTicLength, py));
   }
   p.restore();
@@ -606,7 +608,6 @@ void CPlotRenderer::drawScales(QPainter& p, const QPalette& palette, const QFont
     lastRight = rectText.right();
   }
 
-  // y: the minimum and maximum of the data first, tics where they leave room
   for (const CPlotData::YSide side : {CPlotData::YSide::eLeft, CPlotData::YSide::eRight}) {
     const CPlotAxis& axis = axisY(side);
     if (!axis.isValid()) {
@@ -622,25 +623,76 @@ void CPlotRenderer::drawScales(QPainter& p, const QPalette& palette, const QFont
                     : QRectF(graphArea.right() + dx, top, kWidth, fm.height());
     };
 
-    QList<QRectF> used;
-    const CPlotData::extent_t extent = data.yExtent(side);
-    if (extent.isValid()) {
-      for (const qreal y : {extent.min, extent.max}) {
-        if (axis.min() <= y && y <= axis.max()) {
-          const QRectF r = rectAt(y);
-          p.drawText(r, align, axis.label(y));
-          used << r;
-        }
+    // every tic, or every 2nd, 5th or 10th, so that the labels don't overlap
+    const qreal distance = axis.interval() * graphArea.height() / (axis.max() - axis.min());
+    qint64 every = 1;
+    for (const qint64 n : {1, 2, 5, 10}) {
+      every = n;
+      if (n * distance >= fm.height()) {
+        break;
       }
     }
-    for (const CPlotAxis::tic_t& tic : axis.tics()) {
-      const QRectF r = rectAt(tic.val);
-      if (std::none_of(used.begin(), used.end(), [&](const QRectF& u) { return u.intersects(r); })) {
-        p.drawText(r, align, tic.label);
+    const QList<CPlotAxis::tic_t>& tics = axis.tics();
+    QList<CPlotAxis::tic_t> labelled;
+    for (const CPlotAxis::tic_t& tic : tics) {
+      if (qRound64(tic.val / axis.interval()) % every == 0) {
+        labelled << tic;
       }
+    }
+    // a low graph can have fewer than two of them: the ends of the scale, if both have room
+    if (labelled.size() < 2 && !tics.isEmpty()) {
+      labelled = {tics.first()};
+      if (rectAt(tics.first().val).top() - rectAt(tics.last().val).top() >= fm.height()) {
+        labelled << tics.last();
+      }
+    }
+    for (const CPlotAxis::tic_t& tic : std::as_const(labelled)) {
+      p.drawText(rectAt(tic.val), align, tic.label);
     }
   }
   p.restore();
+}
+
+void CPlotRenderer::drawExtents(QPainter& p, const QPalette& palette, const QFontMetrics& fm) const {
+  if (!style.showScales) {
+    return;
+  }
+
+  constexpr qreal kSpace = 2;
+  const qreal dx = kTicLength + gap(style, fm);
+  for (const CPlotData::YSide side : {CPlotData::YSide::eLeft, CPlotData::YSide::eRight}) {
+    const CPlotAxis& axis = axisY(side);
+    const CPlotData::extent_t extent = data.yExtent(side);
+    if (!axis.isValid() || !extent.isValid()) {
+      continue;
+    }
+
+    qreal lastTop = -std::numeric_limits<qreal>::max();
+    // the maximum goes first where both have no room; flat data has one number
+    for (const bool isMax : {true, false}) {
+      const qreal y = isMax ? extent.max : extent.min;
+      const qreal py = mapY(axis, graphArea, y);
+      // a view set from a limit can miss the value by rounding
+      const bool isInView = graphArea.top() - 0.5 <= py && py <= graphArea.bottom() + 0.5;
+      if (!isInView || (!isMax && extent.min == extent.max)) {
+        continue;
+      }
+      // on the side of its line away from the data, if there is room
+      const qreal above = py - kSpace - fm.height();
+      const qreal below = py + kSpace;
+      const bool isAbove = isMax ? above >= graphArea.top() : below + fm.height() > graphArea.bottom();
+      const qreal top = isAbove ? above : below;
+      if (top < graphArea.top() || top + fm.height() > graphArea.bottom() || qAbs(top - lastTop) < fm.height()) {
+        continue;
+      }
+      lastTop = top;
+
+      const QString& text = axis.fineLabel(y);
+      const qreal x =
+          side == CPlotData::YSide::eLeft ? graphArea.left() + dx : graphArea.right() - dx - fm.horizontalAdvance(text);
+      drawHaloText(p, QPointF(x, top + fm.ascent()), text, palette);
+    }
+  }
 }
 
 void CPlotRenderer::drawAxisLabels(QPainter& p, const QPalette& palette, const QRect& outer,

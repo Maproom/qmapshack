@@ -30,17 +30,19 @@ void grow(CPlotData::extent_t& extent, qreal val) {
 }
 }  // namespace
 
-qsizetype CPlotData::addSeries(const series_t& newSeries) {
-  const QPolygonF& points = newSeries.points;
-  series_t added{newSeries.label, newSeries.side, {}, newSeries.color};
-  for (qsizetype i = 0; i < points.size(); i++) {
-    if (points[i].x() == NOFLOAT) {
-      continue;
+CPlotData::extent_t CPlotData::series_t::yExtent() const {
+  extent_t extent;
+  for (const QPointF& point : points) {
+    if (point.y() != NOFLOAT) {
+      grow(extent, point.y());
     }
-    added.points << points[i];
   }
+  return extent;
+}
 
-  seriesList << added;
+qsizetype CPlotData::addSeries(const series_t& newSeries) {
+  seriesList << newSeries;
+  seriesList.last().points.removeIf([](const QPointF& point) { return point.x() == NOFLOAT; });
   return seriesList.size() - 1;
 }
 
@@ -59,13 +61,10 @@ CPlotData::extent_t CPlotData::xExtent() const {
 CPlotData::extent_t CPlotData::yExtent(YSide side) const {
   extent_t extent;
   for (const series_t& item : seriesList) {
-    if (item.side != side) {
-      continue;
-    }
-    for (const QPointF& point : item.points) {
-      if (point.y() != NOFLOAT) {
-        grow(extent, point.y());
-      }
+    const extent_t& added = item.yExtent();
+    if (item.side == side && added.isValid()) {
+      grow(extent, added.min);
+      grow(extent, added.max);
     }
   }
   return extent;

@@ -119,6 +119,8 @@ class CPlotRenderer {
   void drawMarkerLabels(QPainter& p, const QPalette& palette) const;
   void drawGrid(QPainter& p, const QPalette& palette) const;
   void drawScales(QPainter& p, const QPalette& palette, const QFontMetrics& fm) const;
+  /** @brief The minimum and maximum of the data as numbers inside the graph, next to their axis */
+  void drawExtents(QPainter& p, const QPalette& palette, const QFontMetrics& fm) const;
   void drawAxisLabels(QPainter& p, const QPalette& palette, const QRect& outer, const QFontMetrics& fm) const;
   /** @return each activity of the legend once, in order of appearance */
   QList<const CPlotData::xrange_t*> legendActivities() const;

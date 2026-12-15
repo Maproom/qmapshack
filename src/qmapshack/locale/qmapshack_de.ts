@@ -6465,6 +6465,11 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <translation type="unfinished">Zeit</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotController.cpp" line="342"/>
+        <source>Elevation (DEM)</source>
+        <translation>Höhe (DEM)</translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotController.cpp" line="464"/>
         <source>Reset Range</source>
         <translation type="unfinished">Bereich zurücksetzen</translation>
@@ -6503,9 +6508,9 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
 <context>
     <name>CPlotRenderer</name>
     <message>
-        <location filename="../plot/CPlotRenderer.cpp" line="205"/>
-        <source>No or bad data.</source>
-        <translation type="unfinished">Keine oder schlechte Daten.</translation>
+        <location filename="../plot/CPlotRenderer.cpp" line="212"/>
+        <source>No data for this track</source>
+        <translation>Keine Daten für diesen Track</translation>
     </message>
 </context>
 <context>

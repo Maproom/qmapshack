@@ -6312,6 +6312,11 @@ struttura sconosciuta.</translation>
         <translation>Tempo</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotController.cpp" line="342"/>
+        <source>Elevation (DEM)</source>
+        <translation>Quota (DEM)</translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotController.cpp" line="464"/>
         <source>Reset Range</source>
         <translation>Reimposta intervallo</translation>
@@ -6350,9 +6355,9 @@ struttura sconosciuta.</translation>
 <context>
     <name>CPlotRenderer</name>
     <message>
-        <location filename="../plot/CPlotRenderer.cpp" line="205"/>
-        <source>No or bad data.</source>
-        <translation>Dati errati o mancanti.</translation>
+        <location filename="../plot/CPlotRenderer.cpp" line="212"/>
+        <source>No data for this track</source>
+        <translation>Nessun dato per questa traccia</translation>
     </message>
 </context>
 <context>

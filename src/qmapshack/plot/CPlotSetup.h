@@ -21,12 +21,15 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
+#include <optional>
 
-#include "gis/trk/CKnownExtension.h"
 #include "plot/CPlotData.h"
 
 /**
    @brief What a graph shows of a track: its values and the x axis
+
+   Knows no track: what there is to choose from comes as a list of choice_t, see CPlotController::choices().
  */
 class CPlotSetup {
  public:
@@ -36,16 +39,54 @@ class CPlotSetup {
   struct value_t {
     QString key; /**< a data source of the track, see CKnownExtension, or kDem */
     CPlotData::YSide side = CPlotData::YSide::eLeft;
+
+    bool operator==(const value_t&) const = default;
   };
 
-  /** @return elevation and DEM over distance */
-  static CPlotSetup profile() { return {{{CKnownExtension::internalEle}, {kDem}}}; }
+  /** A value a graph can show */
+  struct choice_t {
+    /** @return true if both have the same unit; the one of a value over time only depends on the track's length */
+    bool canShareAxisWith(const choice_t& other) const {
+      return (unit == other.unit) && (factor == other.factor) && (isTimeOnly == other.isTimeOnly);
+    }
 
-  /** @return the key of the limits for the value @p key: the DEM has those of the elevation */
-  static QString limitKey(const QString& key) { return key == kDem ? CKnownExtension::internalEle : key; }
+    QString key;
+    QString name;
+    QString unit;
+    qreal factor = 1.0;      /**< stored to shown unit */
+    bool isTimeOnly = false; /**< not over distance */
+    bool isAvailable = true; /**< false: the track lacks it */
+  };
+
+  bool operator==(const CPlotSetup&) const = default;
+
+  bool hasValue(const QString& key) const;
+
+  /** @return the side for a value not shown yet: the one with its unit, else an empty one, else none */
+  std::optional<CPlotData::YSide> sideFor(const choice_t& choice, const QList<choice_t>& choices) const;
+
+  /**
+     @brief Show the value @p key on the side sideFor() gives; the values keep the order of @p choices
+
+     Does nothing if it is shown already, not among @p choices or there is no side for it.
+   */
+  void addValue(const QString& key, const QList<choice_t>& choices);
+  void removeValue(const QString& key);
+
+  /** @brief Show the value @p key on @p side; if that side has another unit, all values change their side */
+  void setSide(const QString& key, CPlotData::YSide side, const QList<choice_t>& choices);
+
+  /** @brief Set the x axis; a distance axis drops the values that work over time only */
+  void setXKind(CPlotAxis::Kind kind, const QList<choice_t>& choices);
+
+  /** @return the setup for the settings */
+  QStringList toStringList() const;
+  /** @return the setup written by toStringList(), none if @p list is not valid */
+  static std::optional<CPlotSetup> fromStringList(const QStringList& list);
 
   QList<value_t> values; /**< the first one is filled; a side shows only values in the unit of its first one */
   CPlotAxis::Kind xKind = CPlotAxis::Kind::eLinear; /**< eLinear: distance, eTime: time */
+  bool showActivities = true;
 };
 
 #endif  // CPLOTSETUP_H

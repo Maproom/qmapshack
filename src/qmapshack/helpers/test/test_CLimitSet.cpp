@@ -46,6 +46,8 @@ class test_CLimitSet : public QObject {
   void readTruncated();
   void writeSingleForOldVersion_data();
   void writeSingleForOldVersion();
+  void merge_data();
+  void merge();
 
  private:
   QTemporaryDir dir;
@@ -259,6 +261,47 @@ void test_CLimitSet::writeSingleForOldVersion() {
   s.set.writeSingle(out, "ele");
   QCOMPARE(buffer,
            hasUser ? oldRecord(CLimit::eModeUser, "ele", 200, 800) : oldRecord(CLimit::eModeAuto, "ele", 100, 900));
+}
+
+void test_CLimitSet::merge_data() {
+  QTest::addColumn<CLimit::mode_e>("modeFrom");
+  QTest::addColumn<CLimit::mode_e>("modeInto");
+  QTest::addColumn<bool>("isTaken");
+  QTest::newRow("only the old value has user limits") << CLimit::eModeUser << CLimit::eModeAuto << true;
+  QTest::newRow("user limits win over all tracks") << CLimit::eModeUser << CLimit::eModeSys << true;
+  QTest::newRow("both have user limits") << CLimit::eModeUser << CLimit::eModeUser << false;
+  QTest::newRow("all tracks is not taken") << CLimit::eModeSys << CLimit::eModeAuto << false;
+}
+
+void test_CLimitSet::merge() {
+  QFETCH(CLimit::mode_e, modeFrom);
+  QFETCH(CLimit::mode_e, modeInto);
+  QFETCH(bool, isTaken);
+
+  set_t s;
+  CLimit& from = s.set.get("speedtime");
+  CLimit& into = s.set.get("speed");
+  setUser(from, 3, 4);
+  from.setMode(modeFrom);
+  if (modeInto == CLimit::eModeUser) {
+    setUser(into, 2, 5);
+  } else {
+    into.setMode(modeInto);
+  }
+  s.cntChanged = 0;
+  QSignalSpy spy(&into, &CLimit::sigChanged);
+
+  s.set.merge("speedtime", "speed");
+  QVERIFY(from.isDefault());
+  QCOMPARE(s.cntChanged, 0);
+  QCOMPARE(spy.count(), 0);
+  if (isTaken) {
+    compareUser(into, 3, 4);
+  } else if (modeInto == CLimit::eModeUser) {
+    compareUser(into, 2, 5);
+  } else {
+    QCOMPARE(into.getMode(), modeInto);
+  }
 }
 
 QTEST_GUILESS_MAIN(test_CLimitSet)

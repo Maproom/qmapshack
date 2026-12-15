@@ -477,7 +477,7 @@ void buildPanel(panel_t& p, QWidget* main, CGisItemTrk* trk) {
   p.plot->setStyle(CPlotStyle::normal(CMainWindow::self().getMapFont()));
   p.plotController = new CPlotController(*trk, p.plot, "probePlot", p.plot);
   p.plotController->setClickMode(CPlotController::ClickMode::eRange);
-  p.plotController->setSetup(CPlotSetup::profile(), true);
+  p.plotController->setSetup(CPlotController::profileSetup(), true);
   p.plotController->addTrackActions(true);
   p.plot->setMinimumSize(500, 220);
   surfaces->addWidget(p.plot);

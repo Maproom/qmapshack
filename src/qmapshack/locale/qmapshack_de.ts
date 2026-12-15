@@ -6445,11 +6445,6 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <translation type="unfinished">Entfernung</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="171"/>
-        <source>Ele.</source>
-        <translation type="unfinished">Höhe</translation>
-    </message>
-    <message>
         <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation type="unfinished">GPS</translation>

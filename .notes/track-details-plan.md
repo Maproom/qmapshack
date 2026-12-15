@@ -13,7 +13,8 @@ table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR 
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
-a4 (PR #1474). a5 (QMS-1469) on branch `QMS-1469`: steps 1 to 4 done (a5 interfaces); next: PR.
+a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) on branch `QMS-1461`:
+done, next: its PR.
 
 ## Goals
 
@@ -93,7 +94,12 @@ a. New plot classes (Plot rework); map profile, range tool, screenshot moved to 
       `CPropertyTrk::setupPlot` gone; the controller's context menu (a3) on the details graphs; `IPlot`, `CPlot`,
       `CPlotProfile` and the `*Old` classes deleted, dead with it.
    5. QMS-1469: `ITrack` merged into `CPlotTrack`; `CLimit` without `QSettings` per call and global registry.
-b. QMS-1461: Graphs: any number, graph dialog, two y axes, activity bands; readout (L2).
+b. Graphs and readout; split into one development ticket each, merged in order:
+   1. QMS-1461: Graph settings (values, y axis side, x axis, activities); the controller builds any graph from them;
+      limits and tic marks of the right axis. The dialog keeps today's three graphs.
+   2. QMS-1476: graph dialog and "Limits…" dialog in the graph's context menu, in place of the "Graphs" tab's
+      value and limit fields; "No data for this track".
+   3. QMS-1477: box with the values at the focus line; one readout line in place of the three columns (L2).
 c. QMS-1462: Main widget: parts in a grid, header buttons, filter pane.
 d. QMS-1463: Arrange dialog.
 e. QMS-1464: Scenarios, settings migration.
@@ -323,13 +329,14 @@ Users today (grep): `CDetailsTrk.cpp:107-109` (3 interactive plots), `CCanvas.cp
 | Style | `CPlotStyle` | — | a value instead of `eModeNormal/Icon/Window/Simple`: scales, labels, legend, line width, interaction on/off |
 | Render | `CPlotRenderer` | data + style | layout (margins, axes, legend) and painting into any `QPainter`/`QRect`; used by widget, screenshot, print, export |
 | Widget | `CPlotWidget : QWidget` | renderer, data | buffer (DPR-aware), shows the zoom range, reports wheel and drag; mouse → signals in x values (hover, click, range by two clicks, context menu); no track, no singletons |
-| Track | `CPlotController : QObject, INotifyTrk` | track, properties, limits | builds series from the track (elevation, DEM, interpolated, any property), maps x ↔ track point, holds the shared zoom range per x dimension, range state, context menu actions |
+| Track | `CPlotController : QObject, INotifyTrk` | track, properties, limits | builds series from the track (elevation, DEM, interpolated, any property), maps x ↔ track point, range state, context menu actions |
 
 ### Decisions
 
 1. Renderer separate from the widget.
-2. One controller per dialog drives all its graphs; canvas profile and range tool get their own.
-3. Horizontal zoom/pan shared among graphs with the same x dimension (distance or time), held by the controller;
+2. One controller per graph, in the dialog as for the canvas profile and the range tool. A range is started and ended
+   in one graph.
+3. Horizontal zoom/pan shared among graphs with the same x dimension (distance or time), linked by the dialog;
    vertical zoom per graph.
 4. Up to two y axes per graph (left and right).
 5. Selection and activities placed by the x value (distance/time) of their begin and end track points, not by point
@@ -609,6 +616,78 @@ Steps, each stopped for a build and test before the next:
 2. [x] `CLimitShared` with its test; `CLimit`, `CLimitSet`, `CGisItemTrk` use it; `test_CLimit`, `test_CLimitSet`.
 3. [x] `ITrack` merged into `CPlotTrack`.
 4. [x] Clang-Tidy and Clazy; `selftest`; plan State and work list.
+
+### b1 (QMS-1461): interfaces
+
+Today (read):
+
+- `CPlotController` shows the profile or one property (`setProfile()`, `setProperty()`), on the left axis only:
+  `updateData()` and `limitRange()` never use the right one. The renderer draws both axes, `CPlotWidget` pans, zooms
+  and limits both.
+- The x axis belongs to the property: time for `internalProgress` and `internalSpeedTime`, else distance
+  (`CPropertyTrk.cpp:54-60`). `internalSpeedDist` and `internalSpeedTime` both return `p.speed`
+  (`CKnownExtension.cpp:188-194`); each has its own limits, as `CLimitSet` goes by key.
+- `drawGrid()` puts the tic marks at the right edge at the left axis' tics (`CPlotRenderer.cpp:579-583`).
+- A property's y label carries its unit (`yLabel`), the profile's axis has label and unit apart.
+- Markers stand on the axis of the first series; only `profileData()` adds markers, DEM and interpolated elevation.
+- Activities: fill and legend are drawn; `CPlotStyle::showActivities` is on in all three graphs, the default scenario
+  wants one (Activities in the graphs).
+- `setMouseFocusByTime()` ends its search at the first point farther away than the best one
+  (`CGisItemTrk.cpp:2494-2500`): with any value over time, check a track with points without time.
+
+Decided:
+
+1. The graph decides the x axis: distance or time. Every value works over both, but "Progress" over time only. The
+   graph dialog (b2) lists speed once, with one set of limits (Limits decision 3); a track with limits for both speeds:
+   the one in user mode wins, else the one over distance (as Limits decision 5). b1 changes the graph setting and the
+   controller only: the "Graphs" tab keeps both entries and their limits until b2 merges them.
+2. An axis covers the ranges of all its values: from the lowest lower to the highest upper bound, each value's bound
+   from its limit, else from its data. Left and right on their own. A tight limit shows no effect while another value
+   on the axis needs more room.
+3. One controller per graph, as since a4 (Plot rework Decision 2, changed).
+4. "Elevation (DEM)" is a value of its own, with the limits of elevation. Elevation brings the interpolated line while
+   the filter's preview is on (no value to choose) and the markers, their stems on the elevation line. Graph 1, the map
+   profile and the screenshot show elevation and DEM, as today.
+5. Grid lines and the dotted lines at the data's minimum and maximum: left axis only (right, if there is no left). The
+   right edge has the tic marks of the right axis, else those of the left.
+6. The scale labels regular tics only: all, or every 2nd, 5th or 10th where they would overlap, the two ends in a very
+   low graph. The data's minimum and maximum are numbers inside the graph, beside their axis, one digit finer than the
+   tics.
+7. "Progress" is a distance: its axis changes the unit with the track's length, as the distance axis does. Its limits
+   stay in the unit of the "Graphs" tab. Elevation has one unit.
+
+Settled from the code:
+
+- `plot/CPlotSetup.h`, a value class: `struct value_t { QString key; CPlotData::YSide side; }`, `QList<value_t> values`,
+  `CPlotAxis::Kind xKind`; `static CPlotSetup profile()` (elevation and DEM over distance); the
+  DEM's key is a constant there, not in `CKnownExtension`, as it is no data source of the track.
+- `CPlotController::setSetup(setup, withLimit)` replaces `setProperty()` and `setProfile()`; `static plotData(trk,
+  setup)` replaces `profileData()` and `propertyData()`; `limitRange()` takes track, data, setup and side. A value the
+  track lacks is left out. A side takes label, unit and factor from its first value, its label names all its values but
+  the DEM; a value of another unit on that side is left out (the dialog of b2 does not offer it).
+- Labels as today: the elevation line is "GPS" if the graph also has the DEM or the interpolated line, else it has its
+  short name.
+- Activities off: `CPlotStyle::showActivities` of the graph's widget.
+- `CPlotData::marker_t` gets its `side`, as elevation need not be the first value.
+- `CPropertyTrk::property_t`: `getX` and `yLabel` gone; `axisType` stays until b2, for the "Graphs" tab's entries.
+- `setMouseFocusByTime()` skips points without time.
+- Users: `CDetailsTrk`, `CCanvas`, `CScreenshotDialog`, `CScrOptRangeTool`, the probe plot of `CShotSelfTest`.
+- Tests: `test_CPlotRenderer`: tic marks at the right edge with one and with two axes, a marker's stem on the right
+  axis. `selftest`: the probe plot with elevation left and speed right, over distance and over time; the limits of both
+  sides; hover over time on a track with points without time.
+- Same look as before: images of the three graphs, the map profile (icon, window), the range tool and the screenshot,
+  made with the build before b1 and after it, compared.
+- Translations: no new strings expected. Documentation: no page shows the dialog; `quickstart-load-file` shows the map
+  profile, checked by `replay`.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Interfaces (this section).
+2. [x] Images of today's graphs, for the comparison.
+3. [x] `CPlotRenderer`, `CPlotData`: tic marks of the right axis, a marker's side; tests.
+4. [x] `CPlotSetup`; `CPlotController` builds from it; its users; `CPropertyTrk`, `setMouseFocusByTime()`.
+5. [x] `selftest` cases; images compared.
+6. [x] Clang-Tidy and Clazy; `selftest`; plan State.
 
 
 ## Limits
@@ -1045,7 +1124,7 @@ From "Plot classes — review"; details and file:line there.
 - [ ] selection, activities and tags in x-value space, not point index
 - [ ] `QWidget`-free renderer (widget, screenshot, print, export)
 - [ ] thin widget: events, DPR-aware buffer, zoom
-- [ ] one controller per dialog: track registration, shared x viewport, range, context menu
+- [x] one controller per graph: track registration, range, context menu; x view linked by the dialog (QMS-1468)
 - [ ] move track editing and canvas handling out of `IPlot`; no singletons in the plot (list in "Engineering")
 - [ ] replace the 4 mode flags by a style value; window/icon specifics into `CCanvas`
 - [ ] one elevation plot (elevation, DEM, interpolated as series); range tool uses it

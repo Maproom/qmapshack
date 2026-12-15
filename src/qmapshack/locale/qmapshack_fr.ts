@@ -6071,11 +6071,6 @@ Structure inconnue.</translation>
         <translation type="unfinished">Distance</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="171"/>
-        <source>Ele.</source>
-        <translation type="unfinished">Alt.</translation>
-    </message>
-    <message>
         <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>

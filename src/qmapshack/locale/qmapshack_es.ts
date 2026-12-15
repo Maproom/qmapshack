@@ -6290,11 +6290,6 @@ Estructura desconocida.</translation>
         <translation>Distancia</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="171"/>
-        <source>Ele.</source>
-        <translation>Alt.</translation>
-    </message>
-    <message>
         <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation>GPS</translation>

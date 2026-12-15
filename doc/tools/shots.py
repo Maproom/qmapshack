@@ -79,9 +79,9 @@ DEFAULT_BASE = DEFAULT_FIXTURE / "shots.ini"
 # The self test's own base: it checks the recorder, so no page's arrangement may move its cases.
 SELFTEST_BASE = Path(__file__).resolve().parent / "selftest.ini"
 # CShotSelfTest::groups() plus "doc", CShotEntry's documentation mode cases; each runs in a process of its own.
-SELFTEST_GROUPS = ["qt-controls", "workspace", "map", "plot-icon-grid", "row-buttons", "geo-search-menus", "map-pois",
-                   "scenario-twice", "track-details", "render-all", "replay-refuses", "shoot-scenario", "marks",
-                   "menu-names"]
+SELFTEST_GROUPS = ["qt-controls", "workspace", "map", "plot-icon-grid", "plot-setups", "row-buttons", "geo-search-menus",
+                   "map-pois", "scenario-twice", "track-details", "render-all", "replay-refuses", "shoot-scenario",
+                   "marks", "menu-names"]
 SELFTEST_DOC_GROUP = "doc"
 # Names the default fixture's folder, so it cannot name a page.
 RESERVED_PAGES = ("default",)

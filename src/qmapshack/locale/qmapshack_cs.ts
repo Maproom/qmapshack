@@ -6038,11 +6038,6 @@ Neznámá stavba.</translation>
         <translation type="unfinished">Vzdálenost</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="171"/>
-        <source>Ele.</source>
-        <translation type="unfinished">Výška</translation>
-    </message>
-    <message>
         <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>

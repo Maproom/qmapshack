@@ -6071,11 +6071,6 @@ Unknown structure.</source>
         <translation type="unfinished">Udaljenost</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="171"/>
-        <source>Ele.</source>
-        <translation type="unfinished">Ele.</translation>
-    </message>
-    <message>
         <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>

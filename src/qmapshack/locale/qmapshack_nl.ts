@@ -5995,11 +5995,6 @@ Onbekende structuur.</translation>
         <translation type="unfinished">Afstand</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotController.cpp" line="171"/>
-        <source>Ele.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../plot/CPlotController.cpp" line="176"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>

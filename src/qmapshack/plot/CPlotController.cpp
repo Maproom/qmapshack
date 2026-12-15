@@ -25,6 +25,7 @@
 #include <QToolButton>
 #include <algorithm>
 #include <functional>
+#include <optional>
 
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
@@ -34,6 +35,7 @@
 #include "gis/trk/CActivityTrk.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
+#include "gis/trk/CPropertyTrk.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
 #include "helpers/CLimit.h"
@@ -80,20 +82,38 @@ QTimeZone timeZoneOf(const CGisItemTrk& trk) {
   return QTimeZone::LocalTime;
 }
 
+/** @return x of @p pt on an axis of @p kind: its distance or its time, NOFLOAT without a time */
+qreal xOf(const CTrackData::trkpt_t& pt, CPlotAxis::Kind kind) {
+  if (kind == CPlotAxis::Kind::eTime) {
+    return pt.time.isValid() ? pt.time.toSecsSinceEpoch() : NOFLOAT;
+  }
+  return pt.distance;
+}
+
+/** @return x of the point with total index @p idx, else of the next one towards @p idxEnd that has an x */
+qreal xTowards(const CTrackData& trkData, qint32 idx, qint32 idxEnd, CPlotAxis::Kind kind) {
+  const qint32 step = (idx <= idxEnd) ? 1 : -1;
+  for (; idx != idxEnd + step; idx += step) {
+    const CTrackData::trkpt_t* pt = trkData.getTrkPtByTotalIndex(idx);
+    const qreal x = (pt == nullptr) ? NOFLOAT : xOf(*pt, kind);
+    if (x != NOFLOAT) {
+      return x;
+    }
+  }
+  return NOFLOAT;
+}
+
 /** @brief An x range per activity, placed by the x of its first and last track point */
-QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, const fTrkPtGetVal& getX) {
+QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, CPlotAxis::Kind kind) {
   QList<CPlotData::xrange_t> ranges;
   const CTrackData& trkData = trk.getTrackData();
   for (const CActivityTrk::range_t& range : trk.getActivities().getActivityRanges()) {
-    const CTrackData::trkpt_t* trkptBeg = trkData.getTrkPtByTotalIndex(range.idxTotalBeg);
-    const CTrackData::trkpt_t* trkptEnd = trkData.getTrkPtByTotalIndex(range.idxTotalEnd);
-    if ((trkptBeg == nullptr) || (trkptEnd == nullptr)) {
+    CPlotData::xrange_t xrange;
+    xrange.x1 = xTowards(trkData, range.idxTotalBeg, range.idxTotalEnd, kind);
+    xrange.x2 = xTowards(trkData, range.idxTotalEnd, range.idxTotalBeg, kind);
+    if ((xrange.x1 == NOFLOAT) || (xrange.x2 == NOFLOAT)) {
       continue;
     }
-
-    CPlotData::xrange_t xrange;
-    xrange.x1 = getX(*trkptBeg);
-    xrange.x2 = getX(*trkptEnd);
     if (range.activity != CTrackData::trkpt_t::eAct20None) {
       const CActivityTrk::desc_t& desc = CActivityTrk::getDescriptor(range.activity);
       xrange.color = desc.color;
@@ -103,6 +123,104 @@ QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, const fTrkPtGe
   }
   return ranges;
 }
+
+/** How a value is read from a track point and shown */
+struct value_info_t {
+  QString name;
+  QString unit;
+  qreal factor = 1.0;
+  fTrkPtGetVal getY = nullptr; /**< nullptr: the track lacks the value */
+};
+
+value_info_t valueInfo(const CGisItemTrk& trk, const QString& key) {
+  if ((key == CKnownExtension::internalEle) || (key == CPlotSetup::kDem)) {
+    // not from CPropertyTrk: it lacks the elevation of a flat track
+    const CKnownExtension& ext = CKnownExtension::get(CKnownExtension::internalEle);
+    return {ext.nameShortText, ext.unit, ext.factor, ext.valueFunc};
+  }
+  const CPropertyTrk* handler = trk.getPropertyHandler();
+  if (handler == nullptr) {
+    return {};
+  }
+  const CPropertyTrk::property_t& prop = handler->propBySource(key);
+  value_info_t info{prop.nameShortText, prop.unit, prop.factor, prop.getY};
+  if (key == CKnownExtension::internalProgress) {
+    // a distance: its unit depends on the track's length
+    const CPlotData::axis_t& axis = distanceAxis(trk);
+    info.unit = axis.unit;
+    info.factor = axis.scale;
+  }
+  return info;
+}
+
+/** @return the line of a value, without hidden points and points that lack the value or x */
+QPolygonF linePoints(const CGisItemTrk& trk, CPlotAxis::Kind kind, const fTrkPtGetVal& getY) {
+  QPolygonF points;
+  for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
+    const qreal x = xOf(trkpt, kind);
+    const qreal y = trkpt.isHidden() ? NOFLOAT : getY(trkpt);
+    if ((x != NOFLOAT) && (y != NOFLOAT)) {
+      points << QPointF(x, y);
+    }
+  }
+  return points;
+}
+
+/** @return the DEM's elevation at the points with an elevation, empty without a DEM */
+QPolygonF demPoints(const CGisItemTrk& trk, CPlotAxis::Kind kind) {
+  QPolygonF points;
+  QPolygonF coords;
+  for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
+    const qreal x = xOf(trkpt, kind);
+    if (trkpt.isHidden() || (trkpt.ele == NOINT) || (x == NOFLOAT)) {
+      continue;
+    }
+    points << QPointF(x, NOFLOAT);
+    coords << QPointF(trkpt.lon * DEG_TO_RAD, trkpt.lat * DEG_TO_RAD);
+  }
+  CMainWindow::self().getElevationAt(coords, points);
+
+  const bool hasDem = std::any_of(points.cbegin(), points.cend(), [](const QPointF& pt) { return pt.y() != NOFLOAT; });
+  return hasDem ? points : QPolygonF();
+}
+
+/** @return waypoints and track point infos, their stems on the elevation line on @p side */
+QList<CPlotData::marker_t> elevationMarkers(const CGisItemTrk& trk, CPlotAxis::Kind kind, CPlotData::YSide side) {
+  QList<CPlotData::marker_t> markers;
+  if (IGisProject* project = dynamic_cast<IGisProject*>(trk.parent()); project != nullptr) {
+    for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
+      if (trkpt.isHidden() || (trkpt.ele == NOINT) || trkpt.keyWpt.item.isEmpty()) {
+        continue;
+      }
+      const CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(project->getItemByKey(trkpt.keyWpt));
+      if (wpt != nullptr) {
+        markers << CPlotData::marker_t{xOf(trkpt, kind), qreal(trkpt.ele), QIcon(wpt->getDisplayIcon()), wpt->getName(),
+                                       side};
+      }
+    }
+  }
+
+  if (!CMainWindow::self().isShowTrackInfoPoints()) {
+    return markers;
+  }
+  // numbered over all points, as on the map
+  qint32 cnt = 1;
+  for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
+    if (trkpt.desc.isEmpty()) {
+      continue;
+    }
+    const qint32 number = cnt++;
+    if (trkpt.isHidden()) {
+      continue;
+    }
+    const QString& label =
+        trkpt.desc.size() < kMaxInfoLabel ? trkpt.desc : trkpt.desc.left(kMaxInfoLabel - 3) + QStringLiteral("...");
+    markers << CPlotData::marker_t{xOf(trkpt, kind), (trkpt.ele == NOINT) ? NOFLOAT : trkpt.ele,
+                                   QIcon(CDraw::number(number, Qt::black)), label, side};
+  }
+  return markers;
+}
+
 /** Source of the arrow cursor over the plot, for the canvas' cursor stack */
 constexpr const char* kCursorSource = "CPlotController";
 
@@ -139,21 +257,20 @@ CPlotController::~CPlotController() {
   }
 }
 
-void CPlotController::setProperty(const QString& newKey, bool newWithLimit) {
-  key = newKey;
+void CPlotController::setSetup(const CPlotSetup& newSetup, bool newWithLimit) {
+  setup = newSetup;
   withLimit = newWithLimit;
-  disconnect(connectionLimit);
-  if (withLimit && !key.isEmpty()) {
-    connectionLimit = connect(&trk.getGraphLimit(key), &CLimit::sigChanged, this, &CPlotController::updateData);
-  }
-  updateData();
-}
 
-void CPlotController::setProfile() {
-  if (!isProfile) {
-    connect(&trk.getGraphLimit(CKnownExtension::internalEle), &CLimit::sigChanged, this, &CPlotController::updateData);
+  for (const QMetaObject::Connection& connection : std::as_const(connectionsLimit)) {
+    disconnect(connection);
   }
-  isProfile = true;
+  connectionsLimit.clear();
+  for (const CPlotSetup::value_t& value : std::as_const(setup.values)) {
+    if (withLimit && !value.key.isEmpty()) {
+      connectionsLimit << connect(&trk.getGraphLimit(CPlotSetup::limitKey(value.key)), &CLimit::sigChanged, this,
+                                  &CPlotController::updateData, Qt::UniqueConnection);
+    }
+  }
   updateData();
 }
 
@@ -163,35 +280,26 @@ void CPlotController::updateData() {
     style.font = CMainWindow::self().getMapFont();
     widget->setStyle(style);
   }
-  if (isProfile) {
-    CPlotData data = profileData(trk);
-    data.title = trk.getName();
-    widget->setData(data);
-    widget->setYRange(CPlotData::YSide::eLeft,
-                      limitRange(data, trk.getGraphLimit(CKnownExtension::internalEle), IUnit::self().elevationFactor));
-  } else {
-    const CPropertyTrk::property_t* prop = property();
-    const CPlotData data = (prop == nullptr) ? CPlotData() : propertyData(trk, *prop);
-    widget->setData(data);
-    widget->setYRange(CPlotData::YSide::eLeft, (withLimit && (prop != nullptr))
-                                                   ? limitRange(data, trk.getGraphLimit(key), prop->factor)
-                                                   : CPlotData::extent_t());
+  const CPlotData& data = plotData(trk, setup);
+  widget->setData(data);
+  for (const CPlotData::YSide side : {CPlotData::YSide::eLeft, CPlotData::YSide::eRight}) {
+    widget->setYRange(side, withLimit ? limitRange(trk, data, side) : CPlotData::extent_t());
   }
   // the range and the focus stay over a change of the track
   applySelection();
   const CTrackData::trkpt_t* pt = trk.getTrackData().getTrkPtByTotalIndex(idxFocus);
-  widget->setFocusX((!hasX() || (pt == nullptr)) ? NOFLOAT : xOf(*pt));
+  widget->setFocusX((pt == nullptr) ? NOFLOAT : xOf(*pt, setup.xKind));
 }
 
 void CPlotController::setMouseFocus(const CTrackData::trkpt_t* pt) {
-  if (!hasX() || (pt == nullptr) || pt->isHidden()) {
+  if ((pt == nullptr) || pt->isHidden()) {
     idxFocus = NOIDX;
     widget->setFocusX(NOFLOAT);
     widget->setHighlight(false);
     return;
   }
   idxFocus = pt->idxTotal;
-  widget->setFocusX(xOf(*pt));
+  widget->setFocusX(xOf(*pt, setup.xKind));
   widget->setHighlight(true);
 }
 
@@ -206,132 +314,77 @@ void CPlotController::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const C
   applySelection();
 }
 
-CPlotData CPlotController::profileData(CGisItemTrk& trk) {
-  CPlotData data(CPlotAxis::Kind::eLinear);
-  data.xAxis = distanceAxis(trk);
-  data.yAxisLeft.label = tr("Ele.");
-  data.yAxisLeft.unit = IUnit::self().elevationUnit;
-  data.yAxisLeft.scale = IUnit::self().elevationFactor;
-
-  CPlotData::series_t seriesEle;
-  seriesEle.label = tr("GPS");
-  CPlotData::series_t seriesDem;
-  seriesDem.label = tr("DEM");
-  QPolygonF coords;
-
-  IGisProject* project = dynamic_cast<IGisProject*>(trk.parent());
-  for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
-    if (trkpt.isHidden() || (trkpt.ele == NOINT)) {
-      continue;
-    }
-
-    seriesEle.points << QPointF(trkpt.distance, trkpt.ele);
-    seriesDem.points << QPointF(trkpt.distance, NOFLOAT);
-    coords << QPointF(trkpt.lon * DEG_TO_RAD, trkpt.lat * DEG_TO_RAD);
-
-    if ((project == nullptr) || trkpt.keyWpt.item.isEmpty()) {
-      continue;
-    }
-
-    const CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(project->getItemByKey(trkpt.keyWpt));
-    if (wpt != nullptr) {
-      CPlotData::marker_t marker;
-      marker.x = trkpt.distance;
-      marker.y = trkpt.ele;
-      marker.icon = QIcon(wpt->getDisplayIcon());
-      marker.label = wpt->getName();
-      data.markers << marker;
-    }
-  }
-
-  if (CMainWindow::self().isShowTrackInfoPoints()) {
-    // numbered over all points, as on the map
-    qint32 cnt = 1;
-    for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
-      if (trkpt.desc.isEmpty()) {
-        continue;
-      }
-      const qint32 number = cnt++;
-      if (trkpt.isHidden()) {
-        continue;
-      }
-
-      CPlotData::marker_t marker;
-      marker.x = trkpt.distance;
-      marker.y = (trkpt.ele == NOINT) ? NOFLOAT : trkpt.ele;
-      marker.icon = QIcon(CDraw::number(number, Qt::black));
-      marker.label =
-          trkpt.desc.size() < kMaxInfoLabel ? trkpt.desc : trkpt.desc.left(kMaxInfoLabel - 3) + QStringLiteral("...");
-      data.markers << marker;
-    }
-  }
-
-  CMainWindow::self().getElevationAt(coords, seriesDem.points);
-
-  CPlotData::series_t seriesInterp;
-  if (trk.isInterpolationEnabled()) {
-    seriesInterp.label = tr("Interp.");
-    for (const QPointF& pt : std::as_const(seriesEle.points)) {
-      seriesInterp.points << QPointF(pt.x(), trk.getElevationInterpolated(pt.x()));
-    }
-  }
-
-  data.addSeries(seriesEle);
-  // without a DEM every value is NOFLOAT
-  if (std::any_of(seriesDem.points.cbegin(), seriesDem.points.cend(),
-                  [](const QPointF& pt) { return pt.y() != NOFLOAT; })) {
-    data.addSeries(seriesDem);
-  }
-  if (!seriesInterp.points.isEmpty()) {
-    data.addSeries(seriesInterp);
-  }
-
-  data.xranges = activityRanges(trk, [](const CTrackData::trkpt_t& trkpt) { return trkpt.distance; });
-  return data;
-}
-
-CPlotData CPlotController::propertyData(const CGisItemTrk& trk, const CPropertyTrk::property_t& prop) {
-  const bool isTime = prop.axisType == CPropertyTrk::property_t::eAxisTime;
-  CPlotData data(isTime ? CPlotAxis::Kind::eTime : CPlotAxis::Kind::eLinear);
-  if (isTime) {
+CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
+  CPlotData data(setup.xKind);
+  data.title = trk.getName();
+  if (setup.xKind == CPlotAxis::Kind::eTime) {
     data.xAxis.label = tr("Time");
     data.timeZone = timeZoneOf(trk);
   } else {
     data.xAxis = distanceAxis(trk);
   }
-  // the property's label carries its unit
-  data.yAxisLeft.label = prop.yLabel;
-  data.yAxisLeft.scale = prop.factor;
 
-  if ((prop.getX == nullptr) || (prop.getY == nullptr)) {
-    return data;
-  }
-
-  CPlotData::series_t series;
-  series.label = prop.nameShortText;
-  for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
-    const qreal y = trkpt.isHidden() ? NOFLOAT : prop.getY(trkpt);
-    if (y == NOFLOAT) {
+  // a name of its own beside the other elevations
+  const bool hasOtherEle = trk.isInterpolationEnabled() ||
+                           std::any_of(setup.values.cbegin(), setup.values.cend(),
+                                       [](const CPlotSetup::value_t& value) { return value.key == CPlotSetup::kDem; });
+  std::optional<CPlotData::YSide> sideEle;
+  for (const CPlotSetup::value_t& value : setup.values) {
+    const value_info_t& info = valueInfo(trk, value.key);
+    CPlotData::axis_t& axis = (value.side == CPlotData::YSide::eLeft) ? data.yAxisLeft : data.yAxisRight;
+    const bool isFirst = axis.label.isEmpty();
+    if ((info.getY == nullptr) || (!isFirst && ((axis.unit != info.unit) || (axis.scale != info.factor)))) {
       continue;
     }
-    series.points << QPointF(prop.getX(trkpt), y);
-  }
-  data.addSeries(series);
+    const bool isDem = value.key == CPlotSetup::kDem;
+    const QPolygonF& points = isDem ? demPoints(trk, setup.xKind) : linePoints(trk, setup.xKind, info.getY);
+    if (points.isEmpty()) {
+      continue;
+    }
 
-  data.xranges = activityRanges(trk, prop.getX);
+    if (isFirst) {
+      axis = {info.name, info.unit, info.factor};
+    } else if (!axis.label.split(", ").contains(info.name)) {
+      axis.label += ", " + info.name;
+    }
+    QString label = isDem ? tr("DEM") : info.name;
+    if (value.key == CKnownExtension::internalEle) {
+      sideEle = value.side;
+      label = hasOtherEle ? tr("GPS") : label;
+    }
+    data.addSeries({label, value.side, points, QColor(), CPlotSetup::limitKey(value.key)});
+  }
+
+  if (sideEle.has_value()) {
+    if (trk.isInterpolationEnabled()) {
+      const QPolygonF& points = linePoints(trk, setup.xKind, [&trk](const CTrackData::trkpt_t& pt) {
+        return (pt.ele == NOINT) ? NOFLOAT : trk.getElevationInterpolated(pt.distance);
+      });
+      data.addSeries({tr("Interp."), *sideEle, points, QColor(), CKnownExtension::internalEle});
+    }
+    data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
+  }
+  data.xranges = activityRanges(trk, setup.xKind);
   return data;
 }
 
-CPlotData::extent_t CPlotController::limitRange(const CPlotData& data, const CLimit& limit, qreal factor) {
-  const CPlotData::extent_t extent = data.yExtent(CPlotData::YSide::eLeft);
-  const qreal limitMin = limit.getMin();
-  const qreal limitMax = limit.getMax();
-  const qreal min = (limitMin == NOFLOAT) ? extent.min : limitMin / factor;
-  const qreal max = (limitMax == NOFLOAT) ? extent.max : limitMax / factor;
-  if ((min == NOFLOAT) || (max == NOFLOAT) || (min >= max)) {
-    return {};
+CPlotData::extent_t CPlotController::limitRange(CGisItemTrk& trk, const CPlotData& data, CPlotData::YSide side) {
+  CPlotData::extent_t range;
+  for (const CPlotData::series_t& series : data.series()) {
+    const CPlotData::extent_t& extent = series.yExtent();
+    if ((series.side != side) || !extent.isValid()) {
+      continue;
+    }
+    const CLimit& limit = trk.getGraphLimit(series.limitKey);
+    // a limit's unit can differ from that of the axis
+    const qreal factor = CKnownExtension::get(series.limitKey).factor;
+    const qreal min = (limit.getMin() == NOFLOAT) ? extent.min : limit.getMin() / factor;
+    const qreal max = (limit.getMax() == NOFLOAT) ? extent.max : limit.getMax() / factor;
+    range = range.isValid() ? CPlotData::extent_t{qMin(range.min, min), qMax(range.max, max)}
+                            : CPlotData::extent_t{min, max};
   }
-  return {min, max};
+  // a limit the wrong way round is no limit
+  return (range.min < range.max) ? range : CPlotData::extent_t();
 }
 
 void CPlotController::slotHover(qreal x) {
@@ -376,17 +429,8 @@ void CPlotController::slotMouseInside(bool inside) {
   }
 }
 
-const CPropertyTrk::property_t* CPlotController::property() const {
-  const CPropertyTrk* handler = trk.getPropertyHandler();
-  if (key.isEmpty() || (handler == nullptr)) {
-    return nullptr;
-  }
-  const CPropertyTrk::property_t& prop = handler->propBySource(key);
-  return ((prop.getX == nullptr) || (prop.getY == nullptr)) ? nullptr : &prop;
-}
-
 bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
-  if (!hasX() || !widget->getData().xExtent().isValid()) {
+  if (!widget->getData().xExtent().isValid()) {
     return false;
   }
 
@@ -397,7 +441,7 @@ bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
     return false;
   }
 
-  if (!isProfile && (property()->axisType == CPropertyTrk::property_t::eAxisTime)) {
+  if (setup.xKind == CPlotAxis::Kind::eTime) {
     return trk.setMouseFocusByTime(x, mode, ownerTag);
   }
   return trk.setMouseFocusByDistance(x, mode, ownerTag);
@@ -405,17 +449,12 @@ bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
 
 void CPlotController::applySelection() {
   const CTrackData& trkData = trk.getTrackData();
-  const CTrackData::trkpt_t* pt1 = trkData.getTrkPtByTotalIndex(idxSel1);
-  const CTrackData::trkpt_t* pt2 = trkData.getTrkPtByTotalIndex(idxSel2);
-  if (!hasX() || (pt1 == nullptr) || (pt2 == nullptr)) {
+  if ((idxSel1 == NOIDX) || (idxSel2 == NOIDX)) {
     widget->setSelection(NOFLOAT, NOFLOAT);
     return;
   }
-  widget->setSelection(xOf(*pt1), xOf(*pt2));
-}
-
-qreal CPlotController::xOf(const CTrackData::trkpt_t& pt) const {
-  return isProfile ? pt.distance : property()->getX(pt);
+  widget->setSelection(xTowards(trkData, idxSel1, idxSel2, setup.xKind),
+                       xTowards(trkData, idxSel2, idxSel1, setup.xKind));
 }
 
 bool CPlotController::clickRange(qreal x, const QPoint& pos) {

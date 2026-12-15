@@ -18,6 +18,8 @@
 
 #include "plot/CPlotData.h"
 
+#include <algorithm>
+
 namespace {
 void grow(CPlotData::extent_t& extent, qreal val) {
   if (!extent.isValid()) {
@@ -41,9 +43,27 @@ CPlotData::extent_t CPlotData::series_t::yExtent() const {
 }
 
 qsizetype CPlotData::addSeries(const series_t& newSeries) {
+  Q_ASSERT(newSeries.ids.isEmpty() || newSeries.ids.size() == newSeries.points.size());
   seriesList << newSeries;
-  seriesList.last().points.removeIf([](const QPointF& point) { return point.x() == NOFLOAT; });
+  series_t& item = seriesList.last();
+  if (!item.ids.isEmpty()) {
+    qsizetype idx = 0;
+    item.ids.removeIf([&](qint32) { return newSeries.points[idx++].x() == NOFLOAT; });
+  }
+  item.points.removeIf([](const QPointF& point) { return point.x() == NOFLOAT; });
   return seriesList.size() - 1;
+}
+
+qreal CPlotData::focusValue(qsizetype idxSeries) const {
+  if (idxSeries < 0 || idxSeries >= seriesList.size() || focusId == NOIDX) {
+    return NOFLOAT;
+  }
+  const series_t& item = seriesList[idxSeries];
+  const auto it = std::lower_bound(item.ids.cbegin(), item.ids.cend(), focusId);
+  if (it == item.ids.cend() || *it != focusId) {
+    return NOFLOAT;
+  }
+  return item.points[it - item.ids.cbegin()].y();
 }
 
 CPlotData::extent_t CPlotData::xExtent() const {
@@ -68,31 +88,4 @@ CPlotData::extent_t CPlotData::yExtent(YSide side) const {
     }
   }
   return extent;
-}
-
-qreal CPlotData::valueAt(qsizetype idxSeries, qreal xVal) const {
-  if (idxSeries < 0 || idxSeries >= seriesList.size() || xVal == NOFLOAT) {
-    return NOFLOAT;
-  }
-
-  // linear search: x need not ascend
-  const QPolygonF& points = seriesList[idxSeries].points;
-  for (qsizetype i = 0; i < points.size(); i++) {
-    const QPointF& pt2 = points[i];
-    if (pt2.x() == xVal) {
-      return pt2.y();
-    }
-    if (i == 0) {
-      continue;
-    }
-
-    const QPointF& pt1 = points[i - 1];
-    if (qMin(pt1.x(), pt2.x()) < xVal && xVal < qMax(pt1.x(), pt2.x())) {
-      if (pt1.y() == NOFLOAT || pt2.y() == NOFLOAT) {
-        return NOFLOAT;
-      }
-      return pt1.y() + (pt2.y() - pt1.y()) * (xVal - pt1.x()) / (pt2.x() - pt1.x());
-    }
-  }
-  return NOFLOAT;
 }

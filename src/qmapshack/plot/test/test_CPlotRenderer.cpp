@@ -123,6 +123,9 @@ class test_CPlotRenderer : public QObject {
   void markerIconPosition();
   void focusLabel();
   void focusOverGraph();
+  void focusValues_data();
+  void focusValues();
+  void focusValuesStyle();
   void activityFill();
   void legendRow();
   void smokeAllParts();
@@ -135,18 +138,20 @@ void test_CPlotRenderer::styles() {
   QCOMPARE(normal.font, font);
   QCOMPARE(normal.lineWidth, 3.0);
   QVERIFY(normal.showScales && normal.showLegend && normal.showMarkers && normal.showActivities);
+  QVERIFY(normal.showFocusValues);
   QCOMPARE(normal.frame, CPlotStyle::Frame::eNone);
 
   const CPlotStyle icon = CPlotStyle::icon(font);
   QCOMPARE(icon.lineWidth, 2.0);
   QVERIFY(!icon.showAxisLabels && icon.showTitle);
   QVERIFY(!icon.showScales && !icon.showLegend && !icon.showMarkers && !icon.showActivities);
+  QVERIFY(!icon.showFocusValues);
   QCOMPARE(icon.frame, CPlotStyle::Frame::eRounded);
 
   const CPlotStyle simple = CPlotStyle::simple(font);
   QCOMPARE(simple.lineWidth, 2.0);
   QVERIFY(!simple.showMargins && !simple.showAxisLabels && !simple.showScales && !simple.showLegend);
-  QVERIFY(simple.showActivities && !simple.showMarkers);
+  QVERIFY(simple.showActivities && !simple.showMarkers && !simple.showFocusValues);
 }
 
 // B14: any number of series gets a colour
@@ -553,6 +558,78 @@ void test_CPlotRenderer::focusOverGraph() {
 
   QVERIFY(withoutFocus != whole);
   QCOMPARE(parts, whole);
+}
+
+namespace {
+/** @return the bounding rectangle of the pixels that differ */
+QRect changedRect(const QImage& a, const QImage& b) {
+  QRect rect;
+  for (qint32 y = 0; y < a.height(); y++) {
+    for (qint32 x = 0; x < a.width(); x++) {
+      if (a.pixel(x, y) != b.pixel(x, y)) {
+        rect |= QRect(x, y, 1, 1);
+      }
+    }
+  }
+  return rect;
+}
+
+/** Two flat lines on the left and the right axis with points at x 0 to 100 */
+CPlotData focusData(qint32 focus) {
+  CPlotData data;
+  data.yAxisLeft = {"Elevation", "m", 1.0};
+  data.yAxisRight = {"Speed", "km/h", 3.6};
+  CPlotData::series_t ele{"Elevation", YSide::eLeft, {}, QColor()};
+  CPlotData::series_t speed{"Speed", YSide::eRight, {}, QColor()};
+  for (qint32 i = 0; i <= 100; i++) {
+    ele.points << QPointF(i, 100 + i);
+    ele.ids << i;
+    speed.points << QPointF(i, 2 - i / 100.0);
+    speed.ids << i;
+  }
+  data.addSeries(ele);
+  data.addSeries(speed);
+  data.focusX = focus;
+  data.focusId = focus;
+  return data;
+}
+}  // namespace
+
+void test_CPlotRenderer::focusValues_data() {
+  QTest::addColumn<qint32>("focus");
+  QTest::addColumn<bool>("isRight");
+  QTest::newRow("start") << 0 << true;
+  QTest::newRow("middle") << 50 << true;
+  QTest::newRow("end") << 100 << false;
+}
+
+// the box is right of the focus line, at the right end left of it, and stays inside the image
+void test_CPlotRenderer::focusValues() {
+  QFETCH(qint32, focus);
+  QFETCH(bool, isRight);
+
+  CPlotRenderer renderer(focusData(focus), CPlotStyle::normal(QFont()));
+  const QImage with = render(renderer);
+  renderer.setFocus(focus, NOIDX);
+  const QRect changed = changedRect(with, render(renderer));
+  QVERIFY(changed.isValid());
+
+  // the dots reach a few pixels to both sides
+  const qreal px = renderer.pxOf(focus);
+  constexpr qreal kDot = 6;
+  QVERIFY(isRight ? changed.right() > px + 2 * kDot : changed.left() < px - 2 * kDot);
+  QVERIFY(isRight ? changed.left() > px - kDot : changed.right() < px + kDot);
+  // at the ends of the data a dot sits on the graph's edge
+  QVERIFY(changed.top() > renderer.layout(kRect).top() - kDot);
+}
+
+void test_CPlotRenderer::focusValuesStyle() {
+  CPlotStyle style = CPlotStyle::normal(QFont());
+  style.showFocusValues = false;
+  CPlotRenderer renderer(focusData(50), style);
+  const QImage with = render(renderer);
+  renderer.setFocus(50, NOIDX);
+  QCOMPARE(with, render(renderer));
 }
 
 // with marker labels off, the label of the marker nearest the focus shows above the graph

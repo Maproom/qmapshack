@@ -39,10 +39,30 @@ class test_CPlotData : public QObject {
   void extentsOfNoData();
   void extentsSkipGaps();
   void extentsPerSide();
-  void valueAt_data();
-  void valueAt();
-  void valueAtBadIndex();
+  void focusValue();
 };
+
+// the point of the focus by its id: several points at one x, points without x or value, ids the series lacks
+void test_CPlotData::focusValue() {
+  CPlotData data;
+  CPlotData::series_t series = makeSeries({{0, 1}, {NOFLOAT, 2}, {5, 3}, {5, 4}, {6, NOFLOAT}});
+  series.ids = {10, 11, 12, 14, 15};
+  data.addSeries(series);
+  data.addSeries(makeSeries({{0, 1}}));
+  QCOMPARE(data.series()[0].ids, (QList<qint32>{10, 12, 14, 15}));
+
+  QCOMPARE(data.focusValue(0), NOFLOAT);
+  const QList<QPair<qint32, qreal>> expected = {{9, NOFLOAT},  {10, 1}, {11, NOFLOAT}, {12, 3},
+                                                {13, NOFLOAT}, {14, 4}, {15, NOFLOAT}, {16, NOFLOAT}};
+  for (const auto& [id, y] : expected) {
+    data.focusId = id;
+    QCOMPARE(data.focusValue(0), y);
+  }
+  data.focusId = 10;
+  QCOMPARE(data.focusValue(1), NOFLOAT);  // no ids
+  QCOMPARE(data.focusValue(-1), NOFLOAT);
+  QCOMPARE(data.focusValue(2), NOFLOAT);
+}
 
 // B11: a point without time has x NOFLOAT on a time axis
 void test_CPlotData::addSeriesDropsPointsWithoutX() {
@@ -105,55 +125,6 @@ void test_CPlotData::extentsPerSide() {
   CPlotData onlyLeft;
   onlyLeft.addSeries(makeSeries({{0, 1}}, YSide::eLeft));
   QVERIFY(!onlyLeft.yExtent(YSide::eRight).isValid());
-}
-
-void test_CPlotData::valueAt_data() {
-  QTest::addColumn<QPolygonF>("points");
-  QTest::addColumn<qreal>("x");
-  QTest::addColumn<qreal>("y");
-
-  const QPolygonF line = {{0, 0}, {10, 100}, {20, 50}};
-  QTest::newRow("first point") << line << 0.0 << 0.0;
-  QTest::newRow("exact") << line << 10.0 << 100.0;
-  QTest::newRow("last point") << line << 20.0 << 50.0;
-  QTest::newRow("between") << line << 2.5 << 25.0;
-  QTest::newRow("falling") << line << 15.0 << 75.0;
-  QTest::newRow("left of series") << line << -1.0 << NOFLOAT;
-  QTest::newRow("right of series") << line << 21.0 << NOFLOAT;
-  QTest::newRow("x NOFLOAT") << line << NOFLOAT << NOFLOAT;
-
-  const QPolygonF gap = {{0, 0}, {10, NOFLOAT}, {20, 20}, {30, 30}};
-  QTest::newRow("before gap") << gap << 5.0 << NOFLOAT;
-  QTest::newRow("after gap") << gap << 15.0 << NOFLOAT;
-  QTest::newRow("in gap") << gap << 10.0 << NOFLOAT;
-  QTest::newRow("past gap") << gap << 25.0 << 25.0;
-
-  QTest::newRow("one point, hit") << QPolygonF{{5, 7}} << 5.0 << 7.0;
-  QTest::newRow("one point, miss") << QPolygonF{{5, 7}} << 6.0 << NOFLOAT;
-  QTest::newRow("empty") << QPolygonF() << 0.0 << NOFLOAT;
-
-  QTest::newRow("same x twice: first") << QPolygonF{{0, 0}, {5, 1}, {5, 3}, {10, 5}} << 5.0 << 1.0;
-  QTest::newRow("x falls back: first segment") << QPolygonF{{0, 0}, {10, 10}, {5, 20}} << 7.0 << 7.0;
-}
-
-void test_CPlotData::valueAt() {
-  QFETCH(QPolygonF, points);
-  QFETCH(qreal, x);
-  QFETCH(qreal, y);
-
-  CPlotData data;
-  data.addSeries(makeSeries(points));
-  QCOMPARE(data.valueAt(0, x), y);
-}
-
-void test_CPlotData::valueAtBadIndex() {
-  CPlotData data;
-  QCOMPARE(data.valueAt(0, 0), NOFLOAT);
-
-  data.addSeries(makeSeries({{0, 1}, {1, 2}}));
-  QCOMPARE(data.valueAt(-1, 0), NOFLOAT);
-  QCOMPARE(data.valueAt(1, 0), NOFLOAT);
-  QCOMPARE(data.valueAt(0, 0), 1.0);
 }
 
 QTEST_GUILESS_MAIN(test_CPlotData)

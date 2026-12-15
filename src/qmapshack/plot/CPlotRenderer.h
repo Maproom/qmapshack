@@ -45,8 +45,11 @@ class CPlotRenderer {
 
   /** @brief Show x from @p min to @p max, stored unit */
   void setXView(qreal min, qreal max);
-  /** @brief Move the focus to @p x, NOFLOAT for none; no new layout */
-  void setFocusX(qreal x) { data.focusX = x; }
+  /** @brief Move the focus to @p x, NOFLOAT for none, at the point @p id of the series; no new layout */
+  void setFocus(qreal x, qint32 id) {
+    data.focusX = x;
+    data.focusId = id;
+  }
   /** @brief Show y of @p side from @p min to @p max, stored unit */
   void setYView(CPlotData::YSide side, qreal min, qreal max);
   /** @brief Back to the extent of the data */
@@ -79,7 +82,7 @@ class CPlotRenderer {
      @param withFocus  false: leave the focus to renderFocus()
    */
   void render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false, bool withFocus = true);
-  /** @brief The focus line and label of the last layout(), over a graph drawn without them */
+  /** @brief The focus line, its label and values for the last layout(), over a graph drawn without them */
   void renderFocus(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false) const;
 
   /** @return x of a horizontal pixel position, NOFLOAT outside the graph area */
@@ -128,6 +131,8 @@ class CPlotRenderer {
   bool hasLegend() const;
   void drawLegend(QPainter& p, const QPalette& palette, const QRect& rect, const QFontMetrics& fm) const;
   void drawFocus(QPainter& p, const QPalette& palette) const;
+  /** @brief A dot on each series at the focus and a box with their values beside the focus line */
+  void drawFocusValues(QPainter& p, const QPalette& palette, const QRect& rect) const;
   /** @brief The label of the marker nearest the focus above the graph, while marker labels are off */
   void drawFocusLabel(QPainter& p, const QPalette& palette, const QRect& rect) const;
 

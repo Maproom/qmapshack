@@ -1013,6 +1013,11 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <translation>Trackpunkte ausblenden (Douglas Peuker)</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="167"/>
+        <source>Graph...</source>
+        <translation>Graph...</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
         <source>Hide Zero Speed Drift</source>
         <translation>Pausenknödel ausblenden</translation>
@@ -6511,6 +6516,49 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <location filename="../plot/CPlotRenderer.cpp" line="212"/>
         <source>No data for this track</source>
         <translation>Keine Daten für diesen Track</translation>
+    </message>
+</context>
+<context>
+    <name>CPlotSetupDialog</name>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="44"/>
+        <source>Value</source>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="45"/>
+        <source>Axis</source>
+        <translation>Achse</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="46"/>
+        <source>Filled</source>
+        <translation>Gefüllt</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="74"/>
+        <source>%1 (no data)</source>
+        <translation>%1 (keine Daten)</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="78"/>
+        <source>Left</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="79"/>
+        <source>Right</source>
+        <translation>Rechts</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="85"/>
+        <source>The filled value is drawn behind the others, which are lines.</source>
+        <translation>Der gefüllte Wert wird hinter den anderen gezeichnet, die Linien sind.</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="154"/>
+        <source>This value works over time only.</source>
+        <translation>Dieser Wert ist nur über die Zeit möglich.</translation>
     </message>
 </context>
 <context>
@@ -14990,11 +15038,6 @@ nach der Höhe.</translation>
         <translation> Punkte</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1227"/>
-        <source>Profile</source>
-        <translation>Profil</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="294"/>
         <source>Make the item read-only or editable</source>
         <translation>Das Element schreibgeschützt oder bearbeitbar machen</translation>
@@ -18408,6 +18451,44 @@ Alle Änderungen werden verloren gehen.</translation>
         <location filename="../widgets/IPhotoAlbum.ui" line="77"/>
         <source>...</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>IPlotSetupDialog</name>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="14"/>
+        <source>Graph</source>
+        <translation>Graph</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="20"/>
+        <source>X axis</source>
+        <translation>X-Achse</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="26"/>
+        <source>Distance</source>
+        <translation>Entfernung</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="33"/>
+        <source>Time</source>
+        <translation>Zeit</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="56"/>
+        <source>Values</source>
+        <translation>Werte</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="88"/>
+        <source>At most two units: one per axis.</source>
+        <translation>Höchstens zwei Einheiten: eine pro Achse.</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotSetupDialog.ui" line="101"/>
+        <source>Show activities</source>
+        <translation>Aktivitäten anzeigen</translation>
     </message>
 </context>
 <context>

@@ -143,7 +143,8 @@ value_info_t valueInfo(const CGisItemTrk& trk, const QString& key) {
     return {};
   }
   const CPropertyTrk::property_t& prop = handler->propBySource(key);
-  value_info_t info{prop.nameShortText, prop.unit, prop.factor, prop.getY};
+  const CKnownExtension& ext = CKnownExtension::get(key);
+  value_info_t info{prop.nameShortText, ext.unit, ext.factor, prop.getY};
   if (key == CKnownExtension::internalProgress) {
     // a distance: its unit depends on the track's length
     const CPlotData::axis_t& axis = distanceAxis(trk);
@@ -260,13 +261,15 @@ CPlotController::~CPlotController() {
 void CPlotController::setSetup(const CPlotSetup& newSetup, bool newWithLimit) {
   setup = newSetup;
   withLimit = newWithLimit;
+  // it points at a place on the old axis
+  closeBubble();
 
   for (const QMetaObject::Connection& connection : std::as_const(connectionsLimit)) {
     disconnect(connection);
   }
   connectionsLimit.clear();
-  for (const CPlotSetup::value_t& value : std::as_const(setup.values)) {
-    if (withLimit && !value.key.isEmpty()) {
+  if (withLimit) {
+    for (const CPlotSetup::value_t& value : std::as_const(setup.values)) {
       connectionsLimit << connect(&trk.getGraphLimit(limitKey(value.key)), &CLimit::sigChanged, this,
                                   &CPlotController::updateData, Qt::UniqueConnection);
     }
@@ -320,11 +323,22 @@ QString CPlotController::limitKey(const QString& key) {
   return key == CPlotSetup::kDem ? CKnownExtension::internalEle : key;
 }
 
+QString CPlotController::valueName(const QString& key) {
+  if (key == CPlotSetup::kDem) {
+    return tr("Elevation (DEM)");
+  }
+  const CKnownExtension& ext = CKnownExtension::get(key);
+  // the long name of the speed is one over distance
+  if (!ext.known || (key == CKnownExtension::internalSpeedDist)) {
+    return ext.getName(key);
+  }
+  return ext.nameLongText;
+}
+
 QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk, const CPlotSetup& setup) {
-  const QStringList& sources = trk.getExistingDataSources();
   // the elevation of a flat track is no source, but can be shown
   QStringList keys = {CKnownExtension::internalEle, CPlotSetup::kDem};
-  keys << sources;
+  keys << trk.getExistingDataSources();
   for (const CPlotSetup::value_t& value : setup.values) {
     keys << value.key;
   }
@@ -337,17 +351,14 @@ QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk, con
     if (ext.isCategorical() || (key == CKnownExtension::internalSpeedTime)) {
       continue;
     }
-    CPlotSetup::choice_t choice{key, ext.known ? ext.nameLongText : key, ext.unit, ext.factor};
+    const value_info_t& info = valueInfo(trk, key);
+    CPlotSetup::choice_t choice{key, valueName(key), info.unit, info.factor};
+    choice.isAvailable = info.getY != nullptr;
+    // offered always, whether there is any or not
     if (key == CPlotSetup::kDem) {
-      choice.name = tr("Elevation (DEM)");
-    } else if (key == CKnownExtension::internalSpeedDist) {
-      choice.name = ext.getName(key);
-    }
-    if (const value_info_t& info = valueInfo(trk, key); info.getY != nullptr) {
-      choice.unit = info.unit;
-      choice.factor = info.factor;
-    } else {
-      choice.isAvailable = false;
+      choice.isAvailable = !demPoints(trk, CPlotAxis::Kind::eLinear).isEmpty();
+    } else if (key == CKnownExtension::internalEle) {
+      choice.isAvailable = !linePoints(trk, CPlotAxis::Kind::eLinear, info.getY).isEmpty();
     }
     choice.isTimeOnly = key == CKnownExtension::internalProgress;
     list << choice;
@@ -593,12 +604,12 @@ void CPlotController::addTrackActions(bool withLabels) {
   SETTINGS;
   const bool on = cfg.value("Plot/showWptLabels", false).toBool();
   menu->addSeparator();
-  QAction* action = new QAction(tr("Show Labels"), this);
-  action->setObjectName("actionShowWptLabels");
-  action->setCheckable(true);
-  action->setChecked(on);
-  connect(action, &QAction::toggled, this, &CPlotController::slotShowLabels);
-  menu->addAction(action);
+  actionShowLabels = new QAction(tr("Show Labels"), this);
+  actionShowLabels->setObjectName("actionShowWptLabels");
+  actionShowLabels->setCheckable(true);
+  actionShowLabels->setChecked(on);
+  connect(actionShowLabels, &QAction::toggled, this, &CPlotController::slotShowLabels);
+  menu->addAction(actionShowLabels);
 
   CPlotStyle style = widget->getStyle();
   style.showMarkerLabels = on;
@@ -618,6 +629,10 @@ void CPlotController::slotMenuAboutToShow(qreal x) {
   actionAddWpt->setEnabled(x != NOFLOAT);
   actionAddTrkPtInfo->setEnabled((x != NOFLOAT) && !isOnDevice);
   actionCutTrk->setEnabled((x != NOFLOAT) && !hasRange && !isOnDevice);
+  if (actionShowLabels != nullptr) {
+    // the markers come with the elevation
+    actionShowLabels->setEnabled(setup.hasValue(CKnownExtension::internalEle));
+  }
 }
 
 void CPlotController::slotSave() {
@@ -671,4 +686,11 @@ void CPlotController::slotShowLabels(bool on) {
 
   SETTINGS;
   cfg.setValue("Plot/showWptLabels", on);
+  emit sigShowLabels(on);
+}
+
+void CPlotController::setShowLabels(bool on) {
+  if (actionShowLabels != nullptr) {
+    actionShowLabels->setChecked(on);
+  }
 }

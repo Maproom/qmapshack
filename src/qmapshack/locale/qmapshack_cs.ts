@@ -885,6 +885,11 @@ K vyřešení tohoto střetu můžete vytvořit a uložit klona, vynutit svoji v
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="163"/>
+        <source>Limits...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
         <source>Hide Zero Speed Drift</source>
         <translation type="unfinished"></translation>
@@ -6101,6 +6106,29 @@ Neznámá stavba.</translation>
         <location filename="../plot/CPlotController.cpp" line="508"/>
         <source>Select output file</source>
         <translation type="unfinished">Vybrat výstupní soubor</translation>
+    </message>
+</context>
+<context>
+    <name>CPlotLimitsDialog</name>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="63"/>
+        <source>This track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="64"/>
+        <source>All tracks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="71"/>
+        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="72"/>
+        <source>Automatic</source>
+        <translation type="unfinished">Automaticky</translation>
     </message>
 </context>
 <context>
@@ -14447,20 +14475,6 @@ Light comes from the northwest.</source>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1053"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1073"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1159"/>
-        <source>max.</source>
-        <translation>max.</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1192"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1199"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1213"/>
-        <source>min.</source>
-        <translation>min.</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="74"/>
         <source>-
 -
@@ -17581,6 +17595,30 @@ Any modifications done will be discarded.</source>
         <location filename="../widgets/IPhotoAlbum.ui" line="77"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+</context>
+<context>
+    <name>IPlotLimitsDialog</name>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="6"/>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="21"/>
+        <source>Limits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="14"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="28"/>
+        <source>min.</source>
+        <translation type="unfinished">min.</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="35"/>
+        <source>max.</source>
+        <translation type="unfinished">max.</translation>
     </message>
 </context>
 <context>

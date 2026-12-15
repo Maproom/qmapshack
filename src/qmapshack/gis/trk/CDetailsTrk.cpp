@@ -48,6 +48,7 @@
 #include "helpers/CSettings.h"
 #include "helpers/Signals.h"
 #include "plot/CPlotController.h"
+#include "plot/CPlotLimitsDialog.h"
 #include "plot/CPlotSetupDialog.h"
 #include "plot/CPlotWidget.h"
 #include "svgticon/CSvgtIcon.h"
@@ -73,12 +74,6 @@ template <typename filter>
 static void addFilter(QComboBox* combo, QLayout* layout, CGisItemTrk& trk, const QString& name, const QString& icon) {
   layout->addWidget(new filter(trk, layout->parentWidget()));
   combo->addItem(QIcon(icon), name, layout->count() - 1);
-}
-
-static void fillLimitModes(QComboBox* combo, const QString& labelAuto) {
-  combo->addItem(labelAuto, QVariant::fromValue(CLimit::eModeAuto));
-  combo->addItem(CDetailsTrk::tr("This track"), QVariant::fromValue(CLimit::eModeUser));
-  combo->addItem(CDetailsTrk::tr("All tracks"), QVariant::fromValue(CLimit::eModeSys));
 }
 
 CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDetails), trk(trk) {
@@ -132,11 +127,8 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   treeTrackPointInfo->setTrack(&trk);
 
   graphs[0].checkShow = checkGraph1;
-  graphs[0].limits = {comboLimitGraph1, spinMinGraph1, spinMaxGraph1};
   graphs[1].checkShow = checkGraph2;
-  graphs[1].limits = {comboLimitGraph2, spinMinGraph2, spinMaxGraph2};
   graphs[2].checkShow = checkGraph3;
-  graphs[2].limits = {comboLimitGraph3, spinMinGraph3, spinMaxGraph3};
 
   const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
   trk.getMouseRange(ptRange1, ptRange2);
@@ -167,6 +159,11 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
     QAction* actionGraph = menu->addAction(QIcon("://icons/TrkProfile.svgt"), tr("Graph..."), this,
                                            [this, &graph]() { editGraph(graph); });
     actionGraph->setObjectName("actionGraphSetup");
+    QAction* actionLimits =
+        menu->addAction(QIcon("://icons/Limit.svgt"), tr("Limits..."), this, [this, &graph]() { editLimits(graph); });
+    actionLimits->setObjectName("actionGraphLimits");
+    connect(graph.widget, &CPlotWidget::sigMenuAboutToShow, actionLimits,
+            [&graph, actionLimits]() { actionLimits->setEnabled(!graph.widget->getData().series().isEmpty()); });
     graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
   }
 
@@ -223,7 +220,6 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
       CPlotController::profileSetup(), CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
       CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}};
   for (graph_t& graph : graphs) {
-    setupGraphLimits(graph.limits);
     const QStringList& stored = cfg.value(QString("TrackDetails/graph%1").arg(graph.number)).toStringList();
     setGraphSetup(graph, CPlotSetup::fromStringList(stored).value_or(setupsDefault[graph.number - 1]));
   }
@@ -319,66 +315,13 @@ void CDetailsTrk::slotSetLimitModeStyle() {
                     "CDetailsTrk::slotSetLimitModeStyle()");
 }
 
-void CDetailsTrk::setupGraphLimits(limit_widgets_t& graph) {
-  fillLimitModes(graph.comboMode, tr("Automatic"));
-
-  connect(graph.comboMode, &QComboBox::activated, this, [&graph]() {
-    if (graph.limit != nullptr) {
-      graph.limit->setMode(graph.comboMode->currentData().value<CLimit::mode_e>());
-    }
-  });
-  connect(graph.spinMin, &QDoubleSpinBox::valueChanged, this, [&graph](double val) {
-    if (graph.limit != nullptr) {
-      graph.limit->setMin(val);
-    }
-  });
-  connect(graph.spinMax, &QDoubleSpinBox::valueChanged, this, [&graph](double val) {
-    if (graph.limit != nullptr) {
-      graph.limit->setMax(val);
-    }
-  });
-
-  updateGraphLimits(graph);
-}
-
-void CDetailsTrk::setGraphLimit(limit_widgets_t& graph, const QString& source) {
-  disconnect(graph.connection);
-  graph.limit = source.isEmpty() ? nullptr : &trk.getGraphLimit(source);
-  if (graph.limit != nullptr) {
-    graph.connection = connect(graph.limit, &CLimit::sigChanged, this, [this, &graph]() { updateGraphLimits(graph); });
-  }
-  updateGraphLimits(graph);
-}
-
-void CDetailsTrk::updateGraphLimits(const limit_widgets_t& graph) {
-  const CLimit* limit = graph.limit;
-  const bool canEdit = limit != nullptr && limit->getMode() != CLimit::eModeAuto;
-
-  graph.comboMode->setEnabled(limit != nullptr);
-  graph.spinMin->setEnabled(canEdit);
-  graph.spinMax->setEnabled(canEdit);
-  if (limit == nullptr) {
-    return;
-  }
-
-  graph.comboMode->setCurrentIndex(graph.comboMode->findData(QVariant::fromValue(limit->getMode())));
-
-  const QSignalBlocker blockMin(graph.spinMin);
-  graph.spinMin->setSuffix(limit->getUnit());
-  graph.spinMin->setValue(limit->getMin());
-
-  const QSignalBlocker blockMax(graph.spinMax);
-  graph.spinMax->setSuffix(limit->getUnit());
-  graph.spinMax->setValue(limit->getMax());
-}
-
 void CDetailsTrk::setupStyleLimits() {
   connect(radioColorSolid, &QRadioButton::clicked, this, [this]() { trk.setColorizeSource(QString()); });
   connect(radioColorActivity, &QRadioButton::clicked, this, [this]() { trk.setColorizeSource("activity"); });
   connect(radioColorValue, &QRadioButton::clicked, this,
           [this]() { trk.setColorizeSource(comboColorSource->currentData().toString()); });
 
-  fillLimitModes(comboLimitStyle, tr("Automatic (track's range)"));
+  CPlotLimitsDialog::fillModes(comboLimitStyle, tr("Automatic (track's range)"));
   connect(comboLimitStyle, &QComboBox::activated, this, &CDetailsTrk::slotSetLimitModeStyle);
   setTabOrder(comboLimitStyle, spinLimitHigh);
   setTabOrder(spinLimitHigh, spinLimitLow);
@@ -533,10 +476,6 @@ void CDetailsTrk::updateData() {
   widgetColorActivity->setEnabled(enabledActivity);
 
   X_____________UnBlockAllSignals_____________X(this);
-
-  for (const graph_t& graph : graphs) {
-    updateGraphLimits(graph.limits);
-  }
 
   CFilterDeleteExtension* filterDeleteExtension = widgetFilter->findChild<CFilterDeleteExtension*>();
   if (nullptr != filterDeleteExtension) {
@@ -741,7 +680,6 @@ void CDetailsTrk::slotSetEnergyCycling() {
 void CDetailsTrk::setGraphSetup(graph_t& graph, const CPlotSetup& setup) {
   graph.controller->setSetup(setup, true);
   adoptXView(graph);
-  setGraphLimit(graph.limits, setup.values.isEmpty() ? QString() : CPlotController::limitKey(setup.values.first().key));
 
   QStringList names;
   for (const CPlotSetup::value_t& value : setup.values) {
@@ -774,6 +712,18 @@ void CDetailsTrk::editGraph(graph_t& graph) {
     setGraphSetup(graph, before);
     graph.widget->setXView(viewBefore);
   }
+}
+
+void CDetailsTrk::editLimits(const graph_t& graph) {
+  QStringList keys;
+  for (const CPlotData::series_t& series : graph.widget->getData().series()) {
+    keys << series.limitKey;
+  }
+  keys.removeDuplicates();
+  // on the heap: if the track goes away meanwhile, it takes the dialog along
+  CPlotLimitsDialog* dlg = new CPlotLimitsDialog(trk, keys, this);
+  dlg->setAttribute(Qt::WA_DeleteOnClose);
+  dlg->exec();
 }
 
 void CDetailsTrk::adoptXView(const graph_t& graph) {

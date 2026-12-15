@@ -81,9 +81,6 @@ class CPlotController : public QObject, public INotifyTrk {
   /** @return elevation and DEM over distance */
   static CPlotSetup profileSetup();
 
-  /** @return the key of the limits for the value @p key: the DEM has those of the elevation */
-  static QString limitKey(const QString& key);
-
   /** @return the long name of the value @p key */
   static QString valueName(const QString& key);
 

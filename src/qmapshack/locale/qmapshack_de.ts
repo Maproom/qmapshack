@@ -978,11 +978,6 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <translation>Verschiedenes</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="296"/>
-        <source>Automatic</source>
-        <translation>Automatisch</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="349"/>
         <source>Automatic (track&apos;s range)</source>
         <translation>Automatisch (Bereich des Tracks)</translation>
@@ -1016,6 +1011,11 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <location filename="../gis/trk/CDetailsTrk.cpp" line="167"/>
         <source>Graph...</source>
         <translation>Graph...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="163"/>
+        <source>Limits...</source>
+        <translation>Grenzen...</translation>
     </message>
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
@@ -6508,6 +6508,29 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <location filename="../plot/CPlotController.cpp" line="508"/>
         <source>Select output file</source>
         <translation type="unfinished">Ausgabedatei auswählen</translation>
+    </message>
+</context>
+<context>
+    <name>CPlotLimitsDialog</name>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="63"/>
+        <source>This track</source>
+        <translation>Dieser Track</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="64"/>
+        <source>All tracks</source>
+        <translation>Alle Tracks</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="71"/>
+        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation>Limits des Werts: automatisch, nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="72"/>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
     </message>
 </context>
 <context>
@@ -15190,13 +15213,6 @@ nach der Höhe.</translation>
         <translation>Diagramme</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="998"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1005"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1012"/>
-        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
-        <translation>Limits des Werts: automatisch, nur für diesen Track oder gemeinsam für alle Tracks mit dieser Einstellung</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1532"/>
         <source>Activity</source>
         <translation>Aktivität</translation>
@@ -15230,20 +15246,6 @@ nach der Höhe.</translation>
         <location filename="../gis/trk/IDetailsTrk.ui" line="323"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="521"/>
         <source>-</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1053"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1073"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1159"/>
-        <source>max.</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1192"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1199"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1213"/>
-        <source>min.</source>
         <translation></translation>
     </message>
     <message>
@@ -18451,6 +18453,30 @@ Alle Änderungen werden verloren gehen.</translation>
         <location filename="../widgets/IPhotoAlbum.ui" line="77"/>
         <source>...</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>IPlotLimitsDialog</name>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="6"/>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="21"/>
+        <source>Limits</source>
+        <translation>Grenzen</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="14"/>
+        <source>Value</source>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="28"/>
+        <source>min.</source>
+        <translation>min.</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="35"/>
+        <source>max.</source>
+        <translation>max.</translation>
     </message>
 </context>
 <context>

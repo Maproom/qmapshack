@@ -73,17 +73,7 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotHasTrkPtInfo(bool yes);
 
  private:
-  /** the widgets in the tab "Graphs" to edit the limits of one graph */
-  struct limit_widgets_t {
-    QComboBox* comboMode;
-    QDoubleSpinBox* spinMin;
-    QDoubleSpinBox* spinMax;
-    /** the limits of the graph's first value, nullptr if there is no value */
-    CLimit* limit = nullptr;
-    QMetaObject::Connection connection;
-  };
-
-  /** one graph in the plot frame with its widgets in the tab "Graphs" */
+  /** one graph in the plot frame with its check box in the tab "Graphs" */
   struct graph_t {
     /** 1 for the first graph, as in the settings */
     qint32 number = 0;
@@ -91,22 +81,19 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
     /** deleted by the track before this dialog */
     QPointer<CPlotController> controller;
     QCheckBox* checkShow = nullptr;
-    limit_widgets_t limits;
   };
 
   /** @brief Show @p setup in the graph and its values in the tab "Graphs" */
   void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
   /** @brief Let the user change the graph's setup; the graph follows each change */
   void editGraph(graph_t& graph);
+  /** @brief Let the user change the limits of the graph's values */
+  void editLimits(const graph_t& graph);
   /** @brief Give the graph the x view of another one with the same x axis, if there is one */
   void adoptXView(const graph_t& graph);
   /** @brief Show the x view of @p source on the other graphs with the same x axis */
   void linkXView(const graph_t& source);
 
-  void setupGraphLimits(limit_widgets_t& graph);
-  /** @brief Let the widgets of a graph edit the limits of another value. */
-  void setGraphLimit(limit_widgets_t& graph, const QString& source);
-  void updateGraphLimits(const limit_widgets_t& graph);
   void setupStyleLimits();
 
   enum tabs_t { eTabInfo, eTabStyle, eTabGraphs, eTabActivity, eTabSurface, eTabPoints, eTabFilter, eTabHistory };

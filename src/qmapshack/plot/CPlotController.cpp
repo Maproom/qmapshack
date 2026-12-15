@@ -124,6 +124,9 @@ QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, CPlotAxis::Kin
   return ranges;
 }
 
+/** @return the key of the limits for the value @p key: the DEM has those of the elevation */
+QString limitKey(const QString& key) { return key == CPlotSetup::kDem ? CKnownExtension::internalEle : key; }
+
 /** How a value is read from a track point and shown */
 struct value_info_t {
   QString name;
@@ -318,10 +321,6 @@ void CPlotController::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const C
 }
 
 CPlotSetup CPlotController::profileSetup() { return {{{CKnownExtension::internalEle}, {CPlotSetup::kDem}}}; }
-
-QString CPlotController::limitKey(const QString& key) {
-  return key == CPlotSetup::kDem ? CKnownExtension::internalEle : key;
-}
 
 QString CPlotController::valueName(const QString& key) {
   if (key == CPlotSetup::kDem) {

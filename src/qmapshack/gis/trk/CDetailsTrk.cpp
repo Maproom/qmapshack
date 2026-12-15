@@ -44,6 +44,7 @@
 #include "gis/trk/filter/CFilterSubPt2Pt.h"
 #include "gis/trk/filter/CFilterTerrainSlope.h"
 #include "gis/trk/filter/CFilterZeroSpeedDriftCleaner.h"
+#include "gis/trk/surface/CSurface.h"
 #include "helpers/CLinksDialog.h"
 #include "helpers/CSettings.h"
 #include "helpers/Signals.h"
@@ -74,6 +75,77 @@ template <typename filter>
 static void addFilter(QComboBox* combo, QLayout* layout, CGisItemTrk& trk, const QString& name, const QString& icon) {
   layout->addWidget(new filter(trk, layout->parentWidget()));
   combo->addItem(QIcon(icon), name, layout->count() - 1);
+}
+
+static QString withUnit(const QString& val, const QString& unit) {
+  return unit.isEmpty() ? val : QString("%1 %2").arg(val, unit);
+}
+
+static QString distanceText(qreal meter) {
+  if (meter == NOFLOAT) {
+    return "";
+  }
+  QString val, unit;
+  IUnit::self().meter2distance(meter, val, unit);
+  return withUnit(val, unit);
+}
+
+static QString elevationText(qreal meter) {
+  if (meter == NOFLOAT) {
+    return "";
+  }
+  QString val, unit;
+  IUnit::self().meter2elevation(meter, val, unit);
+  return withUnit(val, unit);
+}
+
+static QString speedText(qreal meterPerSecond) {
+  if (meterPerSecond == NOFLOAT) {
+    return "";
+  }
+  QString val, unit;
+  IUnit::self().meter2speed(meterPerSecond, val, unit);
+  return withUnit(val, unit);
+}
+
+static QString slopeText(qreal slope) {
+  if (slope == NOFLOAT) {
+    return "";
+  }
+  QString val, unit;
+  IUnit::self().slope2string(slope, val, unit);
+  return withUnit(val, unit);
+}
+
+static QString timeText(qreal seconds) {
+  if (seconds == NOFLOAT) {
+    return "";
+  }
+  QString val, unit;
+  IUnit::self().seconds2time(seconds, val, unit);
+  return withUnit(val, unit);
+}
+
+static QString percentage(qreal value, qreal total) {
+  return (value == NOFLOAT) || (total <= 0) ? QString() : QString("%1%").arg(value * 100 / total, 0, 'f', 0);
+}
+
+static QString extensionText(const CTrackData::trkpt_t& pt, const QString& key) {
+  if (!pt.extensions.contains(key)) {
+    return "";
+  }
+  const CKnownExtension& ext = CKnownExtension::get(key);
+  return ext.known ? withUnit(QString::number(ext.valueFunc(pt) * ext.factor, 'f', 1), ext.unit)
+                   : pt.extensions[key].toString().simplified();
+}
+
+/** Values with a column of their own in the readout */
+static const QSet<QString>& readoutInternalKeys() {
+  static const QSet<QString> keys = {CKnownExtension::internalSlope,     CKnownExtension::internalEle,
+                                     CKnownExtension::internalSpeedDist, CKnownExtension::internalSpeedTime,
+                                     CKnownExtension::internalProgress,  CKnownExtension::internalSurface,
+                                     CKnownExtension::internalWayType};
+  return keys;
 }
 
 CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDetails), trk(trk) {
@@ -348,6 +420,7 @@ void CDetailsTrk::updateData() {
 
   labelInfo->setText(trk.getInfo(IGisItem::eFeatureNone));
   widgetSurface->setData(trk.getSurface());
+  setupReadout();
   comboColor->setCurrentIndex(trk.getColorIdx());
   toolReadOnly->setChecked(isReadOnly);
   labelNogo->setVisible(isNogo);
@@ -514,19 +587,190 @@ void CDetailsTrk::updateData() {
 
 void CDetailsTrk::setMouseFocus(const CTrackData::trkpt_t* pt) {
   plotTrack->setMouseFocus(pt);
-  if (nullptr != pt) {
-    labelInfoTrkPt->setText(trk.getInfoTrkPt(*pt));
-    labelInfoProgress->setText(trk.getInfoProgress(*pt));
-  } else {
-    labelInfoTrkPt->setText("-\n-");
-    labelInfoProgress->setText("-\n-");
-  }
+  widgetReadout->setPoint(pt != nullptr ? readoutPoint(*pt) : CTrkReadout::row_t());
+  updateHoverText();
 }
 
 void CDetailsTrk::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) {
   const bool isRange = trk.getTrackData().getVisibleRange(pt1, pt2);
-  labelInfoRange->setText(isRange ? trk.getInfoRange(*pt1, *pt2) : "-\n-");
+  widgetReadout->setRange(isRange ? readoutRange(*pt1, *pt2) : CTrkReadout::row_t());
+  updateHoverText();
   plotTrack->setMouseRangeFocus(isRange ? pt1 : nullptr, isRange ? pt2 : nullptr);
+}
+
+void CDetailsTrk::updateHoverText() {
+  const QString& text = widgetReadout->toToolTip();
+  for (const graph_t& graph : graphs) {
+    graph.widget->setHoverText(text);
+  }
+}
+
+void CDetailsTrk::setupReadout() {
+  const CTrackData& data = trk.getTrackData();
+  const auto hasPoint = [&data](const std::function<bool(const CTrackData::trkpt_t&)>& cond) {
+    return data.getTrkPtByCondition(cond) != nullptr;
+  };
+  const bool hasElevation = hasPoint([](const CTrackData::trkpt_t& pt) { return pt.ele != NOINT; });
+  const bool hasClimb = hasElevation && !trk.isTrkElevationInvalid();
+  const bool hasTime = trk.getTimeStart().isValid();
+  const bool hasSpeed = hasPoint([](const CTrackData::trkpt_t& pt) { return pt.speed != NOFLOAT; });
+  const bool hasSlope = hasPoint([](const CTrackData::trkpt_t& pt) { return pt.slope1 != NOFLOAT; });
+  const bool hasSurface = hasPoint([](const CTrackData::trkpt_t& pt) { return pt.surfaceClass >= 0; });
+
+  QList<CTrkReadout::column_t> columns;
+  columnsReadout.clear();
+  const auto add = [&](bool has, column_e column, CTrkReadout::drop_e drop, const QString& name,
+                       const QString& nameLong) {
+    if (has) {
+      columnsReadout << column;
+      columns << CTrkReadout::column_t{drop, name, nameLong};
+    }
+  };
+  add(true, eColDistance, CTrkReadout::eDropNever, tr("Distance"), tr("Distance"));
+  add(hasElevation, eColElevation, CTrkReadout::eDropNever, tr("Elevation"), tr("Elevation"));
+  add(hasClimb, eColAscent, CTrkReadout::eDropNever, tr("Ascent"), tr("Ascent"));
+  add(hasClimb, eColDescent, CTrkReadout::eDropNever, tr("Descent"), tr("Descent"));
+  add(hasTime, eColTime, CTrkReadout::eDropDuration, tr("Time"), tr("Time"));
+  add(hasTime, eColMoving, CTrkReadout::eDropDuration, tr("Moving"), tr("Time moving"));
+  add(hasTime, eColClock, CTrkReadout::eDropClock, tr("Clock"), tr("Clock time"));
+  add(hasSpeed, eColSpeed, CTrkReadout::eDropSpeed, tr("Speed"), tr("Speed"));
+  add(hasSlope, eColSlope, CTrkReadout::eDropSlope, tr("Slope"), tr("Slope"));
+  add(hasSurface, eColSurface, CTrkReadout::eDropSurface, tr("Surface"), tr("Surface"));
+
+  keysReadout.clear();
+  const QStringList& sources = trk.getExistingDataSources();
+  for (const QString& key : sources) {
+    if (readoutInternalKeys().contains(key)) {
+      continue;
+    }
+    keysReadout << key;
+    const CKnownExtension& ext = CKnownExtension::get(key);
+    const QString tag = key.split("|").last();
+    columns << CTrkReadout::column_t{CTrkReadout::eDropSensor, ext.known ? ext.nameShortText : tag,
+                                     ext.known ? ext.nameLongText : tag};
+  }
+  widgetReadout->setColumns(columns);
+
+  // the sums are longest at the end of the track
+  const CTrackData::trkpt_t* first = data.getTrkPtByTotalIndex(0);
+  const CTrackData::trkpt_t* last = data.last();
+  if (data.getVisibleRange(first, last)) {
+    widgetReadout->reserve(readoutPoint(*last));
+    widgetReadout->reserve(readoutRange(*first, *last));
+  }
+
+  const CTrackData::trkpt_t *pt1 = nullptr, *pt2 = nullptr;
+  trk.getMouseRange(pt1, pt2);
+  setMouseFocus(trk.getMouseMoveFocusPoint());
+  setMouseRangeFocus(pt1, pt2);
+}
+
+CTrkReadout::row_t CDetailsTrk::readoutPoint(const CTrackData::trkpt_t& pt) const {
+  CTrkReadout::row_t row;
+  const bool isHidden = pt.idxVisible == NOIDX;
+  const bool hasTime = pt.time.isValid();
+
+  row.title = tr("Point %1").arg(isHidden ? pt.idxTotal : pt.idxVisible);
+
+  for (const column_e column : columnsReadout) {
+    CTrkReadout::cell_t cell;
+    switch (column) {
+      case eColDistance:
+        cell = {distanceText(pt.distance), percentage(pt.distance, trk.getTotalDistance()), ""};
+        break;
+      case eColElevation:
+        cell.text = pt.ele != NOINT ? elevationText(pt.ele) : "";
+        break;
+      case eColAscent:
+        cell = {elevationText(pt.ascent), percentage(pt.ascent, trk.getTotalAscent()), ""};
+        break;
+      case eColDescent:
+        cell = {elevationText(pt.descent), percentage(pt.descent, trk.getTotalDescent()), ""};
+        break;
+      case eColTime:
+        cell.text = hasTime ? timeText(pt.elapsedSeconds) : "";
+        break;
+      case eColMoving:
+        if (hasTime) {
+          cell = {timeText(pt.elapsedSecondsMoving),
+                  percentage(pt.elapsedSecondsMoving, trk.getTotalElapsedSecondsMoving()), ""};
+        }
+        break;
+      case eColClock:
+        cell.text = hasTime ? IUnit::datetime2string(pt.time, IUnit::eTimeFormatTime, pt.radPoint()) : "";
+        break;
+      case eColSpeed:
+        cell.text = speedText(pt.speed);
+        break;
+      case eColSlope:
+        cell.text = slopeText(pt.slope1);
+        break;
+      case eColSurface:
+        cell.text = pt.surfaceClass >= 0 ? CSurface::labelName(CSurface::label_e(pt.surfaceLabel)) : "";
+        break;
+    }
+    row.cells << cell;
+  }
+  for (const QString& key : keysReadout) {
+    row.cells << CTrkReadout::cell_t{extensionText(pt, key), "", ""};
+  }
+
+  if (hasTime) {
+    row.extras << CTrkReadout::extra_t{tr("Date"),
+                                       IUnit::datetime2string(pt.time, IUnit::eTimeFormatLong, pt.radPoint())};
+  }
+  if (pt.surfaceClass >= 0) {
+    row.extras << CTrkReadout::extra_t{tr("Surface class"), CSurface::className(CSurface::class_e(pt.surfaceClass))}
+               << CTrkReadout::extra_t{tr("Way type"), CSurface::wayTypeName(CSurface::waytype_e(pt.surfaceWay))};
+  }
+  // without a column: tags with text
+  QStringList keys = pt.extensions.keys();
+  keys.sort();
+  for (const QString& key : std::as_const(keys)) {
+    if (!keysReadout.contains(key)) {
+      const CKnownExtension& ext = CKnownExtension::get(key);
+      row.extras << CTrkReadout::extra_t{ext.known ? ext.nameLongText : key.split("|").last(), extensionText(pt, key)};
+    }
+  }
+  if (pt.idxVisible != pt.idxTotal) {
+    row.extras << CTrkReadout::extra_t{tr("Index in all points"), QString::number(pt.idxTotal)};
+  }
+  return row;
+}
+
+CTrkReadout::row_t CDetailsTrk::readoutRange(const CTrackData::trkpt_t& pt1, const CTrackData::trkpt_t& pt2) const {
+  CTrkReadout::row_t row;
+  const CTrackData::range_stats_t& stats = trk.getRangeStats(pt1, pt2);
+
+  row.title = tr("Range");
+  for (const column_e column : columnsReadout) {
+    CTrkReadout::cell_t cell;
+    switch (column) {
+      case eColDistance:
+        cell = {distanceText(stats.distance), percentage(stats.distance, trk.getTotalDistance()), ""};
+        break;
+      case eColAscent:
+        cell = {elevationText(stats.ascent), percentage(stats.ascent, trk.getTotalAscent()),
+                speedText(stats.climbRate(stats.ascent))};
+        break;
+      case eColDescent:
+        cell = {elevationText(stats.descent), percentage(stats.descent, trk.getTotalDescent()),
+                speedText(stats.climbRate(stats.descent))};
+        break;
+      case eColTime:
+        cell.text = timeText(stats.seconds);
+        break;
+      case eColSpeed:
+        cell.text = speedText(stats.perSecond(stats.distance));
+        break;
+      default:
+        break;
+    }
+    row.cells << cell;
+  }
+  row.extras = {{tr("From"), distanceText(qMin(pt1.distance, pt2.distance))},
+                {tr("To"), distanceText(qMax(pt1.distance, pt2.distance))}};
+  return row;
 }
 
 void CDetailsTrk::restoreVisibleTab(const QVariant& name, const QVariant& index) {

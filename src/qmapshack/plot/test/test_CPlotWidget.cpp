@@ -21,6 +21,7 @@
 #include <QPainter>
 #include <QSignalSpy>
 #include <QTest>
+#include <QToolTip>
 #include <QWheelEvent>
 #include <cmath>
 
@@ -61,6 +62,8 @@ class test_CPlotWidget : public QObject {
   void hover();
   void hoverOutside();
   void leave();
+  void hoverText();
+  void hoverTextNotAfterClick();
   void click();
   void clickOutsideGraph();
   void dragAtExtent();
@@ -160,6 +163,37 @@ void test_CPlotWidget::leave() {
   QApplication::sendEvent(widget, &e);
   QCOMPARE(spy.count(), 1);
   QCOMPARE(spy.at(0).at(0).toReal(), NOFLOAT);
+}
+
+void test_CPlotWidget::hoverText() {
+  const QPointF pos = center();
+  sendMouse(*widget, QEvent::MouseMove, pos, Qt::NoButton, Qt::NoButton);
+  QTest::qWait(1000);
+  QVERIFY(!QToolTip::isVisible());
+
+  widget->setHoverText("values");
+  sendMouse(*widget, QEvent::MouseMove, pos, Qt::NoButton, Qt::NoButton);
+  QVERIFY(!QToolTip::isVisible());
+  QTRY_VERIFY(QToolTip::isVisible());
+  QCOMPARE(QToolTip::text(), QString("values"));
+
+  // a move closes it
+  sendMouse(*widget, QEvent::MouseMove, pos + QPointF(20, 0), Qt::NoButton, Qt::NoButton);
+  QTRY_VERIFY_WITH_TIMEOUT(!QToolTip::isVisible(), 600);
+
+  // none outside the graph area
+  sendMouse(*widget, QEvent::MouseMove, QPointF(pos.x(), 1), Qt::NoButton, Qt::NoButton);
+  QTest::qWait(1000);
+  QVERIFY(!QToolTip::isVisible());
+}
+
+void test_CPlotWidget::hoverTextNotAfterClick() {
+  widget->setHoverText("values");
+  sendMouse(*widget, QEvent::MouseMove, center(), Qt::NoButton, Qt::NoButton);
+  sendMouse(*widget, QEvent::MouseButtonPress, center(), Qt::LeftButton, Qt::LeftButton);
+  sendMouse(*widget, QEvent::MouseButtonRelease, center(), Qt::LeftButton, Qt::NoButton);
+  QTest::qWait(1000);
+  QVERIFY(!QToolTip::isVisible());
 }
 
 void test_CPlotWidget::click() {

@@ -27,6 +27,7 @@
 
 class QMenu;
 class QAction;
+class QTimer;
 
 /**
    @brief Shows one graph and turns mouse and wheel into x values, pan and zoom
@@ -62,6 +63,9 @@ class CPlotWidget : public QWidget {
 
   /** @brief Paint @p paint over the graph in widget coordinates, e.g. the pointer of a bubble; empty for none */
   void setOverlay(const std::function<void(QPainter&)>& paint);
+
+  /** @brief Rich text shown as a tooltip when the mouse rests over the graph area, empty for none */
+  void setHoverText(const QString& text) { hoverText = text; }
 
   /** @brief Zoom in with the wheel turned towards the user */
   void setFlipWheel(bool yes) { flipWheel = yes; }
@@ -116,6 +120,7 @@ class CPlotWidget : public QWidget {
 
  private slots:
   void slotContextMenu(const QPoint& pos);
+  void slotShowHoverText();
 
  private:
   /** @brief A new renderer for data and style, with the view of the old one */
@@ -145,6 +150,11 @@ class CPlotWidget : public QWidget {
   std::function<void(QPainter&)> overlay;
   CPlotData::extent_t yRangeLeft;
   CPlotData::extent_t yRangeRight;
+
+  QString hoverText;
+  /** runs while the mouse rests; not the tooltip event, which comes at once after another tooltip */
+  QTimer* timerHover;
+  QPoint posHover;
 
   bool flipWheel = false;
   bool mouseDidMove = false;

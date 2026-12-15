@@ -599,7 +599,7 @@ QString CGisItemTrk::getInfoRange() const {
     IUnit::self().slope2string(stats.slope(delta), val2, unit2);
     IUnit::self().meter2elevation(delta, val, unit);
     QString text = QString("%3 %1%2 (%4%5)").arg(val, unit).arg(arrow).arg(val2, unit2);
-    const qreal rate = stats.perSecond(delta);
+    const qreal rate = stats.climbRate(delta);
     if (rate != NOFLOAT) {
       IUnit::self().meter2speed(rate, val, unit);
       text += QString(", %1%2").arg(val, unit);
@@ -666,107 +666,6 @@ QString CGisItemTrk::getInfoTrkPt(const CTrackData::trkpt_t& pt) const {
   }
 
   return str;
-}
-
-QString CGisItemTrk::getInfoProgress(const CTrackData::trkpt_t& pt) const {
-  QString val, unit;
-
-  QString asc = tr("Ascent") % ": ";
-  if (pt.ascent == NOFLOAT || isTrkElevationInvalid()) {
-    asc += "-";
-  } else {
-    IUnit::self().meter2elevation(pt.ascent, val, unit);
-    const qreal slope = totalAscent ? (pt.ascent * 100 / totalAscent) : 0;
-    asc += QString("%1%2 (%3%)").arg(val, unit).arg(slope, 2, 'f', 0);
-  }
-  asc += ", ";
-
-  QString dsc = tr("Descent") % ": ";
-  if (pt.descent == NOFLOAT || isTrkElevationInvalid()) {
-    dsc += "-";
-  } else {
-    IUnit::self().meter2elevation(pt.descent, val, unit);
-    const qreal slope = totalDescent ? (pt.descent * 100 / totalDescent) : 0;
-    dsc += QString("%1%2 (%3%)").arg(val, unit).arg(slope, 2, 'f', 0);
-  }
-
-  QString dst = tr("Distance") % ": ";
-  if (pt.distance == NOFLOAT) {
-    dst += "-";
-  } else {
-    IUnit::self().meter2distance(pt.distance, val, unit);
-    dst += QString("%1%2 (%3%)").arg(val, unit).arg(pt.distance * 100 / totalDistance, 2, 'f', 0);
-  }
-  dst += ", ";
-
-  QString mov = tr("Moving") % ": ";
-  if (pt.elapsedSeconds == NOFLOAT) {
-    mov += "-";
-  } else {
-    IUnit::self().seconds2time(pt.elapsedSecondsMoving, val, unit);
-    mov +=
-        QString("%1%2 (%3%)").arg(val, unit).arg(pt.elapsedSecondsMoving * 100 / totalElapsedSecondsMoving, 2, 'f', 0);
-  }
-
-  return QString("%1%2\n%3%4").arg(asc, dsc, dst, mov);
-}
-
-QString CGisItemTrk::getInfoRange(const CTrackData::trkpt_t& trkpt1, const CTrackData::trkpt_t& trkpt2) const {
-  QString val, unit;
-  qreal dt = NOFLOAT;
-
-  CTrackData::trkpt_t pt1 = trkpt1;
-  CTrackData::trkpt_t pt2 = trkpt2;
-  if (pt1.idxTotal > pt2.idxTotal) {
-    qSwap(pt1, pt2);
-  }
-
-  if (pt1.time.isValid() && pt2.time.isValid()) {
-    dt = pt2.time.toSecsSinceEpoch() - pt1.time.toSecsSinceEpoch();
-  }
-
-  QString asc = tr("Ascent") % ": ";
-  if ((pt1.ascent == NOFLOAT) || (pt2.ascent == NOFLOAT) || isTrkElevationInvalid()) {
-    asc += "-";
-  } else {
-    const qreal ascent = pt2.ascent - pt1.ascent;
-    IUnit::self().meter2elevation(ascent, val, unit);
-    const qreal slope = totalAscent ? (ascent * 100 / totalAscent) : 0;
-    asc += QString("%1%2 (%3%)").arg(val, unit).arg(slope, 2, 'f', 0);
-
-    if ((dt != NOFLOAT) && (dt > 0)) {
-      IUnit::self().meter2speed(ascent / dt, val, unit);
-      asc += QString(", %1%2").arg(val, unit);
-    }
-  }
-  asc += ", ";
-
-  QString dsc = tr("Descent") % ": ";
-  if ((pt1.descent == NOFLOAT) || (pt2.descent == NOFLOAT) || isTrkElevationInvalid()) {
-    dsc += "-";
-  } else {
-    const qreal descent = pt2.descent - pt1.descent;
-    IUnit::self().meter2elevation(descent, val, unit);
-    const qreal slope = totalDescent ? (descent * 100 / totalDescent) : 0;
-    dsc += QString("%1%2 (%3%)").arg(val, unit).arg(slope, 2, 'f', 0);
-
-    if ((dt != NOFLOAT) && (dt > 0)) {
-      IUnit::self().meter2speed(descent / dt, val, unit);
-      dsc += QString(", %1%2").arg(val, unit);
-    }
-  }
-
-  QString dsttme = tr("Distance") % ": ";
-  const qreal distance = pt2.distance - pt1.distance;
-  IUnit::self().meter2distance(distance, val, unit);
-  dsttme += QString("%1%2 (%3%)").arg(val, unit).arg(distance * 100 / totalDistance, 2, 'f', 0);
-
-  if ((dt != NOFLOAT) && (dt >= 0)) {
-    IUnit::self().seconds2time(dt, val, unit);
-    dsttme += ", " % tr("Time") % QString(": %1%2").arg(val, unit);
-  }
-
-  return QString("%1%2\n%3").arg(asc, dsc, dsttme);
 }
 
 qint32 CGisItemTrk::getElevation(qint32 idx) const {

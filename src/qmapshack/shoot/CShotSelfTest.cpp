@@ -51,6 +51,7 @@
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QScopeGuard>
 #include <QScreen>
 #include <QScrollArea>
@@ -90,8 +91,11 @@
 #include "gis/IWksItem.h"
 #include "gis/proj_x.h"
 #include "gis/search/CGeoSearch.h"
+#include "gis/trk/CDetailsTrk.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
+#include "gis/trk/CTrkReadout.h"
+#include "gis/trk/surface/CSurface.h"
 #include "helpers/CLimit.h"
 #include "helpers/CSettings.h"
 #include "helpers/CWptIconManager.h"
@@ -2766,6 +2770,154 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   settle(60);
 }
 
+/** The readout above the graphs and the tooltip of a graph, with the mouse over details graph 1 */
+void checkReadout(CPlotWidget* plot) {
+  CTrkReadout* readout = plot->parentWidget()->findChild<CTrkReadout*>("widgetReadout");
+  if (nullptr == readout) {
+    verdict("the readout has the values at the focus of a graph", false, "the details dialog has no readout");
+    return;
+  }
+  const QPoint left = center(plot) - QPoint(60, 0);
+  const QPoint right = center(plot) + QPoint(60, 0);
+  const auto title = [](const QString& html) {
+    static const QRegularExpression re("<b>([^<]*)</b></td><td><b>([^<]*)</b>");
+    const QRegularExpressionMatch& match = re.match(html);
+    return match.captured(1) + "|" + match.captured(2);
+  };
+
+  {
+    CShotSynth::move(plot, left);
+    settle(60);
+    const QString before = title(readout->toToolTip());
+    CShotSynth::move(plot, right);
+    settle(60);
+    const QString after = title(readout->toToolTip());
+    verdict("the readout has the values at the focus of a graph",
+            before.startsWith("Point ") && after.startsWith("Point ") && before != after && after.endsWith("|"),
+            before + ", then " + after);
+  }
+
+  {
+    CShotSynth::move(plot, left);
+    const bool isEarly = QToolTip::isVisible();
+    settle(1200);
+    const bool isShown = QToolTip::isVisible() && QToolTip::text() == readout->toToolTip();
+    CShotSynth::move(plot, right);
+    settle(500);
+    verdict("a graph shows all values in a tooltip once the mouse rests, and closes it with the next move",
+            !isEarly && isShown && !QToolTip::isVisible(),
+            QString("early %1, shown %2, still %3").arg(isEarly).arg(isShown).arg(QToolTip::isVisible()));
+    QToolTip::hideText();
+  }
+
+  {
+    CShotSynth::move(plot, left);
+    click(plot, left);
+    CShotSynth::move(plot, right);
+    click(plot, right);
+    settle(1200);
+    const QString both = title(readout->toToolTip());
+    const bool isCovered = QToolTip::isVisible();
+    plot->findChild<CPlotController*>()->slotStopRange();
+    settle(60);
+    const QString none = title(readout->toToolTip());
+    verdict("a range selected in a graph is in the readout until its end, and the click opens no tooltip",
+            both.startsWith("Point ") && both.endsWith("|Range") && !isCovered && !none.endsWith("Range"),
+            QString("%1, tooltip %2, then %3").arg(both).arg(isCovered).arg(none));
+  }
+}
+
+/** What the readout has for tracks that lack a value or have special ones */
+void checkReadoutTracks(CHarness& h) {
+  const CTrackData& source = h.trk->getTrackData();
+
+  // the details of the track with its points changed by change; use gets the values of point idx
+  const auto withTrack = [&h, &source](const QString& name, const std::function<void(CTrackData::trkpt_t&)>& change,
+                                       qint32 idx, const std::function<bool(const QString&)>& use) {
+    CTrackData data = source;
+    for (CTrackData::trkseg_t& seg : data.segs) {
+      for (CTrackData::trkpt_t& pt : seg.pts) {
+        change(pt);
+      }
+    }
+    // the track asks what to do about its invalid points
+    QTimer::singleShot(200, h.main, []() {
+      if (QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget()); nullptr != dialog) {
+        dialog->reject();
+      }
+    });
+    const std::unique_ptr<CGisItemTrk> trk(new CGisItemTrk(data, nullptr));
+    // a new track removes the surfaces: they come from a database
+    for (CTrackData::trkpt_t& pt : const_cast<CTrackData&>(trk->getTrackData())) {
+      CTrackData::trkpt_t changed = pt;
+      change(changed);
+      pt.surfaceClass = changed.surfaceClass;
+      pt.surfaceLabel = changed.surfaceLabel;
+      pt.surfaceWay = changed.surfaceWay;
+    }
+    // deleted before the track
+    const std::unique_ptr<CDetailsTrk> details(new CDetailsTrk(*trk));
+    details->resize(1200, 700);
+    const CTrackData::trkpt_t* pt = trk->getTrackData().getTrkPtByTotalIndex(idx);
+    details->setMouseFocus(pt);
+    details->setMouseRangeFocus(trk->getTrackData().getTrkPtByTotalIndex(0), pt);
+    const QString& html = details->findChild<CTrkReadout*>("widgetReadout")->toToolTip();
+    static const QRegularExpression reMarkup("(<[^>]*>|&nbsp;)+");
+    const bool hasNaN = html.contains("nan") || html.contains("inf");
+    verdict(name, !hasNaN && use(html), QString(html).replace(reMarkup, " ").simplified());
+  };
+  const auto has = [](const QString& html, const QString& name) { return html.contains("<td>" + name + "&nbsp;"); };
+
+  withTrack(
+      "the readout of a track without elevation has no ascent and descent",
+      [](CTrackData::trkpt_t& pt) { pt.ele = NOINT; }, 50,
+      [&](const QString& html) {
+        return has(html, "Distance") && !has(html, "Elevation") && !has(html, "Ascent") && !has(html, "Descent");
+      });
+  withTrack(
+      "the readout of a track without time has no time and no speed",
+      [](CTrackData::trkpt_t& pt) { pt.time = QDateTime(); }, 50,
+      [&](const QString& html) {
+        return has(html, "Distance") && has(html, "Elevation") && !has(html, "Time") && !has(html, "Time moving") &&
+               !has(html, "Clock time") && !has(html, "Date") && !has(html, "Speed");
+      });
+  withTrack(
+      "the readout shows sensors with unknown tags, and a tag with text in the tooltip only",
+      [](CTrackData::trkpt_t& pt) {
+        pt.extensions["probe|number"] = 12.5;
+        pt.extensions["probe|text"] = "a <b>& c";
+      },
+      50,
+      [&](const QString& html) {
+        return has(html, "number") && html.contains("12.5") && has(html, "text") &&
+               html.contains("a &lt;b&gt;&amp; c") && html.indexOf("number") < html.indexOf("Date");
+      });
+  withTrack(
+      "the readout of a hidden point has its index in all points and no distance",
+      [](CTrackData::trkpt_t& pt) {
+        if (pt.idxTotal == 50) {
+          pt.setFlag(CTrackData::trkpt_t::eFlagHidden);
+        }
+      },
+      50,
+      [&](const QString& html) {
+        return html.contains("<b>Point 50</b>") && has(html, "Index in all points") &&
+               html.contains("<td>Distance&nbsp;&nbsp;</td><td>&nbsp;");
+      });
+  withTrack(
+      "the readout shows the surface of a point with its class and way type",
+      [](CTrackData::trkpt_t& pt) {
+        pt.surfaceClass = CSurface::eClassUnpaved;
+        pt.surfaceLabel = CSurface::eLabelWood;
+        pt.surfaceWay = CSurface::eWayPath;
+      },
+      50,
+      [&](const QString& html) {
+        return has(html, "Surface") && has(html, "Surface class") && has(html, "Way type") && html.contains("wood") &&
+               html.contains("path");
+      });
+}
+
 void checkScenarioTwice(CHarness& h) {
   CShotContext& ctx = h.ctx;
   CMainWindow* main = h.main;
@@ -3150,6 +3302,7 @@ void checkTrackDetails(CHarness& h) {
       checkDetailsGraphsShareX(plot);
       checkDetailsGraphs(*trk, plot);
       checkGraphDialogs(*trk, plot);
+      checkReadout(plot);
     }
     QTabWidget* tabs = nullptr;
     for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
@@ -3160,6 +3313,8 @@ void checkTrackDetails(CHarness& h) {
       settle(100);
     }
   }
+
+  checkReadoutTracks(h);
 
   for (const QString& nameAction : {QString("actionGraphSetup"), QString("actionGraphLimits")}) {
     const QString name = "the details go away while a dialog of a graph is open: " + nameAction;

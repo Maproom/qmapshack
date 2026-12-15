@@ -56,9 +56,11 @@ class CPlotData {
 
     QString label;
     YSide side = YSide::eLeft;
-    QPolygonF points; /**< y NOFLOAT is a gap */
-    QColor color;     /**< invalid: the renderer's colour by index */
-    QString limitKey; /**< the value whose limits apply */
+    QPolygonF points;  /**< y NOFLOAT is a gap */
+    QColor color;      /**< invalid: the renderer's colour by index */
+    QString limitKey;  /**< the value whose limits apply */
+    QList<qint32> ids; /**< ascending id of each point, e.g. its index in the track; empty: no values at the focus */
+    qint32 digits = 1; /**< decimals of a single value in the shown unit */
   };
 
   struct marker_t {
@@ -79,7 +81,7 @@ class CPlotData {
   explicit CPlotData(CPlotAxis::Kind kind = CPlotAxis::Kind::eLinear) : xKind(kind) {}
 
   /**
-     @brief Append a series; points without x are dropped
+     @brief Append a series; points without x are dropped, with their ids
 
      @return the index of the series
    */
@@ -93,12 +95,8 @@ class CPlotData {
   /** @return y range of all series on @p side, invalid if there is none */
   extent_t yExtent(YSide side) const;
 
-  /**
-     @brief y of a series at x, linear between its two neighbours
-
-     @return NOFLOAT outside the series, in a gap or for a bad index
-   */
-  qreal valueAt(qsizetype idxSeries, qreal xVal) const;
+  /** @return y of a series at the point focusId, NOFLOAT if it has none */
+  qreal focusValue(qsizetype idxSeries) const;
 
   CPlotAxis::Kind xKind;
   QTimeZone timeZone = QTimeZone::UTC; /**< labels of a time axis */
@@ -115,6 +113,7 @@ class CPlotData {
   qreal selectionX1 = NOFLOAT;
   qreal selectionX2 = NOFLOAT;
   qreal focusX = NOFLOAT;
+  qint32 focusId = NOIDX; /**< the point at focusX; x alone can stand for several points */
 
  private:
   QList<series_t> seriesList;

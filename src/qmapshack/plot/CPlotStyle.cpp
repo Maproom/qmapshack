@@ -33,6 +33,7 @@ CPlotStyle CPlotStyle::icon(const QFont& font) {
   style.showScales = false;
   style.showLegend = false;
   style.showMarkers = false;
+  style.showFocusValues = false;
   style.showActivities = false;
   style.frame = Frame::eRounded;
   return style;
@@ -47,5 +48,6 @@ CPlotStyle CPlotStyle::simple(const QFont& font) {
   style.showScales = false;
   style.showLegend = false;
   style.showMarkers = false;
+  style.showFocusValues = false;
   return style;
 }

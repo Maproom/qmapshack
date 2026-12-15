@@ -19,6 +19,7 @@
 #include "plot/CPlotRenderer.h"
 
 #include <QFontMetrics>
+#include <QLocale>
 #include <QPaintDevice>
 #include <QPainter>
 #include <QPalette>
@@ -34,7 +35,9 @@ constexpr qint32 kMarkerBarLarge = 21;
 constexpr qint32 kMarkerBarMinHeight = 350; /**< rect height above which markers get the large icon */
 constexpr qint32 kFrameInset = 4;           /**< the rounded frame: 2 px inset, 2 px wide */
 constexpr qreal kSwatchWidth = 20;          /**< legend: line or colour box before a label */
-constexpr qreal kFocusLabelReach = 10;      /**< a marker closer to the focus than this shows its label */
+constexpr qreal kFocusDotRadius = 3.5;
+constexpr qreal kFocusBoxFrame = 0.5;  /**< opacity of the frame around the values at the focus */
+constexpr qreal kFocusLabelReach = 10; /**< a marker closer to the focus than this shows its label */
 
 struct color_pair_t {
   QRgb light;
@@ -255,6 +258,7 @@ void CPlotRenderer::renderFocus(QPainter& p, const QRect& rect, const QPalette& 
   p.setFont(style.font);
   drawFocus(p, palette);
   drawFocusLabel(p, palette, rect);
+  drawFocusValues(p, palette, rect);
   p.restore();
 }
 
@@ -802,6 +806,75 @@ void CPlotRenderer::drawFocus(QPainter& p, const QPalette& palette) const {
   p.save();
   p.setPen(QPen(pick(kFocus, palette), 2));
   p.drawLine(QPointF(px, graphArea.top()), QPointF(px, graphArea.bottom()));
+  p.restore();
+}
+
+void CPlotRenderer::drawFocusValues(QPainter& p, const QPalette& palette, const QRect& rect) const {
+  const qreal px = pxOf(data.focusX);
+  if (!style.showFocusValues || (px == NOFLOAT)) {
+    return;
+  }
+
+  struct line_t {
+    QString text;
+    QColor color;
+  };
+  QList<line_t> lines;
+  p.save();
+  p.setPen(QPen(palette.color(QPalette::Base), 1));
+  p.setBrush(pick(kFocus, palette));
+  QLocale plain;
+  plain.setNumberOptions(QLocale::OmitGroupSeparator);
+  for (qsizetype idx = 0; idx < data.series().size(); idx++) {
+    const CPlotData::series_t& item = data.series()[idx];
+    const qreal y = data.focusValue(idx);
+    if (y == NOFLOAT) {
+      continue;
+    }
+    const CPlotData::axis_t& axis = item.side == CPlotData::YSide::eLeft ? data.yAxisLeft : data.yAxisRight;
+    const QString& number = plain.toString(y * axis.scale, 'f', item.digits);
+    lines << line_t{axis.unit.isEmpty() ? number : number + " " + axis.unit,
+                    item.color.isValid() ? item.color : seriesColor(idx, palette)};
+
+    // outside the graph while zoomed or beyond a limit
+    const qreal py = pyOf(item.side, y);
+    if ((py != NOFLOAT) && (graphArea.top() <= py) && (py <= graphArea.bottom())) {
+      p.drawEllipse(QPointF(px, py), kFocusDotRadius, kFocusDotRadius);
+    }
+  }
+  if (lines.isEmpty()) {
+    p.restore();
+    return;
+  }
+
+  const QFontMetrics fm = fontMetrics(style.font, paintDevice);
+  constexpr qreal kPadX = 5;
+  constexpr qreal kPadY = 2;
+  constexpr qreal kDistance = 6;
+  qreal width = 0;
+  for (const line_t& line : std::as_const(lines)) {
+    width = qMax(width, qreal(fm.horizontalAdvance(line.text)));
+  }
+
+  // right of the focus line, left of it where there is no room; a low graph lets it reach beyond the graph area
+  QRectF box(px + kDistance, graphArea.top() + kDistance, width + 2 * kPadX, lines.size() * fm.height() + 2 * kPadY);
+  if (box.right() > graphArea.right()) {
+    box.moveRight(px - kDistance);
+  }
+  box.moveLeft(qMax(box.left(), qreal(rect.left())));
+  box.moveTop(qMax(qMin(box.top(), rect.bottom() - box.height()), qreal(rect.top())));
+
+  QColor frame = palette.color(QPalette::Text);
+  frame.setAlphaF(kFocusBoxFrame);
+  p.setPen(QPen(frame, 1));
+  p.setBrush(palette.color(QPalette::Base));
+  p.drawRoundedRect(box, kRectRadius, kRectRadius);
+  qreal y = box.top() + kPadY + fm.ascent();
+  for (const line_t& line : std::as_const(lines)) {
+    p.setPen(line.color);
+    p.drawText(QPointF(box.left() + kPadX, y), line.text);
+    y += fm.height();
+  }
   p.restore();
 }
 

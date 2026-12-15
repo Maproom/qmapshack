@@ -52,8 +52,8 @@ class CPlotWidget : public QWidget {
    */
   void setYRange(CPlotData::YSide side, const CPlotData::extent_t& range);
 
-  /** @brief Mark x @p x, NOFLOAT for none; keeps the zoom */
-  void setFocusX(qreal x);
+  /** @brief Mark x @p x, NOFLOAT for none, with the values of the point @p id of the series; keeps the zoom */
+  void setFocus(qreal x, qint32 id = NOIDX);
   /** @brief Highlight x from @p x1 to @p x2, NOFLOAT for none; keeps the zoom */
   void setSelection(qreal x1, qreal x2);
 

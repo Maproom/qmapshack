@@ -96,13 +96,14 @@ void CPlotWidget::setStyle(const CPlotStyle& newStyle) {
   rebuild();
 }
 
-void CPlotWidget::setFocusX(qreal x) {
-  if (data.focusX == x) {
+void CPlotWidget::setFocus(qreal x, qint32 id) {
+  if ((data.focusX == x) && (data.focusId == id)) {
     return;
   }
   data.focusX = x;
+  data.focusId = id;
   // drawn over the cached graph
-  renderer.setFocusX(x);
+  renderer.setFocus(x, id);
   update();
 }
 

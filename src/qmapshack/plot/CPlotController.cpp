@@ -24,6 +24,7 @@
 #include <QPainter>
 #include <QToolButton>
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <optional>
 
@@ -157,22 +158,42 @@ value_info_t valueInfo(const CGisItemTrk& trk, const QString& key) {
   return info;
 }
 
-/** @return the line of a value, without hidden points and points that lack the value or x */
-QPolygonF linePoints(const CGisItemTrk& trk, CPlotAxis::Kind kind, const fTrkPtGetVal& getY) {
+/** The line of a value with the track index (idxTotal) of each point */
+struct line_t {
   QPolygonF points;
+  QList<qint32> ids;
+};
+
+/** @return the line of a value, without hidden points and points that lack the value or x */
+line_t linePoints(const CGisItemTrk& trk, CPlotAxis::Kind kind, const fTrkPtGetVal& getY) {
+  line_t line;
   for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
     const qreal x = xOf(trkpt, kind);
     const qreal y = trkpt.isHidden() ? NOFLOAT : getY(trkpt);
     if ((x != NOFLOAT) && (y != NOFLOAT)) {
-      points << QPointF(x, y);
+      line.points << QPointF(x, y);
+      line.ids << trkpt.idxTotal;
     }
   }
-  return points;
+  return line;
+}
+
+/** @return decimals of a single value: none for an elevation and for values that are all whole numbers */
+qint32 digitsOf(const QString& key, const QPolygonF& points, qreal factor) {
+  if (limitKey(key) == CKnownExtension::internalEle) {
+    return 0;
+  }
+  const bool isWhole = std::all_of(points.cbegin(), points.cend(), [factor](const QPointF& pt) {
+    const qreal shown = pt.y() * factor;
+    return qAbs(shown - std::round(shown)) < 1e-6;
+  });
+  return isWhole ? 0 : 1;
 }
 
 /** @return the DEM's elevation at the points with an elevation, empty without a DEM */
-QPolygonF demPoints(const CGisItemTrk& trk, CPlotAxis::Kind kind) {
+line_t demPoints(const CGisItemTrk& trk, CPlotAxis::Kind kind) {
   QPolygonF points;
+  QList<qint32> ids;
   QPolygonF coords;
   for (const CTrackData::trkpt_t& trkpt : trk.getTrackData()) {
     const qreal x = xOf(trkpt, kind);
@@ -180,12 +201,13 @@ QPolygonF demPoints(const CGisItemTrk& trk, CPlotAxis::Kind kind) {
       continue;
     }
     points << QPointF(x, NOFLOAT);
+    ids << trkpt.idxTotal;
     coords << QPointF(trkpt.lon * DEG_TO_RAD, trkpt.lat * DEG_TO_RAD);
   }
   CMainWindow::self().getElevationAt(coords, points);
 
   const bool hasDem = std::any_of(points.cbegin(), points.cend(), [](const QPointF& pt) { return pt.y() != NOFLOAT; });
-  return hasDem ? points : QPolygonF();
+  return hasDem ? line_t{points, ids} : line_t();
 }
 
 /** @return waypoints and track point infos, their stems on the elevation line on @p side */
@@ -294,18 +316,18 @@ void CPlotController::updateData() {
   // the range and the focus stay over a change of the track
   applySelection();
   const CTrackData::trkpt_t* pt = trk.getTrackData().getTrkPtByTotalIndex(idxFocus);
-  widget->setFocusX((pt == nullptr) ? NOFLOAT : xOf(*pt, setup.xKind));
+  widget->setFocus((pt == nullptr) ? NOFLOAT : xOf(*pt, setup.xKind), idxFocus);
 }
 
 void CPlotController::setMouseFocus(const CTrackData::trkpt_t* pt) {
   if ((pt == nullptr) || pt->isHidden()) {
     idxFocus = NOIDX;
-    widget->setFocusX(NOFLOAT);
+    widget->setFocus(NOFLOAT);
     widget->setHighlight(false);
     return;
   }
   idxFocus = pt->idxTotal;
-  widget->setFocusX(xOf(*pt, setup.xKind));
+  widget->setFocus(xOf(*pt, setup.xKind), idxFocus);
   widget->setHighlight(true);
 }
 
@@ -355,9 +377,9 @@ QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk, con
     choice.isAvailable = info.getY != nullptr;
     // offered always, whether there is any or not
     if (key == CPlotSetup::kDem) {
-      choice.isAvailable = !demPoints(trk, CPlotAxis::Kind::eLinear).isEmpty();
+      choice.isAvailable = !demPoints(trk, CPlotAxis::Kind::eLinear).points.isEmpty();
     } else if (key == CKnownExtension::internalEle) {
-      choice.isAvailable = !linePoints(trk, CPlotAxis::Kind::eLinear, info.getY).isEmpty();
+      choice.isAvailable = !linePoints(trk, CPlotAxis::Kind::eLinear, info.getY).points.isEmpty();
     }
     choice.isTimeOnly = key == CKnownExtension::internalProgress;
     list << choice;
@@ -386,8 +408,8 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       continue;
     }
     const bool isDem = value.key == CPlotSetup::kDem;
-    const QPolygonF& points = isDem ? demPoints(trk, setup.xKind) : linePoints(trk, setup.xKind, info.getY);
-    if (points.isEmpty()) {
+    const line_t& line = isDem ? demPoints(trk, setup.xKind) : linePoints(trk, setup.xKind, info.getY);
+    if (line.points.isEmpty()) {
       continue;
     }
 
@@ -401,15 +423,16 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       sideEle = value.side;
       label = hasOtherEle ? tr("GPS") : label;
     }
-    data.addSeries({label, value.side, points, QColor(), limitKey(value.key)});
+    data.addSeries({label, value.side, line.points, QColor(), limitKey(value.key), line.ids,
+                    digitsOf(value.key, line.points, info.factor)});
   }
 
   if (sideEle.has_value()) {
     if (trk.isInterpolationEnabled()) {
-      const QPolygonF& points = linePoints(trk, setup.xKind, [&trk](const CTrackData::trkpt_t& pt) {
+      const line_t& line = linePoints(trk, setup.xKind, [&trk](const CTrackData::trkpt_t& pt) {
         return (pt.ele == NOINT) ? NOFLOAT : trk.getElevationInterpolated(pt.distance);
       });
-      data.addSeries({tr("Interp."), *sideEle, points, QColor(), CKnownExtension::internalEle});
+      data.addSeries({tr("Interp."), *sideEle, line.points, QColor(), CKnownExtension::internalEle, line.ids, 0});
     }
     data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
   }

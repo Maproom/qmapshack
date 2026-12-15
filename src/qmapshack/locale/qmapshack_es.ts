@@ -1107,6 +1107,106 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <source>Split Track</source>
         <translation>Dividir track</translation>
     </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="629"/>
+        <source>Distance</source>
+        <translation>Distancia</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="630"/>
+        <source>Elevation</source>
+        <translation>Altitud</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="631"/>
+        <source>Ascent</source>
+        <translation>Ascenso</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="632"/>
+        <source>Descent</source>
+        <translation>Descenso</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="633"/>
+        <source>Time</source>
+        <translation>Tiempo</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="634"/>
+        <source>Moving</source>
+        <translation>En movim.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="634"/>
+        <source>Time moving</source>
+        <translation>Tiempo en movimiento</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="635"/>
+        <source>Clock</source>
+        <translation>Hora</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="635"/>
+        <source>Clock time</source>
+        <translation>Hora del día</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="636"/>
+        <source>Speed</source>
+        <translation>Velocidad</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="637"/>
+        <source>Slope</source>
+        <translation>Pendiente</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="638"/>
+        <source>Surface</source>
+        <translation>Superficie</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="673"/>
+        <source>Point %1</source>
+        <translation>Punto %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="719"/>
+        <source>Date</source>
+        <translation>Fecha</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="723"/>
+        <source>Surface class</source>
+        <translation>Clase de superficie</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="724"/>
+        <source>Way type</source>
+        <translation>Tipo de vía</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="736"/>
+        <source>Index in all points</source>
+        <translation>Índice entre todos los puntos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="745"/>
+        <source>Range</source>
+        <translation>Rango</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="771"/>
+        <source>From</source>
+        <translation>Desde</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="772"/>
+        <source>To</source>
+        <translation>Hasta</translation>
+    </message>
 </context>
 <context>
     <name>CDetailsWpt</name>
@@ -2856,34 +2956,6 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <location filename="../gis/trk/CGisItemTrk.cpp" line="677"/>
         <source>... and %1 tags not displayed</source>
         <translation>Y %1 etiquetas no mostradas</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="686"/>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="740"/>
-        <source>Ascent</source>
-        <translation>Ascenso</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="696"/>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="756"/>
-        <source>Descent</source>
-        <translation>Descenso</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="705"/>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="771"/>
-        <source>Distance</source>
-        <translation>Distancia</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="714"/>
-        <source>Moving</source>
-        <translation>En movimiento</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="778"/>
-        <source>Time</source>
-        <translation>Tiempo</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="1361"/>
@@ -10732,6 +10804,21 @@ línea %2, columna %3.
     </message>
 </context>
 <context>
+    <name>CTrkReadout</name>
+    <message>
+        <location filename="../gis/trk/CTrkReadout.cpp" line="109"/>
+        <location filename="../gis/trk/CTrkReadout.cpp" line="193"/>
+        <source>Point</source>
+        <translation>Punto</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkReadout.cpp" line="109"/>
+        <location filename="../gis/trk/CTrkReadout.cpp" line="196"/>
+        <source>Range</source>
+        <translation>Rango</translation>
+    </message>
+</context>
+<context>
     <name>CTwoNavProject</name>
     <message>
         <location filename="../gis/tnv/CTwoNavProject.cpp" line="75"/>
@@ -14919,14 +15006,6 @@ Light comes from the northwest.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="99"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="123"/>
-        <source>-
--</source>
-        <translation>-
--</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="772"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1274"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1371"/>
@@ -15016,15 +15095,6 @@ Light comes from the northwest.</source>
         <location filename="../gis/trk/IDetailsTrk.ui" line="956"/>
         <source>Minimum</source>
         <translation>Mínimo</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="74"/>
-        <source>-
--
--</source>
-        <translation type="unfinished">-
--
--</translation>
     </message>
     <message>
         <source>The track was imported to QMapShack and was changed. It does not show the original data anymore. Please see history for changes. </source>

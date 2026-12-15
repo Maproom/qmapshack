@@ -209,12 +209,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   QString getInfoRange() const;
   /** @return the statistics between two track points; ascent and descent NOFLOAT if the track's elevation is invalid */
   CTrackData::range_stats_t getRangeStats(const CTrackData::trkpt_t& pt1, const CTrackData::trkpt_t& pt2) const;
-  /// get a summary of a selected range defined by two track points
-  QString getInfoRange(const CTrackData::trkpt_t& trkpt1, const CTrackData::trkpt_t& trkpt2) const;
   /// get a summary for a track point
   QString getInfoTrkPt(const CTrackData::trkpt_t& pt) const;
-  /// get a progress summary for a selected track point
-  QString getInfoProgress(const CTrackData::trkpt_t& pt) const;
 
   QString getInfoLimits() const;
 

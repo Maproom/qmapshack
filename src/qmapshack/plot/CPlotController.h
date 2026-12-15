@@ -75,6 +75,20 @@ class CPlotController : public QObject, public INotifyTrk {
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override;
   void setMouseClickFocus(const CTrackData::trkpt_t* /*pt*/) override {}
 
+  /** @return elevation and DEM over distance */
+  static CPlotSetup profileSetup();
+
+  /** @return the key of the limits for the value @p key: the DEM has those of the elevation */
+  static QString limitKey(const QString& key);
+
+  /**
+     @return the values a graph of @p trk can show: elevation, DEM, then the track's other sources; at the end the
+             values of @p setup the track lacks
+
+     Speed is one value, a source with categories is none.
+   */
+  static QList<CPlotSetup::choice_t> choices(const CGisItemTrk& trk, const CPlotSetup& setup);
+
   /**
      @brief The values of @p setup with their axes and the activities as x ranges; hidden points are left out
 

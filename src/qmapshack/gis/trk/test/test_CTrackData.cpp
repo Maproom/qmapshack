@@ -29,6 +29,8 @@ class test_CTrackData : public QObject {
   void getVisibleRange_data();
   void getVisibleRange();
   void getVisibleRangeNull();
+  void rangeStats();
+  void rangeStatsUnknown();
 };
 
 // Segments of the given sizes, points numbered across them, the listed points hidden.
@@ -98,6 +100,60 @@ void test_CTrackData::getVisibleRangeNull() {
   const CTrackData::trkpt_t* pt2 = trk.getTrkPtByTotalIndex(3);
   QVERIFY(!trk.getVisibleRange(pt1, pt2));
   QVERIFY(pt1 == nullptr);
+}
+
+static CTrackData::trkpt_t makePoint(qint32 idx, qreal distance, qreal ascent, qreal descent, const QDateTime& time) {
+  CTrackData::trkpt_t pt;
+  pt.idxTotal = idx;
+  pt.distance = distance;
+  pt.ascent = ascent;
+  pt.descent = descent;
+  pt.time = time;
+  return pt;
+}
+
+static const QDateTime kStart(QDate(2026, 6, 14), QTime(8, 0), QTimeZone::UTC);
+
+void test_CTrackData::rangeStats() {
+  const CTrackData::trkpt_t pt1 = makePoint(3, 1000, 50, 20, kStart);
+  const CTrackData::trkpt_t pt2 = makePoint(9, 1400, 450, 30, kStart.addSecs(200));
+
+  // the order of the points does not matter
+  for (const CTrackData::range_stats_t& stats :
+       {CTrackData::getRangeStats(pt1, pt2), CTrackData::getRangeStats(pt2, pt1)}) {
+    QCOMPARE(stats.distance, 400.0);
+    QCOMPARE(stats.ascent, 400.0);
+    QCOMPARE(stats.descent, 10.0);
+    QCOMPARE(stats.seconds, 200.0);
+    QCOMPARE(stats.perSecond(stats.distance), 2.0);
+    QCOMPARE(stats.slope(stats.ascent), 45.0);
+    QCOMPARE(stats.slope(0), 0.0);
+  }
+}
+
+// a stop has no slope, a range without passed time no speed, and what a point lacks stays unknown
+void test_CTrackData::rangeStatsUnknown() {
+  const CTrackData::trkpt_t pt1 = makePoint(1, 1000, 50, 20, kStart);
+
+  const auto stop = CTrackData::getRangeStats(pt1, makePoint(2, 1000, 50, 20, kStart.addSecs(60)));
+  QCOMPARE(stop.distance, 0.0);
+  QCOMPARE(stop.slope(stop.ascent), NOFLOAT);
+  QCOMPARE(stop.perSecond(stop.distance), 0.0);
+
+  const auto sameTime = CTrackData::getRangeStats(pt1, makePoint(2, 1100, 50, 20, kStart));
+  QCOMPARE(sameTime.seconds, 0.0);
+  QCOMPARE(sameTime.perSecond(sameTime.distance), NOFLOAT);
+
+  const auto backwards = CTrackData::getRangeStats(pt1, makePoint(2, 1100, 50, 20, kStart.addSecs(-5)));
+  QCOMPARE(backwards.seconds, NOFLOAT);
+
+  const auto bare = CTrackData::getRangeStats(pt1, makePoint(2, 1100, NOFLOAT, NOFLOAT, QDateTime()));
+  QCOMPARE(bare.distance, 100.0);
+  QCOMPARE(bare.ascent, NOFLOAT);
+  QCOMPARE(bare.descent, NOFLOAT);
+  QCOMPARE(bare.seconds, NOFLOAT);
+  QCOMPARE(bare.slope(bare.ascent), NOFLOAT);
+  QCOMPARE(bare.perSecond(bare.ascent), NOFLOAT);
 }
 
 QTEST_GUILESS_MAIN(test_CTrackData)

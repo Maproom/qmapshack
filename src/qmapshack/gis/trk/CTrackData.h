@@ -180,6 +180,24 @@ class CTrackData {
     bool isEmpty() const { return pts.isEmpty(); }
   };
 
+  /** What lies between two track points; NOFLOAT: unknown */
+  struct range_stats_t {
+    /** @return @p delta per second, NOFLOAT without a time that passed */
+    qreal perSecond(qreal delta) const {
+      return ((delta == NOFLOAT) || (seconds == NOFLOAT) || (seconds <= 0)) ? NOFLOAT : delta / seconds;
+    }
+    /** @return slope [°] of @p delta metres over the distance, NOFLOAT without a distance */
+    qreal slope(qreal delta) const;
+
+    qreal distance = NOFLOAT;
+    qreal ascent = NOFLOAT;
+    qreal descent = NOFLOAT;
+    qreal seconds = NOFLOAT; /**< also unknown if the time runs backwards */
+  };
+
+  /** @return the statistics from the first to the second of the two points along the track, given in any order */
+  static range_stats_t getRangeStats(const trkpt_t& pt1, const trkpt_t& pt2);
+
   CTrackData() {}
 
   CTrackData(const QString& name, const CTrackData& other, qint32 rangeStart, qint32 rangeEnd);

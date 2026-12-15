@@ -814,7 +814,7 @@
          <string>Graphs</string>
         </attribute>
         <layout class="QGridLayout" name="gridLayout_2">
-         <item row="3" column="0">
+         <item row="3" column="0" colspan="2">
           <widget class="QCheckBox" name="checkGraph2">
            <property name="text">
             <string/>
@@ -861,14 +861,14 @@
            </property>
           </widget>
          </item>
-         <item row="6" column="0">
+         <item row="6" column="0" colspan="2">
           <widget class="QCheckBox" name="checkGraph3">
            <property name="text">
             <string/>
            </property>
           </widget>
          </item>
-         <item row="0" column="0">
+         <item row="0" column="0" colspan="2">
           <widget class="QCheckBox" name="checkGraph1">
            <property name="text">
             <string/>
@@ -994,19 +994,6 @@
             <enum>Qt::Horizontal</enum>
            </property>
           </widget>
-         </item>
-         <item row="0" column="1">
-          <widget class="QLabel" name="label_6">
-           <property name="text">
-            <string>Profile</string>
-           </property>
-          </widget>
-         </item>
-         <item row="3" column="1">
-          <widget class="QComboBox" name="comboGraph2"/>
-         </item>
-         <item row="6" column="1">
-          <widget class="QComboBox" name="comboGraph3"/>
          </item>
          <item row="0" column="4">
           <widget class="QComboBox" name="comboLimitGraph1">

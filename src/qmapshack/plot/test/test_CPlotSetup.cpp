@@ -59,6 +59,7 @@ class test_CPlotSetup : public QObject {
   void addValueRefused();
   void sameUnitOtherFactor();
   void timeOnlyHasItsOwnAxis();
+  void setFilledValue();
   void setSide_data();
   void setSide();
   void distanceDropsTimeOnly();
@@ -73,7 +74,7 @@ void test_CPlotSetup::addValue_data() {
   QTest::newRow("first goes left") << QStringList{"speed"} << "speed:L";
   QTest::newRow("same unit, same side") << QStringList{"ele", "dem"} << "ele:L dem:L";
   QTest::newRow("other unit goes right") << QStringList{"ele", "speed"} << "ele:L speed:R";
-  QTest::newRow("order of the choices") << QStringList{"speed", "dem", "ele"} << "ele:R dem:R speed:L";
+  QTest::newRow("the filled one stays first") << QStringList{"speed", "dem", "ele"} << "speed:L ele:R dem:R";
   QTest::newRow("a third unit is refused") << QStringList{"ele", "speed", "slope", "dem"} << "ele:L dem:L speed:R";
 }
 
@@ -115,6 +116,20 @@ void test_CPlotSetup::timeOnlyHasItsOwnAxis() {
   QCOMPARE(textOf(setup), "ele:L progress:R");
   setup.setSide("ele", YSide::eRight, choices);
   QCOMPARE(textOf(setup), "ele:R progress:L");
+}
+
+void test_CPlotSetup::setFilledValue() {
+  CPlotSetup setup = makeSetup({"ele", "dem", "speed"});
+  setup.setFilledValue("speed", kChoices);
+  QCOMPARE(textOf(setup), "speed:R ele:L dem:L");
+  // the one filled before goes back to its place
+  setup.setFilledValue("dem", kChoices);
+  QCOMPARE(textOf(setup), "dem:L ele:L speed:R");
+  setup.setFilledValue("slope", kChoices);
+  QCOMPARE(textOf(setup), "dem:L ele:L speed:R");
+  // the next one is filled
+  setup.removeValue("dem");
+  QCOMPARE(textOf(setup), "ele:L speed:R");
 }
 
 void test_CPlotSetup::setSide_data() {

@@ -6091,6 +6091,11 @@ Unknown structure.</source>
         <translation type="unfinished">Vrijeme</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotController.cpp" line="342"/>
+        <source>Elevation (DEM)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotController.cpp" line="464"/>
         <source>Reset Range</source>
         <translation type="unfinished">Poništi Raspon</translation>
@@ -6129,9 +6134,9 @@ Unknown structure.</source>
 <context>
     <name>CPlotRenderer</name>
     <message>
-        <location filename="../plot/CPlotRenderer.cpp" line="205"/>
-        <source>No or bad data.</source>
-        <translation type="unfinished">Nema podataka ili su loši.</translation>
+        <location filename="../plot/CPlotRenderer.cpp" line="212"/>
+        <source>No data for this track</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

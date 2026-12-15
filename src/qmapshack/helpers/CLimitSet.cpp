@@ -106,3 +106,15 @@ void CLimitSet::dropUnusedRanges() {
     }
   }
 }
+
+void CLimitSet::merge(const QString& from, const QString& into) {
+  const auto it = limits.find(from);
+  if (it == limits.end()) {
+    return;
+  }
+  CLimit& limit = it->second;
+  if (limit.mode == CLimit::eModeUser) {
+    get(into).takeStored(limit.mode, limit.minUser, limit.maxUser);
+  }
+  limit.setDefault();
+}

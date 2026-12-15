@@ -70,6 +70,12 @@ class CLimitSet {
      readSingle().
    */
   void dropUnusedRanges();
+  /**
+     @brief The value @p from has no limits of its own any more, without a signal or a changed mark.
+
+     User limits of @p from go to @p into unless that has its own; all others are forgotten.
+   */
+  void merge(const QString& from, const QString& into);
 
  private:
   CLimitShared& shared;

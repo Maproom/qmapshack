@@ -48,7 +48,7 @@ class CKnownExtension {
   static const QString internalSlope;         //< name of internally derived slope
   static const QString internalSpeedDist;     //< name of internally derived speed over distance
   static const QString internalSpeedTime;     //< name of internally derived speed over time
-  static const QString internalEle;           //< name of internally derived elevation (DEM)
+  static const QString internalEle;           //< name of internally derived elevation
   static const QString internalProgress;      //< name of internally derived progress
   static const QString internalTerrainSlope;  //< name of internally derived terrain slope
   static const QString internalSurface;       /**< name of the surface class from a surface database */

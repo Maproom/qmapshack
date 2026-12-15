@@ -36,16 +36,13 @@ class CPropertyTrk {
 
     property_t() = default;
     property_t(const QString& key, const QString& nameShortText, const QString& nameLongText, const QIcon& icon,
-               axistype_e axisType, fTrkPtGetVal getX, const QString& unit, const QString& yLabel, qreal factor,
-               fTrkPtGetVal getY)
+               axistype_e axisType, const QString& unit, qreal factor, fTrkPtGetVal getY)
         : key(key),
           nameShortText(nameShortText),
           nameLongText(nameLongText),
           icon(icon),
           axisType(axisType),
-          getX(getX),
           unit(unit),
-          yLabel(yLabel),
           factor(factor),
           getY(getY) {}
 
@@ -59,13 +56,9 @@ class CPropertyTrk {
 
     // the x-axis type to be used in plots
     axistype_e axisType = eAxisDistance;
-    // access function to the x-values
-    fTrkPtGetVal getX = nullptr;
 
     // the unit of the y-axis
     QString unit;
-    // the y-axis label
-    QString yLabel;
     // a scaling factor for the y-values (e.g. m/h -> km/h)
     qreal factor = 1.0;
     // access function to the y-values

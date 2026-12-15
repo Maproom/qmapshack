@@ -158,7 +158,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
     graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
     graph.controller->setClickMode(CPlotController::ClickMode::eRange);
     if (graph.comboSource == nullptr) {
-      graph.controller->setProfile();
+      graph.controller->setSetup(CPlotSetup::profile(), true);
     }
     graph.controller->addTrackActions(graph.comboSource == nullptr);
     graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
@@ -780,7 +780,10 @@ void CDetailsTrk::slotSetEnergyCycling() {
 void CDetailsTrk::setupGraph(graph_t& graph, int idx) {
   saveGraphSource(graph.comboSource, graph.number);
   const QString& source = graph.comboSource->itemData(idx).toString();
-  graph.controller->setProperty(source, true);
+  const CPropertyTrk* handler = trk.getPropertyHandler();
+  const bool isTime =
+      (handler != nullptr) && (handler->propBySource(source).axisType == CPropertyTrk::property_t::eAxisTime);
+  graph.controller->setSetup({{{source}}, isTime ? CPlotAxis::Kind::eTime : CPlotAxis::Kind::eLinear}, true);
   setGraphLimit(graph.limits, source);
 }
 

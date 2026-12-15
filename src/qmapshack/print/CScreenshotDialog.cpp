@@ -25,11 +25,9 @@
 #include "canvas/CCanvas.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/trk/CGisItemTrk.h"
-#include "gis/trk/CKnownExtension.h"
 #include "helpers/CSettings.h"
 #include "plot/CPlotController.h"
 #include "plot/CPlotRenderer.h"
-#include "units/IUnit.h"
 
 CScreenshotDialog::CScreenshotDialog(CCanvas& canvas, QWidget* parent) : QDialog(parent), canvas(canvas) {
   setupUi(this);
@@ -154,10 +152,9 @@ QImage CScreenshotDialog::getProfile(CGisItemTrk& trk, qint32 width) {
   CPlotStyle style = CPlotStyle::normal(CMainWindow::self().getMapFont());
   style.showMarkerLabels = cfg.value("Plot/showWptLabels", false).toBool();
 
-  const CPlotData& data = CPlotController::profileData(trk);
+  const CPlotData& data = CPlotController::plotData(trk, CPlotSetup::profile());
   CPlotRenderer renderer(data, style);
-  const CPlotData::extent_t range =
-      CPlotController::limitRange(data, trk.getGraphLimit(CKnownExtension::internalEle), IUnit::self().elevationFactor);
+  const CPlotData::extent_t& range = CPlotController::limitRange(trk, data, CPlotData::YSide::eLeft);
   if (range.isValid()) {
     renderer.setYView(CPlotData::YSide::eLeft, range.min, range.max);
   }

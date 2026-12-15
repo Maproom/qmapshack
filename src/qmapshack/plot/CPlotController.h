@@ -58,6 +58,7 @@ class CPlotController : public QObject, public INotifyTrk {
      @param withLimit  show y within the track's graph limits of the values, and follow their changes
    */
   void setSetup(const CPlotSetup& setup, bool withLimit);
+  const CPlotSetup& getSetup() const { return setup; }
 
   void setClickMode(ClickMode mode) { clickMode = mode; }
   /**
@@ -66,6 +67,8 @@ class CPlotController : public QObject, public INotifyTrk {
      @param withLabels  also "Show Labels" of the markers, kept in the settings
    */
   void addTrackActions(bool withLabels);
+  /** @brief Switch "Show Labels", if there is one */
+  void setShowLabels(bool on);
 
   /** @return true between the first click of a range and its end */
   bool isSelectingRange() const { return rangeState != RangeState::eIdle; }
@@ -80,6 +83,9 @@ class CPlotController : public QObject, public INotifyTrk {
 
   /** @return the key of the limits for the value @p key: the DEM has those of the elevation */
   static QString limitKey(const QString& key);
+
+  /** @return the long name of the value @p key */
+  static QString valueName(const QString& key);
 
   /**
      @return the values a graph of @p trk can show: elevation, DEM, then the track's other sources; at the end the
@@ -102,6 +108,10 @@ class CPlotController : public QObject, public INotifyTrk {
              extent where the limit sets no bound; invalid if there is none
    */
   static CPlotData::extent_t limitRange(CGisItemTrk& trk, const CPlotData& data, CPlotData::YSide side);
+
+ signals:
+  /** "Show Labels" is switched */
+  void sigShowLabels(bool on);
 
  public slots:
   /** @brief End a range this controller started, and give the track's range mode back */
@@ -150,6 +160,7 @@ class CPlotController : public QObject, public INotifyTrk {
   QAction* actionAddWpt = nullptr;
   QAction* actionAddTrkPtInfo = nullptr;
   QAction* actionCutTrk = nullptr;
+  QAction* actionShowLabels = nullptr;
 
   /** range ends as track indices (idxTotal), NOIDX if none; kept across data updates */
   qint32 idxSel1 = NOIDX;

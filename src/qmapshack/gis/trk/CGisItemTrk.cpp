@@ -857,7 +857,7 @@ void CGisItemTrk::updateExtremaAndExtensions() {
     }
 
     updateExtrema(extremaSpeed, pt.speed, pos);
-    updateExtrema(extremaEle, pt.ele, pos);
+    updateExtrema(extremaEle, (pt.ele == NOINT) ? NOFLOAT : pt.ele, pos);
     updateExtrema(extremaSlope, pt.slope1, pos);
     updateExtrema(extremaProgress, pt.distance, pos);
   }
@@ -1080,42 +1080,26 @@ void CGisItemTrk::deriveSecondaryData() {
   for (int p = 0; p < lintrk.size(); p++) {
     CTrackData::trkpt_t& trkpt = *lintrk[p];
 
-    qreal d1 = trkpt.distance;
-    qreal e1 = trkpt.ele;
-    qreal t1 = trkpt.time.toMSecsSinceEpoch() / 1000.0;
-    for (int n = p; n > 0; --n) {
-      CTrackData::trkpt_t& trkpt2 = *lintrk[n];
-      if (trkpt2.ele == NOINT) {
-        continue;
+    // the first point with a value 25m away in direction step, else the farthest one with a value, else trkpt
+    auto pointAt = [&](int step, auto hasValue) -> const CTrackData::trkpt_t& {
+      const CTrackData::trkpt_t* found = &trkpt;
+      for (int n = p; n < lintrk.size() && (step > 0 || n > 0); n += step) {
+        if (!hasValue(*lintrk[n])) {
+          continue;
+        }
+        found = lintrk[n];
+        if (qAbs(found->distance - trkpt.distance) >= 25) {
+          break;
+        }
       }
+      return *found;
+    };
 
-      d1 = trkpt2.distance;
-      e1 = trkpt2.ele;
-      t1 = trkpt2.time.toMSecsSinceEpoch() / 1000.0;
-      if (trkpt.distance - trkpt2.distance >= 25) {
-        break;
-      }
-    }
-
-    qreal d2 = trkpt.distance;
-    qreal e2 = trkpt.ele;
-    qreal t2 = trkpt.time.toMSecsSinceEpoch() / 1000.0;
-    for (int n = p; n < lintrk.size(); ++n) {
-      CTrackData::trkpt_t& trkpt2 = *lintrk[n];
-      if (trkpt2.ele == NOINT) {
-        continue;
-      }
-
-      d2 = trkpt2.distance;
-      e2 = trkpt2.ele;
-      t2 = trkpt2.time.toMSecsSinceEpoch() / 1000.0;
-      if (trkpt2.distance - trkpt.distance >= 25) {
-        break;
-      }
-    }
-
-    if (d1 < d2) {
-      qreal a = qAtan((e2 - e1) / (d2 - d1));
+    auto hasEle = [](const CTrackData::trkpt_t& pt) { return pt.ele != NOINT; };
+    const CTrackData::trkpt_t& ele1 = pointAt(-1, hasEle);
+    const CTrackData::trkpt_t& ele2 = pointAt(1, hasEle);
+    if (hasEle(ele1) && hasEle(ele2) && ele1.distance < ele2.distance) {
+      qreal a = qAtan((ele2.ele - ele1.ele) / (ele2.distance - ele1.distance));
       trkpt.slope1 = a * 360.0 / (2 * M_PI);
       trkpt.slope2 = qTan(trkpt.slope1 * DEG_TO_RAD) * 100;
     } else {
@@ -1123,8 +1107,11 @@ void CGisItemTrk::deriveSecondaryData() {
       trkpt.slope2 = NOFLOAT;
     }
 
-    if (t1 < t2) {
-      trkpt.speed = (d2 - d1) / (t2 - t1);
+    auto hasTime = [](const CTrackData::trkpt_t& pt) { return pt.time.isValid(); };
+    const CTrackData::trkpt_t& time1 = pointAt(-1, hasTime);
+    const CTrackData::trkpt_t& time2 = pointAt(1, hasTime);
+    if (hasTime(time1) && hasTime(time2) && time1.time < time2.time) {
+      trkpt.speed = (time2.distance - time1.distance) / (time1.time.msecsTo(time2.time) / 1000.0);
     } else {
       trkpt.speed = NOFLOAT;
     }
@@ -2482,12 +2469,10 @@ bool CGisItemTrk::setMouseFocusByTime(quint32 time, focusmode_e fmode, const QSt
   const CTrackData::trkpt_t* newPointOfFocus = nullptr;
 
   if (time != NOTIME) {
-    /// @todo: optimize search by single out segment and then do a binary search
-
-    qreal delta = totalElapsedSeconds;
+    qreal delta = std::numeric_limits<qreal>::max();
 
     for (const CTrackData::trkpt_t& pt : trk) {
-      if (pt.isHidden()) {
+      if (pt.isHidden() || !pt.time.isValid()) {
         continue;
       }
 
@@ -2495,8 +2480,6 @@ bool CGisItemTrk::setMouseFocusByTime(quint32 time, focusmode_e fmode, const QSt
       if (d <= delta) {
         newPointOfFocus = &pt;
         delta = d;
-      } else {
-        break;
       }
     }
   }

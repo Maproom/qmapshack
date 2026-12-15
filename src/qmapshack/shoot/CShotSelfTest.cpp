@@ -93,6 +93,7 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
 #include "helpers/CLimit.h"
+#include "helpers/CSettings.h"
 #include "helpers/CWptIconManager.h"
 #include "map/CMapItemDelegate.h"
 #include "map/CMapList.h"
@@ -2529,6 +2530,242 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 }
 
+/**
+   The graph dialog and the limits dialog of details graph 2: the graph follows each change, Cancel restores it and OK
+   stores it. Leaves graph 2, its stored setup and the limits as they were.
+ */
+void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
+  using YSide = CPlotData::YSide;
+  const QString& ele = CKnownExtension::internalEle;
+  const QString& speed = CKnownExtension::internalSpeedDist;
+  const QString lacking = "gpxtpx:hr";
+  const QString keySettings = "TrackDetails/graph2";
+
+  CPlotWidget* plot = plot1->parentWidget()->findChild<CPlotWidget*>("plotGraph2");
+  CPlotController* controller = (nullptr == plot) ? nullptr : plot->findChild<CPlotController*>();
+  QAction* actionSetup = (nullptr == plot) ? nullptr : plot->findChild<QAction*>("actionGraphSetup");
+  QAction* actionLimits = (nullptr == plot) ? nullptr : plot->findChild<QAction*>("actionGraphLimits");
+  if (nullptr == controller || nullptr == actionSetup || nullptr == actionLimits) {
+    verdict("the graph dialog changes a details graph", false, "graph 2 or its menu entries are missing");
+    return;
+  }
+
+  SETTINGS;
+  const QVariant stored = cfg.value(keySettings);
+  const CPlotSetup setupBefore = controller->getSetup();
+
+  // the action returns once its dialog is closed; one left open by use is cancelled
+  const auto withDialog = [plot](QAction* action, const std::function<void(QDialog&)>& use) {
+    bool used = false;
+    QTimer::singleShot(200, plot, [&use, &used]() {
+      QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+      if (nullptr == dialog) {
+        return;
+      }
+      use(*dialog);
+      used = true;
+      // a reject() after OK would turn the result
+      if (dialog->isVisible()) {
+        dialog->reject();
+      }
+    });
+    action->trigger();
+    settle(60);
+    return used;
+  };
+  const auto child = [](QDialog& dialog, const QString& name) {
+    QAbstractButton* button = dialog.findChild<QAbstractButton*>(name);
+    if (nullptr == button) {
+      qWarning() << "shoot: no button" << name;
+    }
+    return button;
+  };
+  const auto press = [&child](QDialog& dialog, const QString& name) {
+    if (QAbstractButton* button = child(dialog, name); nullptr != button) {
+      button->click();
+      settle(60);
+    }
+  };
+  const auto okButton = [](QDialog& dialog) {
+    return dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+  };
+  const auto shown = [plot, controller]() {
+    QStringList list = controller->getSetup().toStringList();
+    list << QString("lines %1").arg(plot->getData().series().size());
+    list << QString("ranges %1").arg(plot->getData().xranges.size());
+    return list.join(' ');
+  };
+
+  {
+    const QString name = "a details graph follows the graph dialog, and Cancel restores it";
+    const CPlotSetup before{{{speed}}};
+    controller->setSetup(before, true);
+    const bool hadActivities = !plot->getData().xranges.isEmpty();
+    QString added, filled, plain;
+    const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
+      press(dialog, "check_" + ele);
+      added = shown();
+      press(dialog, "radioFilled_" + ele);
+      filled = shown();
+      press(dialog, "checkActivities");
+      plain = shown();
+    });
+    const bool ok = used && hadActivities &&
+                    added.startsWith(QString("distance activities L%1 R%2 lines 2").arg(speed, ele)) &&
+                    filled.startsWith(QString("distance activities R%2 L%1 lines 2").arg(speed, ele)) &&
+                    plain.startsWith("distance no activities") && plain.endsWith("ranges 0");
+    verdict(name, ok && controller->getSetup() == before && cfg.value(keySettings) == stored,
+            QString("%1 | %2 | %3 | then %4").arg(added, filled, plain, shown()));
+  }
+
+  {
+    const QString name = "Cancel in the graph dialog restores the zoom of the only graph over time";
+    CPlotWidget* plotTime = plot1->parentWidget()->findChild<CPlotWidget*>("plotGraph3");
+    const CPlotData::extent_t extent = plotTime->getData().xExtent();
+    plotTime->setXView({extent.min, (extent.min + extent.max) / 2});
+    const qreal viewMax = plotTime->xView().max;
+    bool isReset = false;
+    const bool used = withDialog(plotTime->findChild<QAction*>("actionGraphSetup"), [&](QDialog& dialog) {
+      press(dialog, "check_" + ele);
+      isReset = plotTime->xView().max > viewMax;
+    });
+    verdict(name,
+            used && isReset && plotTime->getData().xKind == CPlotAxis::Kind::eTime && viewMax < extent.max &&
+                plotTime->xView().max == viewMax,
+            QString("reset by the dialog %1, then %2 of %3").arg(isReset).arg(plotTime->xView().max).arg(viewMax));
+    plotTime->setXView(extent);
+  }
+
+  {
+    const QString name = "the graph dialog stores the graph with OK, and refuses one without a value";
+    controller->setSetup({{{speed}}}, true);
+    bool isRefused = false;
+    const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
+      press(dialog, "check_" + speed);
+      isRefused = !okButton(dialog)->isEnabled() && plot->getData().series().isEmpty();
+      press(dialog, "check_" + ele);
+      okButton(dialog)->click();
+    });
+    const QStringList& text = cfg.value(keySettings).toStringList();
+    verdict(name,
+            used && isRefused && controller->getSetup() == CPlotSetup{{{ele}}} &&
+                text == controller->getSetup().toStringList(),
+            QString("refused %1, stored %2").arg(isRefused).arg(text.join(' ')));
+  }
+
+  {
+    const QString name = "a value the track lacks stays in the graph dialog, its graph has no lines and no limits";
+    const CPlotSetup before{{{lacking}}};
+    controller->setSetup(before, true);
+    emit plot->sigMenuAboutToShow(NOFLOAT);
+    const bool hasLimits = actionLimits->isEnabled();
+    bool isListed = false;
+    const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
+      const QAbstractButton* check = child(dialog, "check_" + lacking);
+      const QAbstractButton* radio = child(dialog, "radioFilled_" + lacking);
+      isListed = nullptr != check && nullptr != radio && check->isChecked() && !radio->isEnabled();
+      okButton(dialog)->click();
+    });
+    verdict(name,
+            used && isListed && !hasLimits && plot->getData().series().isEmpty() && controller->getSetup() == before &&
+                cfg.value(keySettings).toStringList() == before.toStringList(),
+            QString("listed %1, limits %2, %3").arg(isListed).arg(hasLimits).arg(shown()));
+  }
+
+  {
+    const QString name = "the limits dialog sets the limits of each value, for every graph that shows it";
+    controller->setSetup({{{speed, YSide::eLeft}, {ele, YSide::eRight}}}, true);
+    emit plot->sigMenuAboutToShow(NOFLOAT);
+    CLimit& limit = trk.getGraphLimit(ele);
+    const CLimit::mode_e mode = limit.getMode();
+    bool isLocked = false;
+    bool hasSpeed = false;
+    QString range;
+    const bool used = withDialog(actionLimits, [&](QDialog& dialog) {
+      hasSpeed = nullptr != dialog.findChild<QComboBox*>("comboMode_" + speed);
+      QComboBox* combo = dialog.findChild<QComboBox*>("comboMode_" + ele);
+      QDoubleSpinBox* spinMin = dialog.findChild<QDoubleSpinBox*>("spinMin_" + ele);
+      QDoubleSpinBox* spinMax = dialog.findChild<QDoubleSpinBox*>("spinMax_" + ele);
+      if (nullptr == combo || nullptr == spinMin || nullptr == spinMax) {
+        return;
+      }
+      // the range of the data, not the limit of the fields
+      isLocked = !spinMin->isEnabled() && spinMin->value() == trk.getMin(ele) && spinMax->value() == trk.getMax(ele);
+      combo->setCurrentIndex(combo->findData(QVariant::fromValue(CLimit::eModeUser)));
+      emit combo->activated(combo->currentIndex());
+      spinMin->setValue(100);
+      spinMax->setValue(4000);
+      settle(60);
+      const auto add = [&range](const CPlotWidget* widget, YSide side) {
+        const CPlotData& data = widget->getData();
+        const qreal scale = (side == YSide::eLeft) ? data.yAxisLeft.scale : data.yAxisRight.scale;
+        range += QString("%1..%2 ")
+                     .arg(qRound(widget->yView(side).min * scale))
+                     .arg(qRound(widget->yView(side).max * scale));
+      };
+      add(plot1, YSide::eLeft);
+      add(plot, YSide::eRight);
+    });
+    verdict(name, used && hasSpeed && isLocked && range == "100..4000 100..4000 ",
+            QString("speed %1, automatic %2, %3").arg(hasSpeed).arg(isLocked).arg(range));
+    limit.setMin(NOFLOAT);
+    limit.setMax(NOFLOAT);
+    limit.setMode(mode);
+  }
+
+  {
+    const QString name = "the limits dialog shows the range of the slope in percent";
+    const QString& slope = CKnownExtension::internalSlope;
+    const IUnit::slope_mode_e mode = IUnit::getSlopeMode();
+    const auto maxIn = [&](IUnit::slope_mode_e modeShown) {
+      IUnit::setSlopeMode(modeShown);
+      controller->setSetup({{{slope}}}, true);
+      qreal max = NOFLOAT;
+      withDialog(actionLimits, [&](QDialog& dialog) {
+        if (const QDoubleSpinBox* spin = dialog.findChild<QDoubleSpinBox*>("spinMax_" + slope); nullptr != spin) {
+          max = spin->value();
+        }
+      });
+      return max;
+    };
+    const qreal degrees = maxIn(IUnit::eSlopeDegrees);
+    const qreal percent = maxIn(IUnit::eSlopePercent);
+    const qreal drawn = plot->getData().yExtent(YSide::eLeft).max;
+    IUnit::setSlopeMode(mode);
+    verdict(name,
+            degrees > 0 && qAbs(percent - qTan(qDegreesToRadians(degrees)) * 100) < 0.1 && qAbs(percent - drawn) < 0.1,
+            QString("%1 degrees, %2 percent, drawn %3").arg(degrees).arg(percent).arg(drawn));
+  }
+
+  {
+    const QString name = "Show Labels switched in one details graph is switched in all";
+    QList<QAction*> actions;
+    for (const char* graph : {"plotGraph1", "plotGraph2", "plotGraph3"}) {
+      for (QAction* action : plot1->parentWidget()->findChild<CPlotWidget*>(graph)->getMenu()->actions()) {
+        if ("actionShowWptLabels" == action->objectName()) {
+          actions << action;
+        }
+      }
+    }
+    const auto areAll = [&actions](bool on) {
+      return std::all_of(actions.cbegin(), actions.cend(), [on](const QAction* a) { return a->isChecked() == on; });
+    };
+    const bool before = plot1->getStyle().showMarkerLabels;
+    plot1->findChild<CPlotController*>()->setShowLabels(!before);
+    const bool isSwitched = areAll(!before) && plot->getStyle().showMarkerLabels == !before;
+    plot1->findChild<CPlotController*>()->setShowLabels(before);
+    verdict(name, 3 == actions.size() && isSwitched && areAll(before), QString("%1 actions").arg(actions.size()));
+  }
+
+  controller->setSetup(setupBefore, true);
+  if (stored.isValid()) {
+    cfg.setValue(keySettings, stored);
+  } else {
+    cfg.remove(keySettings);
+  }
+  settle(60);
+}
+
 void checkScenarioTwice(CHarness& h) {
   CShotContext& ctx = h.ctx;
   CMainWindow* main = h.main;
@@ -2772,6 +3009,25 @@ void checkPlotSetups(CHarness& h) {
   }
 
   {
+    trk->getGraphLimit(speedTime).setMode(CLimit::eModeUser);
+    trk->getGraphLimit(speedTime).setMin(3);
+    trk->getGraphLimit(speedTime).setMax(4);
+    QByteArray buffer;
+    QDataStream out(&buffer, QIODevice::WriteOnly);
+    *trk >> out;
+    closeInvalidDialog();
+    QDataStream in(buffer);
+    *trk << in;
+    settle();
+    CLimit& limit = trk->getGraphLimit(speed);
+    verdict("a track read with limits for the speed over time has them for the speed",
+            limit.getMode() == CLimit::eModeUser && limit.getMin() == 3 && limit.getMax() == 4 &&
+                trk->getGraphLimit(speedTime).isDefault(),
+            QString("mode %1, %2..%3").arg(limit.getMode()).arg(limit.getMin()).arg(limit.getMax()));
+    limit.setMode(CLimit::eModeAuto);
+  }
+
+  {
     controller->setSetup({{{ele}, {speed}}}, true);
     settle();
     verdict("a value of another unit stays off the axis",
@@ -2893,6 +3149,7 @@ void checkTrackDetails(CHarness& h) {
     } else {
       checkDetailsGraphsShareX(plot);
       checkDetailsGraphs(*trk, plot);
+      checkGraphDialogs(*trk, plot);
     }
     QTabWidget* tabs = nullptr;
     for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
@@ -2902,6 +3159,32 @@ void checkTrackDetails(CHarness& h) {
       emit tabs->tabCloseRequested(tabs->count() - 1);
       settle(100);
     }
+  }
+
+  for (const QString& nameAction : {QString("actionGraphSetup"), QString("actionGraphLimits")}) {
+    const QString name = "the details go away while a dialog of a graph is open: " + nameAction;
+    resetMap();
+    trk->edit();
+    settle(500);
+    QPointer<QWidget> details;
+    for (CPlotWidget* plot : main->findChildren<CPlotWidget*>("plotGraph1")) {
+      for (QWidget* w = plot; nullptr != w && details.isNull(); w = w->parentWidget()) {
+        details = w->inherits("CDetailsTrk") ? w : nullptr;
+      }
+    }
+    QAction* action = details.isNull() ? nullptr : details->findChild<QAction*>(nameAction);
+    bool wasOpen = false;
+    if (nullptr != action) {
+      QTimer::singleShot(200, main, [&details, &wasOpen]() {
+        wasOpen = nullptr != QApplication::activeModalWidget();
+        // as a device with the track that is unplugged
+        delete details;
+      });
+      action->trigger();
+    }
+    settle(100);
+    verdict(name, wasOpen && details.isNull() && nullptr == QApplication::activeModalWidget(),
+            QString("open %1, gone %2").arg(wasOpen).arg(details.isNull()));
   }
 
   {

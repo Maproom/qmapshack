@@ -2,7 +2,7 @@
 
 Branch `QMS-1459`, the feature branch of the parent ticket QMS-1459.
 
-## State (2026-12-14)
+## State (2026-12-15)
 
 Tickets 1 to 8 are on `dev`, the rest is planned. Decided: inventory, plot review and work list, plot rework, main
 widget, arrange mode, limits, readout, overview map, track point info list, point table, filter pane, track info,
@@ -13,8 +13,8 @@ table rows: QMS-1447, PR #1449 merged. Changelog line of ticket 5: QMS-1444, PR 
 list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 merged. Ticket 8 (Filter list): QMS-1457, PR #1458 merged.
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
-a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) on branch `QMS-1461`:
-done, next: its PR.
+a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
+(PR #1478). b2 (QMS-1476) on branch `QMS-1476`: done, next: its PR.
 
 ## Goals
 
@@ -689,6 +689,67 @@ Steps, each stopped for a build and test before the next:
 5. [x] `selftest` cases; images compared.
 6. [x] Clang-Tidy and Clazy; `selftest`; plan State.
 
+### b2 (QMS-1476): interfaces
+
+Today (read):
+
+- `CDetailsTrk` holds the settings of a graph in the "Graphs" tab: `comboGraph2/3` (one value each, stored as
+  `propGraph2/3`), mode and min/max per graph. Graph 1 is fixed to `CPlotSetup::profile()`.
+- `CPlotSetup` holds values, sides and the x axis, not the activities.
+- A value the track lacks, or of another unit than its side, is left out by `plotData()`; with none left the renderer
+  writes "No or bad data.".
+- Without x ranges the first series has the plain fill (`CPlotRenderer::drawSeries()`).
+- Speed is two sources with limits of their own; `nameLongText` is "Speed over Distance*" / "Speed over Time*". The
+  "Style" tab offers both for the gradient.
+- `CLimit::takeStored()` already lets user limits win over others.
+- "Show Labels" is in the menu of graph 1 only; the setting `Plot/showWptLabels` is shared with the map profile and the
+  screenshot.
+
+Decided:
+
+1. Graph dialog as in the parent ticket's mockup: x axis, a row per value (check box, name, side, line colour, unit),
+   "Show activities", OK and Cancel. The graph follows each change; Cancel restores it, as in the arrange dialog.
+2. Sides: a value checked goes to the side with its unit, else to the empty one; if both hold another unit, its row is
+   disabled. Changing the side of a value with the other side in use swaps the two sides.
+3. Rows: elevation, elevation (DEM), then the track's numeric values. A value of the graph the track lacks stays in the
+   list, so OK does not lose it. "Progress" only over time. OK needs at least one value.
+4. Speed is one row, "Speed*". Its limits: those over distance, unless only those over time are in user mode; merged
+   when the track is read. The "Style" tab keeps both entries.
+5. "Limits…": a row per value of the graph (elevation and DEM share one), mode, min, max. Works at once, as the fields
+   today; only a Close button. Progress stays in m.
+6. "Show Labels" in every graph's menu, enabled while the graph shows elevation.
+7. The "Graphs" tab keeps the three check boxes to show a graph, named by the graph's values, until c.
+8. The graphs' setups are stored as text in `TrackDetails/graph1..3`, for all tracks, until the scenarios (e) take them
+   over. `propGraph2/3` are not read. Defaults: today's three graphs.
+
+Settled from the code:
+
+- `CPlotSetup`: `bool showActivities`, `toStringList()`, `fromStringList()`, `operator==`, the rules of 2 and 3; it knows
+  no track, so `profileSetup()` and the key of a value's limits are in `CPlotController`.
+  `plotData()` adds no x ranges without `showActivities`; `CPlotStyle::showActivities` stays for the icon.
+- `plot/CPlotSetupDialog.{h,cpp}`, `IPlotSetupDialog.ui`: takes track and setup, `sigChanged(setup)`, `getSetup()`; no
+  widget, so the arrange dialog (d) can open it.
+- `plot/CPlotLimitsDialog.{h,cpp}`: takes track and the keys of the limits; the limit code of `CDetailsTrk` moves there.
+- `CPlotController::choices()`: the values to choose from with name, unit and factor, from the `valueInfo()` it draws
+  with.
+- `CPlotRenderer`: "No data for this track" in place of "No or bad data.".
+- `CDetailsTrk`: "Graph…" and "Limits…" in the menu of each graph; the source and limit widgets go.
+- Dead with it: `CPropertyTrk::fillComboBox()`, `property_t::axisType`, `nameLongText`, `icon`.
+- Tests: `test_CPlotSetup` (text form, sides, units); `test_CLimitSet` (speed limits merged); `selftest`: both dialogs,
+  Cancel, "No data for this track"; its cases that use `comboGraph2/3` go through the setup.
+- Translations: new strings in all `.ts`. Documentation: no page shows the dialog.
+- "Progress" shares no axis: its unit depends on the track's length, the setup is for all tracks.
+- Left open: values that share an axis can have different units after a change of the unit system; the graph leaves one
+  out, the dialog shows it as drawn.
+
+Steps, each stopped for a build and test before the next:
+
+1. [x] Interfaces (this section).
+2. [x] `CPlotSetup`, `CPlotController`, renderer text; limits of speed merged; unit tests.
+3. [x] Graph dialog, stored setups, `CDetailsTrk`.
+4. [x] Limits dialog; "Graphs" tab reduced; dead code out.
+5. [x] `selftest` cases; images of both dialogs, light and dark.
+6. [x] Translations; Clang-Tidy and Clazy; plan State.
 
 ## Limits
 

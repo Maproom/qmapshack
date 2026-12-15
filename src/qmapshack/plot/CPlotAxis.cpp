@@ -130,24 +130,35 @@ QString CPlotAxis::label(qreal val) const {
     return QString();
   }
 
-  const QLocale locale;
   if (kind == Kind::eLinear) {
-    qreal shown = val * scale;
-    // a tic at 0 reached by rounding must not show as "-0.0"
-    if (qAbs(shown) < ticInterval * scale * kEps) {
-      shown = 0;
-    }
-    QLocale plain = locale;
-    plain.setNumberOptions(QLocale::OmitGroupSeparator);
-    return plain.toString(shown, 'f', decimals);
+    return toText(val, decimals);
   }
 
   const QDateTime& dt = QDateTime::fromSecsSinceEpoch(qint64(std::round(val)), timeZone);
   const bool atMidnight = dt.time() == QTime(0, 0);
   if (ticInterval >= kDay || (atMidnight && rangeMax - rangeMin > kDay)) {
-    return locale.toString(dt.date(), QLocale::ShortFormat);
+    return QLocale().toString(dt.date(), QLocale::ShortFormat);
   }
   return dt.toString(ticInterval < 60 ? "hh:mm:ss" : "hh:mm");
+}
+
+QString CPlotAxis::fineLabel(qreal val) const {
+  if (!valid || !std::isfinite(val) || kind != Kind::eLinear) {
+    return QString();
+  }
+  const bool isFine = ticInterval * scale < 10 * (1 - kEps);
+  return toText(val, isFine ? decimals + 1 : 0);
+}
+
+QString CPlotAxis::toText(qreal val, qint32 digits) const {
+  qreal shown = val * scale;
+  // a tic at 0 reached by rounding must not show as "-0.0"
+  if (qAbs(shown) < ticInterval * scale * kEps) {
+    shown = 0;
+  }
+  QLocale plain;
+  plain.setNumberOptions(QLocale::OmitGroupSeparator);
+  return plain.toString(shown, 'f', digits);
 }
 
 void CPlotAxis::calcLinear() {

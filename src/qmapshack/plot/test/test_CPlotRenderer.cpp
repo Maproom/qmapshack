@@ -23,6 +23,7 @@
 #include <QSet>
 #include <QTest>
 #include <QtMath>
+#include <algorithm>
 #include <cmath>
 
 #include "plot/CPlotRenderer.h"
@@ -104,6 +105,15 @@ class test_CPlotRenderer : public QObject {
   void onePoint();
   void flatData();
   void rightAxisOnly();
+  void ticMarks_data();
+  void ticMarks();
+  void markerSide();
+  void scaleKeepsTics();
+  void scaleWithoutOverlap_data();
+  void scaleWithoutOverlap();
+  void extentNumbers_data();
+  void extentNumbers();
+  void extentNumbersNeedRoom();
   void tooSmall();
   void highResolution();
   void linesOverSelection_data();
@@ -136,7 +146,7 @@ void test_CPlotRenderer::styles() {
   const CPlotStyle simple = CPlotStyle::simple(font);
   QCOMPARE(simple.lineWidth, 2.0);
   QVERIFY(!simple.showMargins && !simple.showAxisLabels && !simple.showScales && !simple.showLegend);
-  QVERIFY(simple.showActivities);
+  QVERIFY(simple.showActivities && !simple.showMarkers);
 }
 
 // B14: any number of series gets a colour
@@ -260,7 +270,8 @@ void test_CPlotRenderer::flatData() {
   const qint32 px = qRound(renderer.pxOf(5));
   bool found = false;
   for (qint32 y = qRound(area.center().y()) - 1; y <= qRound(area.center().y()) + 1; y++) {
-    found |= QColor(image.pixel(px, y)) == line;
+    // a dot of the grid can cover every other pixel
+    found |= QColor(image.pixel(px, y)) == line || QColor(image.pixel(px + 1, y)) == line;
   }
   QVERIFY(found);
 }
@@ -269,7 +280,7 @@ void test_CPlotRenderer::flatData() {
 void test_CPlotRenderer::rightAxisOnly() {
   CPlotData data;
   data.addSeries({"Speed", YSide::eRight, {{0, 0}, {100, 10}}, QColor()});
-  data.markers << CPlotData::marker_t{50, 5, QIcon(), "W"};
+  data.markers << CPlotData::marker_t{50, 5, QIcon(), "W", YSide::eRight};
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
   const QFontMetrics fm(QFont{});
   QVERIFY(renderer.requiredMargins(kRect).left() >= fm.horizontalAdvance("100") / 2);
@@ -279,6 +290,198 @@ void test_CPlotRenderer::rightAxisOnly() {
   noStem.markers.first().y = NOFLOAT;
   CPlotRenderer without(noStem, CPlotStyle::normal(QFont()));
   QVERIFY(render(renderer) != render(without));
+}
+
+void test_CPlotRenderer::ticMarks_data() {
+  QTest::addColumn<bool>("hasLeft");
+  QTest::addColumn<bool>("hasRight");
+  QTest::addColumn<qint32>("marksLeft");
+  QTest::addColumn<qint32>("marksRight");
+
+  // without the marks at the ends of the axes: 2 to 18 on the left, 4 to 9 on the right
+  QTest::newRow("left axis") << true << false << 9 << 9;
+  QTest::newRow("right axis") << false << true << 6 << 6;
+  QTest::newRow("both axes") << true << true << 9 << 6;
+}
+
+// each edge has the tic marks of its own axis; with one axis both edges have its marks
+void test_CPlotRenderer::ticMarks() {
+  QFETCH(bool, hasLeft);
+  QFETCH(bool, hasRight);
+  QFETCH(qint32, marksLeft);
+  QFETCH(qint32, marksRight);
+
+  CPlotData data;
+  if (hasLeft) {
+    data.addSeries({"Left", YSide::eLeft, {{0, 5}, {100, 5}}, QColor()});
+  }
+  if (hasRight) {
+    data.addSeries({"Right", YSide::eRight, {{0, 5}, {100, 5}}, QColor()});
+  }
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  // the lines stay off the edges
+  renderer.setXView(-20, 120);
+  if (hasLeft) {
+    renderer.setYView(YSide::eLeft, 0, 20);
+  }
+  if (hasRight) {
+    renderer.setYView(YSide::eRight, 3, 10);
+  }
+  const QImage image = render(renderer);
+  const QRectF area = renderer.layout(kRect);
+
+  auto marksAt = [&](qreal x) {
+    qint32 marks = 0;
+    bool wasDark = false;
+    for (qint32 row = qRound(area.top()) + 4; row < qRound(area.bottom()) - 4; row++) {
+      const bool isDark = QColor(image.pixel(qRound(x), row)).lightness() < 80;
+      marks += (isDark && !wasDark) ? 1 : 0;
+      wasDark = isDark;
+    }
+    return marks;
+  };
+  QCOMPARE(marksAt(area.left() + 3), marksLeft);
+  QCOMPARE(marksAt(area.right() - 3), marksRight);
+}
+
+// a marker's stem ends at its y on the marker's own axis, whatever the axis of the first series
+void test_CPlotRenderer::markerSide() {
+  auto withMarker = [](qreal y, YSide side) {
+    CPlotData data = lineData({{0, 1}, {100, 1}});
+    data.addSeries({"Right", YSide::eRight, {{0, 1}, {100, 1}}, QColor()});
+    data.markers << CPlotData::marker_t{50, y, QIcon(), "", side};
+    CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+    renderer.setYView(YSide::eLeft, 0, 20);
+    renderer.setYView(YSide::eRight, 0, 10);
+    return render(renderer);
+  };
+
+  // 5 of 0 to 10 is as high as 10 of 0 to 20
+  QCOMPARE(withMarker(5, YSide::eRight), withMarker(10, YSide::eLeft));
+  QVERIFY(withMarker(5, YSide::eRight) != withMarker(5, YSide::eLeft));
+}
+
+// the scale has every tic label, wherever the minimum and maximum of the data are
+void test_CPlotRenderer::scaleKeepsTics() {
+  auto scale = [](qreal min, qreal max) {
+    CPlotRenderer renderer(lineData({{0, min}, {100, max}}), CPlotStyle::normal(QFont()));
+    renderer.setYView(YSide::eLeft, 0, 3);
+    const QImage image = render(renderer);
+    return image.copy(0, 0, qFloor(renderer.layout(kRect).left()) - 1, image.height());
+  };
+
+  QVERIFY(!isUniform(scale(0.7, 2.9)));
+  QCOMPARE(scale(0.7, 2.9), scale(1.25, 1.75));
+}
+
+void test_CPlotRenderer::scaleWithoutOverlap_data() {
+  QTest::addColumn<qreal>("min");
+  QTest::addColumn<qreal>("max");
+  QTest::addColumn<qreal>("lines");
+  QTest::addColumn<qint32>("labels");
+
+  QTest::newRow("every 5th tic") << 1000.0 << 2000.0 << 3.0 << 3;
+  QTest::newRow("no round tic in view: both ends") << 610.0 << 690.0 << 1.5 << 2;
+}
+
+// in a low graph the labels of the scale stay apart
+void test_CPlotRenderer::scaleWithoutOverlap() {
+  QFETCH(qreal, min);
+  QFETCH(qreal, max);
+  QFETCH(qreal, lines);
+  QFETCH(qint32, labels);
+
+  const QFontMetrics fm{QFont()};
+  CPlotRenderer renderer(lineData({{0, min}, {100, max}}), CPlotStyle::normal(QFont()));
+  // a graph as high as some lines of text
+  const qint32 margins = kRect.height() - qRound(renderer.layout(kRect).height());
+  const QRect rect(0, 0, 400, margins + qRound(lines * fm.height()));
+  QImage image(rect.size(), QImage::Format_ARGB32);
+  image.fill(Qt::white);
+  QPainter p(&image);
+  renderer.render(p, rect, lightPalette());
+  p.end();
+
+  // without the first x label
+  const QRectF area = renderer.layout(rect);
+  const qint32 right = qFloor(area.left()) - fm.horizontalAdvance("0");
+  qint32 found = 0;
+  bool hadText = false;
+  for (qint32 row = 0; row < image.height(); row++) {
+    bool hasText = false;
+    for (qint32 col = 0; col < right; col++) {
+      hasText = hasText || QColor(image.pixel(col, row)).lightness() < 128;
+    }
+    found += (hasText && !hadText) ? 1 : 0;
+    hadText = hasText;
+  }
+  QCOMPARE(found, labels);
+}
+
+void test_CPlotRenderer::extentNumbers_data() {
+  QTest::addColumn<YSide>("side");
+  QTest::addColumn<qreal>("viewMin");
+  QTest::addColumn<qreal>("viewMax");
+  QTest::addColumn<bool>("isOutside");
+
+  QTest::newRow("left, room outside the data") << YSide::eLeft << 0.0 << 30.0 << true;
+  QTest::newRow("right, room outside the data") << YSide::eRight << 0.0 << 30.0 << true;
+  QTest::newRow("left, view of the data") << YSide::eLeft << 10.0 << 20.0 << false;
+  QTest::newRow("left, view of the data but for rounding") << YSide::eLeft << 10.000000001 << 19.999999999 << false;
+}
+
+// the minimum and maximum are numbers inside the graph, beside their height
+void test_CPlotRenderer::extentNumbers() {
+  QFETCH(YSide, side);
+  QFETCH(qreal, viewMin);
+  QFETCH(qreal, viewMax);
+  QFETCH(bool, isOutside);
+
+  // the line stays off both edges
+  CPlotData data;
+  data.addSeries({"", side, {{45, 10}, {55, 20}}, QColor()});
+  CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+  renderer.setXView(0, 100);
+  renderer.setYView(side, viewMin, viewMax);
+  const QImage image = render(renderer);
+  const QRectF area = renderer.layout(kRect);
+  const qint32 height = QFontMetrics(QFont()).height();
+
+  auto hasText = [&](qreal y, bool isAbove) {
+    const qreal line = area.bottom() - (y - viewMin) * area.height() / (viewMax - viewMin);
+    const qint32 top = qRound(isAbove ? line - height : line + 3);
+    const qint32 left = qRound(side == YSide::eLeft ? area.left() + 10 : area.right() - 30);
+    for (qint32 row = top; row < top + height - 3; row++) {
+      for (qint32 col = left; col < left + 20; col++) {
+        if (QColor(image.pixel(col, row)).lightness() < 80) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  QVERIFY(hasText(20, isOutside));
+  QVERIFY(hasText(10, !isOutside));
+}
+
+// a graph lower than a line of text has no numbers inside
+void test_CPlotRenderer::extentNumbersNeedRoom() {
+  CPlotRenderer renderer(lineData({{45, 10}, {55, 20}}), CPlotStyle::normal(QFont()));
+  renderer.setXView(0, 100);
+  const qint32 margins = kRect.height() - qRound(renderer.layout(kRect).height());
+  const QRect rect(0, 0, 400, margins + QFontMetrics(QFont()).height());
+  QImage image(rect.size(), QImage::Format_ARGB32);
+  image.fill(Qt::white);
+  QPainter p(&image);
+  renderer.render(p, rect, lightPalette());
+  p.end();
+
+  const QRect inside = renderer.layout(rect).toRect().adjusted(10, 3, 0, -3);
+  for (qint32 row = inside.top(); row <= inside.bottom(); row++) {
+    for (qint32 col = inside.left(); col < inside.left() + 20; col++) {
+      QVERIFY(QColor(image.pixel(col, row)).lightness() >= 80);
+    }
+  }
 }
 
 // a rect smaller than the margins shows nothing, not the message for bad data
@@ -517,7 +720,8 @@ void test_CPlotRenderer::crossingFill() {
   const QRectF area = renderer.layout(kRect);
 
   const qint32 px = qRound(renderer.pxOf(110));
-  const qint32 py = qRound(area.bottom() - area.height() * 60 / 120);
+  // off the grid line at 60
+  const qint32 py = qRound(area.bottom() - area.height() * 60 / 120) + 3;
   QCOMPARE(QColor(image.pixel(px, py)), QColor(0, 0, 255));
 }
 

@@ -37,7 +37,7 @@ class CPlotStyle {
   static CPlotStyle normal(const QFont& font);
   /** @return the profile icon on the map: only the graph and the title */
   static CPlotStyle icon(const QFont& font);
-  /** @return the small graph of the range tool: no scales, labels, legend or margins */
+  /** @return the small graph of the range tool: no scales, labels, legend, markers or margins */
   static CPlotStyle simple(const QFont& font);
 
   QFont font;

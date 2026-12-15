@@ -267,7 +267,7 @@ void CPlotController::setSetup(const CPlotSetup& newSetup, bool newWithLimit) {
   connectionsLimit.clear();
   for (const CPlotSetup::value_t& value : std::as_const(setup.values)) {
     if (withLimit && !value.key.isEmpty()) {
-      connectionsLimit << connect(&trk.getGraphLimit(CPlotSetup::limitKey(value.key)), &CLimit::sigChanged, this,
+      connectionsLimit << connect(&trk.getGraphLimit(limitKey(value.key)), &CLimit::sigChanged, this,
                                   &CPlotController::updateData, Qt::UniqueConnection);
     }
   }
@@ -314,6 +314,47 @@ void CPlotController::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const C
   applySelection();
 }
 
+CPlotSetup CPlotController::profileSetup() { return {{{CKnownExtension::internalEle}, {CPlotSetup::kDem}}}; }
+
+QString CPlotController::limitKey(const QString& key) {
+  return key == CPlotSetup::kDem ? CKnownExtension::internalEle : key;
+}
+
+QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk, const CPlotSetup& setup) {
+  const QStringList& sources = trk.getExistingDataSources();
+  // the elevation of a flat track is no source, but can be shown
+  QStringList keys = {CKnownExtension::internalEle, CPlotSetup::kDem};
+  keys << sources;
+  for (const CPlotSetup::value_t& value : setup.values) {
+    keys << value.key;
+  }
+  keys.removeDuplicates();
+
+  QList<CPlotSetup::choice_t> list;
+  for (const QString& key : std::as_const(keys)) {
+    const CKnownExtension& ext = CKnownExtension::get(key);
+    // the same values as internalSpeedDist
+    if (ext.isCategorical() || (key == CKnownExtension::internalSpeedTime)) {
+      continue;
+    }
+    CPlotSetup::choice_t choice{key, ext.known ? ext.nameLongText : key, ext.unit, ext.factor};
+    if (key == CPlotSetup::kDem) {
+      choice.name = tr("Elevation (DEM)");
+    } else if (key == CKnownExtension::internalSpeedDist) {
+      choice.name = ext.getName(key);
+    }
+    if (const value_info_t& info = valueInfo(trk, key); info.getY != nullptr) {
+      choice.unit = info.unit;
+      choice.factor = info.factor;
+    } else {
+      choice.isAvailable = false;
+    }
+    choice.isTimeOnly = key == CKnownExtension::internalProgress;
+    list << choice;
+  }
+  return list;
+}
+
 CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
   CPlotData data(setup.xKind);
   data.title = trk.getName();
@@ -325,9 +366,7 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
   }
 
   // a name of its own beside the other elevations
-  const bool hasOtherEle = trk.isInterpolationEnabled() ||
-                           std::any_of(setup.values.cbegin(), setup.values.cend(),
-                                       [](const CPlotSetup::value_t& value) { return value.key == CPlotSetup::kDem; });
+  const bool hasOtherEle = trk.isInterpolationEnabled() || setup.hasValue(CPlotSetup::kDem);
   std::optional<CPlotData::YSide> sideEle;
   for (const CPlotSetup::value_t& value : setup.values) {
     const value_info_t& info = valueInfo(trk, value.key);
@@ -352,7 +391,7 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       sideEle = value.side;
       label = hasOtherEle ? tr("GPS") : label;
     }
-    data.addSeries({label, value.side, points, QColor(), CPlotSetup::limitKey(value.key)});
+    data.addSeries({label, value.side, points, QColor(), limitKey(value.key)});
   }
 
   if (sideEle.has_value()) {
@@ -364,7 +403,9 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
     }
     data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
   }
-  data.xranges = activityRanges(trk, setup.xKind);
+  if (setup.showActivities) {
+    data.xranges = activityRanges(trk, setup.xKind);
+  }
   return data;
 }
 

@@ -55,7 +55,7 @@ class CPlotRenderer {
   CPlotData::extent_t xView() const { return viewX; }
   CPlotData::extent_t yView(CPlotData::YSide side) const;
 
-  /** @return false if there is nothing to draw but "No or bad data." */
+  /** @return false if there is nothing to draw but "No data for this track" */
   bool hasData() const;
 
   /**

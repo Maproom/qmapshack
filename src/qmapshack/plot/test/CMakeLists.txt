@@ -25,3 +25,8 @@ target_include_directories(test_CPlotWidget PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/
 target_link_libraries(test_CPlotWidget PRIVATE qms_options Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test)
 add_test(NAME test_CPlotWidget COMMAND test_CPlotWidget)
 set_tests_properties(test_CPlotWidget PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
+add_executable(test_CPlotSetup test_CPlotSetup.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../CPlotSetup.cpp)
+target_include_directories(test_CPlotSetup PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+target_link_libraries(test_CPlotSetup PRIVATE qms_options Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME test_CPlotSetup COMMAND test_CPlotSetup)

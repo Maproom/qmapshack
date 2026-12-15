@@ -6058,6 +6058,11 @@ Neznámá stavba.</translation>
         <translation type="unfinished">Čas</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotController.cpp" line="342"/>
+        <source>Elevation (DEM)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotController.cpp" line="464"/>
         <source>Reset Range</source>
         <translation type="unfinished"></translation>
@@ -6096,9 +6101,9 @@ Neznámá stavba.</translation>
 <context>
     <name>CPlotRenderer</name>
     <message>
-        <location filename="../plot/CPlotRenderer.cpp" line="205"/>
-        <source>No or bad data.</source>
-        <translation type="unfinished">Žádná nebo špatná data.</translation>
+        <location filename="../plot/CPlotRenderer.cpp" line="212"/>
+        <source>No data for this track</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

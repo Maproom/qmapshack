@@ -152,7 +152,7 @@ QImage CScreenshotDialog::getProfile(CGisItemTrk& trk, qint32 width) {
   CPlotStyle style = CPlotStyle::normal(CMainWindow::self().getMapFont());
   style.showMarkerLabels = cfg.value("Plot/showWptLabels", false).toBool();
 
-  const CPlotData& data = CPlotController::plotData(trk, CPlotSetup::profile());
+  const CPlotData& data = CPlotController::plotData(trk, CPlotController::profileSetup());
   CPlotRenderer renderer(data, style);
   const CPlotData::extent_t& range = CPlotController::limitRange(trk, data, CPlotData::YSide::eLeft);
   if (range.isValid()) {

@@ -291,6 +291,7 @@ set( SRCS
     plot/CPlotController.cpp
     plot/CPlotData.cpp
     plot/CPlotRenderer.cpp
+    plot/CPlotSetup.cpp
     plot/CPlotStyle.cpp
     plot/CPlotTrack.cpp
     plot/CPlotWidget.cpp

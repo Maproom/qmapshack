@@ -602,6 +602,8 @@ QDataStream& CGisItemTrk::operator<<(QDataStream& stream) {
   } else {
     graphLimits.dropUnusedRanges();
   }
+  // older versions have limits for the speed over time, too
+  graphLimits.merge(CKnownExtension::internalSpeedTime, CKnownExtension::internalSpeedDist);
   if (version > 8) {
     // replaces the record for older versions
     colorLimits.read(in);

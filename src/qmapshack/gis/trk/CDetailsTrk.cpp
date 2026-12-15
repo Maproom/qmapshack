@@ -158,7 +158,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
     graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
     graph.controller->setClickMode(CPlotController::ClickMode::eRange);
     if (graph.comboSource == nullptr) {
-      graph.controller->setSetup(CPlotSetup::profile(), true);
+      graph.controller->setSetup(CPlotController::profileSetup(), true);
     }
     graph.controller->addTrackActions(graph.comboSource == nullptr);
     graph.controller->setMouseRangeFocus(ptRange1, ptRange2);

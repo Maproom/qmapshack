@@ -987,7 +987,7 @@ void CCanvas::slotCheckTrackOnFocus() {
     CPlotController* controller =
         new CPlotController(*trk2, plotTrackProfile, "CCanvasProfile_" + objectName(), plotTrackProfile);
     controller->setClickMode(isWindow ? CPlotController::ClickMode::eRange : CPlotController::ClickMode::eNone);
-    controller->setSetup(CPlotSetup::profile(), true);
+    controller->setSetup(CPlotController::profileSetup(), true);
     controller->addTrackActions(isWindow);
     // the track deletes its controller with it; later, as the controller is a child of the profile
     profileGone = connect(controller, &QObject::destroyed, this, [this]() {

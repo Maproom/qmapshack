@@ -290,6 +290,7 @@ set( SRCS
     plot/CPlotAxis.cpp
     plot/CPlotController.cpp
     plot/CPlotData.cpp
+    plot/CPlotLimitsDialog.cpp
     plot/CPlotRenderer.cpp
     plot/CPlotSetup.cpp
     plot/CPlotSetupDialog.cpp
@@ -725,6 +726,7 @@ set( HDRS
     plot/CPlotAxis.h
     plot/CPlotController.h
     plot/CPlotData.h
+    plot/CPlotLimitsDialog.h
     plot/CPlotRenderer.h
     plot/CPlotSetup.h
     plot/CPlotSetupDialog.h
@@ -974,6 +976,7 @@ set( UIS
     mouse/IScrOptSelect.ui
     mouse/line/IScrOptEditLine.ui
     mouse/line/IScrOptRangeLine.ui
+    plot/IPlotLimitsDialog.ui
     plot/IPlotSetupDialog.ui
     poi/IPoiList.ui
     poi/IPoiPathSetup.ui

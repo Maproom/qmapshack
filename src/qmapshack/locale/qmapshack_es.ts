@@ -978,11 +978,6 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <translation>Diversos</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="296"/>
-        <source>Automatic</source>
-        <translation>Automático</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="349"/>
         <source>Automatic (track&apos;s range)</source>
         <translation>Automático (rango del track)</translation>
@@ -1016,6 +1011,11 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <location filename="../gis/trk/CDetailsTrk.cpp" line="167"/>
         <source>Graph...</source>
         <translation>Gráfico...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="163"/>
+        <source>Limits...</source>
+        <translation>Límites...</translation>
     </message>
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
@@ -6353,6 +6353,29 @@ Estructura desconocida.</translation>
         <location filename="../plot/CPlotController.cpp" line="508"/>
         <source>Select output file</source>
         <translation>Nombre del archivo de salida</translation>
+    </message>
+</context>
+<context>
+    <name>CPlotLimitsDialog</name>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="63"/>
+        <source>This track</source>
+        <translation>Este track</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="64"/>
+        <source>All tracks</source>
+        <translation>Todos los tracks</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="71"/>
+        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation>Límites del valor: automáticos, solo para este track o compartidos por todos los tracks con este ajuste</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="72"/>
+        <source>Automatic</source>
+        <translation>Automático</translation>
     </message>
 </context>
 <context>
@@ -14904,20 +14927,6 @@ Light comes from the northwest.</source>
 -</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1053"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1073"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1159"/>
-        <source>max.</source>
-        <translation>max.</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1192"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1199"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1213"/>
-        <source>min.</source>
-        <translation>min.</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="772"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1274"/>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1371"/>
@@ -15086,13 +15095,6 @@ Light comes from the northwest.</source>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1040"/>
         <source>Graphs</source>
         <translation>Gráficos</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="998"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1005"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1012"/>
-        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
-        <translation>Límites del valor: automáticos, solo para este track o compartidos por todos los tracks con este ajuste</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1532"/>
@@ -18297,6 +18299,30 @@ Se descartarán todas las modificaciones realizadas.</translation>
         <location filename="../widgets/IPhotoAlbum.ui" line="77"/>
         <source>...</source>
         <translation>...</translation>
+    </message>
+</context>
+<context>
+    <name>IPlotLimitsDialog</name>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="6"/>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="21"/>
+        <source>Limits</source>
+        <translation>Límites</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="14"/>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="28"/>
+        <source>min.</source>
+        <translation>min.</translation>
+    </message>
+    <message>
+        <location filename="../plot/IPlotLimitsDialog.ui" line="35"/>
+        <source>max.</source>
+        <translation>max.</translation>
     </message>
 </context>
 <context>

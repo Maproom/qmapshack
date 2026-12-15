@@ -166,6 +166,10 @@ qreal CTrackData::range_stats_t::slope(qreal delta) const {
   return qRadiansToDegrees(qAtan(delta / distance));
 }
 
+qreal CTrackData::range_stats_t::climbRate(qreal climb) const {
+  return climb < 10 * ASCENT_THRESHOLD ? NOFLOAT : perSecond(climb);
+}
+
 CTrackData::range_stats_t CTrackData::getRangeStats(const trkpt_t& pt1, const trkpt_t& pt2) {
   const bool isForward = pt1.idxTotal <= pt2.idxTotal;
   const trkpt_t& first = isForward ? pt1 : pt2;

@@ -186,6 +186,8 @@ class CTrackData {
     qreal perSecond(qreal delta) const {
       return ((delta == NOFLOAT) || (seconds == NOFLOAT) || (seconds <= 0)) ? NOFLOAT : delta / seconds;
     }
+    /** @return @p climb metres per second, NOFLOAT below 50 m: too few steps of ASCENT_THRESHOLD */
+    qreal climbRate(qreal climb) const;
     /** @return slope [°] of @p delta metres over the distance, NOFLOAT without a distance */
     qreal slope(qreal delta) const;
 

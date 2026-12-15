@@ -142,6 +142,7 @@ set( SRCS
     gis/trk/CSelectActivityColor.cpp
     gis/trk/CTableTrk.cpp
     gis/trk/CTableTrkInfo.cpp
+    gis/trk/CTrkReadout.cpp
     gis/trk/CTrkToAreaDialog.cpp
     gis/trk/CTrkToRteDialog.cpp
     gis/trk/CTrackData.cpp
@@ -568,6 +569,7 @@ set( HDRS
     gis/trk/CSelectActivityColor.h
     gis/trk/CTableTrk.h
     gis/trk/CTableTrkInfo.h
+    gis/trk/CTrkReadout.h
     gis/trk/CTrkToAreaDialog.h
     gis/trk/CTrkToRteDialog.h
     gis/trk/CTrackData.h

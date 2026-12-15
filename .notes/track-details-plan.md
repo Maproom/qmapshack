@@ -14,7 +14,7 @@ list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 me
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
 a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
-(PR #1478). b2 (QMS-1476) on branch `QMS-1476`: done, next: its PR.
+(PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) on branch `QMS-1477`: done, next: its PR.
 
 ## Goals
 
@@ -99,7 +99,7 @@ b. Graphs and readout; split into one development ticket each, merged in order:
       limits and tic marks of the right axis. The dialog keeps today's three graphs.
    2. QMS-1476: graph dialog and "Limits…" dialog in the graph's context menu, in place of the "Graphs" tab's
       value and limit fields; "No data for this track".
-   3. QMS-1477: box with the values at the focus line; one readout line in place of the three columns (L2).
+   3. QMS-1477: box with the values at the focus line; a table and a tooltip in place of the three columns (L2).
 c. QMS-1462: Main widget: parts in a grid, header buttons, filter pane.
 d. QMS-1463: Arrange dialog.
 e. QMS-1464: Scenarios, settings migration.
@@ -750,6 +750,47 @@ Steps, each stopped for a build and test before the next:
 4. [x] Limits dialog; "Graphs" tab reduced; dead code out.
 5. [x] `selftest` cases; images of both dialogs, light and dark.
 6. [x] Translations; Clang-Tidy and Clazy; plan State.
+
+### b3 (QMS-1477): interfaces
+
+Today (read):
+
+- Three labels of `IDetailsTrk.ui`, filled by `getInfoTrkPt()`, `getInfoProgress()` and `getInfoRange(pt1, pt2)`; only
+  `CDetailsTrk` uses the last two. `getInfoTrkPt()` is also the map's info box.
+- `getInfoRange()` (range bubble, point list) computes the same differences of two points again.
+- The focus line is painted over the buffered graph (`CPlotRenderer::renderFocus()`).
+- `CPlotData::valueAt()` returns the first point with the x: the wrong one where several points share a distance.
+
+Decided:
+
+1. Box at the focus line as in the parent ticket's mockup: a line per series in its colour, value and unit, and a dot on
+   each line; right of the focus line, left where there is no room. A series without a value at the point has none.
+   Not in the map icon and the range tool.
+2. Readout: a table above the graphs, names in the header, a row for the point and one for the range; three text lines
+   high, columns never get narrower. A single line of values was built and rejected (user): numbers without names.
+   Too narrow, these go in this order: percentages, rates, surface, sensors one by one from the end, clock time, time
+   and time moving, slope, speed. Distance, elevation, ascent and descent stay. Only columns the track has values for.
+3. Tooltip of the graph when the mouse rests over it (user): every value with its long name, point and range. Closed by
+   the next move, not started by a click.
+4. The range has today's values and the average speed. Ascent and descent per hour only from 50 m on: the sums count in
+   steps of 5 m (user).
+
+Settled from the code:
+
+- `CPlotData::series_t`: `ids`, the track index of each point, and `digits`; `CPlotData::focusId`,
+  `focusValue(idxSeries)`. `CPlotStyle::showFocusValues`. `CPlotRenderer::drawFocusValues()`.
+- `CGisItemTrk::getRangeStats(pt1, pt2)` for the readout and `getInfoRange()`, whose text stays; the summary stays as it
+  is.
+- `CTrkReadout`, a widget of its own, so c can put it into the grid.
+- Dead with it: `getInfoProgress()`, `getInfoRange(pt1, pt2)`.
+
+Steps, each stopped for a build, test and review before the next:
+
+1. [x] Box; unit tests.
+2. [x] Range statistics.
+3. [x] Readout table and the graphs' tooltip; the three columns out.
+4. [x] `selftest` cases; images, light and dark.
+5. [x] Translations; Clang-Tidy and Clazy; plan State.
 
 ## Limits
 

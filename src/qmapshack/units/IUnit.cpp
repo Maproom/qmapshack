@@ -692,6 +692,8 @@ QString IUnit::datetime2string(const QDateTime& time, time_format_e format, cons
       return locale.toString(tmp, "yyyy-MM-dd hh:mm:ss");
     case eTimeFormatIso:
       return tmp.toString(Qt::ISODate);
+    case eTimeFormatTime:
+      return locale.toString(tmp, "hh:mm:ss");
   }
 
   return locale.toString(tmp, locale.dateTimeFormat(QLocale::LongFormat));

@@ -22,6 +22,8 @@
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QStyle>
+#include <QTimer>
 #include <QToolTip>
 #include <QWheelEvent>
 
@@ -30,6 +32,8 @@ namespace {
 constexpr qint32 kDragDistance = 4;
 /** View scale per wheel event, whatever the wheel's delta */
 constexpr qreal kZoomStep = 1.1;
+/** Mouse travel in pixels that closes the hover text */
+constexpr qint32 kHoverDistance = 3;
 
 /** @return @p view scaled by @p factor around @p center */
 CPlotData::extent_t scaled(const CPlotData::extent_t& view, qreal center, qreal factor) {
@@ -72,6 +76,10 @@ qreal rangeOf(const CPlotData::extent_t& extent) { return extent.isValid() ? ext
 CPlotWidget::CPlotWidget(QWidget* parent) : QWidget(parent), renderer(data, style) {
   setMouseTracking(true);
   setContextMenuPolicy(Qt::CustomContextMenu);
+
+  timerHover = new QTimer(this);
+  timerHover->setSingleShot(true);
+  connect(timerHover, &QTimer::timeout, this, &CPlotWidget::slotShowHoverText);
 
   menu = new QMenu(this);
   actionResetZoom = menu->addAction(QIcon("://icons/Zoom.svgt"), tr("Reset Zoom"), this, [this]() {
@@ -210,12 +218,16 @@ void CPlotWidget::enterEvent(QEnterEvent* /*e*/) {
 }
 
 void CPlotWidget::leaveEvent(QEvent* /*e*/) {
+  timerHover->stop();
   setMouseInside(false);
   emit sigHover(NOFLOAT);
   emit sigMouseInside(false);
 }
 
 void CPlotWidget::mousePressEvent(QMouseEvent* e) {
+  // until the next move: a click can open a bubble
+  timerHover->stop();
+  QToolTip::hideText();
   posPress = e->position();
   posLast = posPress;
   mouseDidMove = false;
@@ -233,6 +245,10 @@ void CPlotWidget::mouseMoveEvent(QMouseEvent* e) {
     posLast = pos;
   } else {
     emit sigHover(xUnder(pos));
+    if (e->buttons() == Qt::NoButton) {
+      posHover = pos.toPoint();
+      timerHover->start(QWidget::style()->styleHint(QStyle::SH_ToolTip_WakeUpDelay, nullptr, this));
+    }
   }
   e->accept();
 }
@@ -248,6 +264,7 @@ void CPlotWidget::mouseReleaseEvent(QMouseEvent* e) {
 }
 
 void CPlotWidget::wheelEvent(QWheelEvent* e) {
+  timerHover->stop();
   // the application's modifiers, the wheel's x with Alt, one step per event by the delta's sign
   const Qt::KeyboardModifiers modifiers = QApplication::keyboardModifiers();
   const qint32 delta = modifiers == Qt::AltModifier ? e->angleDelta().x() : e->angleDelta().y();
@@ -270,6 +287,14 @@ void CPlotWidget::slotContextMenu(const QPoint& pos) {
   emit sigMenuAboutToShow(xUnder(pos));
   actionResetZoom->setEnabled(isZoomed());
   menu->exec(mapToGlobal(pos));
+}
+
+void CPlotWidget::slotShowHoverText() {
+  if (hoverText.isEmpty() || (xUnder(posHover) == NOFLOAT)) {
+    return;
+  }
+  const QPoint margin(kHoverDistance, kHoverDistance);
+  QToolTip::showText(mapToGlobal(posHover), hoverText, this, QRect(posHover - margin, posHover + margin));
 }
 
 void CPlotWidget::rebuild() {

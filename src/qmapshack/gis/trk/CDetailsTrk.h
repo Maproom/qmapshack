@@ -24,6 +24,7 @@
 #include <array>
 
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/CTrkReadout.h"
 #include "helpers/CLimit.h"
 #include "ui_IDetailsTrk.h"
 
@@ -83,6 +84,27 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
     QCheckBox* checkShow = nullptr;
   };
 
+  /** what the readout can have a column for, besides the extensions */
+  enum column_e {
+    eColDistance,
+    eColElevation,
+    eColAscent,
+    eColDescent,
+    eColTime,
+    eColMoving,
+    eColClock,
+    eColSpeed,
+    eColSlope,
+    eColSurface
+  };
+
+  /** @brief The columns of the readout for what the track has, with the values at the current focus and range */
+  void setupReadout();
+  CTrkReadout::row_t readoutPoint(const CTrackData::trkpt_t& pt) const;
+  CTrkReadout::row_t readoutRange(const CTrackData::trkpt_t& pt1, const CTrackData::trkpt_t& pt2) const;
+  /** @brief Give the graphs the readout's values as their tooltip */
+  void updateHoverText();
+
   /** @brief Show @p setup in the graph and its values in the tab "Graphs" */
   void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
   /** @brief Let the user change the graph's setup; the graph follows each change */
@@ -112,6 +134,10 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   bool originator = false;
 
   std::array<graph_t, 3> graphs;
+  /** track point extensions with a column in the readout */
+  QStringList keysReadout;
+  /** the other columns of the readout, before the extensions */
+  QList<column_e> columnsReadout;
   /** true while linkXView() sets the other graphs, whose sigViewChanged() it ignores */
   bool linkingXView = false;
 

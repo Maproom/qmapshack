@@ -2013,12 +2013,21 @@ CLimitShared& CGisItemTrk::sharedColorLimits() {
   return shared;
 }
 
+/** @return @p val in the shown unit; the extrema of the slope are in degrees */
+static qreal shownExtremum(const QString& source, qreal val) {
+  if (source == CKnownExtension::internalSlope) {
+    QString unit;
+    IUnit::self().slope2unit(val, val, unit);
+  }
+  return val;
+}
+
 qreal CGisItemTrk::getMin(const QString& source) const {
   const CKnownExtension ext = CKnownExtension::get(source);
   if (ext.isCategorical()) {
     return ext.minimum;
   }
-  return extrema.contains(source) ? extrema.value(source).min * ext.factor : NOFLOAT;
+  return extrema.contains(source) ? shownExtremum(source, extrema.value(source).min * ext.factor) : NOFLOAT;
 }
 
 qreal CGisItemTrk::getMax(const QString& source) const {
@@ -2026,7 +2035,7 @@ qreal CGisItemTrk::getMax(const QString& source) const {
   if (ext.isCategorical()) {
     return ext.maximum;
   }
-  return extrema.contains(source) ? extrema.value(source).max * ext.factor : NOFLOAT;
+  return extrema.contains(source) ? shownExtremum(source, extrema.value(source).max * ext.factor) : NOFLOAT;
 }
 
 qreal CGisItemTrk::getMinProp(const QString& source) const {

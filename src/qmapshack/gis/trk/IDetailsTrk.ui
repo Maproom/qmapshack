@@ -813,108 +813,29 @@
         <attribute name="title">
          <string>Graphs</string>
         </attribute>
-        <layout class="QGridLayout" name="gridLayout_2">
-         <item row="3" column="0" colspan="2">
-          <widget class="QCheckBox" name="checkGraph2">
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item row="7" column="2">
-          <widget class="QLabel" name="label_12">
-           <property name="text">
-            <string>max.</string>
-           </property>
-          </widget>
-         </item>
-         <item row="1" column="3">
-          <widget class="QDoubleSpinBox" name="spinMaxGraph1">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimum">
-            <double>-1000000.000000000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1000000.000000000000000</double>
-           </property>
-          </widget>
-         </item>
-         <item row="4" column="2">
-          <widget class="QLabel" name="label_11">
-           <property name="text">
-            <string>max.</string>
-           </property>
-          </widget>
-         </item>
-         <item row="4" column="3">
-          <widget class="QDoubleSpinBox" name="spinMaxGraph2">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimum">
-            <double>-1000000.000000000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1000000.000000000000000</double>
-           </property>
-          </widget>
-         </item>
-         <item row="6" column="0" colspan="2">
-          <widget class="QCheckBox" name="checkGraph3">
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="0" colspan="2">
+        <layout class="QVBoxLayout" name="verticalLayoutGraphs">
+         <item>
           <widget class="QCheckBox" name="checkGraph1">
            <property name="text">
             <string/>
            </property>
           </widget>
          </item>
-         <item row="6" column="3">
-          <widget class="QDoubleSpinBox" name="spinMinGraph3">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimum">
-            <double>-1000000.000000000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1000000.000000000000000</double>
+         <item>
+          <widget class="QCheckBox" name="checkGraph2">
+           <property name="text">
+            <string/>
            </property>
           </widget>
          </item>
-         <item row="6" column="5">
-          <spacer name="horizontalSpacer_3">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>0</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item row="7" column="3">
-          <widget class="QDoubleSpinBox" name="spinMaxGraph3">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimum">
-            <double>-1000000.000000000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1000000.000000000000000</double>
+         <item>
+          <widget class="QCheckBox" name="checkGraph3">
+           <property name="text">
+            <string/>
            </property>
           </widget>
          </item>
-         <item row="8" column="0">
+         <item>
           <spacer name="verticalSpacer_3">
            <property name="orientation">
             <enum>Qt::Vertical</enum>
@@ -926,95 +847,6 @@
             </size>
            </property>
           </spacer>
-         </item>
-         <item row="1" column="2">
-          <widget class="QLabel" name="label_8">
-           <property name="text">
-            <string>max.</string>
-           </property>
-          </widget>
-         </item>
-         <item row="3" column="3">
-          <widget class="QDoubleSpinBox" name="spinMinGraph2">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimum">
-            <double>-1000000.000000000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1000000.000000000000000</double>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="3">
-          <widget class="QDoubleSpinBox" name="spinMinGraph1">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimum">
-            <double>-1000000.000000000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1000000.000000000000000</double>
-           </property>
-          </widget>
-         </item>
-         <item row="6" column="2">
-          <widget class="QLabel" name="label_10">
-           <property name="text">
-            <string>min.</string>
-           </property>
-          </widget>
-         </item>
-         <item row="3" column="2">
-          <widget class="QLabel" name="label_9">
-           <property name="text">
-            <string>min.</string>
-           </property>
-          </widget>
-         </item>
-         <item row="2" column="0" colspan="5">
-          <widget class="Line" name="line_5">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="2">
-          <widget class="QLabel" name="label_7">
-           <property name="text">
-            <string>min.</string>
-           </property>
-          </widget>
-         </item>
-         <item row="5" column="0" colspan="5">
-          <widget class="Line" name="line_6">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="4">
-          <widget class="QComboBox" name="comboLimitGraph1">
-           <property name="toolTip">
-            <string>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</string>
-           </property>
-          </widget>
-         </item>
-         <item row="3" column="4">
-          <widget class="QComboBox" name="comboLimitGraph2">
-           <property name="toolTip">
-            <string>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</string>
-           </property>
-          </widget>
-         </item>
-         <item row="6" column="4">
-          <widget class="QComboBox" name="comboLimitGraph3">
-           <property name="toolTip">
-            <string>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</string>
-           </property>
-          </widget>
          </item>
         </layout>
        </widget>

@@ -724,6 +724,7 @@ set( HDRS
     plot/CPlotController.h
     plot/CPlotData.h
     plot/CPlotRenderer.h
+    plot/CPlotSetup.h
     plot/CPlotStyle.h
     plot/CPlotTrack.h
     plot/CPlotWidget.h

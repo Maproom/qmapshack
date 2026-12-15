@@ -477,7 +477,7 @@ void buildPanel(panel_t& p, QWidget* main, CGisItemTrk* trk) {
   p.plot->setStyle(CPlotStyle::normal(CMainWindow::self().getMapFont()));
   p.plotController = new CPlotController(*trk, p.plot, "probePlot", p.plot);
   p.plotController->setClickMode(CPlotController::ClickMode::eRange);
-  p.plotController->setProfile();
+  p.plotController->setSetup(CPlotSetup::profile(), true);
   p.plotController->addTrackActions(true);
   p.plot->setMinimumSize(500, 220);
   surfaces->addWidget(p.plot);
@@ -2459,7 +2459,8 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
     bool ok = true;
     for (qint32 i = 1; i <= 2; i++) {
       CPlotWidget* plot = plots[i];
-      CLimit& limit = trk.getGraphLimit(combos[i]->currentData().toString());
+      const QString& source = combos[i]->currentData().toString();
+      CLimit& limit = trk.getGraphLimit(source);
       const CLimit::mode_e mode = limit.getMode();
       const qreal min = limit.getMin();
       const qreal max = limit.getMax();
@@ -2468,7 +2469,8 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
       limit.setMin(1);
       limit.setMax(2);
       settle(60);
-      const qreal scale = plot->getData().yAxisLeft.scale;
+      // the unit of the limits; the axis of the progress can have a larger one
+      const qreal scale = CKnownExtension::get(source).factor;
       const CPlotData::extent_t view = plot->yView(CPlotData::YSide::eLeft);
       const bool within = scale > 0 && qFuzzyCompare(view.min * scale, 1.0) && qFuzzyCompare(view.max * scale, 2.0);
       ok = ok && within;
@@ -2656,6 +2658,216 @@ void checkScenarioTwice(CHarness& h) {
       emit tabs->tabCloseRequested(tabs->count() - 1);
       settle(100);
     }
+  }
+}
+
+/** Graphs of several values on a track where every fifth point lacks its time and one time goes back. */
+void checkPlotSetups(CHarness& h) {
+  using YSide = CPlotData::YSide;
+  const QString& ele = CKnownExtension::internalEle;
+  const QString& speed = CKnownExtension::internalSpeedDist;
+  const QString& speedTime = CKnownExtension::internalSpeedTime;
+
+  CTrackData trkData = h.trk->getTrackData();
+  qint32 cnt = 0;
+  for (CTrackData::trkseg_t& seg : trkData.segs) {
+    for (CTrackData::trkpt_t& pt : seg.pts) {
+      if (++cnt % 5 == 0) {
+        pt.time = QDateTime();
+      } else if (cnt == 101) {
+        pt.time = pt.time.addSecs(-600);
+      }
+    }
+  }
+  CPlotWidget plot(nullptr);
+  plot.setStyle(CPlotStyle::normal(CMainWindow::self().getMapFont()));
+  plot.resize(600, 260);
+  plot.show();
+  // the track asks what to do about its points without time
+  const auto closeInvalidDialog = [&plot]() {
+    QTimer::singleShot(200, &plot, []() {
+      if (QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget()); nullptr != dialog) {
+        dialog->reject();
+      }
+    });
+  };
+  closeInvalidDialog();
+  // deletes its controller, before the plot goes
+  const std::unique_ptr<CGisItemTrk> trk(new CGisItemTrk(trkData, nullptr));
+  CPlotController* controller = new CPlotController(*trk, &plot, "probeSetups", &plot);
+  if (!QTest::qWaitForWindowExposed(&plot)) {
+    verdict("a graph has values on the left and the right axis", false, "the window of the graph never came up");
+    return;
+  }
+
+  const auto sides = [&plot]() {
+    QString text;
+    for (const CPlotData::series_t& series : plot.getData().series()) {
+      text += series.side == YSide::eLeft ? 'L' : 'R';
+    }
+    return text;
+  };
+  const auto setup = [&](CPlotAxis::Kind kind) {
+    controller->setSetup({{{ele, YSide::eLeft}, {speed, YSide::eRight}}, kind}, true);
+    settle();
+  };
+
+  for (const CPlotAxis::Kind kind : {CPlotAxis::Kind::eLinear, CPlotAxis::Kind::eTime}) {
+    const bool isTime = kind == CPlotAxis::Kind::eTime;
+    const QString over = isTime ? "time" : "distance";
+    setup(kind);
+    const CPlotData& data = plot.getData();
+    const bool ok = data.xKind == kind && sides() == "LR" && data.yAxisLeft.unit == IUnit::self().elevationUnit &&
+                    data.yAxisRight.unit == IUnit::self().speedUnit && data.yExtent(YSide::eLeft).isValid() &&
+                    data.yExtent(YSide::eRight).isValid() && !data.xranges.isEmpty() &&
+                    data.xranges.last().x2 != NOFLOAT;
+    verdict("a graph has values on the left and the right axis over " + over, ok,
+            QString("%1, %2, %3").arg(sides(), data.yAxisLeft.unit, data.yAxisRight.unit));
+  }
+
+  {
+    const CPlotData& data = plot.getData();
+    CLimit& limitEle = trk->getGraphLimit(ele);
+    CLimit& limitSpeed = trk->getGraphLimit(speed);
+    limitEle.setMode(CLimit::eModeUser);
+    limitEle.setMin(1000);
+    limitEle.setMax(3000);
+    limitSpeed.setMode(CLimit::eModeUser);
+    limitSpeed.setMin(1);
+    limitSpeed.setMax(9);
+    settle();
+    const qreal scaleLeft = data.yAxisLeft.scale;
+    const qreal scaleRight = data.yAxisRight.scale;
+    const CPlotData::extent_t left = plot.yView(YSide::eLeft);
+    const CPlotData::extent_t right = plot.yView(YSide::eRight);
+    verdict("each axis has the limits of its value",
+            qFuzzyCompare(left.min * scaleLeft, 1000.0) && qFuzzyCompare(left.max * scaleLeft, 3000.0) &&
+                qFuzzyCompare(right.min * scaleRight, 1.0) && qFuzzyCompare(right.max * scaleRight, 9.0),
+            QString("left %1..%2, right %3..%4")
+                .arg(left.min * scaleLeft)
+                .arg(left.max * scaleLeft)
+                .arg(right.min * scaleRight)
+                .arg(right.max * scaleRight));
+    limitEle.setMode(CLimit::eModeAuto);
+    limitSpeed.setMode(CLimit::eModeAuto);
+  }
+
+  {
+    CLimit& limit1 = trk->getGraphLimit(speed);
+    CLimit& limit2 = trk->getGraphLimit(speedTime);
+    limit1.setMode(CLimit::eModeUser);
+    limit1.setMin(1);
+    limit1.setMax(2);
+    limit2.setMode(CLimit::eModeUser);
+    limit2.setMin(3);
+    limit2.setMax(4);
+    controller->setSetup({{{speed}, {speedTime}}}, true);
+    settle();
+    const qreal scale = plot.getData().yAxisLeft.scale;
+    const CPlotData::extent_t view = plot.yView(YSide::eLeft);
+    verdict("an axis holds the limits of all its values",
+            sides() == "LL" && qFuzzyCompare(view.min * scale, 1.0) && qFuzzyCompare(view.max * scale, 4.0),
+            QString("%1, %2..%3").arg(sides()).arg(view.min * scale).arg(view.max * scale));
+    limit1.setMode(CLimit::eModeAuto);
+    limit2.setMode(CLimit::eModeAuto);
+  }
+
+  {
+    controller->setSetup({{{ele}, {speed}}}, true);
+    settle();
+    verdict("a value of another unit stays off the axis",
+            sides() == "L" && plot.getData().series().first().limitKey == ele, sides());
+  }
+
+  {
+    setup(CPlotAxis::Kind::eTime);
+    const qreal xMin = plot.xView().min;
+    const qreal xMax = plot.xView().max;
+    QStringList wrong;
+    for (qint32 i = 1; i <= 9; i++) {
+      const qint32 px = qRound(plot.pxOf(xMin + i * (xMax - xMin) / 10));
+      CShotSynth::move(&plot, QPoint(px, center(&plot).y()));
+      settle();
+      const CTrackData::trkpt_t* focus = trk->getMouseMoveFocusPoint();
+      // nearer than any other point with a time
+      const qreal x = plot.xAt(px);
+      qreal nearest = NOFLOAT;
+      for (const CTrackData::trkpt_t& pt : trk->getTrackData()) {
+        if (pt.time.isValid()) {
+          nearest = qMin(nearest, qAbs(pt.time.toSecsSinceEpoch() - x));
+        }
+      }
+      // the track searches in whole seconds
+      if (nullptr == focus || !focus->time.isValid() || qAbs(focus->time.toSecsSinceEpoch() - x) > nearest + 1) {
+        wrong << QString::number(i);
+      }
+    }
+    verdict("a hover over time finds the nearest point with a time", wrong.isEmpty(),
+            "wrong steps: " + QString::number(wrong.size()));
+  }
+
+  {
+    setup(CPlotAxis::Kind::eLinear);
+    const QString before = plot.getData().series().first().label;
+    trk->setupInterpolation(true, CGisItemTrk::eQualityMedium);
+    settle();
+    const QList<CPlotData::series_t> shown = plot.getData().series();
+    const QString withLine = sides();
+    bool onSpline = shown.size() == 3 && shown.last().points.size() > 1;
+    for (const QPointF& pt : onSpline ? shown.last().points : QPolygonF()) {
+      onSpline = onSpline && qAbs(pt.y() - trk->getElevationInterpolated(pt.x())) < 0.01;
+    }
+    const bool renamed = shown.first().label != before;
+    trk->setupInterpolation(false, CGisItemTrk::eQualityMedium);
+    settle();
+    verdict(
+        "the interpolated elevation shows beside the elevation while it is on",
+        withLine == "LRL" && onSpline && renamed && sides() == "LR" && plot.getData().series().first().label == before,
+        QString("%1, on the spline %2, renamed %3, then %4").arg(withLine).arg(onSpline).arg(renamed).arg(sides()));
+  }
+
+  {
+    CTrackData dataNoEle = h.trk->getTrackData();
+    for (CTrackData::trkseg_t& seg : dataNoEle.segs) {
+      for (CTrackData::trkpt_t& pt : seg.pts) {
+        pt.ele = NOINT;
+      }
+    }
+    closeInvalidDialog();
+    CGisItemTrk noEle(dataNoEle, nullptr);
+    const CPlotData& data = CPlotController::plotData(noEle, {{{ele}, {speed}}});
+    const QList<CPlotData::series_t>& series = data.series();
+    verdict("a track without elevation leaves the axis to the next value",
+            series.size() == 1 && series.first().limitKey == speed && data.yAxisLeft.unit == IUnit::self().speedUnit,
+            QString("%1 lines, left axis in %2").arg(series.size()).arg(data.yAxisLeft.unit));
+  }
+
+  {
+    CTrackData dataGaps = h.trk->getTrackData();
+    qint32 n = 0;
+    for (CTrackData::trkseg_t& seg : dataGaps.segs) {
+      for (CTrackData::trkpt_t& pt : seg.pts) {
+        n++;
+        pt.time = (n % 5 == 0) ? QDateTime() : pt.time;
+        pt.ele = (n % 7 == 1) ? NOINT : pt.ele;
+      }
+    }
+    closeInvalidDialog();
+    CGisItemTrk gaps(dataGaps, nullptr);
+    const auto isLike = [&](const QString& key, qreal tolerance) {
+      return qAbs(gaps.getMin(key) - h.trk->getMin(key)) < tolerance &&
+             qAbs(gaps.getMax(key) - h.trk->getMax(key)) < tolerance;
+    };
+    const QString& slope = CKnownExtension::internalSlope;
+    verdict("points without time or elevation leave the range of elevation, speed and slope",
+            isLike(ele, 20) && isLike(speed, 0.5) && isLike(slope, 10),
+            QString("elevation %1..%2, speed %3..%4, slope %5..%6")
+                .arg(gaps.getMin(ele))
+                .arg(gaps.getMax(ele))
+                .arg(gaps.getMin(speed))
+                .arg(gaps.getMax(speed))
+                .arg(gaps.getMin(slope))
+                .arg(gaps.getMax(slope)));
   }
 }
 
@@ -3537,6 +3749,7 @@ const QList<group_t>& allGroups() {
                                      {"workspace", checkWorkspace},
                                      {"map", checkMap},
                                      {"plot-icon-grid", checkPlotAndIconGrid},
+                                     {"plot-setups", checkPlotSetups},
                                      {"row-buttons", checkRowButtons},
                                      {"geo-search-menus", checkGeoSearchMenus},
                                      {"map-pois", checkMapPois},

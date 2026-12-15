@@ -23,10 +23,9 @@
 #include <QPointer>
 
 #include "gis/trk/CGisItemTrk.h"
-#include "gis/trk/CPropertyTrk.h"
 #include "plot/CPlotData.h"
+#include "plot/CPlotSetup.h"
 
-class CLimit;
 class CPlotRenderer;
 class CPlotWidget;
 class CScrOptRangeTrk;
@@ -36,9 +35,8 @@ class QAction;
    @brief Connects the plot classes to a track
 
    Builds the data of a graph from the track and resolves units, fonts and limits for the plot classes. An instance
-   drives one widget: it shows a property or the elevation profile of the track there, follows the track's focus and
-   range, sets the track's focus from hover and click or selects a range, and offers the track's actions in the
-   widget's context menu.
+   drives one widget: it shows the values of a CPlotSetup, follows the track's focus and range, sets the
+   track's focus from hover and click or selects a range, and offers the track's actions in the widget's context menu.
  */
 class CPlotController : public QObject, public INotifyTrk {
   Q_OBJECT
@@ -55,13 +53,11 @@ class CPlotController : public QObject, public INotifyTrk {
   virtual ~CPlotController();
 
   /**
-     @brief Show the property with @p key, e.g. CKnownExtension::internalEle
+     @brief Show the values of @p setup
 
-     @param withLimit  show y within the track's graph limit of @p key, and follow its changes
+     @param withLimit  show y within the track's graph limits of the values, and follow their changes
    */
-  void setProperty(const QString& key, bool withLimit);
-  /** @brief Show the elevation profile (profileData()) within the elevation limit, the track's name as title */
-  void setProfile();
+  void setSetup(const CPlotSetup& setup, bool withLimit);
 
   void setClickMode(ClickMode mode) { clickMode = mode; }
   /**
@@ -80,22 +76,18 @@ class CPlotController : public QObject, public INotifyTrk {
   void setMouseClickFocus(const CTrackData::trkpt_t* /*pt*/) override {}
 
   /**
-     @brief The elevation profile over distance: elevation, DEM and interpolated elevation as series, waypoints
-            and track point infos as markers, activities as x ranges
+     @brief The values of @p setup with their axes and the activities as x ranges; hidden points are left out
 
-     Hidden points are left out.
+     A value the track lacks is left out, and one whose unit is not that of its axis. With elevation come its
+     interpolation, while that is enabled, and the waypoints and track point infos as markers.
    */
-  static CPlotData profileData(CGisItemTrk& trk);
-
-  /** @brief One property of the track over distance or time, activities as x ranges; hidden points are left out */
-  static CPlotData propertyData(const CGisItemTrk& trk, const CPropertyTrk::property_t& prop);
+  static CPlotData plotData(CGisItemTrk& trk, const CPlotSetup& setup);
 
   /**
-     @return the left y range within @p limit, the data's extent where it sets no bound; invalid if the limit gives none
-
-     @param factor  shown unit of the limit per stored unit of the data
+     @return the y range on @p side that holds the range of each of its values: the track's graph limit, the data's
+             extent where the limit sets no bound; invalid if there is none
    */
-  static CPlotData::extent_t limitRange(const CPlotData& data, const CLimit& limit, qreal factor);
+  static CPlotData::extent_t limitRange(CGisItemTrk& trk, const CPlotData& data, CPlotData::YSide side);
 
  public slots:
   /** @brief End a range this controller started, and give the track's range mode back */
@@ -115,11 +107,6 @@ class CPlotController : public QObject, public INotifyTrk {
  private:
   enum class RangeState { eIdle, e1st, e2nd };
 
-  const CPropertyTrk::property_t* property() const;
-  /** @return true if a track point has an x on the shown axis */
-  bool hasX() const { return isProfile || (property() != nullptr); }
-  /** @return x of @p pt on the shown axis; call only if hasX() */
-  qreal xOf(const CTrackData::trkpt_t& pt) const;
   /** @return true for a range click that was taken; false refuses it */
   bool clickRange(qreal x, const QPoint& pos);
   /** @brief The bubble with the range's options at @p pos, kept inside the widget */
@@ -134,11 +121,10 @@ class CPlotController : public QObject, public INotifyTrk {
   /** gone first when it is a sibling of the controller */
   QPointer<CPlotWidget> widget;
   const QString ownerTag;
-  QString key;
-  bool isProfile = false;
-  /** a property's y within its graph limit */
+  CPlotSetup setup;
+  /** y within the graph limits of the values */
   bool withLimit = false;
-  QMetaObject::Connection connectionLimit;
+  QList<QMetaObject::Connection> connectionsLimit;
   ClickMode clickMode = ClickMode::eFocus;
   RangeState rangeState = RangeState::eIdle;
   QPointer<CScrOptRangeTrk> bubble;

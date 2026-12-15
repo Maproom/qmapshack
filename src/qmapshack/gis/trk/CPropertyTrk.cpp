@@ -29,8 +29,7 @@ CPropertyTrk::CPropertyTrk(CGisItemTrk& trk) : trk(trk) { setupData(); }
 void CPropertyTrk::setupData() {
   properties.clear();
 
-  property_t propNull{QString(), QString(), QString(), QIcon(), property_t::eAxisDistance,
-                      nullptr,   QString(), QString(), 1.0,     nullptr};
+  property_t propNull{QString(), QString(), QString(), QIcon(), property_t::eAxisDistance, QString(), 1.0, nullptr};
   properties << propNull;
 
   const QStringList& keys = trk.getExistingDataSources();
@@ -39,24 +38,13 @@ void CPropertyTrk::setupData() {
     QString nameShortText = (ext.known ? ext.nameShortText : key);
     QString nameLongText = (ext.known ? ext.nameLongText : key);
 
-    property_t property{key,
-                        nameShortText,
-                        nameLongText,
-                        QIcon(ext.icon),
-                        property_t::eAxisDistance,
-                        [](const CTrackData::trkpt_t& p) { return p.distance; },
-                        ext.unit,
-                        ext.known ? QString("%1 [%2]").arg(nameShortText, ext.unit) : nameShortText,
-                        ext.factor,
-                        ext.valueFunc};
+    property_t property{key,      nameShortText, nameLongText, QIcon(ext.icon), property_t::eAxisDistance,
+                        ext.unit, ext.factor,    ext.valueFunc};
 
     // lame hack for properties off the usual scheme
     if ((key == CKnownExtension::internalProgress) || (key == CKnownExtension::internalSpeedTime)) {
       property.min = 0;
       property.axisType = property_t::eAxisTime;
-      property.getX = [](const CTrackData::trkpt_t& p) {
-        return p.time.isValid() ? p.time.toSecsSinceEpoch() : NOFLOAT;
-      };
     }
 
     if (key == CKnownExtension::internalSpeedDist) {
@@ -72,7 +60,6 @@ void CPropertyTrk::setupData() {
       QString unit;
       IUnit::self().slope2unit(0, val, unit);
       property.unit = unit;
-      property.yLabel = QString("%1 [%2]").arg(nameShortText, unit);
       property.getY = [](const CTrackData::trkpt_t& p) {
         qreal val;
         QString unit;

@@ -25,7 +25,6 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CEnergyCyclingDialog.h"
 #include "gis/trk/CKnownExtension.h"
-#include "gis/trk/CPropertyTrk.h"
 #include "gis/trk/filter/CFilterChangeStartPoint.h"
 #include "gis/trk/filter/CFilterDelete.h"
 #include "gis/trk/filter/CFilterDeleteExtension.h"
@@ -49,11 +48,15 @@
 #include "helpers/CSettings.h"
 #include "helpers/Signals.h"
 #include "plot/CPlotController.h"
+#include "plot/CPlotSetupDialog.h"
 #include "plot/CPlotWidget.h"
 #include "svgticon/CSvgtIcon.h"
 #include "theme/CUiTheme.h"
 #include "units/IUnit.h"
 #include "widgets/CTextEditWidget.h"
+
+/** Width of a graph's name in the tab "Graphs", in characters; a longer one is cut */
+static constexpr qint32 kWidthGraphName = 30;
 
 /** @brief Add a group header to the filter selection: it names the group and cannot be selected. */
 static void addFilterGroup(QComboBox* combo, const QString& text, const QString& icon) {
@@ -131,12 +134,8 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   graphs[0].checkShow = checkGraph1;
   graphs[0].limits = {comboLimitGraph1, spinMinGraph1, spinMaxGraph1};
   graphs[1].checkShow = checkGraph2;
-  graphs[1].comboSource = comboGraph2;
-  graphs[1].sourceDefault = CKnownExtension::internalSpeedDist;
   graphs[1].limits = {comboLimitGraph2, spinMinGraph2, spinMaxGraph2};
   graphs[2].checkShow = checkGraph3;
-  graphs[2].comboSource = comboGraph3;
-  graphs[2].sourceDefault = CKnownExtension::internalProgress;
   graphs[2].limits = {comboLimitGraph3, spinMinGraph3, spinMaxGraph3};
 
   const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
@@ -157,10 +156,17 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
     graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
     graph.controller->setClickMode(CPlotController::ClickMode::eRange);
-    if (graph.comboSource == nullptr) {
-      graph.controller->setSetup(CPlotController::profileSetup(), true);
-    }
-    graph.controller->addTrackActions(graph.comboSource == nullptr);
+    graph.controller->addTrackActions(true);
+    connect(graph.controller, &CPlotController::sigShowLabels, this, [this](bool on) {
+      for (const graph_t& other : graphs) {
+        other.controller->setShowLabels(on);
+      }
+    });
+    QMenu* menu = graph.widget->getMenu();
+    menu->addSeparator();
+    QAction* actionGraph = menu->addAction(QIcon("://icons/TrkProfile.svgt"), tr("Graph..."), this,
+                                           [this, &graph]() { editGraph(graph); });
+    actionGraph->setObjectName("actionGraphSetup");
     graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
   }
 
@@ -212,16 +218,14 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
           &CDetailsTrk::slotColorChanged);
   connect(comboColorSource, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
           &CDetailsTrk::slotColorSourceChanged);
+
+  const std::array<CPlotSetup, 3> setupsDefault = {
+      CPlotController::profileSetup(), CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
+      CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}};
   for (graph_t& graph : graphs) {
     setupGraphLimits(graph.limits);
-    if (graph.comboSource == nullptr) {
-      setGraphLimit(graph.limits, CKnownExtension::internalEle);
-      continue;
-    }
-    connect(graph.comboSource, &QComboBox::currentIndexChanged, this,
-            [this, &graph](int idx) { setupGraph(graph, idx); });
-    // restoring the source changes the combo box, so its signal sets up the graph
-    loadGraphSource(graph.comboSource, graph.number, graph.sourceDefault);
+    const QStringList& stored = cfg.value(QString("TrackDetails/graph%1").arg(graph.number)).toStringList();
+    setGraphSetup(graph, CPlotSetup::fromStringList(stored).value_or(setupsDefault[graph.number - 1]));
   }
 
   addFilterGroup(comboFilter, tr("Reduce visible track points"), "://icons/PointHide.svgt");
@@ -298,12 +302,6 @@ CDetailsTrk::~CDetailsTrk() {
   // by name, so adding a tab does not shift it
   cfg.setValue("visibleTabName", tabWidget->currentWidget()->objectName());
   cfg.endGroup();
-
-  for (const graph_t& graph : graphs) {
-    if (graph.comboSource != nullptr) {
-      saveGraphSource(graph.comboSource, graph.number);
-    }
-  }
 
   // Note: Maybe we have a race condition here.
   // Usually the QPointer to "dlgDetails" should be cleared if the object is destroyed.
@@ -389,36 +387,6 @@ void CDetailsTrk::setupStyleLimits() {
   connect(spinLimitHigh, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitHighChanged);
   connect(spinLimitLow, &CDoubleSpinBox::valueChangedByStep, this, &CDetailsTrk::slotColorLimitLowChanged);
   connect(spinLimitLow, &CDoubleSpinBox::editingFinished, this, &CDetailsTrk::slotColorLimitLowChanged);
-}
-
-void CDetailsTrk::loadGraphSource(QComboBox* comboBox, qint32 n, const QString cfgDefault) {
-  const CPropertyTrk* p = trk.getPropertyHandler();
-  if (p == nullptr) {
-    return;
-  }
-
-  comboBox->blockSignals(true);
-  p->fillComboBox(comboBox);
-  comboBox->blockSignals(false);
-
-  // try to restore last graph setup
-  // signals are unblocked by now changing the combobox will trigger a graph update
-  SETTINGS;
-  cfg.beginGroup("TrackDetails");
-  int i = comboBox->findData(cfg.value(QString("propGraph%1").arg(n), cfgDefault).toString());
-  if (i != NOIDX) {
-    comboBox->setCurrentIndex(i);
-  }
-  cfg.endGroup();
-}
-
-void CDetailsTrk::saveGraphSource(QComboBox* comboBox, qint32 n) {
-  SETTINGS;
-  cfg.beginGroup("TrackDetails");
-  if (comboBox->currentIndex() != 0) {
-    cfg.setValue(QString("propGraph%1").arg(n), comboBox->currentData().toString());
-  }
-  cfg.endGroup();
 }
 
 void CDetailsTrk::updateData() {
@@ -566,15 +534,8 @@ void CDetailsTrk::updateData() {
 
   X_____________UnBlockAllSignals_____________X(this);
 
-  for (graph_t& graph : graphs) {
-    if (graph.comboSource == nullptr) {
-      updateGraphLimits(graph.limits);
-      continue;
-    }
-    // refill the combo box with the track's properties
-    loadGraphSource(graph.comboSource, graph.number, graph.sourceDefault);
-    // a value can be gone without a signal of its combo box
-    setGraphLimit(graph.limits, graph.comboSource->currentData().toString());
+  for (const graph_t& graph : graphs) {
+    updateGraphLimits(graph.limits);
   }
 
   CFilterDeleteExtension* filterDeleteExtension = widgetFilter->findChild<CFilterDeleteExtension*>();
@@ -777,14 +738,52 @@ void CDetailsTrk::slotSetEnergyCycling() {
   }
 }
 
-void CDetailsTrk::setupGraph(graph_t& graph, int idx) {
-  saveGraphSource(graph.comboSource, graph.number);
-  const QString& source = graph.comboSource->itemData(idx).toString();
-  const CPropertyTrk* handler = trk.getPropertyHandler();
-  const bool isTime =
-      (handler != nullptr) && (handler->propBySource(source).axisType == CPropertyTrk::property_t::eAxisTime);
-  graph.controller->setSetup({{{source}}, isTime ? CPlotAxis::Kind::eTime : CPlotAxis::Kind::eLinear}, true);
-  setGraphLimit(graph.limits, source);
+void CDetailsTrk::setGraphSetup(graph_t& graph, const CPlotSetup& setup) {
+  graph.controller->setSetup(setup, true);
+  adoptXView(graph);
+  setGraphLimit(graph.limits, setup.values.isEmpty() ? QString() : CPlotController::limitKey(setup.values.first().key));
+
+  QStringList names;
+  for (const CPlotSetup::value_t& value : setup.values) {
+    names << CPlotController::valueName(value.key);
+  }
+  const QString& text = names.join(", ");
+  const QFontMetrics fm(graph.checkShow->font());
+  graph.checkShow->setText(fm.elidedText(text, Qt::ElideRight, kWidthGraphName * fm.averageCharWidth()));
+  graph.checkShow->setToolTip(text);
+}
+
+void CDetailsTrk::editGraph(graph_t& graph) {
+  const CPlotSetup before = graph.controller->getSetup();
+  const CPlotData::extent_t viewBefore = graph.widget->xView();
+  const QPointer<CPlotSetupDialog> dlg = new CPlotSetupDialog(trk, before, this);
+  connect(dlg, &CPlotSetupDialog::sigChanged, this,
+          [this, &graph](const CPlotSetup& setup) { setGraphSetup(graph, setup); });
+  const bool isAccepted = dlg->exec() == QDialog::Accepted;
+  if (dlg.isNull()) {
+    // the track went away meanwhile, and this with it
+    return;
+  }
+
+  const CPlotSetup after = dlg->getSetup();
+  delete dlg;
+  if (isAccepted) {
+    SETTINGS;
+    cfg.setValue(QString("TrackDetails/graph%1").arg(graph.number), after.toStringList());
+  } else if (after != before) {
+    setGraphSetup(graph, before);
+    graph.widget->setXView(viewBefore);
+  }
+}
+
+void CDetailsTrk::adoptXView(const graph_t& graph) {
+  for (const graph_t& other : graphs) {
+    if ((&other != &graph) && other.widget->getData().xExtent().isValid() &&
+        (other.widget->getData().xKind == graph.widget->getData().xKind)) {
+      linkXView(other);
+      return;
+    }
+  }
 }
 
 void CDetailsTrk::linkXView(const graph_t& source) {

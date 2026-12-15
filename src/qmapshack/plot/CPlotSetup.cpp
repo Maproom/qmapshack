@@ -72,13 +72,26 @@ void CPlotSetup::addValue(const QString& key, const QList<choice_t>& choices) {
   if (!side.has_value()) {
     return;
   }
-  const auto pos = std::find_if(values.cbegin(), values.cend(),
-                                [&choices, idx](const value_t& value) { return indexOf(choices, value.key) > idx; });
-  values.insert(pos, {key, *side});
+  values << value_t{key, *side};
+  // a copy: the sort moves the values
+  const QString keyFilled = values.first().key;
+  setFilledValue(keyFilled, choices);
 }
 
 void CPlotSetup::removeValue(const QString& key) {
   values.removeIf([&key](const value_t& value) { return value.key == key; });
+}
+
+void CPlotSetup::setFilledValue(const QString& key, const QList<choice_t>& choices) {
+  if (!hasValue(key)) {
+    return;
+  }
+  std::stable_sort(values.begin(), values.end(), [&key, &choices](const value_t& v1, const value_t& v2) {
+    if ((v1.key == key) || (v2.key == key)) {
+      return (v1.key == key) && (v2.key != key);
+    }
+    return indexOf(choices, v1.key) < indexOf(choices, v2.key);
+  });
 }
 
 void CPlotSetup::setSide(const QString& key, YSide side, const QList<choice_t>& choices) {

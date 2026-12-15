@@ -23,39 +23,15 @@
 
 #include "gis/trk/CGisItemTrk.h"
 
-class QComboBox;
-class CLimit;
-
 class CPropertyTrk {
   Q_DECLARE_TR_FUNCTIONS(CPropertyTrk)
  public:
   virtual ~CPropertyTrk() = default;
 
   struct property_t {
-    enum axistype_e { eAxisDistance, eAxisTime };
-
-    property_t() = default;
-    property_t(const QString& key, const QString& nameShortText, const QString& nameLongText, const QIcon& icon,
-               axistype_e axisType, const QString& unit, qreal factor, fTrkPtGetVal getY)
-        : key(key),
-          nameShortText(nameShortText),
-          nameLongText(nameLongText),
-          icon(icon),
-          axisType(axisType),
-          unit(unit),
-          factor(factor),
-          getY(getY) {}
-
     // key/extension source of the property
     QString key;
-    // long and short name of the property
     QString nameShortText;
-    QString nameLongText;
-    // symbol representing the property
-    QIcon icon;
-
-    // the x-axis type to be used in plots
-    axistype_e axisType = eAxisDistance;
 
     // the unit of the y-axis
     QString unit;
@@ -68,8 +44,6 @@ class CPropertyTrk {
     // upper limit of the y-axis
     qreal max = NOFLOAT;
   };
-
-  void fillComboBox(QComboBox* box) const;
 
   void setupData();
   const property_t& propBySource(const QString& source) const;

@@ -66,12 +66,16 @@ class CPlotSetup {
   std::optional<CPlotData::YSide> sideFor(const choice_t& choice, const QList<choice_t>& choices) const;
 
   /**
-     @brief Show the value @p key on the side sideFor() gives; the values keep the order of @p choices
+     @brief Show the value @p key on the side sideFor() gives; the filled value stays, the lines follow in the order of
+            @p choices
 
      Does nothing if it is shown already, not among @p choices or there is no side for it.
    */
   void addValue(const QString& key, const QList<choice_t>& choices);
   void removeValue(const QString& key);
+
+  /** @brief Fill the value @p key, the others become lines in the order of @p choices */
+  void setFilledValue(const QString& key, const QList<choice_t>& choices);
 
   /** @brief Show the value @p key on @p side; if that side has another unit, all values change their side */
   void setSide(const QString& key, CPlotData::YSide side, const QList<choice_t>& choices);
@@ -84,7 +88,8 @@ class CPlotSetup {
   /** @return the setup written by toStringList(), none if @p list is not valid */
   static std::optional<CPlotSetup> fromStringList(const QStringList& list);
 
-  QList<value_t> values; /**< the first one is filled; a side shows only values in the unit of its first one */
+  QList<value_t> values; /**< the first one is filled, the others are lines; a side shows only values in the unit of its
+                            first one */
   CPlotAxis::Kind xKind = CPlotAxis::Kind::eLinear; /**< eLinear: distance, eTime: time */
   bool showActivities = true;
 };

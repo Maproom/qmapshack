@@ -2368,25 +2368,25 @@ void checkMapPois(CHarness& h) {
 void checkDetailsGraphsShareX(CPlotWidget* plot1) {
   const QString name = "the details graphs of one x axis zoom together, and Reset Zoom resets their x";
   QWidget* details = plot1->parentWidget();
-  while (nullptr != details && nullptr == details->findChild<QComboBox*>("comboGraph2")) {
+  while (nullptr != details && nullptr == details->findChild<QCheckBox*>("checkGraph2")) {
     details = details->parentWidget();
   }
   if (nullptr == details) {
     verdict(name, false, "no details dialog around the profile");
     return;
   }
-  QComboBox* combo2 = details->findChild<QComboBox*>("comboGraph2");
-  QComboBox* combo3 = details->findChild<QComboBox*>("comboGraph3");
   CPlotWidget* plot2 = details->findChild<CPlotWidget*>("plotGraph2");
   CPlotWidget* plot3 = details->findChild<CPlotWidget*>("plotGraph3");
   QAction* reset2 = (nullptr == plot2) ? nullptr : plot2->getMenu()->findChild<QAction*>("actionResetZoom");
-  if (nullptr == combo3 || nullptr == plot2 || nullptr == plot3 || nullptr == reset2) {
+  CPlotController* controller2 = (nullptr == plot2) ? nullptr : plot2->findChild<CPlotController*>();
+  CPlotController* controller3 = (nullptr == plot3) ? nullptr : plot3->findChild<CPlotController*>();
+  if (nullptr == controller2 || nullptr == controller3 || nullptr == reset2) {
     verdict(name, false, "the details dialog lacks graph 2 or 3, or graph 2 its Reset Zoom");
     return;
   }
 
-  combo2->setCurrentIndex(combo2->findData(CKnownExtension::internalSpeedDist));
-  combo3->setCurrentIndex(combo3->findData(CKnownExtension::internalProgress));
+  controller2->setSetup({{{CKnownExtension::internalSpeedDist}}}, true);
+  controller3->setSetup({{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}, true);
   settle(100);
   for (CPlotWidget* plot : {plot1, plot2, plot3}) {
     plot->resetZoom();
@@ -2430,25 +2430,23 @@ void checkDetailsGraphsShareX(CPlotWidget* plot1) {
 }
 
 /**
-   The details graphs 2 and 3 show y within their graph limit, a graph hides with its check box, and only graph 1 has
-   Show Labels. Runs after checkDetailsGraphsShareX(), which sets graph 2 and 3 to a distance and a time property.
+   The details graphs 2 and 3 show y within their graph limit, a graph hides with its check box, and Show Labels needs
+   elevation. Runs after checkDetailsGraphsShareX(), which sets graph 2 and 3 to a distance and a time property.
  */
 void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
   QWidget* details = plot1->parentWidget();
-  while (nullptr != details && nullptr == details->findChild<QComboBox*>("comboGraph2")) {
+  while (nullptr != details && nullptr == details->findChild<QCheckBox*>("checkGraph2")) {
     details = details->parentWidget();
   }
   QList<CPlotWidget*> plots = {plot1};
-  QList<QComboBox*> combos = {nullptr};
   QList<QCheckBox*> checks;
   for (qint32 n = 1; n <= 3 && nullptr != details; n++) {
     if (n > 1) {
       plots << details->findChild<CPlotWidget*>(QString("plotGraph%1").arg(n));
-      combos << details->findChild<QComboBox*>(QString("comboGraph%1").arg(n));
     }
     checks << details->findChild<QCheckBox*>(QString("checkGraph%1").arg(n));
   }
-  if (nullptr == details || plots.contains(nullptr) || combos.mid(1).contains(nullptr) || checks.contains(nullptr)) {
+  if (nullptr == details || plots.contains(nullptr) || checks.contains(nullptr)) {
     verdict("the details graphs show y within their graph limit", false, "the details dialog lacks a graph");
     return;
   }
@@ -2459,7 +2457,7 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
     bool ok = true;
     for (qint32 i = 1; i <= 2; i++) {
       CPlotWidget* plot = plots[i];
-      const QString& source = combos[i]->currentData().toString();
+      const QString& source = plot->findChild<CPlotController*>()->getSetup().values.first().key;
       CLimit& limit = trk.getGraphLimit(source);
       const CLimit::mode_e mode = limit.getMode();
       const qreal min = limit.getMin();
@@ -2517,11 +2515,12 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
-    const QString name = "only the details profile has Show Labels in its menu";
+    const QString name = "Show Labels is enabled in the menu of a details graph with elevation";
     QStringList has;
     for (qint32 i = 0; i < plots.size(); i++) {
+      emit plots[i]->sigMenuAboutToShow(NOFLOAT);
       for (const QAction* action : plots[i]->getMenu()->actions()) {
-        if ("actionShowWptLabels" == action->objectName()) {
+        if ("actionShowWptLabels" == action->objectName() && action->isEnabled()) {
           has << QString::number(i + 1);
         }
       }

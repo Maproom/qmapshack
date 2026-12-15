@@ -28,6 +28,7 @@
 #include "ui_IDetailsTrk.h"
 
 class CPlotController;
+class CPlotSetup;
 class CPlotWidget;
 
 class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
@@ -72,14 +73,12 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotHasTrkPtInfo(bool yes);
 
  private:
-  void loadGraphSource(QComboBox* comboBox, qint32 n, const QString cfgDefault);
-  void saveGraphSource(QComboBox* comboBox, qint32 n);
   /** the widgets in the tab "Graphs" to edit the limits of one graph */
   struct limit_widgets_t {
     QComboBox* comboMode;
     QDoubleSpinBox* spinMin;
     QDoubleSpinBox* spinMax;
-    /** the limits of the value shown by the graph, nullptr if there is no value */
+    /** the limits of the graph's first value, nullptr if there is no value */
     CLimit* limit = nullptr;
     QMetaObject::Connection connection;
   };
@@ -92,15 +91,15 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
     /** deleted by the track before this dialog */
     QPointer<CPlotController> controller;
     QCheckBox* checkShow = nullptr;
-    /** the property shown, nullptr for the elevation profile */
-    QComboBox* comboSource = nullptr;
-    /** the property shown if the settings name none */
-    QString sourceDefault;
     limit_widgets_t limits;
   };
 
-  /** @brief Show the property selected at @p idx of the graph's combo box */
-  void setupGraph(graph_t& graph, int idx);
+  /** @brief Show @p setup in the graph and its values in the tab "Graphs" */
+  void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
+  /** @brief Let the user change the graph's setup; the graph follows each change */
+  void editGraph(graph_t& graph);
+  /** @brief Give the graph the x view of another one with the same x axis, if there is one */
+  void adoptXView(const graph_t& graph);
   /** @brief Show the x view of @p source on the other graphs with the same x axis */
   void linkXView(const graph_t& source);
 

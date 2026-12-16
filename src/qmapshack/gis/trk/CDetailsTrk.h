@@ -108,6 +108,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Fill the menu of the scenarios in the header */
   void setupScenarioMenu();
   /** @brief Show the stored scenario with this id, "Standard" if there is none */
+  void loadScenario(const QString& id);
+  /** @brief Show the stored scenario with this id, and store the id with the track */
   void selectScenario(const QString& id);
   /** @return true if the scenario has unsaved changes */
   bool hasUnsavedChanges() const { return scenario != scenarioStored; }
@@ -156,6 +158,7 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   CTrkScenario scenario;
   /** the scenario as it is stored under shownScenarioId */
   CTrkScenario scenarioStored;
+  /** "Standard" if the one of the track is missing, while the track keeps its id */
   QString shownScenarioId;
   QAction* actionArrange = nullptr;
   QAction* actionSaveScenario = nullptr;

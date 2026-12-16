@@ -26,21 +26,22 @@ static void writeRecord(QDataStream& stream, CLimit::mode_e mode, const QString&
   stream << kVersionLimit << quint8(mode) << source << min << max;
 }
 
-CLimitSet::CLimitSet(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto,
-                     fGetLimit getMaxAuto, fGetUnit getUnit, fMarkChanged markChanged)
+CLimitSet::CLimitSet(ILimitStore& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto,
+                     fGetLimit getMaxAuto, fGetUnit getUnit, fMarkChanged markChanged, CLimit::mode_e modeDefault)
     : shared(shared),
       funcGetMin(getMin),
       funcGetMax(getMax),
       funcGetMinAuto(getMinAuto),
       funcGetMaxAuto(getMaxAuto),
       funcGetUnit(getUnit),
-      funcMarkChanged(markChanged) {}
+      funcMarkChanged(markChanged),
+      modeDefault(modeDefault) {}
 
 CLimit& CLimitSet::get(const QString& source) {
   // creates the limit only if there is none yet
   return limits
       .try_emplace(source, shared, funcGetMin, funcGetMax, funcGetMinAuto, funcGetMaxAuto, funcGetUnit, funcMarkChanged,
-                   source)
+                   source, modeDefault)
       .first->second;
 }
 
@@ -76,7 +77,8 @@ void CLimitSet::read(QDataStream& stream) {
 
 void CLimitSet::writeSingle(QDataStream& stream, const QString& source) const {
   const auto it = limits.find(source);
-  const bool hasLimit = it != limits.end();
+  // older versions have automatic limits as default
+  const bool hasLimit = it != limits.end() && !it->second.isDefault();
   const CLimit::mode_e mode = hasLimit ? it->second.mode : CLimit::eModeAuto;
   const qreal min = hasLimit ? it->second.minUser : NOFLOAT;
   const qreal max = hasLimit ? it->second.maxUser : NOFLOAT;
@@ -117,4 +119,12 @@ void CLimitSet::merge(const QString& from, const QString& into) {
     get(into).takeStored(limit.mode, limit.minUser, limit.maxUser);
   }
   limit.setDefault();
+}
+
+void CLimitSet::dropAutoMode() {
+  for (auto& [source, limit] : limits) {
+    if (limit.mode == CLimit::eModeAuto) {
+      limit.mode = modeDefault;
+    }
+  }
 }

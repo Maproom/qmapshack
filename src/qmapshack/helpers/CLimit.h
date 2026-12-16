@@ -30,17 +30,20 @@ using fGetLimit = std::function<qreal(const QString&)>;
 using fGetUnit = std::function<QString(const QString&)>;
 using fMarkChanged = std::function<void(void)>;
 
-class CLimitShared;
+class ILimitStore;
 
 class CLimit : public QObject {
   Q_OBJECT
  public:
-  /** @param shared  the limits of all tracks, used in eModeSys; must outlive the limit */
-  CLimit(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
-         fGetUnit getUnit, fMarkChanged markChanged, const QString& source);
-  ~CLimit() override = default;
-
   enum mode_e { eModeSys, eModeUser, eModeAuto };
+
+  /**
+     @param shared       the limits used in eModeSys; must outlive the limit
+     @param modeDefault  the mode without stored limits
+   */
+  CLimit(ILimitStore& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
+         fGetUnit getUnit, fMarkChanged markChanged, const QString& source, mode_e modeDefault = eModeAuto);
+  ~CLimit() override = default;
 
   void setMode(mode_e m);
 
@@ -48,7 +51,7 @@ class CLimit : public QObject {
 
   mode_e getMode() const { return mode; }
 
-  /** @brief True if there is nothing to store: automatic mode and no user limits. */
+  /** @brief True if there is nothing to store: the default mode and no user limits. */
   bool isDefault() const;
   /** @brief Back to the default, without a signal or a changed mark. */
   void setDefault();
@@ -61,6 +64,10 @@ class CLimit : public QObject {
 
   qreal getMin() const;
   qreal getMax() const;
+
+  /** @return the limit someone has set for the current mode, NOFLOAT if there is none and the automatic one is used */
+  qreal getMinSet() const;
+  qreal getMaxSet() const;
   QString getUnit() const;
 
  public slots:
@@ -73,8 +80,9 @@ class CLimit : public QObject {
  private:
   friend class CLimitSet;
 
-  mode_e mode = eModeAuto;
-  CLimitShared& shared;
+  const mode_e modeDefault;
+  mode_e mode;
+  ILimitStore& shared;
   qreal minUser = NOFLOAT;
   qreal maxUser = NOFLOAT;
 

@@ -46,6 +46,7 @@ class test_CTrkScenario : public QObject {
   void jsonFormUnknownPart();
   void jsonFormInvalid_data();
   void jsonFormInvalid();
+  void limits();
 
  private:
   static CPlotSetup setupOf(const QString& key) { return CPlotSetup{{{key}}}; }
@@ -325,6 +326,26 @@ void test_CTrkScenario::jsonFormInvalid_data() {
 void test_CTrkScenario::jsonFormInvalid() {
   QFETCH(QString, json);
   QVERIFY(!read(json).has_value());
+}
+
+void test_CTrkScenario::limits() {
+  CTrkScenario scenario;
+  QCOMPARE(scenario.limit("ql:ele"), CTrkScenario::limit_t());
+
+  scenario.setLimit("ql:ele", {100.1, 2000});
+  scenario.setLimit("ql:speeddist", {NOFLOAT, 10 / 3.6});
+  QVERIFY(scenario != CTrkScenario());
+  QCOMPARE(scenario.limits().size(), 2);
+
+  // as in a file
+  const QByteArray& text = QJsonDocument(scenario.toJson()).toJson();
+  const std::optional<CTrkScenario>& read = CTrkScenario::fromJson(QJsonDocument::fromJson(text).object());
+  QCOMPARE(read, scenario);
+  QCOMPARE(read->limit("ql:speeddist").min, NOFLOAT);
+
+  scenario.setLimit("ql:ele", {});
+  scenario.setLimit("ql:speeddist", {});
+  QCOMPARE(scenario, CTrkScenario());
 }
 
 QTEST_GUILESS_MAIN(test_CTrkScenario)

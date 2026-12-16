@@ -20,6 +20,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <memory>
 
 #include "helpers/CLimitSet.h"
 #include "helpers/CLimitShared.h"
@@ -48,6 +49,7 @@ class test_CLimitSet : public QObject {
   void writeSingleForOldVersion();
   void merge_data();
   void merge();
+  void sharedAsDefault();
 
  private:
   QTemporaryDir dir;
@@ -302,6 +304,39 @@ void test_CLimitSet::merge() {
   } else {
     QCOMPARE(into.getMode(), modeInto);
   }
+}
+
+void test_CLimitSet::sharedAsDefault() {
+  CLimitShared shared{"Default"};
+  const auto create = [&shared]() {
+    return std::make_unique<CLimitSet>(shared, dataMin, dataMax, dataMin, dataMax, noUnit, []() {}, CLimit::eModeSys);
+  };
+  const auto set = create();
+  QVERIFY(set->get("ele").isDefault());
+  // own limits, automatic on both sides
+  set->get("speed").setMode(CLimit::eModeUser);
+  set->get("slope").setMode(CLimit::eModeAuto);
+
+  QByteArray buffer;
+  QDataStream out(&buffer, QIODevice::WriteOnly);
+  set->write(out);
+  const auto read = create();
+  QDataStream in(buffer);
+  read->read(in);
+  QCOMPARE(read->get("ele").getMode(), CLimit::eModeSys);
+  QCOMPARE(read->get("speed").getMode(), CLimit::eModeUser);
+  QCOMPARE(read->get("speed").getMinSet(), NOFLOAT);
+  QCOMPARE(read->get("slope").getMode(), CLimit::eModeAuto);
+
+  read->dropAutoMode();
+  QVERIFY(read->get("slope").isDefault());
+  QCOMPARE(read->get("speed").getMode(), CLimit::eModeUser);
+
+  // for an older version
+  QByteArray single;
+  QDataStream outSingle(&single, QIODevice::WriteOnly);
+  set->writeSingle(outSingle, "ele");
+  QCOMPARE(single, oldRecord(CLimit::eModeAuto, "ele", 100, 900));
 }
 
 QTEST_GUILESS_MAIN(test_CLimitSet)

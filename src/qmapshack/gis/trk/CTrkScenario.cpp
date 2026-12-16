@@ -37,6 +37,9 @@ constexpr QLatin1StringView kKeyType{"type"};
 constexpr QLatin1StringView kKeyCells{"cells"};
 constexpr QLatin1StringView kKeyGraphId{"id"};
 constexpr QLatin1StringView kKeySetup{"setup"};
+constexpr QLatin1StringView kKeyLimits{"limits"};
+constexpr QLatin1StringView kKeyMin{"min"};
+constexpr QLatin1StringView kKeyMax{"max"};
 // the sum of all rows or columns has to fit into a qint32
 constexpr qint32 kStretchMax = 1000000;
 
@@ -197,10 +200,22 @@ QJsonObject CTrkScenario::toJson() const {
     }
     parts << object;
   }
+  QJsonObject limits;
+  for (const auto& [key, limit] : graphLimits.asKeyValueRange()) {
+    QJsonObject object;
+    if (limit.min != NOFLOAT) {
+      object[kKeyMin] = limit.min;
+    }
+    if (limit.max != NOFLOAT) {
+      object[kKeyMax] = limit.max;
+    }
+    limits[key] = object;
+  }
   return {{kKeyRows, toArray(stretchRows)},
           {kKeyColumns, toArray(stretchColumns)},
           {kKeyReadout, showReadout},
-          {kKeyParts, parts}};
+          {kKeyParts, parts},
+          {kKeyLimits, limits}};
 }
 
 std::optional<CTrkScenario> CTrkScenario::fromJson(const QJsonObject& json) {
@@ -242,7 +257,21 @@ std::optional<CTrkScenario> CTrkScenario::fromJson(const QJsonObject& json) {
       scenario.placed.last().setup = *setup;
     }
   }
+
+  const QJsonObject& limits = json[kKeyLimits].toObject();
+  for (auto it = limits.begin(); it != limits.end(); ++it) {
+    const QJsonObject& object = it.value().toObject();
+    scenario.setLimit(it.key(), {object[kKeyMin].toDouble(NOFLOAT), object[kKeyMax].toDouble(NOFLOAT)});
+  }
   return scenario;
+}
+
+void CTrkScenario::setLimit(const QString& key, const limit_t& limit) {
+  if (limit == limit_t()) {
+    graphLimits.remove(key);
+  } else {
+    graphLimits[key] = limit;
+  }
 }
 
 qsizetype CTrkScenario::indexAt(qint32 row, qint32 column) const {

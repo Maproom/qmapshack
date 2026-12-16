@@ -46,6 +46,7 @@ class test_CLimit : public QObject {
   void takeStoredWithoutRange();
   void sysLimitIsShared();
   void sysChangeIgnoredInOtherModes();
+  void sysAsDefault();
 
  private:
   QTemporaryDir dir;
@@ -110,7 +111,7 @@ void test_CLimit::userChangeFromNoValue() {
   cntChanged = 0;
 
   setLimit(limit, isMax, 5.0);
-  QCOMPARE(cntChanged, 0);
+  QCOMPARE(cntChanged, 1);
 }
 
 static qreal dataMin(const QString&) { return 1.0; }
@@ -201,9 +202,10 @@ void test_CLimit::takeStoredWithoutRange() {
 }
 
 void test_CLimit::sysLimitIsShared() {
-  CLimit limit1(shared, dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "src");
-  CLimit limit2(shared, dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "src");
-  CLimit other(shared, dataMin, dataMax, noLimit, noLimit, noUnit, []() {}, "other");
+  // the automatic limits apply to values without stored ones
+  CLimit limit1(shared, noLimit, noLimit, dataMin, dataMax, noUnit, []() {}, "src");
+  CLimit limit2(shared, noLimit, noLimit, dataMin, dataMax, noUnit, []() {}, "src");
+  CLimit other(shared, noLimit, noLimit, dataMin, dataMax, noUnit, []() {}, "other");
   for (CLimit* limit : {&limit1, &limit2, &other}) {
     limit->setMode(CLimit::eModeSys);
     QCOMPARE(limit->getMin(), 1.0);
@@ -234,6 +236,32 @@ void test_CLimit::sysChangeIgnoredInOtherModes() {
   QCOMPARE(spyUser.count(), 0);
   QCOMPARE(spyAuto.count(), 0);
   QCOMPARE(user.getMax(), 10.0);
+}
+
+void test_CLimit::sysAsDefault() {
+  CLimit limit(shared, noLimit, noLimit, dataMin, dataMax, noUnit, []() {}, "default", CLimit::eModeSys);
+  QCOMPARE(limit.getMode(), CLimit::eModeSys);
+  QVERIFY(limit.isDefault());
+  QCOMPARE(limit.getMinSet(), NOFLOAT);
+  QCOMPARE(limit.getMin(), 1.0);
+
+  limit.setMin(4.0);
+  QCOMPARE(limit.getMinSet(), 4.0);
+  QCOMPARE(limit.getMin(), 4.0);
+  QCOMPARE(limit.getMax(), 10.0);
+
+  // own limits start automatic, and each side can stay so
+  limit.setMode(CLimit::eModeUser);
+  QVERIFY(!limit.isDefault());
+  QCOMPARE(limit.getMinSet(), NOFLOAT);
+  QCOMPARE(limit.getMin(), 1.0);
+  limit.setMax(5.0);
+  QCOMPARE(limit.getMin(), 1.0);
+  QCOMPARE(limit.getMax(), 5.0);
+
+  limit.setMode(CLimit::eModeSys);
+  QCOMPARE(limit.getMin(), 4.0);
+  QCOMPARE(limit.getMax(), 10.0);
 }
 
 QTEST_GUILESS_MAIN(test_CLimit)

@@ -37,6 +37,7 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
 #include "gis/trk/CPropertyTrk.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CDraw.h"
 #include "helpers/CLimit.h"
@@ -298,6 +299,9 @@ void CPlotController::setSetup(const CPlotSetup& newSetup, bool newWithLimit) {
       connectionsLimit << connect(&trk.getGraphLimit(limitKey(value.key)), &CLimit::sigChanged, this,
                                   &CPlotController::updateData, Qt::UniqueConnection);
     }
+    // the profile on the map follows a saved scenario while the details are closed
+    connectionsLimit << connect(&CTrkScenarioStore::self(), &CTrkScenarioStore::sigChanged, this,
+                                &CPlotController::updateData, Qt::UniqueConnection);
   }
   updateData();
 }

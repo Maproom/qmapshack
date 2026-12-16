@@ -18,73 +18,109 @@
 
 #include "plot/CPlotLimitsDialog.h"
 
-#include <QComboBox>
+#include <QCheckBox>
 #include <QDoubleSpinBox>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <algorithm>
+#include <functional>
 
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "helpers/CLimit.h"
 #include "plot/CPlotController.h"
 
 namespace {
 constexpr qreal kLimitMax = 1000000;
 
-QDoubleSpinBox* createSpin(const QString& name, QWidget* parent) {
-  QDoubleSpinBox* spin = new QDoubleSpinBox(parent);
-  spin->setObjectName(name);
-  spin->setRange(-kLimitMax, kLimitMax);
-  // shown at the minimum, which stands for no limit
-  spin->setSpecialValueText("-");
-  // a half typed number is no limit yet
-  spin->setKeyboardTracking(false);
-  return spin;
-}
+/** A limit; the field is empty without one, which is the minimum of the range */
+class CSpinLimit : public QDoubleSpinBox {
+ public:
+  CSpinLimit(const QString& name, std::function<qreal()> getAuto, QWidget* parent)
+      : QDoubleSpinBox(parent), funcGetAuto(getAuto) {
+    setObjectName(name);
+    setRange(-kLimitMax, kLimitMax);
+    lineEdit()->setPlaceholderText(CPlotLimitsDialog::tr("auto"));
+    // a half typed number is no limit yet
+    setKeyboardTracking(false);
+  }
+  virtual ~CSpinLimit() = default;
 
-void showValue(QDoubleSpinBox* spin, qreal val, const CLimit& limit) {
+  QValidator::State validate(QString& text, int& pos) const override {
+    return text.isEmpty() ? QValidator::Acceptable : QDoubleSpinBox::validate(text, pos);
+  }
+
+  qreal valueFromText(const QString& text) const override {
+    return text.isEmpty() ? minimum() : QDoubleSpinBox::valueFromText(text);
+  }
+
+  QString textFromValue(qreal val) const override {
+    return val == minimum() ? QString() : QDoubleSpinBox::textFromValue(val);
+  }
+
+  void stepBy(int steps) override {
+    // the steps start at the range shown
+    const qreal start = value() == minimum() ? funcGetAuto() : NOFLOAT;
+    if (start == NOFLOAT) {
+      QDoubleSpinBox::stepBy(steps);
+    } else {
+      setValue(start);
+    }
+  }
+
+ private:
+  const std::function<qreal()> funcGetAuto;
+};
+
+void showValue(QDoubleSpinBox* spin, qreal val) {
   const QSignalBlocker block(spin);
-  spin->setSuffix(limit.getUnit());
   spin->setValue(val == NOFLOAT ? spin->minimum() : val);
-  spin->setEnabled(limit.getMode() != CLimit::eModeAuto);
 }
 }  // namespace
 
-CPlotLimitsDialog::CPlotLimitsDialog(CGisItemTrk& trk, const QStringList& keys, QWidget* parent) : QDialog(parent) {
+CPlotLimitsDialog::CPlotLimitsDialog(CGisItemTrk& trk, const QStringList& keys, QWidget* parent)
+    : QDialog(parent), trk(trk) {
   setupUi(this);
   // Enter ends the input of a limit, not the dialog
   buttonBox->button(QDialogButtonBox::Close)->setAutoDefault(false);
   for (const QString& key : keys) {
     addRow(trk, key);
   }
-}
-
-void CPlotLimitsDialog::fillModes(QComboBox* combo, const QString& labelAuto) {
-  combo->addItem(labelAuto, QVariant::fromValue(CLimit::eModeAuto));
-  combo->addItem(tr("This track"), QVariant::fromValue(CLimit::eModeUser));
-  combo->addItem(tr("All tracks"), QVariant::fromValue(CLimit::eModeSys));
+  updateHint();
 }
 
 void CPlotLimitsDialog::addRow(CGisItemTrk& trk, const QString& key) {
-  QComboBox* combo = new QComboBox(this);
-  combo->setObjectName("comboMode_" + key);
-  combo->setToolTip(
-      tr("Limits of the value: automatic, for this track only, or shared by all tracks with this setting"));
-  fillModes(combo, tr("Automatic"));
-  QDoubleSpinBox* spinMin = createSpin("spinMin_" + key, this);
-  QDoubleSpinBox* spinMax = createSpin("spinMax_" + key, this);
-
   CLimit& limit = trk.getGraphLimit(key);
-  const auto update = [&trk, &limit, key, combo, spinMin, spinMax]() {
-    combo->setCurrentIndex(combo->findData(QVariant::fromValue(limit.getMode())));
-    // automatic limits leave a side open that fits the data
-    const qreal min = limit.getMin();
-    const qreal max = limit.getMax();
-    showValue(spinMin, min == NOFLOAT ? trk.getMin(key) : min, limit);
-    showValue(spinMax, max == NOFLOAT ? trk.getMax(key) : max, limit);
+  const auto getMin = [&trk, &limit, key]() { return limit.getMin() == NOFLOAT ? trk.getMin(key) : limit.getMin(); };
+  const auto getMax = [&trk, &limit, key]() { return limit.getMax() == NOFLOAT ? trk.getMax(key) : limit.getMax(); };
+  QDoubleSpinBox* spinMin = new CSpinLimit("spinMin_" + key, getMin, this);
+  QDoubleSpinBox* spinMax = new CSpinLimit("spinMax_" + key, getMax, this);
+  for (QDoubleSpinBox* spin : {spinMin, spinMax}) {
+    spin->setToolTip(tr("Empty: automatic, the range of the track"));
+  }
+  QCheckBox* check = new QCheckBox(tr("Only this track"), this);
+  check->setObjectName("checkOnlyTrack_" + key);
+  check->setToolTip(tr("The track has its own limits, whatever the scenario has"));
+  checksOnlyTrack << check;
+
+  const auto update = [this, &limit, check, spinMin, spinMax]() {
+    check->setChecked(limit.getMode() != CLimit::eModeSys);
+    showValue(spinMin, limit.getMinSet());
+    showValue(spinMax, limit.getMaxSet());
+    updateHint();
   };
   connect(&limit, &CLimit::sigChanged, this, update);
-  connect(combo, &QComboBox::activated, this,
-          [&limit, combo]() { limit.setMode(combo->currentData().value<CLimit::mode_e>()); });
+  connect(check, &QCheckBox::clicked, this, [&limit](bool on) {
+    const qreal min = limit.getMinSet();
+    const qreal max = limit.getMaxSet();
+    limit.setMode(on ? CLimit::eModeUser : CLimit::eModeSys);
+    if (on) {
+      // the numbers shown stay
+      limit.setMin(min);
+      limit.setMax(max);
+    }
+  });
   connect(spinMin, &QDoubleSpinBox::valueChanged, this,
           [&limit, spinMin](double val) { limit.setMin(val == spinMin->minimum() ? NOFLOAT : val); });
   connect(spinMax, &QDoubleSpinBox::valueChanged, this,
@@ -92,8 +128,24 @@ void CPlotLimitsDialog::addRow(CGisItemTrk& trk, const QString& key) {
   update();
 
   const qint32 n = layoutLimits->rowCount();
-  layoutLimits->addWidget(new QLabel(CPlotController::valueName(key), this), n, 0);
-  layoutLimits->addWidget(combo, n, 1);
-  layoutLimits->addWidget(spinMin, n, 2);
-  layoutLimits->addWidget(spinMax, n, 3);
+  const QString& name = CPlotController::valueName(key);
+  const QString& unit = limit.getUnit();
+  layoutLimits->addWidget(new QLabel(unit.isEmpty() ? name : QString("%1 [%2]").arg(name, unit), this), n, 0);
+  layoutLimits->addWidget(spinMin, n, 1);
+  layoutLimits->addWidget(spinMax, n, 2);
+  layoutLimits->addWidget(check, n, 3);
+}
+
+void CPlotLimitsDialog::updateHint() {
+  const qsizetype count = std::count_if(checksOnlyTrack.cbegin(), checksOnlyTrack.cend(),
+                                        [](const QCheckBox* check) { return check->isChecked(); });
+  const QString& name = CTrkScenarioStore::self().get(trk.getScenarioId()).name;
+  if (count == checksOnlyTrack.size()) {
+    labelHint->setText(tr("These limits apply to this track only."));
+  } else if (count == 0) {
+    labelHint->setText(tr("These limits apply to all tracks with the scenario \"%1\" once it is saved.").arg(name));
+  } else {
+    labelHint->setText(
+        tr("Limits without a tick apply to all tracks with the scenario \"%1\" once it is saved.").arg(name));
+  }
 }

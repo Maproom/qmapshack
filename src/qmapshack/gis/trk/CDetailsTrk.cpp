@@ -209,6 +209,10 @@ CDetailsTrk::~CDetailsTrk() {
   // Note: Maybe we have a race condition here.
   // Usually the QPointer to "dlgDetails" should be cleared if the object is destroyed.
   trk.clearDlgDetails();
+  // the profile on the map has the limits of the stored scenario from now on
+  if (trk.getScenario().limits() != scenario.limits()) {
+    trk.updateGraphs();
+  }
 }
 
 void CDetailsTrk::slotHasTrkPtInfo(bool yes) {
@@ -615,6 +619,7 @@ CDetailsTrk::graph_t& CDetailsTrk::findOrCreateGraph(qint32 id) {
 
 void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
   using Part = CTrkScenario::Part;
+  const QMap<QString, CTrkScenario::limit_t> limitsBefore = scenario.limits();
   scenario = newScenario;
   const QList<CTrkScenario::part_t>& parts = scenario.parts();
 
@@ -666,6 +671,14 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
   }
   widgetReadout->setVisible(scenario.isReadoutShown());
   updateHoverText();
+  updateScenarioActions();
+  if (scenario.limits() != limitsBefore) {
+    trk.updateGraphs();
+  }
+}
+
+void CDetailsTrk::setScenarioLimit(const QString& key, const CTrkScenario::limit_t& limit) {
+  scenario.setLimit(key, limit);
   updateScenarioActions();
 }
 

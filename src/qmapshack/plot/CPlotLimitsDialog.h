@@ -24,7 +24,7 @@
 #include "ui_IPlotLimitsDialog.h"
 
 class CGisItemTrk;
-class QComboBox;
+class QCheckBox;
 
 /**
    @brief Edits a track's graph limits of some values
@@ -38,11 +38,13 @@ class CPlotLimitsDialog : public QDialog, private Ui::IPlotLimitsDialog {
   CPlotLimitsDialog(CGisItemTrk& trk, const QStringList& keys, QWidget* parent);
   virtual ~CPlotLimitsDialog() = default;
 
-  /** @brief Add the modes of a limit to @p combo, with CLimit::mode_e as data */
-  static void fillModes(QComboBox* combo, const QString& labelAuto);
-
  private:
   void addRow(CGisItemTrk& trk, const QString& key);
+  /** @brief Tell which tracks have the limits */
+  void updateHint();
+
+  CGisItemTrk& trk;
+  QList<QCheckBox*> checksOnlyTrack;
 };
 
 #endif  // CPLOTLIMITSDIALOG_H

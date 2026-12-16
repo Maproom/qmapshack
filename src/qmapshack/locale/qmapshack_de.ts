@@ -6454,6 +6454,11 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <source>Select output file</source>
         <translation type="unfinished">Ausgabedatei auswählen</translation>
     </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="391"/>
+        <source>No values selected. Right click and choose &quot;Graph...&quot; to select them.</source>
+        <translation>Keine Werte ausgewählt. Zum Auswählen Rechtsklick und &quot;Graph...&quot;.</translation>
+    </message>
 </context>
 <context>
     <name>CPlotLimitsDialog</name>
@@ -10778,6 +10783,59 @@ Zeile %2, Spalte %3:
         <location filename="../../common/export/CToolExportImg.cpp" line="147"/>
         <source>Could not create a temporary folder: %1</source>
         <translation>Ein temporärer Ordner konnte nicht angelegt werden: %1</translation>
+    </message>
+</context>
+<context>
+    <name>CTrkArrangeDialog</name>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="170"/>
+        <source>Map</source>
+        <translation>Karte</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="172"/>
+        <source>Track info</source>
+        <translation>Track-Info</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="174"/>
+        <source>Track point information</source>
+        <translation>Trackpunktinformationen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="176"/>
+        <source>Track points</source>
+        <translation>Trackpunkte</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="180"/>
+        <source>Graph</source>
+        <translation>Graph</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="191"/>
+        <source>Graph %1</source>
+        <translation>Graph %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="192"/>
+        <source>Graph %1: %2</source>
+        <translation>Graph %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="254"/>
+        <source>Row %1 is in use. Make smaller or take out: %2</source>
+        <translation>Zeile %1 ist belegt. Verkleinern oder herausnehmen: %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="266"/>
+        <source>Column %1 is in use. Make smaller or take out: %2</source>
+        <translation>Spalte %1 ist belegt. Verkleinern oder herausnehmen: %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="499"/>
+        <source>New graph</source>
+        <translation>Neuer Graph</translation>
     </message>
 </context>
 <context>
@@ -15299,6 +15357,16 @@ nach der Höhe.</translation>
         <location filename="../gis/trk/IDetailsTrk.ui" line="291"/>
         <source>Change the points of the track with a filter</source>
         <translation>Trackpunkte mit einem Filter ändern</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="320"/>
+        <source>Choose the parts and graphs shown below, their places and sizes</source>
+        <translation>Auswählen, welche Teile und Graphen unten angezeigt werden, sowie ihren Platz und ihre Größe</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="323"/>
+        <source>Arrange...</source>
+        <translation>Anordnen...</translation>
     </message>
 </context>
 <context>
@@ -21851,6 +21919,69 @@ einfach ein.</translation>
         <source>!!! failed !!!
 </source>
         <translation>!!! fehlgeschlagen !!!</translation>
+    </message>
+</context>
+<context>
+    <name>ITrkArrangeDialog</name>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="14"/>
+        <source>Arrange Track Details</source>
+        <translation>Track-Details anordnen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="22"/>
+        <source>Rows:</source>
+        <translation>Zeilen:</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="39"/>
+        <source>Columns:</source>
+        <translation>Spalten:</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="69"/>
+        <source>Show the table with the values of the point and the range above the grid</source>
+        <translation>Tabelle mit den Werten des Punktes und des Bereichs über dem Raster anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="72"/>
+        <source>Show readout</source>
+        <translation>Werteanzeige einblenden</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="116"/>
+        <source>Not in the grid:</source>
+        <translation>Nicht im Raster:</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="133"/>
+        <source>Put a part into the selected empty cells</source>
+        <translation>Ein Teil in die ausgewählten leeren Zellen setzen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="136"/>
+        <source>Set part</source>
+        <translation>Teil einsetzen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="146"/>
+        <source>Select the values of the graph</source>
+        <translation>Werte des Graphen auswählen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="149"/>
+        <source>Edit graph...</source>
+        <translation>Graph bearbeiten...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="159"/>
+        <source>Take the part out of the grid. A graph is deleted with its values.</source>
+        <translation>Das Teil aus dem Raster nehmen. Ein Graph wird mit seinen Werten gelöscht.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="162"/>
+        <source>Take out</source>
+        <translation>Herausnehmen</translation>
     </message>
 </context>
 <context>

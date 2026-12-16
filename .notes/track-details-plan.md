@@ -5,7 +5,7 @@ Branch `QMS-1459`, the feature branch of the parent ticket QMS-1459.
 ## State (2026-12-15)
 
 Tickets 1 to 8 are on `dev`, the rest is planned. Decided: inventory, plot review and work list, plot rework, main
-widget, arrange mode, limits, readout, overview map, track point info list, point table, filter pane, track info,
+widget, arrange mode, limits, readout, overview map, track point info list, point table, filter window, track info,
 activities in graphs, style window. Training data (goal 3) deferred. Ticket split decided (Tickets). Plot bug fix:
 QMS-1436, PR #1437 merged. Limits: QMS-1439, PR #1440 merged. Style tab: QMS-1441, PR #1442
 merged. Point table model: QMS-1443, PR #1445 merged. Point table columns: QMS-1446, PR #1448 merged. Point
@@ -14,7 +14,8 @@ list): QMS-1453, PR #1454 merged. Ticket 7 (Overview map): QMS-1455, PR #1456 me
 Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to QMS-1469 written; a split into a1 to a5
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
 a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
-(PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) on branch `QMS-1477`: done, next: its PR.
+(PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) merged
+(PR #1480). c (QMS-1462) on branch `QMS-1462`: all steps done, next: PR.
 
 ## Goals
 
@@ -100,7 +101,7 @@ b. Graphs and readout; split into one development ticket each, merged in order:
    2. QMS-1476: graph dialog and "Limits…" dialog in the graph's context menu, in place of the "Graphs" tab's
       value and limit fields; "No data for this track".
    3. QMS-1477: box with the values at the focus line; a table and a tooltip in place of the three columns (L2).
-c. QMS-1462: Main widget: parts in a grid, header buttons, filter pane.
+c. QMS-1462: Main widget: parts in a grid, header buttons, filter window.
 d. QMS-1463: Arrange dialog.
 e. QMS-1464: Scenarios, settings migration.
 f. QMS-1465: Track info part with its block dialog.
@@ -202,10 +203,10 @@ settings in `TrackDetails`, not per track.
 
 | # | Group | Filters | Decision |
 |---|---|---|---|
-| F1 | Reduce visible points | Douglas-Peucker, zero speed drift, invalid points, reset hidden, delete hidden | K: filter pane (Main widget) |
-| F2 | Elevation | Median, interpolate, replace from DEM, offset | K: filter pane (Main widget) |
-| F3 | Timestamp | New start time, obscure, speed (const / cycle / hike) | K: filter pane (Main widget) |
-| F4 | Miscellaneous | Remove extension, split segments, subpoints→points, terrain slope, change start point, cut loops, split track | K: filter pane (Main widget) |
+| F1 | Reduce visible points | Douglas-Peucker, zero speed drift, invalid points, reset hidden, delete hidden | K: filter window (Main widget) |
+| F2 | Elevation | Median, interpolate, replace from DEM, offset | K: filter window (Main widget) |
+| F3 | Timestamp | New start time, obscure, speed (const / cycle / hike) | K: filter window (Main widget) |
+| F4 | Miscellaneous | Remove extension, split segments, subpoints→points, terrain slope, change start point, cut loops, split track | K: filter window (Main widget) |
 
 ### Tab Hist.
 
@@ -245,11 +246,11 @@ Everything the dialog shows becomes a part:
   wraps, so no horizontal scrolling. Graphs and the overview map draw to the cell's size; the point table and the
   info list scroll their rows.
 - Tools:
-  - Filters: a side pane: the grouped filter names on top, the selected filter's parameters and Apply below them
-    (one filter's parameters on screen at a time). Opened and closed by a "Filter" toggle in the header; closed by
-    default, its state is not part of a scenario; disabled read-only and during a range selection. The grid scales.
+  - Filters: a tool window as Style (user): the grouped filter names on top, the selected filter's parameters and
+    Apply below them (one filter's parameters on screen at a time); as high as the selected filter needs. Closed by
+    default, its state is not part of a scenario; disabled read-only and during a range selection.
   - Style: a small tool window from its header button; stays open until closed.
-  - History (its icon + text list), set activity (menu), energy (dialog): header buttons.
+  - History: its icon + text list in a tool window as Style; set activity (menu), energy (dialog): header buttons.
   - On read-only tracks Style, Activity, Energy and Filter are disabled; History as today.
 - Rejected: docks (`QMainWindow` in the tab, every part a `QDockWidget` with `saveState()`/`restoreState()` as the
   main window's, `CMainWindow.cpp:170`, `598`: a second dock system, a grid of N graphs is awkward); tabs kept with
@@ -271,7 +272,7 @@ As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77
   projects, `gis/prj/IGisProject.cpp:271-279`).
 - A scenario stores: the grid (parts, cells, spans, proportions), per graph its values and axes, point table columns,
   profile "Show Labels".
-- Stored with the track instead: limits. Not stored (reset each time): filter pane, point table row filter, overview
+- Stored with the track instead: limits. Not stored (reset each time): filter window, point table row filter, overview
   zoom toggle. Global as today: surface details (`TrackDetails/surfaceDetails`, `CSurfaceWidget.cpp:68`). Graph
   colours come from the theme.
 - Several tabs with one scenario: the "*" mark is per tab; saving in one tab updates the other open tabs with that
@@ -280,7 +281,7 @@ As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77
 ### Old settings
 
 `showGraph1..3`, `splitterSizes1..3`, `visibleTabName`, `propGraph2/3`, `trackPointListState` are dropped (the default
-scenario takes their place) and removed from the settings once. `lineScale`, `showArrows` stay as the "All tracks"
+scenario takes their place); only `trackPointListState` is still read, by `CTableTrk` if it has no columns stored. `lineScale`, `showArrows` stay as the "All tracks"
 values for line width and arrows.
 
 ## Arrange mode
@@ -792,6 +793,33 @@ Steps, each stopped for a build, test and review before the next:
 4. [x] `selftest` cases; images, light and dark.
 5. [x] Translations; Clang-Tidy and Clazy; plan State.
 
+### c (QMS-1462): main widget
+
+Decided (user), default layout, fixed until the arrange dialog (d):
+
+- Header: name, NoGo, read-only, then Style, Activity, Energy, History, Filter.
+- Readout table across the full width on top.
+- Left, wide: the three graphs, the point table below them. Right: overview map (two rows high), track info, the list
+  along the track. Columns about 2.3 : 1.
+- Rejected: two graphs and a large map as in the parent ticket's mockup (the point table is cut off); three graphs
+  across the full width (little room for map and texts).
+- Until d a single graph cannot be hidden (G1).
+
+Steps, each stopped for a build, test and review before the next:
+
+1. [x] Header: Style window, Activity menu, Energy, History.
+   - [x] Crash in the delayed DEM activation: `CDemItem::loadConfig()` watches `CDemDraw` as `CMapItem` does;
+     `selftest` case in `track-details`.
+   - [x] Style window: `CTrkStyleWindow`, `ITrkStyleWindow.ui`; header row above the graphs; `CDetailsTrk::updateTools()` enables the
+     tools for read-only and range.
+   - [x] Activity menu, Energy, History; the history is a tool window as Style (user).
+2. [x] Filter window: `CTrkFilterWindow`, `ITrkFilterWindow.ui`; `updateData()` refreshes the filters that show data of the track.
+3. [x] Track info part: `CTrkInfoPanel`, `ITrkInfoPanel.ui`.
+4. [x] Grid; tabs, splitters, graph check boxes and their settings out.
+   - [x] `CPlotTrack` draws to its size, not to a square.
+   - [x] `layoutParts` in `IDetailsTrk.ui`: four rows of equal height, every part at least `kSizePartMin`.
+5. [x] `selftest` cases; translations; Clang-Tidy and Clazy; plan State. No documentation page shows the track details.
+
 ## Limits
 
 ### How they worked before ticket 2
@@ -834,14 +862,17 @@ same scale, so tracks can be compared.
   cells.
 - Blocks chosen and ordered in a "Track info" dialog (checkable list), opened from the arrange dialog ("Edit track
   info…") and from the part's context menu in normal view; a change marks the scenario (*). As the graph dialog.
-- Summary (H4): the `getInfo()` text as today (`CGisItemTrk.cpp:404-546`), shared with tooltips and map hover.
+- Summary (H4): the `getInfo()` text as today, shared with tooltips and map hover.
 - Comment / description / links (I2), activity summary (A2), surfaces (U1): as today (`CDetailsTrk.cpp:142-145`,
   `446-457`), moved into the part.
-- Blocks collapse to their title line; the part scrolls vertically as a whole when the open blocks do not fit.
+- Blocks collapse to their title line; the part scrolls vertically as a whole when the open blocks do not fit. Which
+  ones are open is kept for all tracks (user): `TrackDetails/Info/summaryOpen` and `activitiesOpen`, `commentOpen`, `surfacesOpen`.
+- The activities block is hidden for a track with one activity (user): it repeats the summary.
+- Open (user): the part needs a lot of vertical space.
 
 ## Style window (S1–S7)
 
-On `dev` since ticket 3, in `IDetailsTrk.ui` and `CDetailsTrk.cpp`. The gradient is right of the controls: on the left
+On `dev` since ticket 3 as a tab, a window of its own (`CTrkStyleWindow`) since c. The gradient is right of the controls: on the left
 the radio buttons jump when it is hidden.
 
 - "Colour by" as three choices: Solid, Activity, Value. Value adds a combo of the track's data sources (gradient or
@@ -970,13 +1001,13 @@ Possible extra, not planned: hide, show or copy for a range selected in the tabl
 Related: discussion #915 (ticket #913): the details dialog is a canvas tab, so switching to the map tab loses the track
 point focus. Branch `QMS-913` is not part of this plan (user).
 
-## Filter pane (F1–F4)
+## Filter window (F1–F4)
 
-Used later as a side pane next to the graph grid (Main widget, Structure): width is what counts.
+A tool window from the header (Main widget, Structure).
 
 - Selector: a `QComboBox` (`comboFilter`); a group is a bold header with the group icon that cannot be selected
   (`Qt::NoItemFlags`, drawn greyed), the 19 filters under it with their own icon; names are `tr()` strings in
-  `CDetailsTrk.cpp` (`addFilterGroup()`, `addFilter<T>()`). The entry's data is the filter's index in `layoutFilter`;
+  `CTrkFilterWindow.cpp` (`addFilterGroup()`, `addFilter<T>()`). The entry's data is the filter's index in `layoutFilter`;
   the selection is not stored.
 - Pages: all filter widgets in `layoutFilter` (`QVBoxLayout` of `widgetFilter`), only the selected one visible
   (`slotFilterSelected()`). Not a `QStackedWidget`: `QStackedLayout::heightForWidth()` is the largest of all pages

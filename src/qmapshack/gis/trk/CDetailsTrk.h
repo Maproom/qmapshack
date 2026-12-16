@@ -25,12 +25,15 @@
 
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CTrkReadout.h"
-#include "helpers/CLimit.h"
 #include "ui_IDetailsTrk.h"
 
+class CTrkFilterWindow;
+class CHistoryListWidget;
+class CTrkInfoPanel;
 class CPlotController;
 class CPlotSetup;
 class CPlotWidget;
+class CTrkStyleWindow;
 
 class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   Q_OBJECT
@@ -40,7 +43,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
 
   void setMouseFocus(const CTrackData::trkpt_t* pt) override;
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override;
-  void enableTabFilter();
+  /** @brief Enable the tools that change the track: not if it is read-only or while a range is selected */
+  void updateTools();
   void setMouseClickFocus(const CTrackData::trkpt_t* pt) override;
 
  public slots:
@@ -50,38 +54,23 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void changeEvent(QEvent* e) override;
 
  private slots:
-  void slotFilterSelected(int index);
   void slotNameChanged(const QString& name);
   void slotNameChangeFinished();
-  void slotShowPlots();
-  void slotColorChanged(int idx);
   void slotChangeReadOnlyMode(bool on);
-  void slotLinkActivated(const QUrl& url);
   void slotSetActivities();
   void slotSetEnergyCycling();
-
-  void slotColorSourceChanged(int idx);
-  void slotColorLimitHighChanged();
-  void slotColorLimitLowChanged();
-
-  void slotSetLimitModeStyle();
-
-  void slotLineWidthMode();
-  void slotLineWidth(int f);
-  void slotWithArrowsMode();
-  void slotWithArrows(bool yes);
+  void slotShowHistory();
 
   void slotHasTrkPtInfo(bool yes);
 
  private:
-  /** one graph in the plot frame with its check box in the tab "Graphs" */
+  /** one graph in the grid */
   struct graph_t {
     /** 1 for the first graph, as in the settings */
     qint32 number = 0;
     CPlotWidget* widget = nullptr;
     /** deleted by the track before this dialog */
     QPointer<CPlotController> controller;
-    QCheckBox* checkShow = nullptr;
   };
 
   /** what the readout can have a column for, besides the extensions */
@@ -105,7 +94,7 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Give the graphs the readout's values as their tooltip */
   void updateHoverText();
 
-  /** @brief Show @p setup in the graph and its values in the tab "Graphs" */
+  /** @brief Show @p setup in the graph */
   void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
   /** @brief Let the user change the graph's setup; the graph follows each change */
   void editGraph(graph_t& graph);
@@ -115,13 +104,6 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void adoptXView(const graph_t& graph);
   /** @brief Show the x view of @p source on the other graphs with the same x axis */
   void linkXView(const graph_t& source);
-
-  void setupStyleLimits();
-
-  enum tabs_t { eTabInfo, eTabStyle, eTabGraphs, eTabActivity, eTabSurface, eTabPoints, eTabFilter, eTabHistory };
-
-  /** @brief select the tab visible when the dialog was closed last time */
-  void restoreVisibleTab(const QVariant& name, const QVariant& index);
 
   /**
      @brief Pointer to track item
@@ -141,8 +123,12 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** true while linkXView() sets the other graphs, whose sigViewChanged() it ignores */
   bool linkingXView = false;
 
-  /** to the limits of the current colorize source */
-  QMetaObject::Connection connectionColorLimit;
+  CTrkInfoPanel* infoPanel = nullptr;
+
+  // windows of their own, opened from the header
+  CTrkStyleWindow* windowStyle = nullptr;
+  CHistoryListWidget* listHistory = nullptr;
+  CTrkFilterWindow* windowFilter = nullptr;
 };
 
 #endif  // CDETAILSTRK_H

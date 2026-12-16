@@ -168,6 +168,8 @@ void CColorLegend::resizeEvent(QResizeEvent* event) {
   updateGeometry();
 }
 
+static constexpr qreal kOpacityDisabled = 0.4;
+
 static qreal legendRound(qreal value, int powOffset) {
   if (value == 0) {
     return 0;
@@ -181,71 +183,72 @@ static qreal legendRound(qreal value, int powOffset) {
 
 void CColorLegend::paintEvent(QPaintEvent* /*event*/) {
   const QFont& font = CMainWindow::self().getMapFont();
-  if (isEnabled()) {
-    QPainter p(this);
-    p.setFont(font);
-
-    if (background) {
-      p.setRenderHint(QPainter::Antialiasing);
-      p.setOpacity(0.6);
-
-      p.setPen(QPen(QBrush(Qt::darkGray), 2.));
-      p.setBrush(palette().color(backgroundRole()));
-      p.drawRoundedRect(1, 1, width() - 2, height() - 2, RECT_RADIUS, RECT_RADIUS);
-
-      p.setOpacity(1.f);
-      p.setRenderHint(QPainter::Antialiasing, false);
-    }
-
-    if (!categories.isEmpty()) {
-      paintCategories(p);
-      p.end();
-      return;
-    }
-
-    if (background && height() != heightOnCanvas) {
-      // back from a list of categories
-      resize(width(), heightOnCanvas);
-    }
-
-    // draw the black frame
-    QRect borderRect(colorRect);
-    borderRect += QMargins(1, 1, 1, 1);
-    p.setPen(QPen(QBrush(palette().color(QPalette::WindowText)), 2., Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-    p.drawRect(borderRect);
-
-    // draw the gradient
-    QLinearGradient grad(colorRect.topLeft(), colorRect.bottomLeft());
-    grad.setColorAt(1.00, QColor(0, 0, 255));    // blue
-    grad.setColorAt(0.60, QColor(0, 255, 0));    // green
-    grad.setColorAt(0.40, QColor(255, 255, 0));  // yellow
-    grad.setColorAt(0.00, QColor(255, 0, 0));    // red
-    p.fillRect(colorRect, grad);
-
-    int reqWidth = paintLabel(p, minimum);
-    reqWidth = qMax(paintLabel(p, maximum), reqWidth);
-
-    // draw values inbetween min/max
-    const qreal delta = maximum - minimum;
-    // at least 1: the labels are whole numbers, also for a range below 1
-    const qint32 step = qMax(1, qint32(legendRound(delta / 8, 0)));
-    qint32 roundedMinimum = legendRound(minimum, delta > 60 ? -1 : 0);
-
-    for (qint32 v = roundedMinimum; v < maximum; v += step) {
-      reqWidth = qMax(paintLabel(p, v), reqWidth);
-    }
-
-    if (reqWidth + 5 != width()) {
-      setMinimumWidth(reqWidth + 5);
-      resize(reqWidth + 5, height());
-    }
-
-    if (val != NOFLOAT) {
-      qreal y = qFloor(colorRect.bottom() - (val - minimum) * (colorRect.height() - 1) / (maximum - minimum));
-      p.setPen(QPen(Qt::darkGray, 2));
-      p.drawLine(colorRect.left() + 2, y, colorRect.right() - 2, y);
-    }
-
-    p.end();
+  QPainter p(this);
+  p.setFont(font);
+  if (!isEnabled()) {
+    p.setOpacity(kOpacityDisabled);
   }
+
+  if (background) {
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setOpacity(0.6);
+
+    p.setPen(QPen(QBrush(Qt::darkGray), 2.));
+    p.setBrush(palette().color(backgroundRole()));
+    p.drawRoundedRect(1, 1, width() - 2, height() - 2, RECT_RADIUS, RECT_RADIUS);
+
+    p.setOpacity(1.f);
+    p.setRenderHint(QPainter::Antialiasing, false);
+  }
+
+  if (!categories.isEmpty()) {
+    paintCategories(p);
+    p.end();
+    return;
+  }
+
+  if (background && height() != heightOnCanvas) {
+    // back from a list of categories
+    resize(width(), heightOnCanvas);
+  }
+
+  // draw the black frame
+  QRect borderRect(colorRect);
+  borderRect += QMargins(1, 1, 1, 1);
+  p.setPen(QPen(QBrush(palette().color(QPalette::WindowText)), 2., Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+  p.drawRect(borderRect);
+
+  // draw the gradient
+  QLinearGradient grad(colorRect.topLeft(), colorRect.bottomLeft());
+  grad.setColorAt(1.00, QColor(0, 0, 255));    // blue
+  grad.setColorAt(0.60, QColor(0, 255, 0));    // green
+  grad.setColorAt(0.40, QColor(255, 255, 0));  // yellow
+  grad.setColorAt(0.00, QColor(255, 0, 0));    // red
+  p.fillRect(colorRect, grad);
+
+  int reqWidth = paintLabel(p, minimum);
+  reqWidth = qMax(paintLabel(p, maximum), reqWidth);
+
+  // draw values inbetween min/max
+  const qreal delta = maximum - minimum;
+  // at least 1: the labels are whole numbers, also for a range below 1
+  const qint32 step = qMax(1, qint32(legendRound(delta / 8, 0)));
+  qint32 roundedMinimum = legendRound(minimum, delta > 60 ? -1 : 0);
+
+  for (qint32 v = roundedMinimum; v < maximum; v += step) {
+    reqWidth = qMax(paintLabel(p, v), reqWidth);
+  }
+
+  if (reqWidth + 5 != width()) {
+    setMinimumWidth(reqWidth + 5);
+    resize(reqWidth + 5, height());
+  }
+
+  if (val != NOFLOAT) {
+    qreal y = qFloor(colorRect.bottom() - (val - minimum) * (colorRect.height() - 1) / (maximum - minimum));
+    p.setPen(QPen(Qt::darkGray, 2));
+    p.drawLine(colorRect.left() + 2, y, colorRect.right() - 2, y);
+  }
+
+  p.end();
 }

@@ -28,7 +28,7 @@ class QLabel;
 class QToolButton;
 
 /**
-   @brief Surfaces and way types of a track, for the track's Surface tab
+   @brief Surfaces and way types of a track, for the track details
 
    Two stacked bars with a legend (km and %) and a collapsible list of the detailed surfaces.
    Without a surface database for the track it shows how to build one.

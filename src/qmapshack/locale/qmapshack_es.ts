@@ -916,18 +916,6 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
 <context>
     <name>CDetailsTrk</name>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="85"/>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="168"/>
-        <source>This track</source>
-        <translation>Este track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="86"/>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="169"/>
-        <source>All tracks</source>
-        <translation>Todos los tracks</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="101"/>
         <source>&lt;b&gt;Track Point Information&lt;/b&gt;&lt;br/&gt;Add a short description to a track point: right click on it in the graphs, or left click on it on the map. Points with a description get numbered bullets along the track. Waypoints of the project close to the track are listed as well.</source>
         <translation>&lt;b&gt;Información de puntos del track&lt;/b&gt;&lt;br/&gt;Añade una breve descripción a un punto del track: haz clic con el botón derecho sobre él en los gráficos, o con el izquierdo sobre él en el mapa. Los puntos con descripción se marcan con viñetas numeradas a lo largo del track. También se muestran los waypoints del proyecto cercanos al track.</translation>
@@ -958,31 +946,6 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <translation>Con descripción</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="192"/>
-        <source>Reduce visible track points</source>
-        <translation>Reducir puntos visibles del track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="195"/>
-        <source>Change elevation of track points</source>
-        <translation>Cambiar altitud de los puntos del track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="198"/>
-        <source>Change timestamp of track points</source>
-        <translation>Cambiar fecha/hora de los puntos del track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="201"/>
-        <source>Miscellaneous</source>
-        <translation>Diversos</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="349"/>
-        <source>Automatic (track&apos;s range)</source>
-        <translation>Automático (rango del track)</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="489"/>
         <source>Color</source>
         <translation>Color</translation>
@@ -1003,11 +966,6 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <translation> - Para el cálculo se necesitan datos validos de tiempo, altitud y pendiente.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="217"/>
-        <source>Hide Points (Douglas Peuker)</source>
-        <translation>Ocultar Puntos (Douglas Peuker)</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="167"/>
         <source>Graph...</source>
         <translation>Gráfico...</translation>
@@ -1016,96 +974,6 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <location filename="../gis/trk/CDetailsTrk.cpp" line="163"/>
         <source>Limits...</source>
         <translation>Límites...</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
-        <source>Hide Zero Speed Drift</source>
-        <translation>Ocultar ovillos de las paradas</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="221"/>
-        <source>Hide Invalid Points</source>
-        <translation>Ocultar puntos inválidos</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="222"/>
-        <source>Reset Hidden Track Points</source>
-        <translation>Restaurar los Puntos Ocultos del Track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="223"/>
-        <source>Remove Track Points</source>
-        <translation>Eliminar puntos del Track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="226"/>
-        <source>Smooth Profile (Median Method)</source>
-        <translation>Suavizar Perfil (Mediana)</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="228"/>
-        <source>Interpolate Elevation Data</source>
-        <translation>Interpolar datos de altitud</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="230"/>
-        <source>Replace Elevation Data</source>
-        <translation>Reemplazar Datos de altitud</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="232"/>
-        <source>Offset Elevation</source>
-        <translation>Desplazar altitud</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="235"/>
-        <source>Change Time</source>
-        <translation>Cambiar Fecha/hora</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="236"/>
-        <source>Obscure Timestamps</source>
-        <translation>Incrementar o eliminar marcas de tiempo</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="237"/>
-        <source>Change Speed</source>
-        <translation>Modificar Velocidad</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="240"/>
-        <source>Remove Extension from all Track Points</source>
-        <translation>Eliminar extensión para todos los puntos del track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="242"/>
-        <source>Split Segments into Tracks</source>
-        <translation>Convertir segmentos en tracks</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="244"/>
-        <source>Convert track subpoints to points</source>
-        <translation>Convertir subpuntos del track en puntos</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="246"/>
-        <source>Calculate Terrain Slope</source>
-        <translation>Calcular la pendiente del terreno</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="248"/>
-        <source>Change Start Point</source>
-        <translation>Cambiar punto de Inicio</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="250"/>
-        <source>Cut Loops</source>
-        <translation>Cortar bucles</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="251"/>
-        <source>Split Track</source>
-        <translation>Dividir track</translation>
     </message>
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="629"/>
@@ -1206,6 +1074,11 @@ Para resolver este conflicto puedes crear una copia y guardarla , forzar tu vers
         <location filename="../gis/trk/CDetailsTrk.cpp" line="772"/>
         <source>To</source>
         <translation>Hasta</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="286"/>
+        <source>History: %1</source>
+        <translation>Historial: %1</translation>
     </message>
 </context>
 <context>
@@ -10133,11 +10006,6 @@ línea %2, columna %3.
         <translation type="unfinished">Base de datos de superficies</translation>
     </message>
     <message>
-        <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="56"/>
-        <source>A surface database holds the roads and paths of an OpenStreetMap extract with their surface and type. With it, QMapShack shows the surfaces and way types of every track in the track&apos;s Surface tab and can color tracks by surface (Style tab). Download an extract (.osm.pbf) e.g. from %1, the same file as for a Routino database. For a small country building takes about a minute and some 300 MB of memory.</source>
-        <translation type="unfinished">Una base de datos de superficies contiene las carreteras y caminos de un extracto de OpenStreetMap con su tipo de superficie y de vía. Con ella, QMapShack muestra las superficies y tipos de vía de cada track en la pestaña Superficie del track y puede colorear los tracks según la superficie (pestaña Estilo). Descarga un extracto (.osm.pbf), p. ej. de %1, el mismo archivo que para una base de datos de Routino. Para un país pequeño, la creación tarda aproximadamente un minuto y necesita unos 300 MB de memoria.</translation>
-    </message>
-    <message>
         <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="67"/>
         <source>OSM extract</source>
         <translation type="unfinished">Extracto OSM</translation>
@@ -10300,6 +10168,11 @@ línea %2, columna %3.
 from %2, built %3</source>
         <translation type="unfinished">%1
 de %2, creada %3</translation>
+    </message>
+    <message>
+        <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="56"/>
+        <source>A surface database holds the roads and paths of an OpenStreetMap extract with their surface and type. With it, QMapShack shows the surfaces and way types of every track in the track&apos;s details and can color tracks by surface (Style window). Download an extract (.osm.pbf) e.g. from %1, the same file as for a Routino database. For a small country building takes about a minute and some 300 MB of memory.</source>
+        <translation>Una base de datos de superficies contiene las carreteras y caminos de un extracto de OpenStreetMap con su tipo de superficie y de vía. Con ella, QMapShack muestra las superficies y tipos de vía de cada track en los detalles del track y puede colorear los tracks según la superficie (ventana Estilo). Descarga un extracto (.osm.pbf), p. ej. de %1, el mismo archivo que para una base de datos de Routino. Para un país pequeño, la creación tarda aproximadamente un minuto y necesita unos 300 MB de memoria.</translation>
     </message>
 </context>
 <context>
@@ -10804,6 +10677,129 @@ línea %2, columna %3.
     </message>
 </context>
 <context>
+    <name>CTrkFilterWindow</name>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="67"/>
+        <source>Reduce visible track points</source>
+        <translation>Reducir puntos visibles del track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="68"/>
+        <source>Hide Points (Douglas Peuker)</source>
+        <translation>Ocultar Puntos (Douglas Peuker)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="70"/>
+        <source>Hide Zero Speed Drift</source>
+        <translation>Ocultar ovillos de las paradas</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="72"/>
+        <source>Hide Invalid Points</source>
+        <translation>Ocultar puntos inválidos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="73"/>
+        <source>Reset Hidden Track Points</source>
+        <translation>Restaurar los Puntos Ocultos del Track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="74"/>
+        <source>Remove Track Points</source>
+        <translation>Eliminar puntos del Track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="76"/>
+        <source>Change elevation of track points</source>
+        <translation>Cambiar altitud de los puntos del track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="77"/>
+        <source>Smooth Profile (Median Method)</source>
+        <translation>Suavizar Perfil (Mediana)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="79"/>
+        <source>Interpolate Elevation Data</source>
+        <translation>Interpolar datos de altitud</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="82"/>
+        <source>Replace Elevation Data</source>
+        <translation>Reemplazar Datos de altitud</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="83"/>
+        <source>Offset Elevation</source>
+        <translation>Desplazar altitud</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="85"/>
+        <source>Change timestamp of track points</source>
+        <translation>Cambiar fecha/hora de los puntos del track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="86"/>
+        <source>Change Time</source>
+        <translation>Cambiar Fecha/hora</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="87"/>
+        <source>Obscure Timestamps</source>
+        <translation>Incrementar o eliminar marcas de tiempo</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="88"/>
+        <source>Change Speed</source>
+        <translation>Modificar Velocidad</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="90"/>
+        <source>Miscellaneous</source>
+        <translation>Diversos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="92"/>
+        <source>Remove Extension from all Track Points</source>
+        <translation>Eliminar extensión para todos los puntos del track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="94"/>
+        <source>Split Segments into Tracks</source>
+        <translation>Convertir segmentos en tracks</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="96"/>
+        <source>Convert track subpoints to points</source>
+        <translation>Convertir subpuntos del track en puntos</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="98"/>
+        <source>Calculate Terrain Slope</source>
+        <translation>Calcular la pendiente del terreno</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="100"/>
+        <source>Change Start Point</source>
+        <translation>Cambiar punto de Inicio</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="102"/>
+        <source>Cut Loops</source>
+        <translation>Cortar bucles</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="103"/>
+        <source>Split Track</source>
+        <translation>Dividir track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="114"/>
+        <source>Filter: %1</source>
+        <translation>Filtro: %1</translation>
+    </message>
+</context>
+<context>
     <name>CTrkReadout</name>
     <message>
         <location filename="../gis/trk/CTrkReadout.cpp" line="109"/>
@@ -10816,6 +10812,29 @@ línea %2, columna %3.
         <location filename="../gis/trk/CTrkReadout.cpp" line="196"/>
         <source>Range</source>
         <translation>Rango</translation>
+    </message>
+</context>
+<context>
+    <name>CTrkStyleWindow</name>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="39"/>
+        <source>Automatic (track&apos;s range)</source>
+        <translation>Automático (rango del track)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="41"/>
+        <source>This track</source>
+        <translation>Este track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="42"/>
+        <source>All tracks</source>
+        <translation>Todos los tracks</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="88"/>
+        <source>Style: %1</source>
+        <translation>Estilo: %1</translation>
     </message>
 </context>
 <context>
@@ -15051,45 +15070,9 @@ Light comes from the northwest.</source>
         <translation>Atributo</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="598"/>
-        <source>Color by</source>
-        <translation>Colorear por</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="607"/>
-        <source>Solid</source>
-        <translation>Color único</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="621"/>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="636"/>
-        <source>Value</source>
-        <translation>Valor</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="707"/>
-        <source>Limits</source>
-        <translation>Límites</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="647"/>
-        <source>Arrows: for this track only, or shared by all tracks with this setting</source>
-        <translation>Flechas: solo para este track o compartidas por todos los tracks con este ajuste</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="664"/>
-        <source>Limits of the color gradient: automatic, for this track only, or shared by all tracks with this setting</source>
-        <translation>Límites del degradado de color: automáticos, solo para este track o compartidos por todos los tracks con este ajuste</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="835"/>
         <source>Maximum</source>
         <translation>Máximo</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="701"/>
-        <source>Line width: for this track only, or shared by all tracks with this setting</source>
-        <translation>Anchura de la línea: solo para este track o compartida por todos los tracks con este ajuste</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="956"/>
@@ -15104,11 +15087,6 @@ Light comes from the northwest.</source>
         <location filename="../gis/trk/IDetailsTrk.ui" line="281"/>
         <source>This Track is a NoGo-Line</source>
         <translation type="unfinished">Este track es una línea de prohibición</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="637"/>
-        <source>Width</source>
-        <translation>Anchura</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="652"/>
@@ -15137,11 +15115,6 @@ Light comes from the northwest.</source>
         <translation>Límites para todos los tracks.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="842"/>
-        <source>with arrows</source>
-        <translation>Con flechas</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="871"/>
         <source>Change the line width for this particular track.</source>
         <translation>Anchura de la línea de este track.</translation>
@@ -15152,49 +15125,9 @@ Light comes from the northwest.</source>
         <translation>Anchura de la línea de todos los track.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="976"/>
-        <source>Color</source>
-        <translation>Color</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="993"/>
-        <source> points</source>
-        <translation> puntos</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1040"/>
-        <source>Graphs</source>
-        <translation>Gráficos</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1532"/>
         <source>Activity</source>
         <translation>Actividad</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1555"/>
-        <source>Set Track Activity</source>
-        <translation>Establecer actividad del track</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1613"/>
-        <source>To differentiate the track statistics select an activity from the list for the complete track. Or select a part of the track to assign an activity.</source>
-        <translation>Para diferenciar las estadísticas seleccione una actividad de la lista para todo el track,o bien, seleccione una parte para asignar una actividad.</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1643"/>
-        <source>Surface</source>
-        <translation type="unfinished">Superficie</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1676"/>
-        <source>Points</source>
-        <translation>Puntos</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="397"/>
-        <source>Info</source>
-        <translation>Información</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="323"/>
@@ -15208,9 +15141,34 @@ Light comes from the northwest.</source>
         <translation>Filtros</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1759"/>
-        <source>Hist.</source>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="178"/>
+        <source>Color, width and arrows of the track</source>
+        <translation>Color, anchura y flechas del track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="207"/>
+        <source>Set the activity of the complete track</source>
+        <translation>Establecer la actividad de todo el track</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="236"/>
+        <source>Energy</source>
+        <translation>Energía</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="262"/>
+        <source>Changes of the track: select one to go back to it</source>
+        <translation>Cambios del track: seleccione uno para volver a él</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="265"/>
+        <source>History</source>
         <translation>Historial</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="291"/>
+        <source>Change the points of the track with a filter</source>
+        <translation>Modificar los puntos del track con un filtro</translation>
     </message>
 </context>
 <context>
@@ -21740,6 +21698,92 @@ simplemente escribe la nueva hora/fecha.</translation>
         <source>!!! failed !!!
 </source>
         <translation>¡¡¡falló!!!</translation>
+    </message>
+</context>
+<context>
+    <name>ITrkInfoPanel</name>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="49"/>
+        <source>Summary</source>
+        <translation>Resumen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="99"/>
+        <source>Activities</source>
+        <translation>Actividades</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="128"/>
+        <source>Comment, description and links</source>
+        <translation>Comentario, descripción y enlaces</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="160"/>
+        <source>Surfaces and way types</source>
+        <translation>Superficies y tipos de vía</translation>
+    </message>
+</context>
+<context>
+    <name>ITrkStyleWindow</name>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="21"/>
+        <source>Color by</source>
+        <translation>Colorear por</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="30"/>
+        <source>Solid</source>
+        <translation>Color único</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="37"/>
+        <source>Activity</source>
+        <translation>Actividad</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="44"/>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="66"/>
+        <source>Width</source>
+        <translation>Anchura</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="76"/>
+        <source>Arrows: for this track only, or shared by all tracks with this setting</source>
+        <translation>Flechas: solo para este track o compartidas por todos los tracks con este ajuste</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="83"/>
+        <source>Limits of the color gradient: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation>Límites del degradado de color: automáticos, solo para este track o compartidos por todos los tracks con este ajuste</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="90"/>
+        <source>with arrows</source>
+        <translation>Con flechas</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="97"/>
+        <source>Line width: for this track only, or shared by all tracks with this setting</source>
+        <translation>Anchura de la línea: solo para este track o compartida por todos los tracks con este ajuste</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="117"/>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="130"/>
+        <source>Limits</source>
+        <translation>Límites</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="147"/>
+        <source> points</source>
+        <translation> puntos</translation>
     </message>
 </context>
 <context>

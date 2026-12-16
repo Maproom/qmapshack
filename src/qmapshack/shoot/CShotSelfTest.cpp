@@ -3374,6 +3374,16 @@ void checkStoredScenarios(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
+    const bool isAnswered = answer(other, "actionSaveScenario", "Kept");
+    const CTrkScenario stored = scenarios.get(scenarios.idOf("Kept")).scenario;
+    verdict("unsaved changes of a deleted scenario are saved under a new name, not as the standard one",
+            isAnswered && shown(other) == "Kept" && stored.rows() == 12 && !scenarios.isStandardChanged(),
+            QString("asked %1 rows %2 %3").arg(isAnswered).arg(stored.rows()).arg(state()));
+    scenarios.resetStandard();
+    scenarios.remove(scenarios.idOf("Kept"));
+  }
+
+  {
     details->setScenario(changedOf(standard, 9));
     details->setScenario([&]() {
       CTrkScenario scenario = standard;
@@ -4436,6 +4446,121 @@ void checkOverviewSize(CHarness& h) {
           QString("%1x%2 in a dialog %3 wide").arg(preview->width()).arg(preview->height()).arg(dialog.width()));
 }
 
+/** The question about unsaved changes of the scenario, when the tab is closed or another scenario is selected */
+void checkUnsavedScenario(CHarness& h) {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const QTemporaryDir dir;
+  scenarios.setFolder(dir.path());
+  const CTrkScenario standard = scenarios.get(CTrkScenarioStore::kStandard).scenario;
+  const QString id = scenarios.saveAs("Mine", standard);
+  const QString idBefore = h.trk->getScenarioId();
+  h.trk->setScenarioId(id);
+  QTabWidget* tabs = tabsOf(h.canvas);
+
+  const auto open = [&h]() {
+    h.resetMap();
+    h.trk->edit();
+    settle(300);
+    QPointer<CDetailsTrk> details;
+    for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+      details = candidate->isVisible() ? candidate : details.data();
+    }
+    return details;
+  };
+  const auto change = [](CDetailsTrk* details, qint32 rows) {
+    CTrkScenario scenario = details->getScenario();
+    scenario.setRows(rows);
+    details->setScenario(scenario);
+  };
+  const auto closeTab = [tabs](QWidget* details) { emit tabs->tabCloseRequested(tabs->indexOf(details)); };
+  const auto closeCurrent = [&h](QWidget*) { h.main->findChild<QAction*>("actionCloseTab")->trigger(); };
+  /* do it, answer the question with the button, and look if there was one, with Cancel as default */
+  const auto answer = [&h](QMessageBox::StandardButton button, const std::function<void()>& act) {
+    bool isAsked = false;
+    QTimer timer;
+    timer.setSingleShot(true);
+    QObject::connect(&timer, &QTimer::timeout, h.main, [&isAsked, button]() {
+      if (QMessageBox* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+        isAsked = box->defaultButton() == box->button(QMessageBox::Cancel);
+        box->button(button)->click();
+      }
+    });
+    timer.start(200);
+    act();
+    settle(300);
+    return isAsked;
+  };
+
+  {
+    const QPointer<CDetailsTrk> details = open();
+    const bool isAsked = answer(QMessageBox::Cancel, [&]() { closeTab(details); });
+    verdict("the details close without a question if the scenario has no changes", !isAsked && details.isNull(),
+            QString("asked %1").arg(isAsked));
+  }
+
+  for (const auto& [way, close] : {std::pair<QString, std::function<void(QWidget*)>>{"its button", closeTab},
+                                   std::pair<QString, std::function<void(QWidget*)>>{"the menu", closeCurrent}}) {
+    QPointer<CDetailsTrk> details = open();
+    change(details, 9);
+    const bool isAsked = answer(QMessageBox::Cancel, [&]() { close(details); });
+    const bool isKept = !details.isNull() && details->getScenario().rows() == 9;
+    const bool isAskedAgain = answer(QMessageBox::Discard, [&]() { close(details); });
+    const bool isDiscarded = details.isNull() && scenarios.get(id).scenario == standard;
+
+    details = open();
+    change(details, 10);
+    const bool isAskedToSave = answer(QMessageBox::Save, [&]() { close(details); });
+    const bool isSaved = details.isNull() && scenarios.get(id).scenario.rows() == 10;
+    scenarios.save(id, standard);
+    verdict("a tab with unsaved changes of the scenario asks before it closes by " + way,
+            isAsked && isKept && isAskedAgain && isDiscarded && isAskedToSave && isSaved,
+            QString("kept %1 discarded %2 saved %3").arg(isKept).arg(isDiscarded).arg(isSaved));
+  }
+
+  {
+    const QPointer<CDetailsTrk> details = open();
+    QComboBox* combo = details->findChild<QComboBox*>("comboScenario");
+    const auto select = [combo](const QString& name) {
+      combo->setCurrentIndex(combo->findText(name));
+      emit combo->activated(combo->currentIndex());
+    };
+    change(details, 9);
+    const bool isAsked = answer(QMessageBox::Cancel, [&]() { select("Standard"); });
+    const bool isKept = combo->currentText() == "Mine *" && details->getScenario().rows() == 9;
+    const bool isAskedToSave = answer(QMessageBox::Save, [&]() { select("Standard"); });
+    const bool isSaved = combo->currentText() == "Standard" && scenarios.get(id).scenario.rows() == 9;
+    change(details, 11);
+    const bool isAskedAgain = answer(QMessageBox::Discard, [&]() { select("Mine"); });
+    const bool isDiscarded = combo->currentText() == "Mine" && details->getScenario().rows() == 9 &&
+                             scenarios.get(CTrkScenarioStore::kStandard).scenario == standard;
+    verdict("unsaved changes of the scenario ask before another one is selected",
+            isAsked && isKept && isAskedToSave && isSaved && isAskedAgain && isDiscarded,
+            QString("kept %1 saved %2 discarded %3").arg(isKept).arg(isSaved).arg(isDiscarded));
+    closeDetails(h.canvas);
+  }
+
+  {
+    const QPointer<CDetailsTrk> details = open();
+    change(details, 12);
+    bool wasOpen = false;
+    QTimer::singleShot(200, h.main, [&details, &wasOpen]() {
+      wasOpen = nullptr != QApplication::activeModalWidget();
+      // as a device with the track that is unplugged
+      delete details.data();
+    });
+    const qint32 before = tabs->count();
+    closeTab(details);
+    settle(300);
+    verdict("the details go away while the question about unsaved changes is open",
+            wasOpen && details.isNull() && tabs->count() == before - 1 && nullptr == QApplication::activeModalWidget(),
+            QString("open %1, %2 tabs, then %3").arg(wasOpen).arg(before).arg(tabs->count()));
+  }
+
+  h.trk->setScenarioId(idBefore);
+  scenarios.setFolder("");
+  settle(60);
+}
+
 /** The track details and the map profile in the running application, beyond what the recorder records. */
 void checkTrackDetails(CHarness& h) {
   CMainWindow* main = h.main;
@@ -4473,6 +4598,7 @@ void checkTrackDetails(CHarness& h) {
   checkOverviewSize(h);
   checkTrackInfo(h);
   checkDetailsHeader(h);
+  checkUnsavedScenario(h);
 
   {
     const QString name =

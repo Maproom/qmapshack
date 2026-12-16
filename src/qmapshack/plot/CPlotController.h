@@ -64,7 +64,7 @@ class CPlotController : public QObject, public INotifyTrk {
   /**
      @brief Add the track's actions to the widget's context menu
 
-     @param withLabels  also "Show Labels" of the markers, kept in the settings
+     @param withLabels  also "Show Labels" of the markers, off at first
    */
   void addTrackActions(bool withLabels);
   /** @brief Switch "Show Labels", if there is one */

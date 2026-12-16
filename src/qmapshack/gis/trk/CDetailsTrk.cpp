@@ -728,6 +728,7 @@ void CDetailsTrk::updateScenarioActions() {
   const CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
   const bool isStandard = shownScenarioId == CTrkScenarioStore::kStandard;
   const bool isChanged = hasUnsavedChanges();
+  isScenarioGone = isScenarioGone && isChanged;
   const QString& name = scenarios.get(shownScenarioId).name;
   comboScenario->setItemText(comboScenario->currentIndex(), isChanged ? name + kScenarioMark : name);
   actionSaveScenario->setEnabled(isChanged);
@@ -744,7 +745,12 @@ void CDetailsTrk::updateScenarioActions() {
 
 void CDetailsTrk::slotSelectScenario(int idx) {
   const QString& id = comboScenario->itemData(idx).toString();
-  if (id != shownScenarioId) {
+  if (id == shownScenarioId) {
+    return;
+  }
+  // show the present one while asking
+  comboScenario->setCurrentIndex(comboScenario->findData(shownScenarioId));
+  if (askUnsavedScenario()) {
     selectScenario(id);
   }
 }
@@ -756,6 +762,7 @@ void CDetailsTrk::slotScenariosChanged() {
       CTrkScenarioStore::self().get(isChanged ? shownScenarioId : trk.getScenarioId());
   const bool isOther = entry.scenario != scenarioStored;
   // "Standard" if it was deleted
+  isScenarioGone = isScenarioGone || (entry.id != shownScenarioId);
   shownScenarioId = entry.id;
   scenarioStored = entry.scenario;
   fillScenarioCombo();
@@ -814,62 +821,96 @@ bool CDetailsTrk::askYesNo(const QString& title, const QString& text) {
   return isYes;
 }
 
+bool CDetailsTrk::askReplaceScenario(const QString& id) {
+  return askYesNo(tr("Save scenario..."),
+                  tr("\"%1\" exists already. Do you want to replace it?").arg(CTrkScenarioStore::self().get(id).name));
+}
+
 void CDetailsTrk::showScenarioMessage(const QString& title, const QString& text) {
   QMessageBox* dlg = new QMessageBox(QMessageBox::Warning, title, text, QMessageBox::Ok, this);
   dlg->setAttribute(Qt::WA_DeleteOnClose);
   dlg->exec();
 }
 
-void CDetailsTrk::showScenarioNotSaved() {
-  showScenarioMessage(tr("Scenario..."),
-                      tr("The scenarios cannot be changed. Please check if you can write to this folder:\n%1")
-                          .arg(QDir::toNativeSeparators(CTrkScenarioStore::folder())));
+void CDetailsTrk::showScenarioFolderError(const QString& text) {
+  showScenarioMessage(tr("Scenario..."), text + " " +
+                                             tr("Please check if you can write to this folder:\n%1")
+                                                 .arg(QDir::toNativeSeparators(CTrkScenarioStore::folder())));
 }
 
-void CDetailsTrk::slotSaveScenario() {
+bool CDetailsTrk::askUnsavedScenario() {
+  if (!hasUnsavedChanges()) {
+    return true;
+  }
+  const QString& name = CTrkScenarioStore::self().get(shownScenarioId).name;
+  const QPointer<QMessageBox> dlg =
+      new QMessageBox(QMessageBox::Question, tr("Scenario..."),
+                      tr("The scenario \"%1\" of the track \"%2\" has unsaved changes. Do you want to save them?")
+                          .arg(name, trk.getName()),
+                      QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+  dlg->setDefaultButton(QMessageBox::Cancel);
+  const int answer = dlg->exec();
+  if (dlg.isNull()) {
+    return false;
+  }
+  delete dlg;
+  return (answer == QMessageBox::Discard) || ((answer == QMessageBox::Save) && saveScenario());
+}
+
+bool CDetailsTrk::saveScenario() {
+  if (isScenarioGone) {
+    // the changes were not made to "Standard"
+    return saveScenarioAs();
+  }
   if (!askScenarioFolder()) {
-    return;
+    return false;
   }
   if (!CTrkScenarioStore::self().save(shownScenarioId, scenario)) {
-    showScenarioNotSaved();
+    showScenarioFolderError(tr("The scenario could not be saved."));
+    return false;
   }
+  return true;
 }
 
-void CDetailsTrk::slotSaveScenarioAs() {
+void CDetailsTrk::slotSaveScenario() { saveScenario(); }
+
+void CDetailsTrk::slotSaveScenarioAs() { saveScenarioAs(); }
+
+bool CDetailsTrk::saveScenarioAs() {
   // a new folder can have another "Standard", which would be shown then
   const CTrkScenario current = scenario;
   if (!askScenarioFolder()) {
-    return;
+    return false;
   }
   CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
   const QString& title = tr("Save scenario...");
   const bool isStandard = shownScenarioId == CTrkScenarioStore::kStandard;
   const QString& name = askScenarioName(title, isStandard ? QString() : scenarios.get(shownScenarioId).name);
   if (name.isEmpty()) {
-    return;
+    return false;
   }
 
   QString id = scenarios.idOf(name);
   if (id == CTrkScenarioStore::kStandard) {
     showScenarioMessage(title, tr("\"%1\" exists already. Please enter another name.").arg(name));
-    return;
+    return false;
   }
   bool isSaved = false;
   if (id.isEmpty()) {
     id = scenarios.saveAs(name, current);
     isSaved = !id.isEmpty();
   } else {
-    if ((id != shownScenarioId) &&
-        !askYesNo(title, tr("\"%1\" exists already. Do you want to replace it?").arg(name))) {
-      return;
+    if (!askReplaceScenario(id)) {
+      return false;
     }
     isSaved = scenarios.save(id, current);
   }
   if (!isSaved) {
-    showScenarioNotSaved();
-  } else {
-    selectScenario(id);
+    showScenarioFolderError(tr("The scenario could not be saved."));
+    return false;
   }
+  selectScenario(id);
+  return true;
 }
 
 void CDetailsTrk::slotRenameScenario() {
@@ -884,7 +925,7 @@ void CDetailsTrk::slotRenameScenario() {
   if (!idSameName.isEmpty() && (idSameName != shownScenarioId)) {
     showScenarioMessage(title, tr("\"%1\" exists already. Please enter another name.").arg(name));
   } else if (!scenarios.rename(shownScenarioId, name)) {
-    showScenarioNotSaved();
+    showScenarioFolderError(tr("The scenario could not be changed."));
   }
 }
 
@@ -898,7 +939,7 @@ void CDetailsTrk::slotDeleteScenario() {
   if (scenarios.remove(shownScenarioId)) {
     selectScenario(CTrkScenarioStore::kStandard);
   } else {
-    showScenarioNotSaved();
+    showScenarioFolderError(tr("The scenario could not be changed."));
   }
 }
 
@@ -911,7 +952,7 @@ void CDetailsTrk::slotResetScenario() {
   if (scenarios.resetStandard()) {
     loadScenario(CTrkScenarioStore::kStandard);
   } else {
-    showScenarioNotSaved();
+    showScenarioFolderError(tr("The scenario could not be changed."));
   }
 }
 

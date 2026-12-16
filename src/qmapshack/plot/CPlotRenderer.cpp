@@ -212,7 +212,8 @@ void CPlotRenderer::render(QPainter& p, const QRect& rect, const QPalette& palet
   layout(rect, p.device());
   if (!hasData()) {
     p.setPen(palette.color(QPalette::Text));
-    p.drawText(rect, Qt::AlignCenter, tr("No data for this track"));
+    p.drawText(rect, Qt::AlignCenter | Qt::TextWordWrap,
+               data.hint.isEmpty() ? tr("No data for this track") : data.hint);
     p.restore();
     return;
   }

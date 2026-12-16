@@ -585,6 +585,8 @@ CDetailsTrk::graph_t& CDetailsTrk::provideGraph(qint32 id) {
   const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
   trk.getMouseRange(ptRange1, ptRange2);
   graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
+  // a graph without values gets no setup, but has its hint to show
+  graph.controller->updateData();
   return graph;
 }
 

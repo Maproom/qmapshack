@@ -35,7 +35,7 @@
       <widget class="CLineEdit" name="lineName">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
-         <horstretch>0</horstretch>
+         <horstretch>1</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
@@ -310,14 +310,17 @@
      </item>
      <item>
       <widget class="QComboBox" name="comboScenario">
+       <property name="minimumSize">
+        <size>
+         <width>80</width>
+         <height>0</height>
+        </size>
+       </property>
        <property name="toolTip">
         <string>Scenario: the parts and graphs shown below. A * marks unsaved changes.</string>
        </property>
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
-       </property>
-       <property name="minimumContentsLength">
-        <number>16</number>
        </property>
       </widget>
      </item>
@@ -337,7 +340,7 @@
        </property>
        <property name="icon">
         <iconset resource="../../resources.qrc">
-         <normaloff>:/icons/EditView.svgt</normaloff>:/icons/EditView.svgt</iconset>
+         <normaloff>:/icons/Scenario.svgt</normaloff>:/icons/Scenario.svgt</iconset>
        </property>
        <property name="iconSize">
         <size>

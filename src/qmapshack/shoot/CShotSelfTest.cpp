@@ -3313,6 +3313,32 @@ void checkStoredScenarios(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
+    const QComboBox* combo = details->findChild<QComboBox*>("comboScenario");
+    const qint32 width = combo->width();
+    details->setScenario(changedOf(standard, 9));
+    settle(60);
+    const qint32 widthMarked = combo->width();
+    details->setScenario(standard);
+    const QString id = scenarios.saveAs("Bicycle tour by heart rate", standard);
+    settle(60);
+    const qint32 widthLong = combo->width();
+    const qint32 widthText = combo->fontMetrics().horizontalAdvance("Bicycle tour by heart rate *");
+    scenarios.rename(id, QString(200, 'm'));
+    settle(60);
+    const qint32 widthMax = combo->width();
+    scenarios.remove(id);
+    settle(60);
+    verdict("the list of the scenarios is as wide as the longest name, with a limit, and a mark does not change it",
+            width == widthMarked && widthLong > widthText && widthMax < 2 * widthLong && combo->width() == width,
+            QString("%1, marked %2, long %3 for %4, limit %5")
+                .arg(width)
+                .arg(widthMarked)
+                .arg(widthLong)
+                .arg(widthText)
+                .arg(widthMax));
+  }
+
+  {
     details->setScenario(changedOf(standard, 9));
     const bool isAnswered = answer(*details, "actionSaveScenarioAs", "Mine");
     const bool isSaved = shown(*details) == "Mine" && shown(other) == "Standard" && scenarios.list().size() == 2;

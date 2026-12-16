@@ -60,7 +60,8 @@ src/
 - **Never commit or push** without being asked for that specific change.
 - **Folding fixes into a branch**: one `--fixup` per group of whole files, into the last commit touching them (files using each
   other's new API together); `rebase -i --autosquash --exec '<build>'`; `git diff <before> HEAD` must be empty.
-- **No commits for bookkeeping**: `.ts` entries and Clang-Tidy/Clazy fixes go into the commit they belong to; the plan is
+- **Translations have their own commit**: `.ts` entries never go into the commit with the code.
+- **No commits for bookkeeping**: Clang-Tidy/Clazy fixes go into the commit they belong to; the plan is
   updated once per ticket, in its last commit before the PR, never after it. No notes commit after a merge: pending notes
   ride along with the next ticket's last commit.
 - **New `tr()` strings**: `lupdate src/qmapshack src/common -ts <scratch copy>`, insert only the new contexts into the tracked
@@ -126,6 +127,8 @@ libc++, ASan).
   `--locale`.
 - **Run tests with `/usr/bin/ctest`**: `/usr/local/bin/ctest` is a broken pip shim.
 - **Stack smashing at startup after a checkout:** stale objects; `ninja -C build -t clean qmapshack`.
+- **Heap corruption after a header change:** `ninja -C build -t deps | grep '#deps 0,'` lists objects without recorded
+  headers, which are never rebuilt for one; delete them and build.
 - **`qms_options`** is the INTERFACE target carrying the project's warning set. First-party targets
   link it `PRIVATE`; bundled 3rdparty must not. Add flags through `qms_add_flag_if_supported()`.
 - **`target_link_libraries` is keyword form everywhere.** Plain and keyword signatures cannot be

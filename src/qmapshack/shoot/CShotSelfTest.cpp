@@ -127,6 +127,7 @@
 #include "shoot/CShotWarnings.h"
 #include "shoot/CShotWriter.h"
 #include "units/IUnit.h"
+#include "widgets/CColorLegend.h"
 #include "widgets/CIconGrid.h"
 
 namespace {
@@ -3375,6 +3376,15 @@ void checkTrackDetails(CHarness& h) {
     settle(100);
     verdict(name, wasOpen && details.isNull() && nullptr == QApplication::activeModalWidget(),
             QString("open %1, gone %2").arg(wasOpen).arg(details.isNull()));
+  }
+
+  {
+    CColorLegend legend(main);
+    legend.setWindowFlags(Qt::Tool);
+    legend.resize(100, 300);
+    legend.setMinimum(0);
+    legend.setMaximum(0.5);
+    verdict("a color legend draws a range smaller than its labels", !legend.grab().isNull(), "0 to 0.5");
   }
 
   {

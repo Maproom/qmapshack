@@ -145,6 +145,7 @@ set( SRCS
     gis/trk/CTrkFilterWindow.cpp
     gis/trk/CTrkInfoPanel.cpp
     gis/trk/CTrkReadout.cpp
+    gis/trk/CTrkScenario.cpp
     gis/trk/CTrkStyleWindow.cpp
     gis/trk/CTrkToAreaDialog.cpp
     gis/trk/CTrkToRteDialog.cpp
@@ -575,6 +576,7 @@ set( HDRS
     gis/trk/CTrkFilterWindow.h
     gis/trk/CTrkInfoPanel.h
     gis/trk/CTrkReadout.h
+    gis/trk/CTrkScenario.h
     gis/trk/CTrkStyleWindow.h
     gis/trk/CTrkToAreaDialog.h
     gis/trk/CTrkToRteDialog.h

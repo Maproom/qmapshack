@@ -1,0 +1,120 @@
+/**********************************************************************************************
+    Copyright (C) 2026 Oliver Eichler <oliver.eichler@gmx.de>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+**********************************************************************************************/
+
+#ifndef CTRKSCENARIO_H
+#define CTRKSCENARIO_H
+
+#include <QList>
+#include <QRect>
+#include <array>
+
+#include "plot/CPlotSetup.h"
+
+/**
+   @brief What the track details show: the parts in a grid, their sizes and the values of the graphs
+
+   Knows no track and no widget. A QRect of cells has the column as x and the row as y.
+ */
+class CTrkScenario {
+ public:
+  enum class Part { eGraph, eMap, eInfo, ePointInfo, ePoints };
+
+  struct part_t {
+    Part type = Part::eGraph;
+    QRect cells;
+    qint32 graphId = 0; /**< graphs only: unique in the scenario, others have 0 */
+    CPlotSetup setup;   /**< graphs only: no values for a new one */
+
+    bool operator==(const part_t&) const = default;
+  };
+
+  static constexpr qint32 kMaxCount = 50;       /**< most rows or columns */
+  static constexpr qint32 kStretchNormal = 100; /**< share of a row or column in the size, relative to the others */
+
+  bool operator==(const CTrkScenario&) const = default;
+
+  /** @brief Three graphs and the point table on the left, the map and the texts on the right */
+  static CTrkScenario defaultScenario(const std::array<CPlotSetup, 3>& setups);
+
+  qint32 rows() const { return stretchRows.size(); }
+  qint32 columns() const { return stretchColumns.size(); }
+  /** @return the smallest number of rows the parts allow */
+  qint32 minRows() const;
+  /** @return the smallest number of columns the parts allow */
+  qint32 minColumns() const;
+  /**
+     @brief Add empty rows or remove the last ones
+
+     @return false if a part is in the way or @p count is out of range; nothing changes then
+   */
+  bool setRows(qint32 count);
+  /** @brief As setRows() for the columns */
+  bool setColumns(qint32 count);
+
+  const QList<qint32>& rowStretch() const { return stretchRows; }
+  const QList<qint32>& columnStretch() const { return stretchColumns; }
+  void setRowStretch(qint32 row, qint32 stretch);
+  void setColumnStretch(qint32 column, qint32 stretch);
+
+  const QList<part_t>& parts() const { return placed; }
+  /** @return the part covering the cell, nullptr if it is empty; valid until the next change */
+  const part_t* partAt(qint32 row, qint32 column) const;
+  /** @return the parts not in the grid; graphs are never among them */
+  QList<Part> unusedParts() const;
+
+  /**
+     @brief Put a part that is not in the grid yet into empty cells; a graph is always a new one, without values
+
+     @return false if the cells are not empty or the part is in the grid already
+   */
+  bool place(Part type, const QRect& cells);
+  /** @brief Take the part covering the cell out of the grid; a graph is gone with its values */
+  void remove(qint32 row, qint32 column);
+  /**
+     @brief Move the part covering the cell to @p cells, which may overlap its present ones
+
+     @return false if there is no part or another one is in the way
+   */
+  bool move(qint32 row, qint32 column, const QRect& cells);
+  /**
+     @brief Enlarge the only part in @p cells to all of them
+
+     @return false if there is no part, more than one, or the part reaches out of @p cells
+   */
+  bool merge(const QRect& cells);
+  /** @brief Reduce the part covering the cell to its top left cell */
+  void split(qint32 row, qint32 column);
+
+  /** @return false if there is no such graph */
+  bool setGraphSetup(qint32 graphId, const CPlotSetup& setup);
+
+  bool isReadoutShown() const { return showReadout; }
+  void setReadoutShown(bool on) { showReadout = on; }
+
+ private:
+  qsizetype indexAt(qint32 row, qint32 column) const;
+  /** @return true if @p cells are in the grid and no part but the one at @p idxIgnore covers one of them */
+  bool isFree(const QRect& cells, qsizetype idxIgnore = -1) const;
+
+  QList<qint32> stretchRows = {kStretchNormal};
+  QList<qint32> stretchColumns = {kStretchNormal};
+  QList<part_t> placed;
+  bool showReadout = true;
+};
+
+#endif  // CTRKSCENARIO_H

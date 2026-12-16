@@ -109,6 +109,7 @@
 #include "map/IMapItem.h"
 #include "mouse/CMouseNormal.h"
 #include "plot/CPlotController.h"
+#include "plot/CPlotLimitsDialog.h"
 #include "plot/CPlotTrack.h"
 #include "plot/CPlotWidget.h"
 #include "poi/CPoiCategory.h"
@@ -2507,7 +2508,7 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
       detail << QString("graph %1: %2..%3").arg(i + 1).arg(view.min * scale).arg(view.max * scale);
 
       limit.setMode(mode);
-      if (CLimit::eModeAuto != mode) {
+      if (CLimit::eModeUser == mode) {
         limit.setMin(min);
         limit.setMax(max);
       }
@@ -2713,21 +2714,43 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
     emit plot->sigMenuAboutToShow(NOFLOAT);
     CLimit& limit = trk.getGraphLimit(ele);
     const CLimit::mode_e mode = limit.getMode();
-    bool isLocked = false;
+    bool isAuto = false;
     bool hasSpeed = false;
     QString range;
     const bool used = withDialog(actionLimits, [&](QDialog& dialog) {
-      hasSpeed = nullptr != dialog.findChild<QComboBox*>("comboMode_" + speed);
-      QComboBox* combo = dialog.findChild<QComboBox*>("comboMode_" + ele);
+      hasSpeed = nullptr != dialog.findChild<QCheckBox*>("checkOnlyTrack_" + speed);
+      QCheckBox* check = dialog.findChild<QCheckBox*>("checkOnlyTrack_" + ele);
       QDoubleSpinBox* spinMin = dialog.findChild<QDoubleSpinBox*>("spinMin_" + ele);
       QDoubleSpinBox* spinMax = dialog.findChild<QDoubleSpinBox*>("spinMax_" + ele);
-      if (nullptr == combo || nullptr == spinMin || nullptr == spinMax) {
+      if (nullptr == check || nullptr == spinMin || nullptr == spinMax) {
         return;
       }
-      // the range of the data, not the limit of the fields
-      isLocked = !spinMin->isEnabled() && spinMin->value() == trk.getMin(ele) && spinMax->value() == trk.getMax(ele);
-      combo->setCurrentIndex(combo->findData(QVariant::fromValue(CLimit::eModeUser)));
-      emit combo->activated(combo->currentIndex());
+      const bool isFollowing = !check->isChecked();
+      limit.setMin(120);
+      check->click();
+      const bool isStaying =
+          limit.getMode() == CLimit::eModeUser && limit.getMinSet() == 120 && spinMin->value() == 120;
+      check->click();
+      limit.setMin(NOFLOAT);
+      check->click();
+      // steps start at the range of the data, and an empty input is automatic
+      spinMin->stepUp();
+      const bool isRange = spinMin->value() == trk.getMin(ele);
+      QLineEdit* edit = spinMin->findChild<QLineEdit*>();
+      edit->selectAll();
+      QTest::keyClick(edit, Qt::Key_Delete);
+      const bool isHint = edit->text().isEmpty() && edit->placeholderText() == "auto";
+      QTest::keyClick(edit, Qt::Key_Return);
+      // a click and a number, nothing to select or to delete first
+      const bool isCleared = limit.getMinSet() == NOFLOAT;
+      QTest::mouseClick(edit, Qt::LeftButton);
+      QTest::keyClicks(edit, "150");
+      QTest::keyClick(edit, Qt::Key_Return);
+      const bool isTyped = limit.getMinSet() == 150;
+      edit->clear();
+      QTest::keyClick(edit, Qt::Key_Return);
+      isAuto = isFollowing && isStaying && isRange && isHint && isCleared && isTyped && spinMin->text().isEmpty() &&
+               spinMax->text().isEmpty() && limit.getMinSet() == NOFLOAT;
       spinMin->setValue(100);
       spinMax->setValue(4000);
       settle(60);
@@ -2741,15 +2764,15 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
       add(plot1, YSide::eLeft);
       add(plot, YSide::eRight);
     });
-    verdict(name, used && hasSpeed && isLocked && range == "100..4000 100..4000 ",
-            QString("speed %1, automatic %2, %3").arg(hasSpeed).arg(isLocked).arg(range));
+    verdict(name, used && hasSpeed && isAuto && range == "100..4000 100..4000 ",
+            QString("speed %1, automatic %2, %3").arg(hasSpeed).arg(isAuto).arg(range));
     limit.setMin(NOFLOAT);
     limit.setMax(NOFLOAT);
     limit.setMode(mode);
   }
 
   {
-    const QString name = "the limits dialog shows the range of the slope in percent";
+    const QString name = "the limits dialog starts with the range of the slope in percent";
     const QString& slope = CKnownExtension::internalSlope;
     const IUnit::slope_mode_e mode = IUnit::getSlopeMode();
     const auto maxIn = [&](IUnit::slope_mode_e modeShown) {
@@ -2757,8 +2780,10 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
       controller->setSetup({{{slope}}}, true);
       qreal max = NOFLOAT;
       withDialog(actionLimits, [&](QDialog& dialog) {
-        if (const QDoubleSpinBox* spin = dialog.findChild<QDoubleSpinBox*>("spinMax_" + slope); nullptr != spin) {
+        if (QDoubleSpinBox* spin = dialog.findChild<QDoubleSpinBox*>("spinMax_" + slope); nullptr != spin) {
+          spin->stepUp();
           max = spin->value();
+          spin->setValue(spin->minimum());
         }
       });
       return max;
@@ -4561,6 +4586,131 @@ void checkUnsavedScenario(CHarness& h) {
   settle(60);
 }
 
+/** The graph limits of the scenario, with a graph outside the details as the profile on the map is */
+void checkScenarioLimits(CHarness& h) {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const QTemporaryDir dir;
+  scenarios.setFolder(dir.path());
+  const QString ele = CKnownExtension::internalEle;
+  const CTrkScenario standard = scenarios.get(CTrkScenarioStore::kStandard).scenario;
+  const QString idBefore = h.trk->getScenarioId();
+  h.trk->setScenarioId(scenarios.saveAs("Mine", standard));
+  const QString id = h.trk->getScenarioId();
+
+  CPlotWidget plot(nullptr);
+  plot.resize(400, 200);
+  plot.show();
+  CPlotController* controller = new CPlotController(*h.trk, &plot, "probeLimits", &plot);
+  controller->setSetup({{{ele}}}, true);
+  const auto range = [&plot]() {
+    const CPlotData::extent_t view = plot.yView(CPlotData::YSide::eLeft);
+    const qreal scale = plot.getData().yAxisLeft.scale;
+    return QString("%1..%2").arg(qRound(view.min * scale)).arg(qRound(view.max * scale));
+  };
+  settle(60);
+  const QString rangeBefore = range();
+
+  h.resetMap();
+  h.trk->edit();
+  settle(300);
+  QPointer<CDetailsTrk> details;
+  for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+    details = candidate->isVisible() ? candidate : details.data();
+  }
+  const QComboBox* combo = details->findChild<QComboBox*>("comboScenario");
+  CLimit& limit = h.trk->getGraphLimit(ele);
+
+  /* the two fields of the dialog and its hint */
+  const auto fields = [](CGisItemTrk& trk) {
+    const QString key = CKnownExtension::internalEle;
+    const CPlotLimitsDialog dialog(trk, {key}, nullptr);
+    const auto shown = [&dialog, &key](const QString& name) {
+      const QLineEdit* edit = dialog.findChild<QDoubleSpinBox*>(name + key)->findChild<QLineEdit*>();
+      return edit->text().isEmpty() ? edit->placeholderText() : edit->text();
+    };
+    return QString("%1..%2 %3")
+        .arg(shown("spinMin_"), shown("spinMax_"), dialog.findChild<QLabel*>("labelHint")->text());
+  };
+
+  {
+    const QString shown = fields(*h.trk);
+    verdict("limits are of the scenario and automatic as default",
+            limit.isDefault() && shown.startsWith("auto..auto") && shown.contains("\"Mine\"") &&
+                combo->currentText() == "Mine",
+            QString("%1 | %2").arg(shown, combo->currentText()));
+  }
+
+  {
+    limit.setMin(100);
+    limit.setMax(4000);
+    settle(60);
+    const bool isMarked = combo->currentText() == "Mine *";
+    const bool isStored = scenarios.get(id).scenario != standard;
+    verdict("limits of the scenario change the scenario and work in every graph of the track",
+            isMarked && !isStored && range() == "100..4000", QString("%1, %2").arg(combo->currentText(), range()));
+  }
+
+  {
+    const QString slope = CKnownExtension::internalSlope;
+    CLimit& limitSlope = h.trk->getGraphLimit(slope);
+    const CTrkScenario before = details->getScenario();
+    const IUnit::slope_mode_e mode = IUnit::getSlopeMode();
+    IUnit::setSlopeMode(IUnit::eSlopePercent);
+    limitSlope.setMax(100);
+    const qreal percent = limitSlope.getMax();
+    IUnit::setSlopeMode(IUnit::eSlopeDegrees);
+    const qreal degrees = limitSlope.getMax();
+    IUnit::setSlopeMode(mode);
+    details->setScenario(before);
+    verdict("a limit of the scenario for the slope follows the unit",
+            qAbs(percent - 100) < 0.01 && qAbs(degrees - 45) < 0.01,
+            QString("%1 percent, %2 degrees").arg(percent).arg(degrees));
+  }
+
+  {
+    details->findChild<QAction*>("actionSaveScenario")->trigger();
+    CTrackData data = h.trk->getTrackData();
+    CGisItemTrk other(data, nullptr);
+    const QString without = fields(other);
+    other.setScenarioId(id);
+    const QString with = fields(other);
+    CLimit& limitOther = other.getGraphLimit(ele);
+    const bool isFollowing = qFuzzyCompare(limitOther.getMin(), 100) && qFuzzyCompare(limitOther.getMax(), 4000);
+    limitOther.setMode(CLimit::eModeUser);
+    const QString own = fields(other);
+    verdict("another track with the scenario follows its limits, unless it has its own",
+            combo->currentText() == "Mine" && without.startsWith("auto..auto") && isFollowing &&
+                with == fields(*h.trk) && with.startsWith("100") && own.startsWith("auto..auto") &&
+                limitOther.getMin() == NOFLOAT,
+            QString("without %1 | with %2 | own %3").arg(without, with, own));
+  }
+
+  {
+    limit.setMin(200);
+    settle(60);
+    const QString rangeChanged = range();
+    // as discarded
+    delete details.data();
+    settle(60);
+    const QString rangeClosed = range();
+    CTrkScenario changed = scenarios.get(id).scenario;
+    changed.setLimit(ele, {300, 3000});
+    scenarios.save(id, changed);
+    settle(60);
+    const QString rangeSaved = range();
+    scenarios.remove(id);
+    settle(60);
+    verdict("without the details a track has the limits of the stored scenario",
+            rangeChanged == "200..4000" && rangeClosed == "100..4000" && rangeSaved == "300..3000" &&
+                range() == rangeBefore,
+            QString("%1, closed %2, saved %3, removed %4").arg(rangeChanged, rangeClosed, rangeSaved, range()));
+  }
+
+  h.trk->setScenarioId(idBefore);
+  scenarios.setFolder("");
+  settle(60);
+}
+
 /** The track details and the map profile in the running application, beyond what the recorder records. */
 void checkTrackDetails(CHarness& h) {
   CMainWindow* main = h.main;
@@ -4599,6 +4749,7 @@ void checkTrackDetails(CHarness& h) {
   checkTrackInfo(h);
   checkDetailsHeader(h);
   checkUnsavedScenario(h);
+  checkScenarioLimits(h);
 
   {
     const QString name =

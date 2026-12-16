@@ -23,49 +23,28 @@
 
 CLimitShared::CLimitShared(const QString& cfgPath) : cfgPath(cfgPath) {}
 
-qreal CLimitShared::getMin(const QString& source) const {
+CLimitShared::limit_t CLimitShared::get(const QString& source) const {
   QMutexLocker lock(&mutex);
-  return lookup(source).min;
-}
-
-qreal CLimitShared::getMax(const QString& source) const {
-  QMutexLocker lock(&mutex);
-  return lookup(source).max;
-}
-
-void CLimitShared::setMin(const QString& source, qreal val) {
-  {
-    QMutexLocker lock(&mutex);
-    lookup(source).min = val;
-  }
-  write(source + "/min", val);
-  emit sigChanged(source);
-}
-
-void CLimitShared::setMax(const QString& source, qreal val) {
-  {
-    QMutexLocker lock(&mutex);
-    lookup(source).max = val;
-  }
-  write(source + "/max", val);
-  emit sigChanged(source);
-}
-
-CLimitShared::range_t& CLimitShared::lookup(const QString& source) const {
   auto it = cache.find(source);
   if (it == cache.end()) {
     SETTINGS;
     cfg.beginGroup(cfgPath);
-    const range_t range{cfg.value(source + "/min", NOFLOAT).toReal(), cfg.value(source + "/max", NOFLOAT).toReal()};
+    const limit_t limit{cfg.value(source + "/min", NOFLOAT).toReal(), cfg.value(source + "/max", NOFLOAT).toReal()};
     cfg.endGroup();
-    it = cache.insert(source, range);
+    it = cache.insert(source, limit);
   }
   return *it;
 }
 
-void CLimitShared::write(const QString& key, qreal val) const {
+void CLimitShared::set(const QString& source, const limit_t& limit) {
+  {
+    QMutexLocker lock(&mutex);
+    cache.insert(source, limit);
+  }
   SETTINGS;
   cfg.beginGroup(cfgPath);
-  cfg.setValue(key, val);
+  cfg.setValue(source + "/min", limit.min);
+  cfg.setValue(source + "/max", limit.max);
   cfg.endGroup();
+  emit sigChanged(source);
 }

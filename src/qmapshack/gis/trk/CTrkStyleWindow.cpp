@@ -23,7 +23,6 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
 #include "helpers/Signals.h"
-#include "plot/CPlotLimitsDialog.h"
 
 CTrkStyleWindow::CTrkStyleWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(parent, Qt::Tool), trk(trk) {
   setupUi(this);
@@ -36,7 +35,9 @@ CTrkStyleWindow::CTrkStyleWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(pa
   layoutLegend->setAlignment(Qt::AlignTop);
   widgetColorActivity->setTrack(&trk);
 
-  CPlotLimitsDialog::fillModes(comboLimitStyle, tr("Automatic (track's range)"));
+  comboLimitStyle->addItem(tr("Automatic (track's range)"), QVariant::fromValue(CLimit::eModeAuto));
+  comboLimitStyle->addItem(tr("This track"), QVariant::fromValue(CLimit::eModeUser));
+  comboLimitStyle->addItem(tr("All tracks"), QVariant::fromValue(CLimit::eModeSys));
   for (QComboBox* combo : {comboLineWidthMode, comboArrowsMode}) {
     combo->addItem(tr("This track"), QVariant::fromValue(CValue::eModeUser));
     combo->addItem(tr("All tracks"), QVariant::fromValue(CValue::eModeSys));

@@ -21,10 +21,13 @@
 
 #include <QJsonObject>
 #include <QList>
+#include <QMap>
 #include <QRect>
 #include <optional>
 
+#include "helpers/ILimitStore.h"
 #include "plot/CPlotSetup.h"
+#include "units/IUnit.h"
 
 /**
    @brief What the track details show: the parts in a grid, their sizes and the values of the graphs
@@ -43,6 +46,9 @@ class CTrkScenario {
 
     bool operator==(const part_t&) const = default;
   };
+
+  /** The limits of a value in all graphs, in its base unit; NOFLOAT is no limit */
+  using limit_t = ILimitStore::limit_t;
 
   static constexpr qint32 kMaxCount = 50;       /**< most rows or columns */
   static constexpr qint32 kStretchNormal = 100; /**< share of a row or column in the size, relative to the others */
@@ -107,6 +113,11 @@ class CTrkScenario {
   /** @return false if there is no such graph */
   bool setGraphSetup(qint32 graphId, const CPlotSetup& setup);
 
+  /** @return the limits by the key of the value; values without limits are not listed */
+  const QMap<QString, limit_t>& limits() const { return graphLimits; }
+  limit_t limit(const QString& key) const { return graphLimits.value(key); }
+  void setLimit(const QString& key, const limit_t& limit);
+
   bool isReadoutShown() const { return showReadout; }
   void setReadoutShown(bool on) { showReadout = on; }
 
@@ -123,6 +134,7 @@ class CTrkScenario {
   QList<qint32> stretchRows = {kStretchNormal};
   QList<qint32> stretchColumns = {kStretchNormal};
   QList<part_t> placed;
+  QMap<QString, limit_t> graphLimits;
   bool showReadout = true;
 };
 

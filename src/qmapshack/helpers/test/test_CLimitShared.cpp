@@ -55,8 +55,8 @@ void test_CLimitShared::cleanupTestCase() {
 
 void test_CLimitShared::noValueWhenNotStored() {
   CLimitShared shared("NotStored");
-  QCOMPARE(shared.getMin("ele"), NOFLOAT);
-  QCOMPARE(shared.getMax("ele"), NOFLOAT);
+  QCOMPARE(shared.get("ele").min, NOFLOAT);
+  QCOMPARE(shared.get("ele").max, NOFLOAT);
 }
 
 void test_CLimitShared::readsStoredValue() {
@@ -66,31 +66,30 @@ void test_CLimitShared::readsStoredValue() {
   }
 
   CLimitShared shared("Read");
-  QCOMPARE(shared.getMin("ele"), 5.0);
-  QCOMPARE(shared.getMax("ele"), NOFLOAT);
+  QCOMPARE(shared.get("ele").min, 5.0);
+  QCOMPARE(shared.get("ele").max, NOFLOAT);
 }
 
 void test_CLimitShared::setWritesAndSignals() {
   CLimitShared shared("Write");
   QSignalSpy spy(&shared, &CLimitShared::sigChanged);
-  shared.setMin("ele", 3.0);
-  shared.setMax("ele", 7.0);
-  QCOMPARE(spy.count(), 2);
+  shared.set("ele", {3.0, 7.0});
+  QCOMPARE(spy.count(), 1);
   QCOMPARE(spy.at(0).at(0).toString(), QString("ele"));
-  QCOMPARE(shared.getMin("ele"), 3.0);
-  QCOMPARE(shared.getMax("ele"), 7.0);
+  QCOMPARE(shared.get("ele").min, 3.0);
+  QCOMPARE(shared.get("ele").max, 7.0);
 
   CLimitShared other("Write");
-  QCOMPARE(other.getMin("ele"), 3.0);
-  QCOMPARE(other.getMax("ele"), 7.0);
+  QCOMPARE(other.get("ele").min, 3.0);
+  QCOMPARE(other.get("ele").max, 7.0);
 }
 
 void test_CLimitShared::storesAreApart() {
   CLimitShared graphs("Graphs");
   CLimitShared style("Style");
   QSignalSpy spy(&style, &CLimitShared::sigChanged);
-  graphs.setMin("ele", 3.0);
-  QCOMPARE(style.getMin("ele"), NOFLOAT);
+  graphs.set("ele", {3.0, NOFLOAT});
+  QCOMPARE(style.get("ele").min, NOFLOAT);
   QCOMPARE(spy.count(), 0);
 }
 

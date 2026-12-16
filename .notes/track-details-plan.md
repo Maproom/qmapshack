@@ -266,13 +266,15 @@ As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77
   header (`CDetailsPrj.h:55-60`); a changed scenario is marked (*).
 - Ids are fixed: renaming keeps the id and tracks keep their scenario (project details makes a new id from the name,
   `CDetailsPrj.cpp:587`).
-- The track stores only the scenario id in the `.qms`; unknown id → default. Switching is always allowed, also on
+- The track stores the scenario id and what its graphs show (user: "The user might want to display different values in a
+  graph per track") in the `.qms`; unknown id → default. Switching is always allowed, also on
   read-only and device tracks, and never adds a history entry (limits do, through `updateHistory`,
   `CGisItemTrk.h:762`); the id is saved with normal tracks, not on devices (as
   projects, `gis/prj/IGisProject.cpp:271-279`).
-- A scenario stores: the grid (parts, cells, spans, proportions), per graph its values and axes, point table columns,
+- A scenario stores: the grid (parts, cells, spans, proportions), which graph is in which cell, point table columns,
   profile "Show Labels".
-- Stored with the track instead: limits. Not stored (reset each time): filter window, point table row filter, overview
+- Stored with the track instead: limits; per graph its values, sides, x axis and activities
+  (`CGisItemTrk::getGraphSetup()`, track version 10, since c), empty for the default. Not stored (reset each time): filter window, point table row filter, overview
   zoom toggle. Global as today: surface details (`TrackDetails/surfaceDetails`, `CSurfaceWidget.cpp:68`). Graph
   colours come from the theme.
 - Several tabs with one scenario: the "*" mark is per tab; saving in one tab updates the other open tabs with that
@@ -298,7 +300,7 @@ values for line width and arrows.
   graph…"; a "Set part…" button does the same for the selected cell. A read-only list of unused parts beside the table.
 - **Graph dialog:** values, left/right axis (at most two units), one x axis (distance or time); offers only values that
   work over that x axis. Opened from the arrange dialog ("New graph…", "Edit graph…") and from the graph's context menu
-  in normal view; a change marks the scenario (*). A graph whose value the track lacks keeps its place and shows "No
+  in normal view; a change is stored in the track. A graph whose value the track lacks keeps its place and shows "No
   data for this track".
 - Rejected: arranging in place on the live widget (handles, "+" cells, draggable borders); a grid grown by drops; a
   split tree; dragging from a parts list.
@@ -712,16 +714,15 @@ Decided:
    "Show activities", OK and Cancel. The graph follows each change; Cancel restores it, as in the arrange dialog.
 2. Sides: a value checked goes to the side with its unit, else to the empty one; if both hold another unit, its row is
    disabled. Changing the side of a value with the other side in use swaps the two sides.
-3. Rows: elevation, elevation (DEM), then the track's numeric values. A value of the graph the track lacks stays in the
-   list, so OK does not lose it. "Progress" only over time. OK needs at least one value.
+3. Rows: elevation, elevation (DEM), then the track's numeric values. A value the track lacks is not listed and
+   takes no axis (since c). "Progress" only over time. OK needs at least one value.
 4. Speed is one row, "Speed*". Its limits: those over distance, unless only those over time are in user mode; merged
    when the track is read. The "Style" tab keeps both entries.
 5. "Limits…": a row per value of the graph (elevation and DEM share one), mode, min, max. Works at once, as the fields
    today; only a Close button. Progress stays in m.
 6. "Show Labels" in every graph's menu, enabled while the graph shows elevation.
 7. The "Graphs" tab keeps the three check boxes to show a graph, named by the graph's values, until c.
-8. The graphs' setups are stored as text in `TrackDetails/graph1..3`, for all tracks, until the scenarios (e) take them
-   over. `propGraph2/3` are not read. Defaults: today's three graphs.
+8. The graphs' setups are stored as text; since c in the track, see "Scenarios". Defaults: today's three graphs.
 
 Settled from the code:
 
@@ -891,7 +892,7 @@ the radio buttons jump when it is hidden.
 Today every plot draws an activity bar at the bottom of its graph area (`plot/IPlot.cpp:1198-1269`): translucent
 green, 26 px high; per range a 3 px line in the activity colour, a start line, the icon if the range is ≥ 20 px wide.
 
-- Per graph, chosen in the graph dialog ("Show activities"), stored in the scenario; the default scenario shows them in
+- Per graph, chosen in the graph dialog ("Show activities"), stored in the track with the graph; the default shows them in
   one graph only.
 - As in project details (`diary/diary.js:178-182`): the fill below the first series takes each activity's hue and
   saturation at a fixed HSL lightness (175 light, 95 dark scheme), opaque; a part without activity takes the text colour at 14 % opacity.

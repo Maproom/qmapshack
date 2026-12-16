@@ -95,7 +95,7 @@ QMapShack saves your panel arrangement and restores it the next time you start t
 
 ## Setting up the home folder
 
-QMapShack stores all its data in a single folder, with a separate subfolder for each data type: `Maps`, `DEM`, `POI`, `Routino` and `BRouter` (routing data), `Databases`, and `GPX`. The welcome page sets up this folder structure for you, and the other Quick Start pages store their data there.
+QMapShack stores all its data in a single folder, with a separate subfolder for each data type: `Maps`, `DEM`, `POI`, `Routino` and `BRouter` (routing data), `Databases`, `GPX`, and `Scenarios` (layouts of the track details). The welcome page sets up this folder structure for you, and the other Quick Start pages store their data there.
 
 1. ```{image} ../images/quickstart-main-window/quickstart-main-window-give-it-a-home.png
     :align: right

@@ -103,8 +103,8 @@ QMapShack conserva la tua disposizione per il prossimo avvio.
 ## Impostare la cartella home
 
 QMapShack conserva i suoi dati in una cartella, con una sottocartella per ogni tipo di dati: `Maps`, `DEM`, `POI`,
-`Routino` e `BRouter` (dati di routing), `Databases` e `GPX`. La pagina di benvenuto la prepara per te, e le altre
-pagine della guida rapida vi mettono i loro dati.
+`Routino` e `BRouter` (dati di routing), `Databases`, `GPX` e `Scenarios` (disposizioni dei dettagli della traccia). La
+pagina di benvenuto la prepara per te, e le altre pagine della guida rapida vi mettono i loro dati.
 
 1. ```{image} ../images/quickstart-main-window/quickstart-main-window-give-it-a-home.png
     :align: right

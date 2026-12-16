@@ -102,11 +102,7 @@ QMapShack merkt sich Ihre Anordnung für den nächsten Start.
 
 ## Das Hauptverzeichnis einrichten
 
-QMapShack speichert seine Daten in einem Verzeichnis, mit einem Unterverzeichnis für jede Art von Daten: `Maps`, `DEM`,
-`POI`, `Routino` und `BRouter` (Daten für die Streckenführung), `Databases` und `GPX`. Die Begrüßungsseite richtet
-es für Sie ein, und die anderen Seiten des Schnellstarts legen ihre Daten dort ab.
-
-QMapShack speichert seine Daten in einem Verzeichnis ab, das für jede Datenart ein eigenes Unterverzeichnis enthält: `Maps`, `DEM`, `POI`, `Routino` und `BRouter` (Daten für die Streckenführung), `Databases` und `GPX`. Die Begrüßungsseite richtet diese Verzeichnisstruktur für Sie ein. Die übrigen Seiten des Schnellstarts speichern ihre Daten in den entsprechenden Unterverzeichnissen.
+QMapShack speichert seine Daten in einem Verzeichnis ab, das für jede Datenart ein eigenes Unterverzeichnis enthält: `Maps`, `DEM`, `POI`, `Routino` und `BRouter` (Daten für die Streckenführung), `Databases`, `GPX` und `Scenarios` (Anordnungen der Trackdetails). Die Begrüßungsseite richtet diese Verzeichnisstruktur für Sie ein. Die übrigen Seiten des Schnellstarts speichern ihre Daten in den entsprechenden Unterverzeichnissen.
 
 1. ```{image} ../images/quickstart-main-window/quickstart-main-window-give-it-a-home.png
     :align: right

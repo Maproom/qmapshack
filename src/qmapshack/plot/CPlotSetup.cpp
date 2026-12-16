@@ -131,8 +131,7 @@ QStringList CPlotSetup::toStringList() const {
 }
 
 std::optional<CPlotSetup> CPlotSetup::fromStringList(const QStringList& list) {
-  // without a value there is no graph
-  if ((list.size() < 3) || ((list[0] != kTime) && (list[0] != kDistance)) ||
+  if ((list.size() < 2) || ((list[0] != kTime) && (list[0] != kDistance)) ||
       ((list[1] != kActivities) && (list[1] != kNoActivities))) {
     return {};
   }

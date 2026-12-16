@@ -25,6 +25,7 @@
 #include "canvas/CCanvas.h"
 #include "gis/trk/CEnergyCyclingDialog.h"
 #include "gis/trk/CKnownExtension.h"
+#include "gis/trk/CTrkArrangeDialog.h"
 #include "gis/trk/CTrkFilterWindow.h"
 #include "gis/trk/CTrkInfoPanel.h"
 #include "gis/trk/CTrkStyleWindow.h"
@@ -191,6 +192,8 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   windowFilter = new CTrkFilterWindow(trk, this);
   connect(toolFilter, &QToolButton::clicked, this, [this]() { showToolWindow(windowFilter); });
 
+  connect(toolArrange, &QToolButton::clicked, this, &CDetailsTrk::slotArrange);
+
   updateData();
 }
 
@@ -246,7 +249,7 @@ void CDetailsTrk::updateData() {
     }
   }
 
-  for (const graph_t& graph : graphs) {
+  for (const auto& [id, graph] : graphs) {
     if (!graph.controller.isNull()) {
       graph.controller->updateData();
     }
@@ -282,7 +285,7 @@ void CDetailsTrk::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrac
 
 void CDetailsTrk::updateHoverText() {
   const QString& text = widgetReadout->toToolTip();
-  for (const graph_t& graph : graphs) {
+  for (const auto& [id, graph] : graphs) {
     graph.widget->setHoverText(text);
   }
 }
@@ -456,13 +459,16 @@ CTrkReadout::row_t CDetailsTrk::readoutRange(const CTrackData::trkpt_t& pt1, con
 }
 
 void CDetailsTrk::updateTools() {
-  const bool canChange = !trk.isReadOnly() && trk.getMode() == CGisItemTrk::eModeNormal;
+  const bool isNormal = trk.getMode() == CGisItemTrk::eModeNormal;
+  const bool canChange = !trk.isReadOnly() && isNormal;
   toolStyle->setEnabled(canChange);
   windowStyle->setEnabled(canChange);
   toolActivity->setEnabled(canChange);
   toolSetEnergyCycling->setEnabled(canChange && trk.getEnergyCycling().isValid());
   toolFilter->setEnabled(canChange);
   windowFilter->setEnabled(canChange);
+  // the range would be lost with the graph it was started in
+  toolArrange->setEnabled(isNormal);
 }
 
 void CDetailsTrk::setMouseClickFocus(const CTrackData::trkpt_t* pt) {
@@ -516,6 +522,28 @@ void CDetailsTrk::slotShowHistory() {
   showToolWindow(listHistory);
 }
 
+void CDetailsTrk::slotArrange() {
+  const CTrkScenario before = scenario;
+  QHash<qint32, CPlotData::extent_t> xViews;
+  for (const auto& [id, graph] : graphs) {
+    xViews[id] = graph.widget->xView();
+  }
+  const QPointer<CTrkArrangeDialog> dlg = new CTrkArrangeDialog(trk, before, this);
+  connect(dlg, &CTrkArrangeDialog::sigChanged, this, &CDetailsTrk::setScenario);
+  const bool isAccepted = dlg->exec() == QDialog::Accepted;
+  if (dlg.isNull()) {
+    // the track went away meanwhile, and this with it
+    return;
+  }
+  delete dlg;
+  if (!isAccepted && (scenario != before)) {
+    setScenario(before);
+    for (const auto& [id, graph] : graphs) {
+      graph.widget->setXView(xViews[id]);
+    }
+  }
+}
+
 void CDetailsTrk::slotSetEnergyCycling() {
   if (!trk.getEnergyCycling().isValid()) {
     return;
@@ -547,15 +575,13 @@ QWidget* CDetailsTrk::widgetOf(CTrkScenario::Part part) const {
   return nullptr;
 }
 
-CDetailsTrk::graph_t& CDetailsTrk::provideGraph(qint32 id) {
-  for (graph_t& graph : graphs) {
-    if (graph.id == id) {
-      return graph;
-    }
+CDetailsTrk::graph_t& CDetailsTrk::findOrCreateGraph(qint32 id) {
+  const auto [it, isNew] = graphs.try_emplace(id);
+  graph_t& graph = it->second;
+  if (!isNew) {
+    return graph;
   }
 
-  graph_t& graph = graphs.emplace_back();
-  graph.id = id;
   const QString& name = QString("plotGraph%1").arg(id);
 
   graph.widget = new CPlotWidget(this);
@@ -567,14 +593,14 @@ CDetailsTrk::graph_t& CDetailsTrk::provideGraph(qint32 id) {
   graph.controller->setClickMode(CPlotController::ClickMode::eRange);
   graph.controller->addTrackActions(true);
   connect(graph.controller, &CPlotController::sigShowLabels, this, [this](bool on) {
-    for (const graph_t& other : graphs) {
+    for (const auto& [id, other] : graphs) {
       other.controller->setShowLabels(on);
     }
   });
   QMenu* menu = graph.widget->getMenu();
   menu->addSeparator();
   QAction* actionGraph =
-      menu->addAction(QIcon("://icons/TrkProfile.svgt"), tr("Graph..."), this, [this, &graph]() { editGraph(graph); });
+      menu->addAction(QIcon("://icons/TrkProfile.svgt"), tr("Graph..."), this, [this, id]() { editGraph(id); });
   actionGraph->setObjectName("actionGraphSetup");
   QAction* actionLimits =
       menu->addAction(QIcon("://icons/Limit.svgt"), tr("Limits..."), this, [this, &graph]() { editLimits(graph); });
@@ -597,13 +623,15 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
 
   for (auto it = graphs.begin(); it != graphs.end();) {
     const bool isUsed = std::any_of(parts.cbegin(), parts.cend(), [it](const CTrkScenario::part_t& part) {
-      return (part.type == Part::eGraph) && (part.graphId == it->id);
+      return (part.type == Part::eGraph) && (part.graphId == it->first);
     });
     if (isUsed) {
       ++it;
     } else {
-      delete it->widget;
+      // out of the map first: its controller may reset the range of the track, which comes back to all graphs in it
+      const CPlotWidget* widget = it->second.widget;
       it = graphs.erase(it);
+      delete widget;
     }
   }
 
@@ -623,9 +651,9 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
   for (const CTrkScenario::part_t& part : parts) {
     QWidget* widget = widgetOf(part.type);
     if (part.type == Part::eGraph) {
-      graph_t& graph = provideGraph(part.graphId);
+      graph_t& graph = findOrCreateGraph(part.graphId);
       if (!graph.controller.isNull() && (graph.controller->getSetup() != part.setup)) {
-        setGraphSetup(graph, part.setup);
+        showGraphSetup(graph, part.setup);
       }
       widget = graph.widget;
     }
@@ -643,17 +671,18 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
   updateHoverText();
 }
 
-void CDetailsTrk::setGraphSetup(graph_t& graph, const CPlotSetup& setup) {
+void CDetailsTrk::showGraphSetup(graph_t& graph, const CPlotSetup& setup) {
   graph.controller->setSetup(setup, true);
   adoptXView(graph);
 }
 
-void CDetailsTrk::editGraph(graph_t& graph) {
+void CDetailsTrk::editGraph(qint32 id) {
+  graph_t& graph = graphs.at(id);
   const CPlotSetup before = graph.controller->getSetup();
   const CPlotData::extent_t viewBefore = graph.widget->xView();
   const QPointer<CPlotSetupDialog> dlg = new CPlotSetupDialog(trk, before, this);
   connect(dlg, &CPlotSetupDialog::sigChanged, this,
-          [this, &graph](const CPlotSetup& setup) { setGraphSetup(graph, setup); });
+          [this, &graph](const CPlotSetup& setup) { showGraphSetup(graph, setup); });
   const bool isAccepted = dlg->exec() == QDialog::Accepted;
   if (dlg.isNull()) {
     // the track went away meanwhile, and this with it
@@ -663,9 +692,9 @@ void CDetailsTrk::editGraph(graph_t& graph) {
   const CPlotSetup after = dlg->getSetup();
   delete dlg;
   if (isAccepted) {
-    scenario.setGraphSetup(graph.id, after);
+    scenario.setGraphSetup(id, after);
   } else if (after != before) {
-    setGraphSetup(graph, before);
+    showGraphSetup(graph, before);
     graph.widget->setXView(viewBefore);
   }
 }
@@ -683,7 +712,7 @@ void CDetailsTrk::editLimits(const graph_t& graph) {
 }
 
 void CDetailsTrk::adoptXView(const graph_t& graph) {
-  for (const graph_t& other : graphs) {
+  for (const auto& [id, other] : graphs) {
     if ((&other != &graph) && other.widget->getData().xExtent().isValid() &&
         (other.widget->getData().xKind == graph.widget->getData().xKind)) {
       linkXView(other);
@@ -706,7 +735,7 @@ void CDetailsTrk::linkXView(const graph_t& source) {
   }
 
   linkingXView = true;
-  for (const graph_t& graph : graphs) {
+  for (const auto& [id, graph] : graphs) {
     if ((&graph != &source) && (graph.widget->getData().xKind == data.xKind)) {
       graph.widget->setXView(view);
     }

@@ -2793,6 +2793,395 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   settle(60);
 }
 
+/** The arrange dialog: the details follow each change, Cancel restores them and OK keeps the scenario */
+void checkArrangeDialog(CPlotWidget* plot1) {
+  using Part = CTrkScenario::Part;
+  CDetailsTrk* details = detailsOf(plot1);
+  const CTrkScenario before = details->getScenario();
+  QToolButton* toolArrange = details->findChild<QToolButton*>("toolArrange");
+  if (nullptr == toolArrange) {
+    verdict("the arrange dialog opens from the header", false, "the header lacks its button");
+    return;
+  }
+
+  const auto withDialog = [details, toolArrange](const std::function<void(QDialog&)>& use) {
+    bool used = false;
+    QTimer::singleShot(200, details, [&use, &used]() {
+      QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+      if (nullptr == dialog) {
+        return;
+      }
+      used = nullptr != dialog->findChild<QTableWidget*>("tableGrid");
+      if (used) {
+        use(*dialog);
+      }
+      if (dialog->isVisible()) {
+        dialog->reject();
+      }
+    });
+    toolArrange->click();
+    settle(60);
+    return used;
+  };
+  const auto select = [](QDialog& dialog, const QRect& cells) {
+    QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
+    table->clearSelection();
+    table->setRangeSelected({cells.top(), cells.left(), cells.bottom(), cells.right()}, true);
+  };
+  const auto press = [](QDialog& dialog, const char* name) {
+    QPushButton* button = dialog.findChild<QPushButton*>(name);
+    const bool isEnabled = button->isEnabled();
+    button->click();
+    settle(20);
+    return isEnabled;
+  };
+  // the entry of the menu "Set part"
+  const auto place = [](QDialog& dialog, qsizetype idx) {
+    QMenu* menu = dialog.findChild<QPushButton*>("pushPlace")->menu();
+    emit menu->aboutToShow();
+    if (idx < menu->actions().size()) {
+      menu->actions().at(idx)->trigger();
+    }
+    settle(20);
+  };
+
+  {
+    QString blocked;
+    QStringList wrong;
+    const auto expect = [&wrong](bool ok, const char* what) {
+      if (!ok) {
+        wrong << what;
+      }
+    };
+    const bool used = withDialog([&](QDialog& dialog) {
+      QSpinBox* spinRows = dialog.findChild<QSpinBox*>("spinRows");
+      QSpinBox* spinColumns = dialog.findChild<QSpinBox*>("spinColumns");
+      const QLabel* labelBlocked = dialog.findChild<QLabel*>("labelBlocked");
+      const auto at = [details](qint32 row, qint32 column) { return details->getScenario().partAt(row, column); };
+
+      spinRows->setValue(7);
+      blocked = labelBlocked->text();
+      expect(spinRows->value() == 8 && blocked.contains("Track points") && blocked.contains("Track point information"),
+             "a used row blocks");
+      spinColumns->setValue(9);
+      expect(spinColumns->value() == 10 && labelBlocked->text().contains("Map"), "a used column blocks");
+      blocked += " " + labelBlocked->text();
+      spinRows->setValue(10);
+      spinColumns->setValue(12);
+      expect(details->getScenario().rows() == 10 && details->getScenario().columns() == 12, "rows and columns added");
+      expect(labelBlocked->text().isEmpty(), "the hint goes");
+
+      select(dialog, {0, 8, 4, 2});
+      place(dialog, 0);
+      expect(nullptr != at(9, 3) && at(9, 3)->graphId == 4 && at(9, 3)->setup.values.isEmpty(), "new graph");
+      expect(nullptr != details->findChild<CPlotWidget*>("plotGraph4"), "new graph shown");
+
+      select(dialog, {8, 1, 1, 1});
+      expect(press(dialog, "pushTakeOut") && nullptr == at(0, 7), "map taken out");
+      expect(dialog.findChild<QListWidget*>("listUnused")->count() == 1, "map in the list");
+
+      QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
+      const auto rectOf = [table](const QRect& cells) {
+        return table->visualRect(table->model()->index(cells.y(), cells.x()));
+      };
+      const auto dragTo = [table](const QPoint& from, const QPoint& to) {
+        QWidget* w = table->viewport();
+        CShotSynth::mouse(QTest::MouseMove, w, Qt::NoButton, Qt::NoModifier, from);
+        const Qt::CursorShape shape = w->cursor().shape();
+        CShotSynth::mouse(QTest::MousePress, w, Qt::LeftButton, Qt::NoModifier, from);
+        for (qint32 i = 1; i <= 10; i++) {
+          const QPoint& pos = from + (to - from) * i / 10;
+          QMouseEvent e(QEvent::MouseMove, pos, w->mapToGlobal(pos), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+          QApplication::sendEvent(w, &e);
+        }
+        CShotSynth::mouse(QTest::MouseRelease, w, Qt::LeftButton, Qt::NoModifier, to);
+        settle(20);
+        return shape;
+      };
+      const auto isGraph1At = [&](const QRect& cells) {
+        const CTrkScenario::part_t* part = at(cells.y(), cells.x());
+        return nullptr != part && part->graphId == 1 && part->cells == cells &&
+               part->setup == before.partAt(0, 0)->setup;
+      };
+      const auto key = [table](Qt::Key key, Qt::KeyboardModifier modifier, qint32 count = 1) {
+        for (qint32 i = 0; i < count; i++) {
+          QTest::keyClick(table, key, modifier);
+        }
+      };
+      const Qt::CursorShape middle = dragTo(rectOf({0, 0, 7, 2}).center(), rectOf({0, 2, 7, 2}).center());
+      expect(middle == Qt::OpenHandCursor && isGraph1At({0, 2, 7, 2}) && nullptr != at(0, 0) && at(0, 0)->graphId == 2,
+             "graphs 1 and 2 swapped");
+      dragTo(rectOf({0, 2, 7, 2}).center(), rectOf({7, 4, 3, 2}).center());
+      expect(isGraph1At({7, 4, 3, 2}) && nullptr != at(2, 0) && at(2, 0)->cells == QRect(0, 2, 7, 2) &&
+                 at(2, 0)->type == Part::eInfo,
+             "graph 1 and the track info swapped with their sizes");
+      dragTo(rectOf({7, 4, 3, 2}).center(), rectOf({0, 2, 7, 2}).center());
+      dragTo(rectOf({0, 2, 7, 2}).center(), rectOf({0, 0, 7, 2}).center());
+      expect(isGraph1At({0, 0, 7, 2}), "graph 1 swapped back");
+      dragTo(rectOf({0, 0, 7, 2}).center(), rectOf({7, 9, 1, 1}).center());
+      expect(isGraph1At({4, 8, 7, 2}), "graph 1 dragged across other parts, with its values");
+      key(Qt::Key_Left, Qt::ShiftModifier, 2);
+      dragTo(rectOf({4, 8, 5, 2}).center(), rectOf({9, 0, 1, 1}).center());
+      key(Qt::Key_Down, Qt::ShiftModifier, 2);
+      expect(isGraph1At({7, 0, 5, 4}), "graph 1 resized and dragged back");
+      select(dialog, {0, 0, 7, 2});
+      place(dialog, 0);
+      expect(nullptr != at(0, 0) && at(0, 0)->type == Part::eMap, "map placed");
+
+      const QPoint inset(2, 2);
+      const Qt::CursorShape corner =
+          dragTo(rectOf({0, 0, 7, 2}).bottomRight() - inset, rectOf({0, 0, 7, 2}).topLeft() + QPoint(90, 25));
+      expect(corner == Qt::SizeFDiagCursor && at(0, 0)->cells == QRect(0, 0, 2, 1), "corner dragged to 2 x 1");
+      const QRect& small = rectOf({0, 0, 2, 1});
+      dragTo({small.right() - 2, small.center().y()}, {table->viewport()->width() - 5, small.center().y()});
+      expect(at(0, 0)->cells == QRect(0, 0, 7, 1), "a dragged edge stops at the next part");
+      key(Qt::Key_Down, Qt::ShiftModifier);
+      key(Qt::Key_Left, Qt::ShiftModifier);
+      key(Qt::Key_Down, Qt::ShiftModifier);
+      expect(at(0, 0)->cells == QRect(0, 0, 6, 2), "resized by keys");
+      key(Qt::Key_Right, Qt::ControlModifier, 3);
+      expect(nullptr == at(0, 0) && at(0, 1)->cells == QRect(1, 0, 6, 2), "moved by keys up to the next part");
+      key(Qt::Key_Left, Qt::ControlModifier, 3);
+      expect(nullptr != at(0, 0) && at(0, 0)->cells == QRect(0, 0, 6, 2), "moved by keys to the end of the grid");
+      dragTo(rectOf({4, 8, 1, 1}).center(), rectOf({6, 9, 1, 1}).center());
+      const QList<QTableWidgetSelectionRange>& ranges = table->selectedRanges();
+      expect(dialog.findChild<QPushButton*>("pushPlace")->isEnabled() && ranges.size() == 1 &&
+                 ranges.first().columnCount() == 3 && ranges.first().rowCount() == 2,
+             "empty cells selected by dragging");
+
+      const QList<qint32> columns = details->getScenario().columnStretch();
+      QHeaderView* header = table->horizontalHeader();
+      header->resizeSection(0, header->sectionSize(0) * 3 / 2);
+      const QList<qint32>& dragged = details->getScenario().columnStretch();
+      expect(dragged[0] > columns[0] && dragged[0] + dragged[1] == columns[0] + columns[1] &&
+                 dragged.mid(2) == columns.mid(2),
+             "only the neighbour follows a dragged column");
+
+      dialog.findChild<QCheckBox*>("checkReadout")->click();
+      expect(!details->findChild<QWidget*>("widgetReadout")->isVisible(), "readout hidden");
+      settle(60);
+    });
+    verdict("the details follow the arrange dialog", used && wrong.isEmpty(), wrong.join(", ") + " | " + blocked);
+    verdict("Cancel in the arrange dialog restores the details",
+            details->getScenario() == before && nullptr == details->findChild<CPlotWidget*>("plotGraph4"), "");
+  }
+
+  {
+    QStringList wrong;
+    const auto expect = [&wrong](bool ok, const char* what) {
+      if (!ok) {
+        wrong << what;
+      }
+    };
+    const bool used = withDialog([&](QDialog& dialog) {
+      QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
+      QWidget* viewport = table->viewport();
+      const auto rectOf = [table](qint32 row, qint32 column) {
+        return table->visualRect(table->model()->index(row, column));
+      };
+      const auto moveTo = [viewport](const QPoint& pos) {
+        QMouseEvent e(QEvent::MouseMove, pos, viewport->mapToGlobal(pos), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(viewport, &e);
+      };
+      const auto at = [details](qint32 row, qint32 column) { return details->getScenario().partAt(row, column); };
+
+      const QPoint& graph1 = rectOf(0, 0).center();
+      CShotSynth::mouse(QTest::MousePress, viewport, Qt::LeftButton, Qt::NoModifier, graph1);
+      moveTo(rectOf(0, 7).center());
+      expect(at(0, 0)->type == Part::eMap && at(0, 7)->graphId == 1, "the details follow while dragging");
+      moveTo(graph1);
+      expect(details->getScenario() == before, "dragged back");
+      CShotSynth::mouse(QTest::MouseRelease, viewport, Qt::LeftButton, Qt::NoModifier, graph1);
+      expect(details->getScenario() == before, "nothing changed after dragging back");
+
+      dialog.findChild<QSpinBox*>("spinRows")->setValue(20);
+      dialog.findChild<QSpinBox*>("spinColumns")->setValue(20);
+      settle(20);
+      select(dialog, {19, 19, 1, 1});
+      const QPoint& last = rectOf(19, 19).center();
+      QContextMenuEvent event(QContextMenuEvent::Mouse, last, viewport->mapToGlobal(last));
+      QApplication::sendEvent(viewport, &event);
+      QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+      expect(nullptr != menu && menu == dialog.findChild<QPushButton*>("pushPlace")->menu(), "menu of the empty cells");
+      if (nullptr != menu) {
+        menu->actions().constLast()->trigger();
+        menu->close();
+      }
+      settle(20);
+      expect(nullptr != at(19, 19) && at(19, 19)->cells == QRect(19, 19, 1, 1), "graph in one of 20 x 20 cells");
+
+      const QPoint& corner = rectOf(19, 19).topLeft();
+      CShotSynth::mouse(QTest::MousePress, viewport, Qt::LeftButton, Qt::NoModifier, corner);
+      moveTo(rectOf(12, 13).topLeft());
+      CShotSynth::mouse(QTest::MouseRelease, viewport, Qt::LeftButton, Qt::NoModifier, rectOf(12, 13).topLeft());
+      expect(nullptr != at(19, 19) && at(19, 19)->cells == QRect(13, 12, 7, 8), "resized by its corner");
+      settle(60);
+    });
+    verdict("the arrange dialog undoes a drag back, and works with 20 x 20 cells",
+            used && wrong.isEmpty() && details->getScenario() == before, wrong.join(", "));
+  }
+
+  {
+    QStringList wrong;
+    const auto expect = [&wrong](bool ok, const char* what) {
+      if (!ok) {
+        wrong << what;
+      }
+    };
+    bool isClosedByUse = false;
+    const bool used = withDialog([&](QDialog& dialog) {
+      QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
+      QWidget* viewport = table->viewport();
+      const auto rectOf = [table](qint32 row, qint32 column) {
+        return table->visualRect(table->model()->index(row, column));
+      };
+      const auto moveTo = [viewport](const QPoint& pos, Qt::MouseButtons buttons) {
+        QMouseEvent e(QEvent::MouseMove, pos, viewport->mapToGlobal(pos), Qt::NoButton, buttons, Qt::NoModifier);
+        QApplication::sendEvent(viewport, &e);
+      };
+      const QPoint& graph1 = rectOf(0, 0).center();
+      const QPoint& graph2 = rectOf(2, 0).center();
+
+      CShotSynth::mouse(QTest::MousePress, viewport, Qt::LeftButton, Qt::NoModifier, graph1);
+      moveTo(graph2, Qt::LeftButton);
+      expect(details->getScenario() != before, "dragged");
+      QContextMenuEvent event(QContextMenuEvent::Mouse, graph2, viewport->mapToGlobal(graph2));
+      QApplication::sendEvent(viewport, &event);
+      expect(nullptr == QApplication::activePopupWidget(), "no menu while dragging");
+      QTest::keyClick(table, Qt::Key_Escape);
+      expect(dialog.isVisible() && details->getScenario() == before, "Esc ends the drag only");
+
+      // another part, a second press on the same one is a double click
+      const QPoint& map = rectOf(0, 7).center();
+      CShotSynth::mouse(QTest::MousePress, viewport, Qt::LeftButton, Qt::NoModifier, map);
+      moveTo(map, Qt::NoButton);
+      moveTo(graph2, Qt::LeftButton);
+      expect(details->getScenario() == before, "a drag ends without its release");
+
+      QSpinBox* spinRows = dialog.findChild<QSpinBox*>("spinRows");
+      spinRows->setFocus();
+      spinRows->selectAll();
+      QTest::keyClicks(spinRows, "5");
+      QTest::keyClick(spinRows, Qt::Key_Return);
+      expect(
+          dialog.isVisible() && spinRows->value() == 8 && !dialog.findChild<QLabel*>("labelBlocked")->text().isEmpty(),
+          "Enter in a number keeps the dialog open");
+      table->setFocus();
+      QTest::keyClick(table, Qt::Key_Return);
+      expect(dialog.isVisible(), "Enter in the table keeps the dialog open");
+      QTest::keyClick(table, Qt::Key_Tab);
+      expect(dialog.isVisible() && !table->hasFocus(), "Tab leaves the table");
+
+      emit table->horizontalHeader()->sectionHandleDoubleClicked(1);
+      expect(details->getScenario() == before, "a double click on a header's divider changes nothing");
+      isClosedByUse = !dialog.isVisible();
+    });
+    verdict("the arrange dialog survives an interrupted drag, Enter and Tab", used && !isClosedByUse && wrong.isEmpty(),
+            wrong.join(", "));
+  }
+
+  {
+    const auto graph = [details](const char* name) { return details->findChild<CPlotWidget*>(name); };
+    const CPlotData::extent_t extent = graph("plotGraph3")->getData().xExtent();
+    graph("plotGraph3")->setXView({extent.min, (extent.min + extent.max) / 2});
+    const CPlotData::extent_t view = graph("plotGraph3")->xView();
+    const bool used = withDialog([&](QDialog& dialog) {
+      select(dialog, {0, 4, 1, 1});
+      press(dialog, "pushTakeOut");
+    });
+    const CPlotData::extent_t after = graph("plotGraph3")->xView();
+    verdict("Cancel in the arrange dialog restores the zoom of a graph taken out",
+            used && view.max < extent.max && after.min == view.min && after.max == view.max,
+            QString("%1 then %2").arg(view.max).arg(after.max));
+    graph("plotGraph3")->setXView(extent);
+  }
+
+  {
+    CPlotWidget* plot = details->findChild<CPlotWidget*>("plotGraph2");
+    click(plot, plot->getGraphArea().center().toPoint());
+    settle(400);
+    const bool isOff = !toolArrange->isEnabled();
+    CTrkScenario changed = before;
+    changed.remove(changed.indexAt(2, 0));
+    details->setScenario(changed);
+    settle(60);
+    verdict("no arranging while a range is selected, and a graph with a started range can go",
+            isOff && toolArrange->isEnabled(), QString("off %1 on again %2").arg(isOff).arg(toolArrange->isEnabled()));
+    details->setScenario(before);
+    settle(60);
+  }
+
+  {
+    const CPlotSetup setup{{{CKnownExtension::internalEle}}};
+    bool isSelected = false, isFollowing = false, isRestored = false, isStored = false;
+    QStringList entries;
+    const auto graph2 = [details]() { return details->getScenario().partAt(2, 0)->setup; };
+    const auto editGraph = [&](QDialog& dialog, bool ok, const std::function<void()>& open) {
+      QTimer::singleShot(200, &dialog, [&, ok]() {
+        QDialog* dialogGraph = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (nullptr == dialogGraph || dialogGraph == &dialog) {
+          return;
+        }
+        for (const QString& key : {CKnownExtension::internalSpeedDist, CKnownExtension::internalEle}) {
+          if (QAbstractButton* button = dialogGraph->findChild<QAbstractButton*>("check_" + key)) {
+            button->click();
+          }
+        }
+        isFollowing = graph2() == setup;
+        dialogGraph->findChild<QDialogButtonBox*>()
+            ->button(ok ? QDialogButtonBox::Ok : QDialogButtonBox::Cancel)
+            ->click();
+      });
+      open();
+    };
+    const bool used = withDialog([&](QDialog& dialog) {
+      QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
+      const QPoint& pos = table->visualItemRect(table->item(2, 0)).center();
+      click(table->viewport(), pos);
+      isSelected = dialog.findChild<QPushButton*>("pushEditGraph")->isEnabled() &&
+                   dialog.findChild<QPushButton*>("pushTakeOut")->isEnabled() &&
+                   !dialog.findChild<QPushButton*>("pushPlace")->isEnabled();
+
+      QContextMenuEvent event(QContextMenuEvent::Mouse, pos, table->viewport()->mapToGlobal(pos));
+      QApplication::sendEvent(table->viewport(), &event);
+      if (QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget())) {
+        for (const QAction* action : menu->actions()) {
+          entries << action->text();
+        }
+        menu->close();
+      }
+      settle(20);
+
+      editGraph(dialog, false, [&]() { press(dialog, "pushEditGraph"); });
+      isRestored = isFollowing && graph2() == before.partAt(2, 0)->setup;
+      isFollowing = false;
+      editGraph(dialog, true, [&]() {
+        click(table->viewport(), pos);
+        CShotSynth::mouse(QTest::MouseDClick, table->viewport(), Qt::LeftButton, Qt::NoModifier, pos);
+        settle(20);
+      });
+      isStored = isFollowing && graph2() == setup;
+    });
+    verdict("a graph clicked in the arrange dialog can be edited, and has a menu",
+            used && isSelected && isRestored && isStored && entries.size() == 2 && details->getScenario() == before,
+            QString("selected %1 restored %2 stored %3 menu %4")
+                .arg(isSelected)
+                .arg(isRestored)
+                .arg(isStored)
+                .arg(entries.join(", ")));
+  }
+
+  {
+    const bool used = withDialog([&](QDialog& dialog) {
+      dialog.findChild<QSpinBox*>("spinRows")->setValue(12);
+      dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+    });
+    verdict("OK in the arrange dialog keeps the scenario", used && details->getScenario().rows() == 12, "");
+  }
+  details->setScenario(before);
+  settle(60);
+}
+
 /** The details with other scenarios than the default one, which they show again at the end */
 void checkScenarios(CPlotWidget* plot1) {
   using Part = CTrkScenario::Part;
@@ -2816,7 +3205,7 @@ void checkScenarios(CPlotWidget* plot1) {
   {
     const QString name = "the details show a scenario with a fourth graph, without the map and the readout";
     CTrkScenario scenario = before;
-    scenario.remove(0, 7);
+    scenario.remove(scenario.indexAt(0, 7));
     scenario.place(Part::eGraph, {7, 0, 3, 4});
     scenario.setReadoutShown(false);
     details->setScenario(scenario);
@@ -2839,11 +3228,11 @@ void checkScenarios(CPlotWidget* plot1) {
     const QString name = "a part in one cell of a 20 x 20 grid is small, and empty cells keep their size";
     CTrkScenario scenario = before;
     for (const QPoint& cell : {QPoint(0, 2), QPoint(0, 4), QPoint(0, 6), QPoint(7, 0), QPoint(7, 4), QPoint(7, 6)}) {
-      scenario.remove(cell.y(), cell.x());
+      scenario.remove(scenario.indexAt(cell.y(), cell.x()));
     }
     scenario.setRows(20);
     scenario.setColumns(20);
-    scenario.move(0, 0, {19, 19, 1, 1});
+    scenario.move(scenario.indexAt(0, 0), {19, 19, 1, 1});
     details->setScenario(scenario);
     settle(60);
     const QSize size = plot1->size();
@@ -3857,6 +4246,7 @@ void checkTrackDetails(CHarness& h) {
       checkGraphDialogs(*trk, plot);
       checkReadout(plot);
       checkScenarios(plot);
+      checkArrangeDialog(plot);
     }
     closeDetails(canvas);
   }

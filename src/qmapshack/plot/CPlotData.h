@@ -102,6 +102,7 @@ class CPlotData {
   QTimeZone timeZone = QTimeZone::UTC; /**< labels of a time axis */
 
   QString title; /**< text below the graph, e.g. the track name */
+  QString hint;  /**< shown in place of a graph without data; empty: that the track has none */
 
   axis_t xAxis;
   axis_t yAxisLeft;

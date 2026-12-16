@@ -387,6 +387,9 @@ QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk) {
 CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
   CPlotData data(setup.xKind);
   data.title = trk.getName();
+  if (setup.values.isEmpty()) {
+    data.hint = tr("No values selected. Right click and choose \"Graph...\" to select them.");
+  }
   if (setup.xKind == CPlotAxis::Kind::eTime) {
     data.xAxis.label = tr("Time");
     data.timeZone = timeZoneOf(trk);

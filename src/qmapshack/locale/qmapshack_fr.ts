@@ -6102,6 +6102,11 @@ Structure inconnue.</translation>
         <source>Select output file</source>
         <translation type="unfinished">Sélectionner le fichier de sortie</translation>
     </message>
+    <message>
+        <location filename="../plot/CPlotController.cpp" line="391"/>
+        <source>No values selected. Right click and choose &quot;Graph...&quot; to select them.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CPlotLimitsDialog</name>
@@ -10326,6 +10331,59 @@ ligne %2, colonne %3:
         <location filename="../helpers/CToolBarSetupDialog.cpp" line="45"/>
         <source>Selected Actions</source>
         <translation>Actions Sélectionnées</translation>
+    </message>
+</context>
+<context>
+    <name>CTrkArrangeDialog</name>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="170"/>
+        <source>Map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="172"/>
+        <source>Track info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="174"/>
+        <source>Track point information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="176"/>
+        <source>Track points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="180"/>
+        <source>Graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="191"/>
+        <source>Graph %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="192"/>
+        <source>Graph %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="254"/>
+        <source>Row %1 is in use. Make smaller or take out: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="266"/>
+        <source>Column %1 is in use. Make smaller or take out: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="499"/>
+        <source>New graph</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -14622,6 +14680,16 @@ Light comes from the northwest.</source>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="291"/>
         <source>Change the points of the track with a filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="320"/>
+        <source>Choose the parts and graphs shown below, their places and sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="323"/>
+        <source>Arrange...</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -21047,6 +21115,69 @@ simply type the new time/date.</source>
         <source>!!! failed !!!
 </source>
         <translation>!!! échec !!!</translation>
+    </message>
+</context>
+<context>
+    <name>ITrkArrangeDialog</name>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="14"/>
+        <source>Arrange Track Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="22"/>
+        <source>Rows:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="39"/>
+        <source>Columns:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="69"/>
+        <source>Show the table with the values of the point and the range above the grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="72"/>
+        <source>Show readout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="116"/>
+        <source>Not in the grid:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="133"/>
+        <source>Put a part into the selected empty cells</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="136"/>
+        <source>Set part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="146"/>
+        <source>Select the values of the graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="149"/>
+        <source>Edit graph...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="159"/>
+        <source>Take the part out of the grid. A graph is deleted with its values.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkArrangeDialog.ui" line="162"/>
+        <source>Take out</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

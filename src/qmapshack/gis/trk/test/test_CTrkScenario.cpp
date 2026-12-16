@@ -16,6 +16,7 @@
 
 **********************************************************************************************/
 
+#include <QJsonDocument>
 #include <QtTest>
 
 #include "gis/trk/CTrkScenario.h"
@@ -26,7 +27,6 @@ class test_CTrkScenario : public QObject {
   Q_OBJECT
 
  private slots:
-  void defaultLayout();
   void addRowsAndColumns();
   void removeIsBlockedByPart();
   void countOutOfRange();
@@ -42,15 +42,31 @@ class test_CTrkScenario : public QObject {
   void resize_data();
   void resize();
   void graphSetup();
-  void textForm();
-  void textFormUnknownPart();
-  void textFormInvalid_data();
-  void textFormInvalid();
+  void jsonForm();
+  void jsonFormUnknownPart();
+  void jsonFormInvalid_data();
+  void jsonFormInvalid();
 
  private:
   static CPlotSetup setupOf(const QString& key) { return CPlotSetup{{{key}}}; }
+  /** Every cell is covered: three graphs and the point table on the left, the map and the texts on the right */
   static CTrkScenario standard() {
-    return CTrkScenario::defaultScenario({setupOf("ele"), setupOf("speed"), setupOf("progress")});
+    CTrkScenario scenario;
+    scenario.setRows(8);
+    scenario.setColumns(10);
+    qint32 id = 0;
+    for (const char* key : {"ele", "speed", "progress"}) {
+      scenario.place(Part::eGraph, {0, id * 2, 7, 2});
+      scenario.setGraphSetup(++id, setupOf(key));
+    }
+    scenario.place(Part::ePoints, {0, 6, 7, 2});
+    scenario.place(Part::eMap, {7, 0, 3, 4});
+    scenario.place(Part::eInfo, {7, 4, 3, 2});
+    scenario.place(Part::ePointInfo, {7, 6, 3, 2});
+    return scenario;
+  }
+  static std::optional<CTrkScenario> read(const QString& json) {
+    return CTrkScenario::fromJson(QJsonDocument::fromJson(json.toUtf8()).object());
   }
   /** 4 rows and 4 columns, the map on rows 1 and 2, columns 1 and 2 */
   static CTrkScenario mapInTheMiddle() {
@@ -61,28 +77,6 @@ class test_CTrkScenario : public QObject {
     return scenario;
   }
 };
-
-void test_CTrkScenario::defaultLayout() {
-  const CTrkScenario& scenario = standard();
-  QCOMPARE(scenario.rows(), 8);
-  QCOMPARE(scenario.columns(), 10);
-  QCOMPARE(scenario.parts().size(), 7);
-  QVERIFY(scenario.unusedParts().isEmpty());
-  QVERIFY(scenario.isReadoutShown());
-
-  // no gap: every cell is covered
-  for (qint32 row = 0; row < scenario.rows(); row++) {
-    for (qint32 column = 0; column < scenario.columns(); column++) {
-      QVERIFY2(scenario.partAt(row, column) != nullptr, qPrintable(QString("row %1 column %2").arg(row).arg(column)));
-    }
-  }
-  QCOMPARE(scenario.partAt(2, 0)->setup, setupOf("speed"));
-  QCOMPARE(scenario.partAt(2, 0)->graphId, 2);
-  QCOMPARE(scenario.partAt(7, 6)->type, Part::ePoints);
-  QCOMPARE(scenario.partAt(3, 9)->type, Part::eMap);
-  QCOMPARE(scenario.partAt(4, 7)->type, Part::eInfo);
-  QCOMPARE(scenario.partAt(6, 7)->type, Part::ePointInfo);
-}
 
 void test_CTrkScenario::addRowsAndColumns() {
   CTrkScenario scenario = standard();
@@ -262,7 +256,7 @@ void test_CTrkScenario::graphSetup() {
   QVERIFY(!scenario.setGraphSetup(9, setupOf("ele")));
 }
 
-void test_CTrkScenario::textForm() {
+void test_CTrkScenario::jsonForm() {
   CTrkScenario scenario = standard();
   QCOMPARE(CTrkScenario::fromJson(scenario.toJson()), scenario);
 
@@ -283,8 +277,8 @@ void test_CTrkScenario::textForm() {
   QCOMPARE(CTrkScenario::fromJson(CTrkScenario().toJson()), CTrkScenario());
 }
 
-void test_CTrkScenario::textFormUnknownPart() {
-  const std::optional<CTrkScenario>& scenario = CTrkScenario::fromJson(
+void test_CTrkScenario::jsonFormUnknownPart() {
+  const std::optional<CTrkScenario>& scenario = read(
       R"({"rows":[1],"columns":[1,2],"parts":[{"type":"foo","cells":[0,0,1,1]},{"type":"map","cells":[1,0,1,1]}]})");
   QVERIFY(scenario.has_value());
   QCOMPARE(scenario->parts().size(), 1);
@@ -292,7 +286,7 @@ void test_CTrkScenario::textFormUnknownPart() {
   QVERIFY(scenario->isReadoutShown());
 }
 
-void test_CTrkScenario::textFormInvalid_data() {
+void test_CTrkScenario::jsonFormInvalid_data() {
   QTest::addColumn<QString>("json");
   const auto grid = [](const QString& parts) {
     return QString(R"({"rows":[100,100],"columns":[100,100],"parts":[%1]})").arg(parts);
@@ -300,7 +294,7 @@ void test_CTrkScenario::textFormInvalid_data() {
   const QString map = R"({"type":"map","cells":[0,0,1,1]})";
   const QString graph = R"({"type":"graph","id":1,"cells":[1,0,1,1],"setup":["time","activities"]})";
   // the base of the rows below is valid
-  QVERIFY(CTrkScenario::fromJson(grid(map + "," + graph)).has_value());
+  QVERIFY(read(grid(map + "," + graph)).has_value());
 
   QStringList tooMany;
   for (qint32 i = 0; i <= CTrkScenario::kMaxCount; i++) {
@@ -328,9 +322,9 @@ void test_CTrkScenario::textFormInvalid_data() {
                                     R"(,{"type":"graph","id":1,"cells":[0,0,1,1],"setup":["time","activities"]})");
 }
 
-void test_CTrkScenario::textFormInvalid() {
+void test_CTrkScenario::jsonFormInvalid() {
   QFETCH(QString, json);
-  QVERIFY(!CTrkScenario::fromJson(json).has_value());
+  QVERIFY(!read(json).has_value());
 }
 
 QTEST_GUILESS_MAIN(test_CTrkScenario)

@@ -16,3 +16,11 @@ add_executable(test_CTrkScenario test_CTrkScenario.cpp ${CMAKE_CURRENT_SOURCE_DI
 target_include_directories(test_CTrkScenario PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
 target_link_libraries(test_CTrkScenario PRIVATE qms_options Qt6::Core Qt6::Gui Qt6::Test)
 add_test(NAME test_CTrkScenario COMMAND test_CTrkScenario)
+
+add_executable(test_CTrkScenarioStore test_CTrkScenarioStore.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../CTrkScenarioStore.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../CTrkScenario.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../../../plot/CPlotSetup.cpp)
+qt_add_resources(test_CTrkScenarioStore "scenarios" PREFIX "/" BASE ${CMAKE_CURRENT_SOURCE_DIR}/../../..
+    FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../../scenarios/standard.json)
+target_include_directories(test_CTrkScenarioStore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
+target_link_libraries(test_CTrkScenarioStore PRIVATE qms_options Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME test_CTrkScenarioStore COMMAND test_CTrkScenarioStore)

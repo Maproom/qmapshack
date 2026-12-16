@@ -24,6 +24,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QUuid>
 #include <algorithm>
@@ -34,13 +35,31 @@
 namespace {
 constexpr QLatin1StringView kKeyFolder{"Paths/scenarios"};
 constexpr QLatin1StringView kKeyHomePath{"Paths/homePath"};
+constexpr QLatin1StringView kKeyId{"id"};
 constexpr QLatin1StringView kKeyName{"name"};
 constexpr QLatin1StringView kKeyScenario{"scenario"};
 constexpr QLatin1StringView kSuffix{".json"};
+constexpr QLatin1StringView kFileStandard{"standard.json"};
+// a file name can have 255 bytes, a character up to 3 of them; the rest is for " (2).json"
+constexpr qsizetype kMaxFileChars = 60;
 
 QJsonObject readFile(const QString& filename) {
   QFile file(filename);
   return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject();
+}
+
+/** @return the name with nothing in it that Windows, the strictest system, does not allow for a file */
+QString toFileName(const QString& name) {
+  static const QRegularExpression unsafe(R"([<>:"/\\|?*\x00-\x1f\x7f])");
+  static const QRegularExpression reserved(R"(^(CON|PRN|AUX|NUL|COM\d|LPT\d)(\..*)?$)",
+                                           QRegularExpression::CaseInsensitiveOption);
+  QString file = name.normalized(QString::NormalizationForm_C);
+  file.replace(unsafe, "_").truncate(kMaxFileChars);
+  if (!file.isEmpty() && file.back().isHighSurrogate()) {
+    file.chop(1);
+  }
+  // a dot in front hides the file
+  return (file.startsWith('.') || reserved.match(file).hasMatch()) ? "_" + file : file;
 }
 }  // namespace
 
@@ -68,15 +87,15 @@ void CTrkScenarioStore::setFolder(const QString& path) {
 }
 
 void CTrkScenarioStore::reload() {
-  entries = {{kStandard, tr("Standard"), builtInStandard()}};
+  entries = {{kStandard, tr("Standard"), builtInStandard(), kFileStandard}};
 
   const QString& path = folder();
   const QFileInfoList& files =
       path.isEmpty() ? QFileInfoList() : QDir(path).entryInfoList({"*" + kSuffix}, QDir::Files);
   for (const QFileInfo& file : files) {
-    const QString& id = file.completeBaseName();
-    const bool isStandard = id == kStandard;
+    const bool isStandard = file.fileName() == kFileStandard;
     const QJsonObject& root = readFile(file.absoluteFilePath());
+    const QString& id = root[kKeyId].toString(file.completeBaseName());
     const QString& name = root[kKeyName].toString().trimmed();
     const std::optional<CTrkScenario>& scenario = CTrkScenario::fromJson(root[kKeyScenario].toObject());
     if (!scenario || (name.isEmpty() && !isStandard)) {
@@ -85,9 +104,20 @@ void CTrkScenarioStore::reload() {
     }
     if (isStandard) {
       entries.first().scenario = *scenario;
-    } else {
-      entries << entry_t{id, name, *scenario};
+      continue;
     }
+    entry_t entry{id, name, *scenario, file.fileName()};
+    const qsizetype idx = indexOf(id);
+    if (idx < 0) {
+      entries << entry;
+      continue;
+    }
+    // of a file and its copy the one named like the scenario is the original
+    if (entry.fileName == toFileName(name) + kSuffix) {
+      std::swap(entries[idx], entry);
+    }
+    qWarning() << "This file is a copy of another scenario of the track details and is ignored:"
+               << pathOf(entry.fileName);
   }
   sort();
   emit sigChanged();
@@ -104,11 +134,16 @@ QString CTrkScenarioStore::idOf(const QString& name) const {
   return it == entries.cend() ? QString() : it->id;
 }
 
+bool CTrkScenarioStore::hasFile(const QString& id) const {
+  const QString& file = pathOf(get(id).fileName);
+  return !file.isEmpty() && QFileInfo::exists(file);
+}
+
 bool CTrkScenarioStore::isStandardChanged() const { return entries.first().scenario != builtInStandard(); }
 
 bool CTrkScenarioStore::save(const QString& id, const CTrkScenario& scenario) {
   const qsizetype idx = indexOf(id);
-  return (idx >= 0) && store({id, entries[idx].name, scenario});
+  return (idx >= 0) && store({id, entries[idx].name, scenario, entries[idx].fileName});
 }
 
 QString CTrkScenarioStore::saveAs(const QString& name, const CTrkScenario& scenario) {
@@ -116,7 +151,8 @@ QString CTrkScenarioStore::saveAs(const QString& name, const CTrkScenario& scena
   if (newName.isEmpty() || !idOf(newName).isEmpty()) {
     return {};
   }
-  const entry_t entry{QUuid::createUuid().toString(QUuid::WithoutBraces), newName, scenario};
+  const entry_t entry{QUuid::createUuid().toString(QUuid::WithoutBraces), newName, scenario,
+                      unusedFileName(newName, {})};
   return store(entry) ? entry.id : QString();
 }
 
@@ -128,7 +164,24 @@ bool CTrkScenarioStore::rename(const QString& id, const QString& name) {
   if ((idx < 1) || newName.isEmpty() || (!idSameName.isEmpty() && (idSameName != id))) {
     return false;
   }
-  return store({id, newName, entries[idx].scenario});
+  const QString fileBefore = entries[idx].fileName;
+  const entry_t entry{id, newName, entries[idx].scenario, unusedFileName(newName, fileBefore)};
+  if (entry.fileName == fileBefore) {
+    return store(entry);
+  }
+  // two files with one id must not stay: Windows does not delete a file another program has open
+  if (!write(entry)) {
+    return false;
+  }
+  const QString& pathBefore = pathOf(fileBefore);
+  if (QFileInfo::exists(pathBefore) && !QFile::remove(pathBefore)) {
+    QFile::remove(pathOf(entry.fileName));
+    return false;
+  }
+  entries[idx] = entry;
+  sort();
+  emit sigChanged();
+  return true;
 }
 
 bool CTrkScenarioStore::remove(const QString& id) {
@@ -137,7 +190,7 @@ bool CTrkScenarioStore::remove(const QString& id) {
   if (idx < 1) {
     return false;
   }
-  const QString& file = filename(id);
+  const QString& file = pathOf(entries[idx].fileName);
   if (QFileInfo::exists(file) && !QFile::remove(file)) {
     return false;
   }
@@ -147,7 +200,7 @@ bool CTrkScenarioStore::remove(const QString& id) {
 }
 
 bool CTrkScenarioStore::resetStandard() {
-  const QString& file = filename(kStandard);
+  const QString& file = pathOf(kFileStandard);
   if (QFileInfo::exists(file) && !QFile::remove(file)) {
     return false;
   }
@@ -163,13 +216,28 @@ CTrkScenario CTrkScenarioStore::builtInStandard() {
   return scenario.value_or(CTrkScenario());
 }
 
-QString CTrkScenarioStore::filename(const QString& id) {
+QString CTrkScenarioStore::pathOf(const QString& file) {
   const QString& path = folder();
-  return path.isEmpty() ? QString() : QDir(path).absoluteFilePath(id + kSuffix);
+  return path.isEmpty() ? QString() : QDir(path).absoluteFilePath(file);
+}
+
+QString CTrkScenarioStore::unusedFileName(const QString& name, const QString& current) {
+  const QString& path = folder();
+  QStringList taken = path.isEmpty() ? QStringList() : QDir(path).entryList(QDir::AllEntries | QDir::Hidden);
+  taken.removeAll(current);
+  taken << kFileStandard;
+
+  const QString& base = toFileName(name);
+  QString file = base + kSuffix;
+  // not every system tells upper case from lower case
+  for (qint32 n = 2; taken.contains(file, Qt::CaseInsensitive); n++) {
+    file = QString("%1 (%2)").arg(base).arg(n) + kSuffix;
+  }
+  return file.compare(current, Qt::CaseInsensitive) == 0 ? current : file;
 }
 
 bool CTrkScenarioStore::write(const entry_t& entry) {
-  const QString& name = filename(entry.id);
+  const QString& name = pathOf(entry.fileName);
   if (name.isEmpty()) {
     return false;
   }
@@ -182,7 +250,8 @@ bool CTrkScenarioStore::write(const entry_t& entry) {
   if (!file.open(QIODevice::WriteOnly)) {
     return false;
   }
-  file.write(QJsonDocument({{kKeyName, entry.name}, {kKeyScenario, entry.scenario.toJson()}}).toJson());
+  file.write(
+      QJsonDocument({{kKeyId, entry.id}, {kKeyName, entry.name}, {kKeyScenario, entry.scenario.toJson()}}).toJson());
   return file.commit();
 }
 

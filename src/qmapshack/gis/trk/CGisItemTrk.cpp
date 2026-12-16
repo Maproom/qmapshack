@@ -2641,6 +2641,24 @@ void CGisItemTrk::changed(const QString& what, const QString& icon) {
   updateVisuals(eVisualAll, "changed()");
 }
 
+void CGisItemTrk::setScenarioId(const QString& id) {
+  if (id == scenarioId) {
+    return;
+  }
+  scenarioId = id;
+  if (!isOnDevice()) {
+    // a scenario change is no history change: save it without a new history entry
+    IGisItem::updateHistory();
+  }
+}
+
+void CGisItemTrk::selectHistory(int idx) {
+  // preserve the current scenario id over a history change
+  const QString id = scenarioId;
+  IGisItem::selectHistory(idx);
+  setScenarioId(id);
+}
+
 void CGisItemTrk::updateHistory(quint32 visuals) {
   IGisItem::updateHistory();
   updateVisuals(visuals, "updateHistory()");

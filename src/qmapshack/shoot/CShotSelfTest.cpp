@@ -3366,6 +3366,81 @@ void checkStoredScenarios(CGisItemTrk& trk, CPlotWidget* plot1) {
   settle(60);
 }
 
+/** The scenario a track remembers, with copies of the track that are made from its stored data */
+void checkTrackScenario(const CGisItemTrk& trk) {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const QTemporaryDir dir;
+  scenarios.setFolder(dir.path());
+  CTrkScenario scenario = scenarios.get(CTrkScenarioStore::kStandard).scenario;
+  scenario.setRows(9);
+  const QString id = scenarios.saveAs("Mine", scenario);
+  const auto shown = [](const CDetailsTrk& d) { return d.findChild<QComboBox*>("comboScenario")->currentText(); };
+
+  CTrackData data = trk.getTrackData();
+  CGisItemTrk track(data, nullptr);
+  {
+    CDetailsTrk details(track);
+    const bool isStandard = shown(details) == "Standard" && track.getScenarioId().isEmpty();
+    QComboBox* combo = details.findChild<QComboBox*>("comboScenario");
+    combo->setCurrentIndex(combo->findText("Mine"));
+    emit combo->activated(combo->currentIndex());
+
+    CGisItemTrk copy(track, nullptr, NOIDX, false);
+    const CDetailsTrk detailsCopy(copy);
+    const qsizetype size = track.getHistory().events.size();
+    verdict("a track remembers the selected scenario, without a history entry",
+            isStandard && copy.getScenarioId() == id && shown(detailsCopy) == "Mine" &&
+                detailsCopy.getScenario() == scenario && size == 1,
+            QString("standard %1, '%2', %3 entries").arg(isStandard).arg(shown(detailsCopy)).arg(size));
+  }
+
+  {
+    track.setScenarioId(CTrkScenarioStore::kStandard);
+    track.setName("other");
+    track.setScenarioId(id);
+    const qsizetype size = track.getHistory().events.size();
+    track.selectHistory(0);
+    const CGisItemTrk copy(track, nullptr, NOIDX, false);
+    verdict("a track keeps its scenario when an older history entry is selected",
+            size == 2 && track.getName() != "other" && track.getScenarioId() == id && copy.getScenarioId() == id,
+            QString("%1 entries, name %2").arg(size).arg(track.getName()));
+  }
+
+  {
+    const QString file = dir.filePath(id + ".json");
+    const bool isGone = QFile::rename(file, file + ".bak");
+    scenarios.reload();
+    const CDetailsTrk details(track);
+    const bool isStandard = shown(details) == "Standard" && track.getScenarioId() == id;
+    const bool isBack = QFile::rename(file + ".bak", file);
+    scenarios.reload();
+    verdict("a track whose scenario is missing shows the standard one, until the scenario is back",
+            isGone && isStandard && isBack && shown(details) == "Mine" && details.getScenario() == scenario,
+            QString("standard %1, then '%2'").arg(isStandard).arg(shown(details)));
+  }
+
+  {
+    // the version follows the 10 bytes of the magic
+    QStringList wrong;
+    for (const char version : {9, 10}) {
+      IGisItem::history_t history = track.getHistory();
+      history.events[history.histIdxCurrent].data[10] = version;
+      CGisItemTrk old(data, nullptr);
+      QDataStream stream(history.events[history.histIdxCurrent].data);
+      stream.setByteOrder(QDataStream::LittleEndian);
+      stream.setVersion(QDataStream::Qt_5_2);
+      old.setScenarioId("before");
+      old << stream;
+      if (!old.getScenarioId().isEmpty() || old.getName() != track.getName()) {
+        wrong << QString::number(version);
+      }
+    }
+    verdict("a track of an older version has no scenario", wrong.isEmpty(), wrong.join(", "));
+  }
+  scenarios.setFolder("");
+  settle(60);
+}
+
 /** The readout above the graphs and the tooltip of a graph, with the mouse over details graph 1 */
 void checkReadout(CPlotWidget* plot) {
   CTrkReadout* readout = plot->parentWidget()->findChild<CTrkReadout*>("widgetReadout");
@@ -4363,6 +4438,7 @@ void checkTrackDetails(CHarness& h) {
       checkScenarios(plot);
       checkArrangeDialog(plot);
       checkStoredScenarios(*trk, plot);
+      checkTrackScenario(*trk);
     }
     closeDetails(canvas);
   }

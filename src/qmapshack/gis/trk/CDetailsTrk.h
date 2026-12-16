@@ -21,7 +21,7 @@
 
 #include <QPointer>
 #include <QWidget>
-#include <list>
+#include <map>
 
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CTrkReadout.h"
@@ -64,14 +64,13 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotSetActivities();
   void slotSetEnergyCycling();
   void slotShowHistory();
+  void slotArrange();
 
   void slotHasTrkPtInfo(bool yes);
 
  private:
   /** one graph in the grid */
   struct graph_t {
-    /** as in the scenario */
-    qint32 id = 0;
     CPlotWidget* widget = nullptr;
     /** deleted by the track before this dialog */
     QPointer<CPlotController> controller;
@@ -101,11 +100,11 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @return the widget of a part that is no graph */
   QWidget* widgetOf(CTrkScenario::Part part) const;
   /** @return the graph with this id, a new one if there is none */
-  graph_t& provideGraph(qint32 id);
+  graph_t& findOrCreateGraph(qint32 id);
   /** @brief Show @p setup in the graph */
-  void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
+  void showGraphSetup(graph_t& graph, const CPlotSetup& setup);
   /** @brief Let the user change the graph's setup; the graph follows each change */
-  void editGraph(graph_t& graph);
+  void editGraph(qint32 id);
   /** @brief Let the user change the limits of the graph's values */
   void editLimits(const graph_t& graph);
   /** @brief Give the graph the x view of another one with the same x axis, if there is one */
@@ -124,8 +123,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   bool originator = false;
 
   CTrkScenario scenario;
-  /** the graphs of the scenario; a list, as connections hold references to its elements */
-  std::list<graph_t> graphs;
+  /** the graphs of the scenario by their id; a std::map, as connections hold references to its elements */
+  std::map<qint32, graph_t> graphs;
   /** track point extensions with a column in the readout */
   QStringList keysReadout;
   /** the other columns of the readout, before the extensions */

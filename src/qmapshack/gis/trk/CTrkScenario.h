@@ -72,10 +72,14 @@ class CTrkScenario {
   void setColumnStretch(qint32 column, qint32 stretch);
 
   const QList<part_t>& parts() const { return placed; }
+  /** @return the index in parts() of the part covering the cell, -1 if it is empty */
+  qsizetype indexAt(qint32 row, qint32 column) const;
   /** @return the part covering the cell, nullptr if it is empty; valid until the next change */
   const part_t* partAt(qint32 row, qint32 column) const;
   /** @return the parts not in the grid; graphs are never among them */
   QList<Part> unusedParts() const;
+  /** @return true if @p cells are in the grid and no part but the one at @p idxIgnore covers one of them */
+  bool isFree(const QRect& cells, qsizetype idxIgnore = -1) const;
 
   /**
      @brief Put a part that is not in the grid yet into empty cells; a graph is always a new one, without values
@@ -83,22 +87,24 @@ class CTrkScenario {
      @return false if the cells are not empty or the part is in the grid already
    */
   bool place(Part type, const QRect& cells);
-  /** @brief Take the part covering the cell out of the grid; a graph is gone with its values */
-  void remove(qint32 row, qint32 column);
-  /**
-     @brief Move the part covering the cell to @p cells, which may overlap its present ones
 
-     @return false if there is no part or another one is in the way
-   */
-  bool move(qint32 row, qint32 column, const QRect& cells);
-  /**
-     @brief Enlarge the only part in @p cells to all of them
+  // idx is the index of a part in parts(); but for remove() the parts keep theirs
 
-     @return false if there is no part, more than one, or the part reaches out of @p cells
+  /** @brief Take the part out of the grid; a graph is gone with its values */
+  void remove(qsizetype idx);
+  /**
+     @brief Move the part to @p cells, which may overlap its present ones
+
+     @return false if another part is in the way
    */
-  bool merge(const QRect& cells);
-  /** @brief Reduce the part covering the cell to its top left cell */
-  void split(qint32 row, qint32 column);
+  bool move(qsizetype idx, const QRect& cells);
+  /** @brief Let the two parts take each other's cells */
+  void swap(qsizetype idx1, qsizetype idx2);
+  /**
+     @brief Bring the edges of the part as close to those of @p cells as the other parts and the grid allow; it keeps at
+            least one of its cells
+   */
+  void resize(qsizetype idx, const QRect& cells);
 
   /** @return false if there is no such graph */
   bool setGraphSetup(qint32 graphId, const CPlotSetup& setup);
@@ -107,10 +113,6 @@ class CTrkScenario {
   void setReadoutShown(bool on) { showReadout = on; }
 
  private:
-  qsizetype indexAt(qint32 row, qint32 column) const;
-  /** @return true if @p cells are in the grid and no part but the one at @p idxIgnore covers one of them */
-  bool isFree(const QRect& cells, qsizetype idxIgnore = -1) const;
-
   QList<qint32> stretchRows = {kStretchNormal};
   QList<qint32> stretchColumns = {kStretchNormal};
   QList<part_t> placed;

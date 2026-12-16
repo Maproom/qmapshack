@@ -142,6 +142,7 @@ set( SRCS
     gis/trk/CSelectActivityColor.cpp
     gis/trk/CTableTrk.cpp
     gis/trk/CTableTrkInfo.cpp
+    gis/trk/CTrkArrangeDialog.cpp
     gis/trk/CTrkFilterWindow.cpp
     gis/trk/CTrkInfoPanel.cpp
     gis/trk/CTrkReadout.cpp
@@ -573,6 +574,7 @@ set( HDRS
     gis/trk/CSelectActivityColor.h
     gis/trk/CTableTrk.h
     gis/trk/CTableTrkInfo.h
+    gis/trk/CTrkArrangeDialog.h
     gis/trk/CTrkFilterWindow.h
     gis/trk/CTrkInfoPanel.h
     gis/trk/CTrkReadout.h
@@ -928,6 +930,7 @@ set( UIS
     gis/trk/IListTrkPts.ui
     gis/trk/IScrOptTrk.ui
     gis/trk/ISelectActivityColor.ui
+    gis/trk/ITrkArrangeDialog.ui
     gis/trk/ITrkFilterWindow.ui
     gis/trk/ITrkInfoPanel.ui
     gis/trk/ITrkStyleWindow.ui

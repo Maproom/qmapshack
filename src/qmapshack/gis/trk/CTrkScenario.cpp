@@ -19,7 +19,6 @@
 #include "gis/trk/CTrkScenario.h"
 
 #include <QJsonArray>
-#include <QJsonDocument>
 #include <QJsonObject>
 #include <QMargins>
 #include <QSet>
@@ -29,7 +28,7 @@
 using Part = CTrkScenario::Part;
 
 namespace {
-// the text form, stored in the settings
+// the JSON form, stored in files
 constexpr QLatin1StringView kKeyRows{"rows"};
 constexpr QLatin1StringView kKeyColumns{"columns"};
 constexpr QLatin1StringView kKeyReadout{"readout"};
@@ -89,30 +88,6 @@ void setStretch(QList<qint32>& stretches, qint32 idx, qint32 stretch) {
   }
 }
 }  // namespace
-
-CTrkScenario CTrkScenario::defaultScenario(const std::array<CPlotSetup, 3>& setups) {
-  constexpr qint32 kRows = 8;
-  constexpr qint32 kColumns = 10;
-  constexpr qint32 kColumnsLeft = 7;
-  constexpr qint32 kColumnsRight = kColumns - kColumnsLeft;
-
-  CTrkScenario scenario;
-  scenario.setRows(kRows);
-  scenario.setColumns(kColumns);
-
-  qint32 row = 0;
-  for (const CPlotSetup& setup : setups) {
-    scenario.place(Part::eGraph, {0, row, kColumnsLeft, 2});
-    scenario.placed.last().setup = setup;
-    row += 2;
-  }
-  scenario.place(Part::ePoints, {0, row, kColumnsLeft, 2});
-
-  scenario.place(Part::eMap, {kColumnsLeft, 0, kColumnsRight, 4});
-  scenario.place(Part::eInfo, {kColumnsLeft, 4, kColumnsRight, 2});
-  scenario.place(Part::ePointInfo, {kColumnsLeft, 6, kColumnsRight, 2});
-  return scenario;
-}
 
 qint32 CTrkScenario::minRows() const {
   qint32 count = 1;
@@ -209,7 +184,7 @@ bool CTrkScenario::setGraphSetup(qint32 graphId, const CPlotSetup& setup) {
   return false;
 }
 
-QString CTrkScenario::toJson() const {
+QJsonObject CTrkScenario::toJson() const {
   QJsonArray parts;
   for (const part_t& part : placed) {
     const auto it = std::find_if(std::cbegin(kPartNames), std::cend(kPartNames),
@@ -222,17 +197,15 @@ QString CTrkScenario::toJson() const {
     }
     parts << object;
   }
-  const QJsonObject root{{kKeyRows, toArray(stretchRows)},
-                         {kKeyColumns, toArray(stretchColumns)},
-                         {kKeyReadout, showReadout},
-                         {kKeyParts, parts}};
-  return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact));
+  return {{kKeyRows, toArray(stretchRows)},
+          {kKeyColumns, toArray(stretchColumns)},
+          {kKeyReadout, showReadout},
+          {kKeyParts, parts}};
 }
 
-std::optional<CTrkScenario> CTrkScenario::fromJson(const QString& json) {
-  const QJsonObject& root = QJsonDocument::fromJson(json.toUtf8()).object();
-  const auto& rows = toNumbers(root[kKeyRows], 1, kStretchMax);
-  const auto& columns = toNumbers(root[kKeyColumns], 1, kStretchMax);
+std::optional<CTrkScenario> CTrkScenario::fromJson(const QJsonObject& json) {
+  const auto& rows = toNumbers(json[kKeyRows], 1, kStretchMax);
+  const auto& columns = toNumbers(json[kKeyColumns], 1, kStretchMax);
 
   CTrkScenario scenario;
   if (!rows || !columns || !scenario.setRows(rows->size()) || !scenario.setColumns(columns->size())) {
@@ -240,10 +213,10 @@ std::optional<CTrkScenario> CTrkScenario::fromJson(const QString& json) {
   }
   scenario.stretchRows = *rows;
   scenario.stretchColumns = *columns;
-  scenario.showReadout = root[kKeyReadout].toBool(true);
+  scenario.showReadout = json[kKeyReadout].toBool(true);
 
   QSet<qint32> graphIds;
-  const QJsonArray& parts = root[kKeyParts].toArray();
+  const QJsonArray& parts = json[kKeyParts].toArray();
   for (const QJsonValue& value : parts) {
     const QJsonObject& object = value.toObject();
     const QString& name = object[kKeyType].toString();

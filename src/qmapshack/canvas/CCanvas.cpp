@@ -306,6 +306,7 @@ void CCanvas::buildHelpText() {
       "<li>BRouter - where routing data for the BRouter offline router is stored</li>"
       "<li>Databases - where you create databases to organize your GIS data</li>"
       "<li>GPX - where you keep GPX files</li>"
+      "<li>Scenarios - where your layouts of the track details are stored</li>"
       "</ul>"
       "<p>Do you want to create these folders right now? Give me a <a  href='SetupHome'>path</a> and QMapShack will "
       "create all "

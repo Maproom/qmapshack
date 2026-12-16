@@ -42,6 +42,7 @@
 #include "gis/trk/CActivityTrk.h"
 #include "gis/trk/CDetailsTrk.h"
 #include "gis/trk/CKnownExtension.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/surface/CSurfaceDbManager.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "help/CHelp.h"
@@ -97,7 +98,9 @@ const QString CMainWindow::routinoPath = "Routino";
 const QString CMainWindow::brouterPath = "BRouter";
 const QString CMainWindow::databasePath = "Databases";
 const QString CMainWindow::gpxPath = "GPX";
-const QSet<QString> CMainWindow::paths = {mapsPath, poisPath, demPath, routinoPath, brouterPath, databasePath, gpxPath};
+const QString CMainWindow::scenariosPath = CTrkScenarioStore::kFolder;
+const QSet<QString> CMainWindow::paths = {mapsPath,    poisPath,     demPath, routinoPath,
+                                          brouterPath, databasePath, gpxPath, scenariosPath};
 
 QMutex CMainWindow::mutex;
 
@@ -701,6 +704,8 @@ void CMainWindow::setupHomePath() {
   cfg.setValue("Database/lastDatabasePath", homeDir.absoluteFilePath(databasePath));
   cfg.setValue("Paths/lastGisPath", homeDir.absoluteFilePath(gpxPath));
   cfg.setValue("Paths/homePath", homeDir.absolutePath());
+  // the folder of the main path, like for all the others
+  CTrkScenarioStore::self().setFolder({});
 }
 
 CCanvas* CMainWindow::createCanvas(const QString& key) {

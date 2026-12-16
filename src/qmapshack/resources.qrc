@@ -1776,6 +1776,7 @@
         <file>pics/splash.png</file>
         <file>pics/timezones.png</file>
         <file>pics/DockWidgets.png</file>
+        <file>scenarios/standard.json</file>
         <file>templates/Hiking_Tour_Summary.ui</file>
         <file>templates/Hiking_Tour_Summary_(Advanced).ui</file>
         <file>templates/Cycling_Tour_Summary.ui</file>

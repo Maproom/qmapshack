@@ -19,9 +19,9 @@
 #ifndef CTRKSCENARIO_H
 #define CTRKSCENARIO_H
 
+#include <QJsonObject>
 #include <QList>
 #include <QRect>
-#include <array>
 #include <optional>
 
 #include "plot/CPlotSetup.h"
@@ -48,9 +48,6 @@ class CTrkScenario {
   static constexpr qint32 kStretchNormal = 100; /**< share of a row or column in the size, relative to the others */
 
   bool operator==(const CTrkScenario&) const = default;
-
-  /** @brief Three graphs and the point table on the left, the map and the texts on the right */
-  static CTrkScenario defaultScenario(const std::array<CPlotSetup, 3>& setups);
 
   qint32 rows() const { return stretchRows.size(); }
   qint32 columns() const { return stretchColumns.size(); }
@@ -113,14 +110,14 @@ class CTrkScenario {
   bool isReadoutShown() const { return showReadout; }
   void setReadoutShown(bool on) { showReadout = on; }
 
-  /** @return the scenario as JSON text, to be stored */
-  QString toJson() const;
+  /** @return the scenario as JSON, to be stored */
+  QJsonObject toJson() const;
   /**
-     @brief Read the text written by toJson(); parts of an unknown type are left out
+     @brief Read what toJson() wrote; parts of an unknown type are left out
 
      @return the scenario, none if @p json is not valid
    */
-  static std::optional<CTrkScenario> fromJson(const QString& json);
+  static std::optional<CTrkScenario> fromJson(const QJsonObject& json);
 
  private:
   QList<qint32> stretchRows = {kStretchNormal};

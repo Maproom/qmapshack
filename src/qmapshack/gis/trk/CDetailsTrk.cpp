@@ -28,6 +28,7 @@
 #include "gis/trk/CTrkArrangeDialog.h"
 #include "gis/trk/CTrkFilterWindow.h"
 #include "gis/trk/CTrkInfoPanel.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/CTrkStyleWindow.h"
 #include "gis/trk/surface/CSurface.h"
 #include "plot/CPlotController.h"
@@ -119,12 +120,6 @@ static const QSet<QString>& readoutInternalKeys() {
   return keys;
 }
 
-static CTrkScenario defaultScenario() {
-  return CTrkScenario::defaultScenario({CPlotController::profileSetup(),
-                                        CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
-                                        CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}});
-}
-
 CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDetails), trk(trk) {
   setupUi(this);
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
@@ -169,7 +164,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   }
 
   infoPanel = new CTrkInfoPanel(trk, this);
-  setScenario(defaultScenario());
+  setScenario(CTrkScenarioStore::self().get(CTrkScenarioStore::kStandard).scenario);
 
   connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsTrk::slotChangeReadOnlyMode);
 

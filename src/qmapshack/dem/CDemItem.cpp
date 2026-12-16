@@ -119,9 +119,13 @@ void CDemItem::loadConfig(QSettings& cfg, bool triggerActivation) {
     setStatus(eStatus::Inactive);
     if (triggerActivation) {
       // Evil hack: If you activate the DEM directly Qt will crash internally.
+      // CDemDraw goes away with its canvas, the list with this item only by a later deleteLater().
       QPointer<CDemItem> self(this);
-      QTimer::singleShot(100, this, [self, active]() {
-        if (!self.isNull()) self->activate(active);
+      QPointer<CDemDraw> owner(dem);
+      QTimer::singleShot(100, this, [self, owner, active]() {
+        if (!self.isNull() && !owner.isNull()) {
+          self->activate(active);
+        }
       });
     }
   }

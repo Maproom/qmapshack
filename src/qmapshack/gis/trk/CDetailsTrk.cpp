@@ -38,9 +38,6 @@
 #include "units/IUnit.h"
 #include "widgets/CHistoryListWidget.h"
 
-/** Smallest size of a part in the grid: the window can get small, the parts share it by their stretch alone */
-static constexpr QSize kSizePartMin(150, 100);
-
 /** Height of the history window when it opens first; its width follows the entries */
 static constexpr qint32 kHeightHistory = 300;
 
@@ -121,6 +118,12 @@ static const QSet<QString>& readoutInternalKeys() {
   return keys;
 }
 
+static CTrkScenario defaultScenario() {
+  return CTrkScenario::defaultScenario({CPlotController::profileSetup(),
+                                        CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
+                                        CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}});
+}
+
 CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDetails), trk(trk) {
   setupUi(this);
   CSvgtIcon::load(labelNogo, "://icons/NoGo.svgt");
@@ -160,53 +163,12 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   treeTrackPointInfo->setTrack(&trk);
 
-  const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
-  trk.getMouseRange(ptRange1, ptRange2);
-  const QFont& font = CMainWindow::self().getMapFont();
-  for (qsizetype i = 0; i < qsizetype(graphs.size()); i++) {
-    graph_t& graph = graphs[i];
-    graph.number = i + 1;
-    const QString& name = QString("plotGraph%1").arg(graph.number);
-
-    graph.widget = new CPlotWidget(this);
-    graph.widget->setObjectName(name);
-    graph.widget->setStyle(CPlotStyle::normal(font));
-    layoutParts->addWidget(graph.widget, i, 0);
-    connect(graph.widget, &CPlotWidget::sigViewChanged, this, [this, &graph]() { linkXView(graph); });
-
-    graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
-    graph.controller->setClickMode(CPlotController::ClickMode::eRange);
-    graph.controller->addTrackActions(true);
-    connect(graph.controller, &CPlotController::sigShowLabels, this, [this](bool on) {
-      for (const graph_t& other : graphs) {
-        other.controller->setShowLabels(on);
-      }
-    });
-    QMenu* menu = graph.widget->getMenu();
-    menu->addSeparator();
-    QAction* actionGraph = menu->addAction(QIcon("://icons/TrkProfile.svgt"), tr("Graph..."), this,
-                                           [this, &graph]() { editGraph(graph); });
-    actionGraph->setObjectName("actionGraphSetup");
-    QAction* actionLimits =
-        menu->addAction(QIcon("://icons/Limit.svgt"), tr("Limits..."), this, [this, &graph]() { editLimits(graph); });
-    actionLimits->setObjectName("actionGraphLimits");
-    connect(graph.widget, &CPlotWidget::sigMenuAboutToShow, actionLimits,
-            [&graph, actionLimits]() { actionLimits->setEnabled(!graph.widget->getData().series().isEmpty()); });
-    graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
-  }
-
   if (trk.isOnDevice()) {
     toolReadOnly->setDisabled(true);
   }
 
   infoPanel = new CTrkInfoPanel(trk, this);
-  layoutParts->addWidget(infoPanel, 2, 1);
-
-  for (int i = 0; i < layoutParts->count(); i++) {
-    QWidget* part = layoutParts->itemAt(i)->widget();
-    part->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
-    part->setMinimumSize(kSizePartMin);
-  }
+  setScenario(defaultScenario());
 
   connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsTrk::slotChangeReadOnlyMode);
 
@@ -284,7 +246,6 @@ void CDetailsTrk::updateData() {
     }
   }
 
-  loadGraphSetups();
   for (const graph_t& graph : graphs) {
     if (!graph.controller.isNull()) {
       graph.controller->updateData();
@@ -570,18 +531,114 @@ void CDetailsTrk::slotSetEnergyCycling() {
   trk.updateVisuals(CGisItemTrk::eVisualDetails, "CDetailsTrk::slotSetEnergyCycling()");
 }
 
-void CDetailsTrk::loadGraphSetups() {
-  const std::array<CPlotSetup, 3> setupsDefault = {
-      CPlotController::profileSetup(), CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
-      CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}};
-  for (graph_t& graph : graphs) {
-    const QStringList& stored = trk.getGraphSetup(graph.number - 1);
-    if (graph.controller.isNull() || (graph.stored == stored)) {
-      continue;
-    }
-    graph.stored = stored;
-    setGraphSetup(graph, CPlotSetup::fromStringList(stored).value_or(setupsDefault[graph.number - 1]));
+QWidget* CDetailsTrk::widgetOf(CTrkScenario::Part part) const {
+  switch (part) {
+    case CTrkScenario::Part::eMap:
+      return plotTrack;
+    case CTrkScenario::Part::eInfo:
+      return infoPanel;
+    case CTrkScenario::Part::ePointInfo:
+      return frameTrackPointInfo;
+    case CTrkScenario::Part::ePoints:
+      return widgetTrackPoints;
+    case CTrkScenario::Part::eGraph:
+      break;
   }
+  return nullptr;
+}
+
+CDetailsTrk::graph_t& CDetailsTrk::provideGraph(qint32 id) {
+  for (graph_t& graph : graphs) {
+    if (graph.id == id) {
+      return graph;
+    }
+  }
+
+  graph_t& graph = graphs.emplace_back();
+  graph.id = id;
+  const QString& name = QString("plotGraph%1").arg(id);
+
+  graph.widget = new CPlotWidget(this);
+  graph.widget->setObjectName(name);
+  graph.widget->setStyle(CPlotStyle::normal(CMainWindow::self().getMapFont()));
+  connect(graph.widget, &CPlotWidget::sigViewChanged, this, [this, &graph]() { linkXView(graph); });
+
+  graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
+  graph.controller->setClickMode(CPlotController::ClickMode::eRange);
+  graph.controller->addTrackActions(true);
+  connect(graph.controller, &CPlotController::sigShowLabels, this, [this](bool on) {
+    for (const graph_t& other : graphs) {
+      other.controller->setShowLabels(on);
+    }
+  });
+  QMenu* menu = graph.widget->getMenu();
+  menu->addSeparator();
+  QAction* actionGraph =
+      menu->addAction(QIcon("://icons/TrkProfile.svgt"), tr("Graph..."), this, [this, &graph]() { editGraph(graph); });
+  actionGraph->setObjectName("actionGraphSetup");
+  QAction* actionLimits =
+      menu->addAction(QIcon("://icons/Limit.svgt"), tr("Limits..."), this, [this, &graph]() { editLimits(graph); });
+  actionLimits->setObjectName("actionGraphLimits");
+  connect(graph.widget, &CPlotWidget::sigMenuAboutToShow, actionLimits,
+          [&graph, actionLimits]() { actionLimits->setEnabled(!graph.widget->getData().series().isEmpty()); });
+
+  const CTrackData::trkpt_t *ptRange1 = nullptr, *ptRange2 = nullptr;
+  trk.getMouseRange(ptRange1, ptRange2);
+  graph.controller->setMouseRangeFocus(ptRange1, ptRange2);
+  return graph;
+}
+
+void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
+  using Part = CTrkScenario::Part;
+  scenario = newScenario;
+  const QList<CTrkScenario::part_t>& parts = scenario.parts();
+
+  for (auto it = graphs.begin(); it != graphs.end();) {
+    const bool isUsed = std::any_of(parts.cbegin(), parts.cend(), [it](const CTrkScenario::part_t& part) {
+      return (part.type == Part::eGraph) && (part.graphId == it->id);
+    });
+    if (isUsed) {
+      ++it;
+    } else {
+      delete it->widget;
+      it = graphs.erase(it);
+    }
+  }
+
+  // a new one, as a grid layout never drops the rows and columns it once had
+  const int spacing = layoutParts->spacing();
+  delete layoutParts;
+  layoutParts = new QGridLayout();
+  layoutParts->setSpacing(spacing);
+  verticalLayout_8->addLayout(layoutParts);
+  for (qint32 row = 0; row < scenario.rows(); row++) {
+    layoutParts->setRowStretch(row, scenario.rowStretch()[row]);
+  }
+  for (qint32 column = 0; column < scenario.columns(); column++) {
+    layoutParts->setColumnStretch(column, scenario.columnStretch()[column]);
+  }
+
+  for (const CTrkScenario::part_t& part : parts) {
+    QWidget* widget = widgetOf(part.type);
+    if (part.type == Part::eGraph) {
+      graph_t& graph = provideGraph(part.graphId);
+      if (!graph.controller.isNull() && (graph.controller->getSetup() != part.setup)) {
+        setGraphSetup(graph, part.setup);
+      }
+      widget = graph.widget;
+    }
+    // the stretches alone decide the size
+    widget->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+    widget->setMinimumSize(0, 0);
+    layoutParts->addWidget(widget, part.cells.y(), part.cells.x(), part.cells.height(), part.cells.width());
+    widget->show();
+  }
+  const QList<Part>& unused = scenario.unusedParts();
+  for (const Part part : unused) {
+    widgetOf(part)->hide();
+  }
+  widgetReadout->setVisible(scenario.isReadoutShown());
+  updateHoverText();
 }
 
 void CDetailsTrk::setGraphSetup(graph_t& graph, const CPlotSetup& setup) {
@@ -604,8 +661,7 @@ void CDetailsTrk::editGraph(graph_t& graph) {
   const CPlotSetup after = dlg->getSetup();
   delete dlg;
   if (isAccepted) {
-    graph.stored = after.toStringList();
-    trk.setGraphSetup(graph.number - 1, *graph.stored);
+    scenario.setGraphSetup(graph.id, after);
   } else if (after != before) {
     setGraphSetup(graph, before);
     graph.widget->setXView(viewBefore);

@@ -21,18 +21,17 @@
 
 #include <QPointer>
 #include <QWidget>
-#include <array>
-#include <optional>
+#include <list>
 
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CTrkReadout.h"
+#include "gis/trk/CTrkScenario.h"
 #include "ui_IDetailsTrk.h"
 
 class CTrkFilterWindow;
 class CHistoryListWidget;
 class CTrkInfoPanel;
 class CPlotController;
-class CPlotSetup;
 class CPlotWidget;
 class CTrkStyleWindow;
 
@@ -47,6 +46,10 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Enable the tools that change the track: not if it is read-only or while a range is selected */
   void updateTools();
   void setMouseClickFocus(const CTrackData::trkpt_t* pt) override;
+
+  const CTrkScenario& getScenario() const { return scenario; }
+  /** @brief Show the parts and graphs of @p newScenario; a graph with the same id stays, with its zoom */
+  void setScenario(const CTrkScenario& newScenario);
 
  public slots:
   void updateData() override;
@@ -67,13 +70,11 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
  private:
   /** one graph in the grid */
   struct graph_t {
-    /** 1 for the first graph, as in the settings */
-    qint32 number = 0;
+    /** as in the scenario */
+    qint32 id = 0;
     CPlotWidget* widget = nullptr;
     /** deleted by the track before this dialog */
     QPointer<CPlotController> controller;
-    /** what the track has stored for the graph, none before loadGraphSetups() */
-    std::optional<QStringList> stored;
   };
 
   /** what the readout can have a column for, besides the extensions */
@@ -97,8 +98,10 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Give the graphs the readout's values as their tooltip */
   void updateHoverText();
 
-  /** @brief Show the setups the track has stored, for each graph whose stored one is another than before */
-  void loadGraphSetups();
+  /** @return the widget of a part that is no graph */
+  QWidget* widgetOf(CTrkScenario::Part part) const;
+  /** @return the graph with this id, a new one if there is none */
+  graph_t& provideGraph(qint32 id);
   /** @brief Show @p setup in the graph */
   void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
   /** @brief Let the user change the graph's setup; the graph follows each change */
@@ -120,7 +123,9 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
 
   bool originator = false;
 
-  std::array<graph_t, 3> graphs;
+  CTrkScenario scenario;
+  /** the graphs of the scenario; a list, as connections hold references to its elements */
+  std::list<graph_t> graphs;
   /** track point extensions with a column in the readout */
   QStringList keysReadout;
   /** the other columns of the readout, before the extensions */

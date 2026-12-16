@@ -314,7 +314,7 @@
     <widget class="CTrkReadout" name="widgetReadout" native="true"/>
    </item>
    <item>
-    <layout class="QGridLayout" name="layoutParts" rowstretch="1,1,1,1" columnstretch="23,10">
+    <layout class="QGridLayout" name="layoutParts">
      <property name="spacing">
       <number>3</number>
      </property>

@@ -38,6 +38,9 @@ class CTableTrk : public QTreeView, public INotifyTrk {
    */
   void enableColumnSelection();
 
+  /** @brief Show the columns with these keys in this order, see CTrkScenario::pointColumns() */
+  void setColumns(const QStringList& keys);
+
   void setTrack(CGisItemTrk* track);
 
   void updateData() override;
@@ -77,6 +80,8 @@ class CTableTrk : public QTreeView, public INotifyTrk {
  signals:
   /** @brief The table has read the track again. */
   void sigUpdated();
+  /** @brief The user has shown, hidden or moved a column. */
+  void sigColumnsChanged(const QStringList& keys);
 
  protected:
   void drawRow(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
@@ -93,10 +98,10 @@ class CTableTrk : public QTreeView, public INotifyTrk {
     qint32 width; /**< 0 if the column was never shown */
   };
 
-  void loadColumns();
-  void saveColumns() const;
+  /** @return the keys of the visible columns, also those of values the track does not have */
+  QStringList visibleColumns() const;
   column_t* findColumn(const QString& key);
-  /** @brief Append the columns of the track that are not known yet. Values are hidden. */
+  /** @brief Add the columns of the track that are not known yet, hidden and next to their neighbour in the model. */
   void addMissingColumns();
   /** @brief Take over order and widths from the header. */
   void columnsFromHeader();
@@ -121,8 +126,8 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   bool isSyncing = false;       /**< the selection follows the track or the other way round, ignore the echo */
   bool ownsRange = false;       /**< the range of the track was selected in this table */
   bool canSelectColumns = false;
-  /** All known columns from left to right, also those of values the track does not have. Shared by all open tables. */
-  static QList<column_t> columns;
+  bool isSettingHeader = false;
+  QList<column_t> columns; /**< all known ones from left to right, also those of values the track does not have */
 };
 
 #endif  // CTABLETRK_H

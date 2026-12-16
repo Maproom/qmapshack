@@ -23,6 +23,7 @@
 #include <QList>
 #include <QMap>
 #include <QRect>
+#include <QStringList>
 #include <optional>
 
 #include "helpers/ILimitStore.h"
@@ -118,6 +119,16 @@ class CTrkScenario {
   limit_t limit(const QString& key) const { return graphLimits.value(key); }
   void setLimit(const QString& key, const limit_t& limit);
 
+  /** @return the keys of the columns the table of track points has if nobody selected others */
+  static const QStringList& defaultPointColumns();
+  /** @return the keys of the shown columns of the track point table, from left to right */
+  const QStringList& pointColumns() const { return columnsOfPoints; }
+  void setPointColumns(const QStringList& keys) { columnsOfPoints = keys; }
+
+  /** @return true if the graphs show the names of the waypoints */
+  bool areLabelsShown() const { return showLabels; }
+  void setLabelsShown(bool on) { showLabels = on; }
+
   bool isReadoutShown() const { return showReadout; }
   void setReadoutShown(bool on) { showReadout = on; }
 
@@ -135,6 +146,8 @@ class CTrkScenario {
   QList<qint32> stretchColumns = {kStretchNormal};
   QList<part_t> placed;
   QMap<QString, limit_t> graphLimits;
+  QStringList columnsOfPoints = defaultPointColumns();
+  bool showLabels = false;
   bool showReadout = true;
 };
 

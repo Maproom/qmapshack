@@ -52,7 +52,7 @@ void CSelectActivityColor::updateData() {
   allActLabels.clear();
   allActColors.clear();
 
-  if ((trk == nullptr) || !isEnabled()) {
+  if (trk == nullptr) {
     return;
   }
 

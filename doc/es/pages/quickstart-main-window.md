@@ -103,8 +103,8 @@ QMapShack guarda tu distribución para el próximo inicio.
 ## Configurar la carpeta principal
 
 QMapShack guarda sus datos en una carpeta, con una subcarpeta para cada tipo de datos: `Maps`, `DEM`, `POI`, `Routino`
-y `BRouter` (datos de enrutamiento), `Databases` y `GPX`. La página de bienvenida la crea por ti, y las demás páginas
-del inicio rápido guardan sus datos ahí.
+y `BRouter` (datos de enrutamiento), `Databases`, `GPX` y `Scenarios` (disposiciones de los detalles del track). La
+página de bienvenida la crea por ti, y las demás páginas del inicio rápido guardan sus datos ahí.
 
 1. ```{image} ../images/quickstart-main-window/quickstart-main-window-give-it-a-home.png
     :align: right

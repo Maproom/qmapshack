@@ -16,6 +16,8 @@
 
 **********************************************************************************************/
 
+#include "gis/trk/CCombineTrk.h"
+#include "plot/CPlotTrack.h"
 #include "shoot/CShotSelfTest.h"
 
 #include <qpa/qwindowsysteminterface.h>
@@ -3280,6 +3282,91 @@ void checkPlotSetups(CHarness& h) {
   }
 }
 
+/** The overview of a track draws to any size: the maps all over it, the outline of the track whole. */
+void checkOverviewSize(CHarness& h) {
+  const QList<QSize> sizes = {QSize(500, 150), QSize(150, 400)};
+  const QColor background(Qt::magenta);
+  CPlotTrack map(h.main);
+  map.setWindowFlags(Qt::Tool);
+  QPalette palette = map.palette();
+  palette.setColor(QPalette::Window, background);
+  map.setPalette(palette);
+  map.setTrack(h.trk);
+
+  QPolygonF square;
+  for (const QPointF& pt : {QPointF(0, 0), QPointF(0.01, 0), QPointF(0.01, 0.01), QPointF(0, 0.01), QPointF(0, 0)}) {
+    square << pt;
+  }
+  CPlotTrack outline(h.main);
+  outline.setWindowFlags(Qt::Tool);
+  outline.setTrack(square);
+
+  QStringList wrong;
+  for (const QSize& size : sizes) {
+    const QString name = QString("%1x%2").arg(size.width()).arg(size.height());
+    map.resize(size);
+    map.show();
+    settle(1500);
+    const QImage imageMap = map.grab().toImage();
+    // near each corner, inside the rounded frame: neither the window nor the white below the maps
+    const QRect inner = map.rect().adjusted(12, 12, -12, -12);
+    for (const QPoint& pt : {inner.topLeft(), inner.topRight(), inner.bottomLeft(), inner.bottomRight()}) {
+      const QRect spot(pt - QPoint(2, 2), QSize(5, 5));
+      bool isEmpty = true;
+      for (int y = spot.top(); y <= spot.bottom(); y++) {
+        for (int x = spot.left(); x <= spot.right(); x++) {
+          const QColor color = imageMap.pixelColor(x, y);
+          isEmpty = isEmpty && (color == background || color == QColor(Qt::white));
+        }
+      }
+      if (isEmpty) {
+        wrong << QString("%1: no map at %2,%3").arg(name).arg(pt.x()).arg(pt.y());
+      }
+    }
+    if (map.size() != size) {
+      wrong << QString("%1: the map is %2x%3").arg(name).arg(map.width()).arg(map.height());
+    }
+
+    outline.resize(size);
+    outline.show();
+    settle(50);
+    const QImage imageLine = outline.grab().toImage();
+    QRect box;
+    for (int y = 0; y < imageLine.height(); y++) {
+      for (int x = 0; x < imageLine.width(); x++) {
+        if (imageLine.pixelColor(x, y) == QColor(Qt::darkBlue)) {
+          box |= QRect(x, y, 1, 1);
+        }
+      }
+    }
+    // a square as high or wide as the short side, in the middle
+    const qint32 side = qMin(size.width(), size.height());
+    const QPoint offset = box.center() - outline.rect().center();
+    if (qAbs(box.width() - box.height()) > 4 || box.width() < side - 16 || box.width() > side ||
+        offset.manhattanLength() > 4) {
+      wrong << QString("%1: the outline is %2x%3, %4,%5 off the middle")
+                   .arg(name)
+                   .arg(box.width())
+                   .arg(box.height())
+                   .arg(offset.x())
+                   .arg(offset.y());
+    }
+  }
+  verdict("the overview of a track draws to a wide and to a tall size", wrong.isEmpty(), wrong.join("; "));
+
+  const QList<IGisItem::key_t> keys = {h.trk->getKey()};
+  CCombineTrk dialog(keys, keys, h.main);
+  dialog.show();
+  settle(200);
+  const QWidget* preview = dialog.findChild<QWidget*>("plotTrack");
+  const QList<QListWidget*> lists = dialog.findChildren<QListWidget*>();
+  const qint32 left = lists.first()->geometry().left();
+  verdict("the preview of Combine Tracks takes the width of the dialog",
+          150 <= preview->height() && left == preview->geometry().left() &&
+              dialog.width() - 2 * left <= preview->width() + 2,
+          QString("%1x%2 in a dialog %3 wide").arg(preview->width()).arg(preview->height()).arg(dialog.width()));
+}
+
 /** The track details and the map profile in the running application, beyond what the recorder records. */
 void checkTrackDetails(CHarness& h) {
   CMainWindow* main = h.main;
@@ -3317,6 +3404,7 @@ void checkTrackDetails(CHarness& h) {
   }
 
   checkReadoutTracks(h);
+  checkOverviewSize(h);
 
   {
     const QString name =

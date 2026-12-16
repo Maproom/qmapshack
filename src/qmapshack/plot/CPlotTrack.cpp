@@ -31,6 +31,8 @@ constexpr qreal kAroundHalf = 500.0 / 6371000.0;
 // [px]
 constexpr qint32 kToolOffset = 4;
 // [px]
+constexpr QSize kSizeHint(250, 250);
+// [px]
 constexpr qreal kWidthLine = 2;
 constexpr qreal kWidthHalo = 5;
 constexpr qreal kWidthRange = 3;
@@ -59,6 +61,8 @@ CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent), snapshot(QSize(), thi
 }
 
 CPlotTrack::~CPlotTrack() {}
+
+QSize CPlotTrack::sizeHint() const { return kSizeHint; }
 
 void CPlotTrack::setTrack(CGisItemTrk* track) {
   trk = track;
@@ -110,7 +114,7 @@ void CPlotTrack::setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrack
 void CPlotTrack::changeEvent(QEvent* e) {
   QWidget::changeEvent(e);
   if (e->type() == QEvent::DevicePixelRatioChange) {
-    setSize(height(), height(), devicePixelRatioF());
+    setSize(size(), devicePixelRatioF());
     timerDraw.start();
     update();
   }
@@ -126,10 +130,9 @@ void CPlotTrack::hideEvent(QHideEvent* e) {
 }
 
 void CPlotTrack::resizeEvent(QResizeEvent* e) {
-  QSize s = e->size();
-  setMinimumWidth(s.height());
-  setSize(s.height(), s.height(), devicePixelRatioF());
-  toolAround->move(s.height() - toolAround->width() - kToolOffset, kToolOffset);
+  QWidget::resizeEvent(e);
+  setSize(e->size(), devicePixelRatioF());
+  toolAround->move(width() - toolAround->width() - kToolOffset, kToolOffset);
   timerDraw.start();
 }
 
@@ -168,7 +171,7 @@ void CPlotTrack::drawMap() {
     return;
   }
   isOutdated = false;
-  snapshot.setSize(QSize(height(), height()));
+  snapshot.setSize(size());
   snapshot.draw(areaWanted(), lineRad);
 }
 
@@ -184,7 +187,7 @@ void CPlotTrack::slotDrawn(const QImage& image, const QPolygonF& shapePx) {
 
 void CPlotTrack::paintTrack(QPainter& p) {
   const QPolygonF px = hasMap ? linePx : QTransform().scale(scale.x(), scale.y()).translate(-xoff, -yoff).map(line);
-  const QRectF box = QRectF(QPointF(0, 0), QSizeF(height(), height())).adjusted(1, 1, -1, -1);
+  const QRectF box = QRectF(rect()).adjusted(1, 1, -1, -1);
 
   p.save();
   QPainterPath clip;
@@ -231,8 +234,8 @@ void CPlotTrack::paintTrack(QPainter& p) {
   PAINT_ROUNDED_RECT(p, box);
 }
 
-void CPlotTrack::setSize(int w, int h, qreal ratio) {
-  buffer = QImage(QSize(w, h) * ratio, QImage::Format_ARGB32);
+void CPlotTrack::setSize(const QSize& size, qreal ratio) {
+  buffer = QImage(size * ratio, QImage::Format_ARGB32);
   buffer.setDevicePixelRatio(ratio);
   updateData();
 }
@@ -293,27 +296,14 @@ void CPlotTrack::updateData() {
     const QPointF center = r1.center();
     r1 = QRectF(center - QPointF(kMinExtent, kMinExtent) / 2, QSizeF(kMinExtent, kMinExtent));
   }
-  qreal w1 = r1.width();
-  qreal h1 = r1.height();
-
-  const QRectF r2(QPointF(0, 0), buffer.deviceIndependentSize());
-  qreal w2 = r2.width();
-  qreal h2 = r2.height();
-
-  if (qAbs(w1) > qAbs(h1)) {
-    scale.rx() = (w2 - 10) / w1;
-    scale.ry() = -scale.x();
-    xoff = 0;
-    yoff = -((h2 - 10) / scale.y() + h1) / 2;
-  } else {
-    scale.ry() = (-h2 + 10) / h1;
-    scale.rx() = -scale.y();
-    xoff = -((w2 - 10) / scale.x() - w1) / 2;
-    yoff = 0;
-  }
-
-  xoff += r1.left() - 5 / scale.x();
-  yoff += r1.bottom() - 5 / scale.y();
+  // the whole track fits, in the middle
+  constexpr qreal kMargin = 5;  // [px]
+  const QSizeF size = buffer.deviceIndependentSize();
+  const QSizeF area = (size - QSizeF(2 * kMargin, 2 * kMargin)).expandedTo(QSizeF(1, 1));
+  const qreal pxPerMeter = qMin(area.width() / r1.width(), area.height() / r1.height());
+  scale = QPointF(pxPerMeter, -pxPerMeter);
+  xoff = r1.center().x() - size.width() / 2 / pxPerMeter;
+  yoff = r1.center().y() + size.height() / 2 / pxPerMeter;
 }
 
 void CPlotTrack::drawOutline(QPainter& p) {

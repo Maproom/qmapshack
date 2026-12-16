@@ -53,6 +53,8 @@ class CPlotTrack : public QWidget {
   /** @param pt1, pt2  visible points, nullptr for no range */
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2);
 
+  QSize sizeHint() const override;
+
  protected:
   void changeEvent(QEvent* e) override;
   void hideEvent(QHideEvent* e) override;
@@ -62,11 +64,10 @@ class CPlotTrack : public QWidget {
 
  private:
   /**
-     @param w      width in logical pixels
-     @param h      height in logical pixels
+     @param size   in logical pixels
      @param ratio  device pixels per logical pixel
    */
-  void setSize(int w, int h, qreal ratio);
+  void setSize(const QSize& size, qreal ratio);
   void setupProjection(const QRectF& boundingBox);
   void updateData();
   /** @brief Draw the outline buffer, rendered first if outdated. */

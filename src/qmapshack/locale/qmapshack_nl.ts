@@ -229,8 +229,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../canvas/CCanvas.cpp" line="296"/>
-        <source>&lt;h2&gt;Give it a home&lt;/h2&gt;&lt;p&gt;QMapShack needs a folder on your hard drive where all data is kept. Naturally this will grow very large. We recommend a folder with some subfolders:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Maps - where all maps are stored&lt;/li&gt;&lt;li&gt;DEM - where all elevation data is stored&lt;/li&gt;&lt;li&gt;POI - where all POI collections are stored&lt;/li&gt;&lt;li&gt;Routino - where routing data for the Routino offline router is stored&lt;/li&gt;&lt;li&gt;BRouter - where routing data for the BRouter offline router is stored&lt;/li&gt;&lt;li&gt;Databases - where you create databases to organize your GIS data&lt;/li&gt;&lt;li&gt;GPX - where you keep GPX files&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Do you want to create these folders right now? Give me a &lt;a  href=&apos;SetupHome&apos;&gt;path&lt;/a&gt; and QMapShack will create all sub-folder and update all settings.&lt;/p&gt;</source>
+        <location filename="../canvas/CCanvas.cpp" line="297"/>
+        <source>&lt;h2&gt;Give it a home&lt;/h2&gt;&lt;p&gt;QMapShack needs a folder on your hard drive where all data is kept. Naturally this will grow very large. We recommend a folder with some subfolders:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Maps - where all maps are stored&lt;/li&gt;&lt;li&gt;DEM - where all elevation data is stored&lt;/li&gt;&lt;li&gt;POI - where all POI collections are stored&lt;/li&gt;&lt;li&gt;Routino - where routing data for the Routino offline router is stored&lt;/li&gt;&lt;li&gt;BRouter - where routing data for the BRouter offline router is stored&lt;/li&gt;&lt;li&gt;Databases - where you create databases to organize your GIS data&lt;/li&gt;&lt;li&gt;GPX - where you keep GPX files&lt;/li&gt;&lt;li&gt;Scenarios - where your layouts of the track details are stored&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Do you want to create these folders right now? Give me a &lt;a  href=&apos;SetupHome&apos;&gt;path&lt;/a&gt; and QMapShack will create all sub-folder and update all settings.&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -919,6 +919,118 @@ Om dit conflict op te lossen kan een kloon gemaakt en opgelagen worden, forceer 
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="286"/>
         <source>History: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="705"/>
+        <source>Arrange...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="707"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="708"/>
+        <source>Save as...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="710"/>
+        <source>Rename...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="712"/>
+        <source>Delete...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="714"/>
+        <source>Reset...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="808"/>
+        <source>Select the folder for your scenarios...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="827"/>
+        <source>Enter a name for the scenario.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="851"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="918"/>
+        <source>Save scenario...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="852"/>
+        <source>&quot;%1&quot; exists already. Do you want to replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="862"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="873"/>
+        <source>Scenario...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="863"/>
+        <source>Please check if you can write to this folder:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="874"/>
+        <source>The scenario &quot;%1&quot; of the track &quot;%2&quot; has unsaved changes. Do you want to save them?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="901"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="941"/>
+        <source>The scenario could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="927"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="958"/>
+        <source>&quot;%1&quot; exists already. Please enter another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="950"/>
+        <source>Rename scenario...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="960"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="974"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="987"/>
+        <source>The scenario could not be changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="966"/>
+        <source>Delete scenario...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="967"/>
+        <source>Do you want to delete &quot;%1&quot;? Tracks with this scenario will show &quot;%2&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="980"/>
+        <source>Reset scenario...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="981"/>
+        <source>Do you want to reset &quot;%1&quot; to its default?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6035,24 +6147,39 @@ Onbekende structuur.</translation>
 <context>
     <name>CPlotLimitsDialog</name>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="63"/>
-        <source>This track</source>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="44"/>
+        <source>auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="64"/>
-        <source>All tracks</source>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="100"/>
+        <source>Empty: automatic, the range of the track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="71"/>
-        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="102"/>
+        <source>Only this track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="72"/>
-        <source>Automatic</source>
-        <translation type="unfinished">Automatisch</translation>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="104"/>
+        <source>The track has its own limits, whatever the scenario has</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="144"/>
+        <source>These limits apply to this track only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="146"/>
+        <source>These limits apply to all tracks with the scenario &quot;%1&quot; once it is saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="149"/>
+        <source>Limits without a tick apply to all tracks with the scenario &quot;%1&quot; once it is saved.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10454,6 +10581,14 @@ lijn %2, kolom %3:
     </message>
 </context>
 <context>
+    <name>CTrkScenarioStore</name>
+    <message>
+        <location filename="../gis/trk/CTrkScenarioStore.cpp" line="90"/>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CTrkStyleWindow</name>
     <message>
         <location filename="../gis/trk/CTrkStyleWindow.cpp" line="39"/>
@@ -14597,12 +14732,17 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="320"/>
-        <source>Choose the parts and graphs shown below, their places and sizes</source>
+        <source>Scenario: the layout, graphs, limits and table columns shown below. A * marks unsaved changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="323"/>
-        <source>Arrange...</source>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="336"/>
+        <source>Arrange the parts and graphs shown below, and save them with limits and table columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="339"/>
+        <source>Scenario</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -2564,7 +2564,6 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   const QString& ele = CKnownExtension::internalEle;
   const QString& speed = CKnownExtension::internalSpeedDist;
   const QString lacking = "gpxtpx:hr";
-  const QString keySettings = "TrackDetails/graph2";
 
   CPlotWidget* plot = plot1->parentWidget()->findChild<CPlotWidget*>("plotGraph2");
   CPlotController* controller = (nullptr == plot) ? nullptr : plot->findChild<CPlotController*>();
@@ -2575,8 +2574,6 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
     return;
   }
 
-  SETTINGS;
-  const QVariant stored = cfg.value(keySettings);
   const CPlotSetup setupBefore = controller->getSetup();
 
   // the action returns once its dialog is closed; one left open by use is cancelled
@@ -2639,7 +2636,7 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
                     added.startsWith(QString("distance activities L%1 R%2 lines 2").arg(speed, ele)) &&
                     filled.startsWith(QString("distance activities R%2 L%1 lines 2").arg(speed, ele)) &&
                     plain.startsWith("distance no activities") && plain.endsWith("ranges 0");
-    verdict(name, ok && controller->getSetup() == before && cfg.value(keySettings) == stored,
+    verdict(name, ok && controller->getSetup() == before,
             QString("%1 | %2 | %3 | then %4").arg(added, filled, plain, shown()));
   }
 
@@ -2662,7 +2659,7 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
-    const QString name = "the graph dialog stores the graph with OK, and refuses one without a value";
+    const QString name = "the graph dialog stores the graph in the track with OK, and refuses one without a value";
     controller->setSetup({{{speed}}}, true);
     bool isRefused = false;
     const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
@@ -2671,30 +2668,45 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
       press(dialog, "check_" + ele);
       okButton(dialog)->click();
     });
-    const QStringList& text = cfg.value(keySettings).toStringList();
+    QByteArray buffer;
+    QDataStream out(&buffer, QIODevice::WriteOnly);
+    const CGisItemTrk& saved = trk;
+    saved >> out;
+    QDataStream in(buffer);
+    CTrackData data = saved.getTrackData();
+    CGisItemTrk loaded(data, nullptr);
+    loaded << in;
+    const auto graph2 = [](CGisItemTrk& track) {
+      const CDetailsTrk details(track);
+      return details.findChild<CPlotWidget*>("plotGraph2")->findChild<CPlotController*>()->getSetup();
+    };
+    const CPlotSetup setupLoaded = graph2(loaded);
     verdict(name,
-            used && isRefused && controller->getSetup() == CPlotSetup{{{ele}}} &&
-                text == controller->getSetup().toStringList(),
-            QString("refused %1, stored %2").arg(isRefused).arg(text.join(' ')));
+            used && isRefused && controller->getSetup() == CPlotSetup{{{ele}}} && setupLoaded == CPlotSetup{{{ele}}},
+            QString("refused %1, loaded %2").arg(isRefused).arg(setupLoaded.toStringList().join(' ')));
+
+    CGisItemTrk other(data, nullptr);
+    const CPlotSetup setupOther = graph2(other);
+    verdict("the graphs of one track do not change those of another", setupOther == CPlotSetup{{{speed}}},
+            setupOther.toStringList().join(' '));
   }
 
   {
-    const QString name = "a value the track lacks stays in the graph dialog, its graph has no lines and no limits";
-    const CPlotSetup before{{{lacking}}};
-    controller->setSetup(before, true);
+    const QString name = "the graph dialog leaves out a value the track lacks, which blocks no axis";
+    // two units the track lacks, one on each side
+    controller->setSetup({{{lacking, YSide::eLeft}, {"gpxtpx:atemp", YSide::eRight}}}, true);
     emit plot->sigMenuAboutToShow(NOFLOAT);
     const bool hasLimits = actionLimits->isEnabled();
-    bool isListed = false;
+    bool isListed = true;
+    bool isFree = false;
     const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
-      const QAbstractButton* check = child(dialog, "check_" + lacking);
-      const QAbstractButton* radio = child(dialog, "radioFilled_" + lacking);
-      isListed = nullptr != check && nullptr != radio && check->isChecked() && !radio->isEnabled();
+      isListed = nullptr != dialog.findChild<QAbstractButton*>("check_" + lacking);
+      isFree = child(dialog, "check_" + ele)->isEnabled() && !okButton(dialog)->isEnabled();
+      press(dialog, "check_" + ele);
       okButton(dialog)->click();
     });
-    verdict(name,
-            used && isListed && !hasLimits && plot->getData().series().isEmpty() && controller->getSetup() == before &&
-                cfg.value(keySettings).toStringList() == before.toStringList(),
-            QString("listed %1, limits %2, %3").arg(isListed).arg(hasLimits).arg(shown()));
+    verdict(name, used && !isListed && isFree && !hasLimits && controller->getSetup() == CPlotSetup{{{ele}}},
+            QString("listed %1, free %2, limits %3, %4").arg(isListed).arg(isFree).arg(hasLimits).arg(shown()));
   }
 
   {
@@ -2783,11 +2795,7 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   controller->setSetup(setupBefore, true);
-  if (stored.isValid()) {
-    cfg.setValue(keySettings, stored);
-  } else {
-    cfg.remove(keySettings);
-  }
+  trk.setGraphSetup(1, {});
   settle(60);
 }
 

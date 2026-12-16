@@ -22,6 +22,7 @@
 #include <QPointer>
 #include <QWidget>
 #include <array>
+#include <optional>
 
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CTrkReadout.h"
@@ -71,6 +72,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
     CPlotWidget* widget = nullptr;
     /** deleted by the track before this dialog */
     QPointer<CPlotController> controller;
+    /** what the track has stored for the graph, none before loadGraphSetups() */
+    std::optional<QStringList> stored;
   };
 
   /** what the readout can have a column for, besides the extensions */
@@ -94,6 +97,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Give the graphs the readout's values as their tooltip */
   void updateHoverText();
 
+  /** @brief Show the setups the track has stored, for each graph whose stored one is another than before */
+  void loadGraphSetups();
   /** @brief Show @p setup in the graph */
   void setGraphSetup(graph_t& graph, const CPlotSetup& setup);
   /** @brief Let the user change the graph's setup; the graph follows each change */

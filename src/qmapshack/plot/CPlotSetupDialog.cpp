@@ -38,8 +38,14 @@ constexpr qint32 kNameWidth = 30;
 }  // namespace
 
 CPlotSetupDialog::CPlotSetupDialog(const CGisItemTrk& trk, const CPlotSetup& newSetup, QWidget* parent)
-    : QDialog(parent), setup(newSetup), choices(CPlotController::choices(trk, newSetup)) {
+    : QDialog(parent), setup(newSetup), choices(CPlotController::choices(trk)) {
   setupUi(this);
+
+  // a value the track has no more has no row and must not take an axis
+  setup.values.removeIf([this](const CPlotSetup::value_t& value) {
+    return std::none_of(choices.cbegin(), choices.cend(),
+                        [&value](const CPlotSetup::choice_t& choice) { return choice.key == value.key; });
+  });
 
   layoutValues->addWidget(new QLabel(tr("Value"), this), 0, 0);
   layoutValues->addWidget(new QLabel(tr("Axis"), this), 0, 1);

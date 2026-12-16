@@ -777,11 +777,17 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   /** @brief Get the limits of the color gradient for the current colorize source, see getGraphLimit(). */
   CLimit& getColorLimit() { return *colorLimit; }
 
+  /** @return what the graph @p idx of the details shows, see CPlotSetup::toStringList(); empty for the default */
+  QStringList getGraphSetup(qsizetype idx) const { return graphSetups.value(idx); }
+  void setGraphSetup(qsizetype idx, const QStringList& setup);
+
  private:
   CLimitSet graphLimits{sharedGraphLimits(), _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
   CLimitSet colorLimits{sharedColorLimits(), _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
   /** the limits of the current colorize source, never nullptr: its source is the colorize source */
   CLimit* colorLimit = &colorLimits.get(QString());
+  /** by the index of the graph, see getGraphSetup() */
+  QList<QStringList> graphSetups;
 
   /// this is the GPX structure oriented data of the track
   CTrackData trk;

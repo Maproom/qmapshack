@@ -85,12 +85,11 @@ class CPlotController : public QObject, public INotifyTrk {
   static QString valueName(const QString& key);
 
   /**
-     @return the values a graph of @p trk can show: elevation, DEM, then the track's other sources; at the end the
-             values of @p setup the track lacks
+     @return the values a graph of @p trk can show: elevation, DEM, then the track's other sources
 
      Speed is one value, a source with categories is none.
    */
-  static QList<CPlotSetup::choice_t> choices(const CGisItemTrk& trk, const CPlotSetup& setup);
+  static QList<CPlotSetup::choice_t> choices(const CGisItemTrk& trk);
 
   /**
      @brief The values of @p setup with their axes and the activities as x ranges; hidden points are left out

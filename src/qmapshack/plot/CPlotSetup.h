@@ -83,7 +83,7 @@ class CPlotSetup {
   /** @brief Set the x axis; a distance axis drops the values that work over time only */
   void setXKind(CPlotAxis::Kind kind, const QList<choice_t>& choices);
 
-  /** @return the setup for the settings */
+  /** @return the setup as text, the track stores it */
   QStringList toStringList() const;
   /** @return the setup written by toStringList(), none if @p list is not valid */
   static std::optional<CPlotSetup> fromStringList(const QStringList& list);

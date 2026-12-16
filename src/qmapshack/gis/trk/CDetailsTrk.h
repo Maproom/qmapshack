@@ -51,6 +51,13 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Show the parts and graphs of @p newScenario; a graph with the same id stays, with its zoom */
   void setScenario(const CTrkScenario& newScenario);
 
+  /**
+     @brief Ask to save or discard unsaved changes of the scenario
+
+     @return false if the changes have to stay: cancelled, not saved, or the track went away meanwhile, and this with it
+   */
+  bool askUnsavedScenario();
+
  public slots:
   void updateData() override;
 
@@ -125,13 +132,20 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
 
   /** @return true if there is a folder for the scenarios; without one the user is asked */
   bool askScenarioFolder();
+  /** @return true if the scenario was saved */
+  bool saveScenario();
+  /** @return true if the scenario was saved under the name the user entered */
+  bool saveScenarioAs();
   /** @return the name; empty if cancelled */
   QString askScenarioName(const QString& title, const QString& name);
   /** @return true if the answer is yes */
   bool askYesNo(const QString& title, const QString& text);
+  /** @return true if the stored scenario may be replaced */
+  bool askReplaceScenario(const QString& id);
 
   void showScenarioMessage(const QString& title, const QString& text);
-  void showScenarioNotSaved();
+  /** @brief Show @p text and the folder to check */
+  void showScenarioFolderError(const QString& text);
 
   /** @return the widget of a part that is no graph */
   QWidget* widgetOf(CTrkScenario::Part part) const;
@@ -163,6 +177,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   CTrkScenario scenarioStored;
   /** "Standard" if the one of the track is missing, while the track keeps its id */
   QString shownScenarioId;
+  /** the unsaved changes belong to a scenario that was deleted, and not to the one of shownScenarioId */
+  bool isScenarioGone = false;
   QAction* actionArrange = nullptr;
   QAction* actionSaveScenario = nullptr;
   QAction* actionRenameScenario = nullptr;

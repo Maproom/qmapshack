@@ -372,7 +372,7 @@ class IGisItem : public IWksItem {
      @brief Load a given state of change from the history but keep the current read only mode
      @param idx
    */
-  void selectHistory(int idx);
+  virtual void selectHistory(int idx);
 
   /**
      @brief Remove all history entries younger than the current selected one.

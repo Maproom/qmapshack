@@ -165,7 +165,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   infoPanel = new CTrkInfoPanel(trk, this);
   setupScenarioMenu();
-  selectScenario(CTrkScenarioStore::kStandard);
+  loadScenario(trk.getScenarioId());
   connect(comboScenario, &QComboBox::activated, this, &CDetailsTrk::slotSelectScenario);
   connect(&CTrkScenarioStore::self(), &CTrkScenarioStore::sigChanged, this, &CDetailsTrk::slotScenariosChanged);
 
@@ -687,12 +687,17 @@ void CDetailsTrk::setupScenarioMenu() {
   toolScenario->setMenu(menu);
 }
 
-void CDetailsTrk::selectScenario(const QString& id) {
+void CDetailsTrk::loadScenario(const QString& id) {
   const CTrkScenarioStore::entry_t& entry = CTrkScenarioStore::self().get(id);
   shownScenarioId = entry.id;
   scenarioStored = entry.scenario;
   fillScenarioCombo();
   setScenario(scenarioStored);
+}
+
+void CDetailsTrk::selectScenario(const QString& id) {
+  trk.setScenarioId(id);
+  loadScenario(id);
 }
 
 void CDetailsTrk::fillScenarioCombo() {
@@ -731,8 +736,10 @@ void CDetailsTrk::slotSelectScenario(int idx) {
 }
 
 void CDetailsTrk::slotScenariosChanged() {
-  const CTrkScenarioStore::entry_t& entry = CTrkScenarioStore::self().get(shownScenarioId);
   const bool isChanged = hasUnsavedChanges();
+  // without unsaved changes show the track's scenario, its file can have been missing before
+  const CTrkScenarioStore::entry_t& entry =
+      CTrkScenarioStore::self().get(isChanged ? shownScenarioId : trk.getScenarioId());
   const bool isOther = entry.scenario != scenarioStored;
   // "Standard" if it was deleted
   shownScenarioId = entry.id;
@@ -888,7 +895,7 @@ void CDetailsTrk::slotResetScenario() {
     return;
   }
   if (scenarios.resetStandard()) {
-    selectScenario(CTrkScenarioStore::kStandard);
+    loadScenario(CTrkScenarioStore::kStandard);
   } else {
     showScenarioNotSaved();
   }

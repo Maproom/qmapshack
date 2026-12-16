@@ -279,6 +279,14 @@ class CGisItemTrk : public IGisItem, public IGisLine {
    */
   void setColorizeSource(QString src);
 
+  /** @return the id of the selected scenario, empty if none was selected; the scenario's file can be missing */
+  const QString& getScenarioId() const { return scenarioId; }
+  /** @brief Select a scenario. Adds no history entry; not saved for a track on a device */
+  void setScenarioId(const QString& id);
+
+  /** @brief Load a history entry, the current read only mode and scenario id are preserved */
+  void selectHistory(int idx) override;
+
   /** @brief Get the current colorize source.
 
       @return  The new source to use.
@@ -901,6 +909,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   const CTrackData::trkpt_t* mouseRange1 = nullptr;      //< the first point of a range selection
   const CTrackData::trkpt_t* mouseRange2 = nullptr;      //< the second point of a range selection
   /**@}*/
+
+  QString scenarioId;
 
   QPointer<CDetailsTrk> dlgDetails;  //< the track's details dialog if any
   QPointer<CScrOptTrk> scrOpt;       //< the track's screen option if visible

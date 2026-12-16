@@ -228,6 +228,7 @@ class CMainWindow : public QMainWindow, private Ui::IMainWindow {
   static const QString brouterPath;
   static const QString databasePath;
   static const QString gpxPath;
+  static const QString scenariosPath;
   static const QSet<QString> paths;
 
   /// status bar label

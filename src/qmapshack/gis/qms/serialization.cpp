@@ -606,6 +606,8 @@ QDataStream& CGisItemTrk::operator<<(QDataStream& stream) {
   }
   // older versions have limits for the speed over time, too
   graphLimits.merge(CKnownExtension::internalSpeedTime, CKnownExtension::internalSpeedDist);
+  // the default of older versions
+  graphLimits.dropAutoMode();
   if (version > 8) {
     // replaces the record for older versions
     colorLimits.read(in);

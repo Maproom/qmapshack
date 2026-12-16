@@ -36,6 +36,7 @@
 #include "gis/trk/CKnownExtension.h"
 #include "gis/trk/CPropertyTrk.h"
 #include "gis/trk/CScrOptTrk.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/CTrkToAreaDialog.h"
 #include "gis/trk/CTrkToRteDialog.h"
 #include "gis/trk/surface/CSurfaceDbManager.h"
@@ -1894,12 +1895,7 @@ void CGisItemTrk::drawColorized(QPainter& p) const {
   }
 }
 
-CLimitShared& CGisItemTrk::sharedGraphLimits() {
-  static CLimitShared shared("TrackDetails/Limits");
-  return shared;
-}
-
-CLimitShared& CGisItemTrk::sharedColorLimits() {
+ILimitStore& CGisItemTrk::sharedColorLimits() {
   static CLimitShared shared("TrackDetails/Style");
   return shared;
 }
@@ -2649,6 +2645,24 @@ void CGisItemTrk::setScenarioId(const QString& id) {
   if (!isOnDevice()) {
     // a scenario change is no history change: save it without a new history entry
     IGisItem::updateHistory();
+  }
+}
+
+const CTrkScenario& CGisItemTrk::getScenario() const {
+  return dlgDetails.isNull() ? CTrkScenarioStore::self().get(scenarioId).scenario : dlgDetails->getScenario();
+}
+
+void CGisItemTrk::setScenarioLimit(const QString& source, const CTrkScenario::limit_t& limit) {
+  if (!dlgDetails.isNull()) {
+    dlgDetails->setScenarioLimit(source, limit);
+  }
+}
+
+void CGisItemTrk::updateGraphs() {
+  for (INotifyTrk* visual : std::as_const(registeredVisuals)) {
+    if (visual->mask & eVisualPlot) {
+      visual->updateData();
+    }
   }
 }
 

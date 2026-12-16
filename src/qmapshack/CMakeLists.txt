@@ -147,6 +147,7 @@ set( SRCS
     gis/trk/CTrkInfoPanel.cpp
     gis/trk/CTrkReadout.cpp
     gis/trk/CTrkScenario.cpp
+    gis/trk/CTrkScenarioLimits.cpp
     gis/trk/CTrkScenarioStore.cpp
     gis/trk/CTrkStyleWindow.cpp
     gis/trk/CTrkToAreaDialog.cpp
@@ -580,6 +581,7 @@ set( HDRS
     gis/trk/CTrkInfoPanel.h
     gis/trk/CTrkReadout.h
     gis/trk/CTrkScenario.h
+    gis/trk/CTrkScenarioLimits.h
     gis/trk/CTrkScenarioStore.h
     gis/trk/CTrkStyleWindow.h
     gis/trk/CTrkToAreaDialog.h
@@ -665,6 +667,7 @@ set( HDRS
     helpers/CWebPage.h
     helpers/CWptIconDialog.h
     helpers/CWptIconManager.h
+    helpers/ILimitStore.h
     helpers/Platform.h
     helpers/Signals.h
     helpers/Tristate.h

@@ -31,6 +31,8 @@
 #include "gis/trk/CActivityTrk.h"
 #include "gis/trk/CEnergyCycling.h"
 #include "gis/trk/CTrackData.h"
+#include "gis/trk/CTrkScenario.h"
+#include "gis/trk/CTrkScenarioLimits.h"
 #include "gis/trk/filter/CFilterSpeedCycle.h"
 #include "gis/trk/filter/CFilterSpeedHike.h"
 #include "gis/trk/surface/CSurfaceTrk.h"
@@ -283,6 +285,13 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   const QString& getScenarioId() const { return scenarioId; }
   /** @brief Select a scenario. Adds no history entry; not saved for a track on a device */
   void setScenarioId(const QString& id);
+
+  /** @return the scenario with its unsaved changes if the details are open, else the stored one; GUI thread only */
+  const CTrkScenario& getScenario() const;
+  /** @brief Change the limits in the scenario of the open details; nothing happens if there are none */
+  void setScenarioLimit(const QString& source, const CTrkScenario::limit_t& limit);
+  /** @brief Update nothing but the graphs; unlike updateVisuals() it can be used while the track is deleted */
+  void updateGraphs();
 
   /** @brief Load a history entry, the current read only mode and scenario id are preserved */
   void selectHistory(int idx) override;
@@ -753,10 +762,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   void updateFromDB(quint64 id, QSqlDatabase& db) override;
 
  private:
-  /** @brief The "All tracks" limits of the graphs, one store for all tracks. */
-  static CLimitShared& sharedGraphLimits();
   /** @brief The "All tracks" limits of the color gradient, one store for all tracks. */
-  static CLimitShared& sharedColorLimits();
+  static ILimitStore& sharedColorLimits();
 
   fGetLimit _getMin = [this](const QString& source) { return getMin(source); };
 
@@ -786,7 +793,9 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   CLimit& getColorLimit() { return *colorLimit; }
 
  private:
-  CLimitSet graphLimits{sharedGraphLimits(), _getMin, _getMax, _getMinProp, _getMaxProp, _getUnitProp, _markChanged};
+  CTrkScenarioLimits scenarioLimits{*this};
+  CLimitSet graphLimits{scenarioLimits, _getMin,      _getMax,      _getMinProp,
+                        _getMaxProp,    _getUnitProp, _markChanged, CLimit::eModeSys};
   CLimitSet colorLimits{sharedColorLimits(), _getMin, _getMax, _getMin, _getMax, _getUnitProp, _markChanged};
   /** the limits of the current colorize source, never nullptr: its source is the colorize source */
   CLimit* colorLimit = &colorLimits.get(QString());

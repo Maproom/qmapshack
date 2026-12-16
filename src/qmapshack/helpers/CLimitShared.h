@@ -21,43 +21,29 @@
 
 #include <QHash>
 #include <QMutex>
-#include <QObject>
 #include <QString>
+
+#include "helpers/ILimitStore.h"
 
 /**
    @brief The limits all tracks share, by the key of the value, stored in one settings group.
 
    Thread safe: the GIS draw thread reads the limits of the color gradient.
  */
-class CLimitShared : public QObject {
+class CLimitShared : public ILimitStore {
   Q_OBJECT
  public:
   explicit CLimitShared(const QString& cfgPath);
 
-  /** @return the stored minimum of the value, NOFLOAT if none is stored */
-  qreal getMin(const QString& source) const;
-  /** @return the stored maximum of the value, NOFLOAT if none is stored */
-  qreal getMax(const QString& source) const;
+  virtual ~CLimitShared() = default;
 
-  void setMin(const QString& source, qreal val);
-  void setMax(const QString& source, qreal val);
-
- signals:
-  void sigChanged(const QString& source);
+  limit_t get(const QString& source) const override;
+  void set(const QString& source, const limit_t& limit) override;
 
  private:
-  struct range_t {
-    qreal min; /**< NOFLOAT if not stored */
-    qreal max; /**< NOFLOAT if not stored */
-  };
-
-  /** @return the range of the value, read from the settings on the first call; mutex locked by the caller */
-  range_t& lookup(const QString& source) const;
-  void write(const QString& key, qreal val) const;
-
   const QString cfgPath;
   mutable QMutex mutex;
-  mutable QHash<QString, range_t> cache;
+  mutable QHash<QString, limit_t> cache;
 };
 
 #endif  // CLIMITSHARED_H

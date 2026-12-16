@@ -235,9 +235,9 @@
         <translation type="vanished">&lt;h2&gt;Mappe!&lt;/h2&gt;&lt;p&gt;Una mappa è un singolo file riconosciuto da QMapShack. Questo file deve essere inserito nella cartelle delle mappe (&lt;a href=&apos;MapFolders&apos;&gt;File-&gt;Percorso mappe&lt;/a&gt;). QMapShack lo troverà e lo elencherà. È possibile ricaricare l&apos;elenco delle mappe facendo clic con il pulsante destro del mouse sull&apos;elenco delle mappe e selezionare &apos;Ricarica mappe&apos; dal menu.&lt;/p&gt; &lt;p&gt;Una mappa deve essere attivata per essere visibile. Fare clic con il tasto destro sulla voce della mappa e selezionare &apos;Attiva&apos; dal menu. Nel momento in cui una mappa viene attivata, questo aiuto scompare. Per vederlo di nuovo, aggiungi un&apos;altra vista o disattiva le mappe attive (&lt;a href=&apos;NewView&apos;&gt;Vista-&gt;Aggiungi Vista&lt;/a&gt;).&lt;/p&gt; &lt;p&gt;Per iniziare con alcune mappe online, fai clic sul link per &lt;a href=&apos;GetMaps&apos;&gt;utenti impazienti&lt;/a&gt;. Se si dispone di un dispositivo GPS Garmin con mappe non commerciali, è possibile copiare i file * .img e * .jnx dal dispositivo nella cartella della mappa.&lt;/p&gt; &lt;/p&gt;Se possiedi mappe raster in un formato supportato da GDAL devi prima creare un file di definizione della mappa virtuale (* .vrt). Un file * .vrt può fare riferimento a uno o più altri file. È possibile utilizzare il VRT Builder integrato di QMapShack (&lt;a href=&apos;VrtBuilder&apos;&gt;Strumenti-&gt;Costruttore di VRT&lt;/a&gt;) per creare un file.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../canvas/CCanvas.cpp" line="296"/>
-        <source>&lt;h2&gt;Give it a home&lt;/h2&gt;&lt;p&gt;QMapShack needs a folder on your hard drive where all data is kept. Naturally this will grow very large. We recommend a folder with some subfolders:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Maps - where all maps are stored&lt;/li&gt;&lt;li&gt;DEM - where all elevation data is stored&lt;/li&gt;&lt;li&gt;POI - where all POI collections are stored&lt;/li&gt;&lt;li&gt;Routino - where routing data for the Routino offline router is stored&lt;/li&gt;&lt;li&gt;BRouter - where routing data for the BRouter offline router is stored&lt;/li&gt;&lt;li&gt;Databases - where you create databases to organize your GIS data&lt;/li&gt;&lt;li&gt;GPX - where you keep GPX files&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Do you want to create these folders right now? Give me a &lt;a  href=&apos;SetupHome&apos;&gt;path&lt;/a&gt; and QMapShack will create all sub-folder and update all settings.&lt;/p&gt;</source>
-        <translation type="unfinished">&lt;h2&gt;Dagli una casa&lt;/h2&gt;&lt;p&gt;QMapShack ha bisogno di una cartella sul disco in cui conservare tutti i dati. Naturalmente diventerà molto grande. Consigliamo una cartella con alcune sottocartelle:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Maps - dove sono salvate tutte le mappe&lt;/li&gt;&lt;li&gt;DEM - dove sono salvati tutti i dati altimetrici&lt;/li&gt;&lt;li&gt;POI - dove sono salvate tutte le raccolte di POI&lt;/li&gt;&lt;li&gt;Routino - dove sono salvati i dati di routing per il router offline Routino&lt;/li&gt;&lt;li&gt;BRouter - dove sono salvati i dati di routing per il router offline BRouter&lt;/li&gt;&lt;li&gt;Databases - dove crei i database per organizzare i tuoi dati GIS&lt;/li&gt;&lt;li&gt;GPX - dove conservi i file GPX&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Vuoi creare queste cartelle adesso? Indicami un &lt;a  href=&apos;SetupHome&apos;&gt;percorso&lt;/a&gt; e QMapShack creerà tutte le sottocartelle e aggiornerà tutte le impostazioni.&lt;/p&gt;</translation>
+        <location filename="../canvas/CCanvas.cpp" line="297"/>
+        <source>&lt;h2&gt;Give it a home&lt;/h2&gt;&lt;p&gt;QMapShack needs a folder on your hard drive where all data is kept. Naturally this will grow very large. We recommend a folder with some subfolders:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Maps - where all maps are stored&lt;/li&gt;&lt;li&gt;DEM - where all elevation data is stored&lt;/li&gt;&lt;li&gt;POI - where all POI collections are stored&lt;/li&gt;&lt;li&gt;Routino - where routing data for the Routino offline router is stored&lt;/li&gt;&lt;li&gt;BRouter - where routing data for the BRouter offline router is stored&lt;/li&gt;&lt;li&gt;Databases - where you create databases to organize your GIS data&lt;/li&gt;&lt;li&gt;GPX - where you keep GPX files&lt;/li&gt;&lt;li&gt;Scenarios - where your layouts of the track details are stored&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Do you want to create these folders right now? Give me a &lt;a  href=&apos;SetupHome&apos;&gt;path&lt;/a&gt; and QMapShack will create all sub-folder and update all settings.&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;Dagli una casa&lt;/h2&gt;&lt;p&gt;QMapShack ha bisogno di una cartella sul disco in cui conservare tutti i dati. Naturalmente diventerà molto grande. Consigliamo una cartella con alcune sottocartelle:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Maps - dove sono salvate tutte le mappe&lt;/li&gt;&lt;li&gt;DEM - dove sono salvati tutti i dati altimetrici&lt;/li&gt;&lt;li&gt;POI - dove sono salvate tutte le raccolte di POI&lt;/li&gt;&lt;li&gt;Routino - dove sono salvati i dati di routing per il router offline Routino&lt;/li&gt;&lt;li&gt;BRouter - dove sono salvati i dati di routing per il router offline BRouter&lt;/li&gt;&lt;li&gt;Databases - dove crei i database per organizzare i tuoi dati GIS&lt;/li&gt;&lt;li&gt;GPX - dove conservi i file GPX&lt;/li&gt;&lt;li&gt;Scenarios - dove sono conservate le tue disposizioni dei dettagli della traccia&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Vuoi creare queste cartelle adesso? Indicami un &lt;a  href=&apos;SetupHome&apos;&gt;percorso&lt;/a&gt; e QMapShack creerà tutte le sottocartelle e aggiornerà tutte le impostazioni.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../canvas/CCanvas.cpp" line="316"/>
@@ -1082,6 +1082,119 @@ Per risolvere questo conflitto si può salvare una copia, forzare la versione o 
         <location filename="../gis/trk/CDetailsTrk.cpp" line="286"/>
         <source>History: %1</source>
         <translation>Storico: %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="705"/>
+        <source>Arrange...</source>
+        <translation>Disponi...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="707"/>
+        <source>Save</source>
+        <translation>Salva</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="708"/>
+        <source>Save as...</source>
+        <translation>Salva come...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="710"/>
+        <source>Rename...</source>
+        <translation>Rinomina...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="712"/>
+        <source>Delete...</source>
+        <translation>Elimina...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="714"/>
+        <source>Reset...</source>
+        <translation>Ripristina...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="808"/>
+        <source>Select the folder for your scenarios...</source>
+        <translation>Seleziona la cartella per i tuoi scenari...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="827"/>
+        <source>Enter a name for the scenario.</source>
+        <translation>Inserisci un nome per lo scenario.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="851"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="918"/>
+        <source>Save scenario...</source>
+        <translation>Salva scenario...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="852"/>
+        <source>&quot;%1&quot; exists already. Do you want to replace it?</source>
+        <translation>&quot;%1&quot; esiste già. Vuoi sostituirlo?</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="862"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="873"/>
+        <source>Scenario...</source>
+        <translation>Scenario...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="863"/>
+        <source>Please check if you can write to this folder:
+%1</source>
+        <translation>Controlla se puoi scrivere in questa cartella:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="874"/>
+        <source>The scenario &quot;%1&quot; of the track &quot;%2&quot; has unsaved changes. Do you want to save them?</source>
+        <translation>Lo scenario &quot;%1&quot; della traccia &quot;%2&quot; ha modifiche non salvate. Vuoi salvarle?</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="901"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="941"/>
+        <source>The scenario could not be saved.</source>
+        <translation>Impossibile salvare lo scenario.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="927"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="958"/>
+        <source>&quot;%1&quot; exists already. Please enter another name.</source>
+        <translation>&quot;%1&quot; esiste già. Inserisci un altro nome.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="950"/>
+        <source>Rename scenario...</source>
+        <translation>Rinomina scenario...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="960"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="974"/>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="987"/>
+        <source>The scenario could not be changed.</source>
+        <translation>Impossibile modificare lo scenario.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="966"/>
+        <source>Delete scenario...</source>
+        <translation>Elimina scenario...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="967"/>
+        <source>Do you want to delete &quot;%1&quot;? Tracks with this scenario will show &quot;%2&quot;.</source>
+        <translation>Vuoi eliminare &quot;%1&quot;? Le tracce con questo scenario mostreranno &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="980"/>
+        <source>Reset scenario...</source>
+        <translation>Ripristina scenario...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="981"/>
+        <source>Do you want to reset &quot;%1&quot; to its default?</source>
+        <translation>Vuoi ripristinare &quot;%1&quot; al valore predefinito?</translation>
     </message>
 </context>
 <context>
@@ -6310,24 +6423,39 @@ struttura sconosciuta.</translation>
 <context>
     <name>CPlotLimitsDialog</name>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="63"/>
-        <source>This track</source>
-        <translation>Questa traccia</translation>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="44"/>
+        <source>auto</source>
+        <translation>auto</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="64"/>
-        <source>All tracks</source>
-        <translation>Tutte le tracce</translation>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="100"/>
+        <source>Empty: automatic, the range of the track</source>
+        <translation>Vuoto: automatico, l&apos;intervallo della traccia</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="71"/>
-        <source>Limits of the value: automatic, for this track only, or shared by all tracks with this setting</source>
-        <translation>Limiti del valore: automatici, solo per questa traccia o condivisi da tutte le tracce con questa impostazione</translation>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="102"/>
+        <source>Only this track</source>
+        <translation>Solo questa traccia</translation>
     </message>
     <message>
-        <location filename="../plot/CPlotLimitsDialog.cpp" line="72"/>
-        <source>Automatic</source>
-        <translation>Automatico</translation>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="104"/>
+        <source>The track has its own limits, whatever the scenario has</source>
+        <translation>La traccia ha limiti propri, indipendentemente dallo scenario</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="144"/>
+        <source>These limits apply to this track only.</source>
+        <translation>Questi limiti valgono solo per questa traccia.</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="146"/>
+        <source>These limits apply to all tracks with the scenario &quot;%1&quot; once it is saved.</source>
+        <translation>Questi limiti valgono per tutte le tracce con lo scenario &quot;%1&quot; una volta salvato.</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotLimitsDialog.cpp" line="149"/>
+        <source>Limits without a tick apply to all tracks with the scenario &quot;%1&quot; once it is saved.</source>
+        <translation>I limiti senza segno di spunta valgono per tutte le tracce con lo scenario &quot;%1&quot; una volta salvato.</translation>
     </message>
 </context>
 <context>
@@ -10838,6 +10966,14 @@ linea %2, colonna %3:
     </message>
 </context>
 <context>
+    <name>CTrkScenarioStore</name>
+    <message>
+        <location filename="../gis/trk/CTrkScenarioStore.cpp" line="90"/>
+        <source>Standard</source>
+        <translation>Standard</translation>
+    </message>
+</context>
+<context>
     <name>CTrkStyleWindow</name>
     <message>
         <location filename="../gis/trk/CTrkStyleWindow.cpp" line="39"/>
@@ -15195,13 +15331,18 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="320"/>
-        <source>Choose the parts and graphs shown below, their places and sizes</source>
-        <translation>Scegli le parti e i grafici mostrati sotto, la loro posizione e dimensione</translation>
+        <source>Scenario: the layout, graphs, limits and table columns shown below. A * marks unsaved changes.</source>
+        <translation>Scenario: la disposizione, i grafici, i limiti e le colonne della tabella mostrati sotto. Un * indica modifiche non salvate.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="323"/>
-        <source>Arrange...</source>
-        <translation>Disponi...</translation>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="336"/>
+        <source>Arrange the parts and graphs shown below, and save them with limits and table columns</source>
+        <translation>Disponi le parti e i grafici mostrati sotto e salvali con i limiti e le colonne della tabella</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="339"/>
+        <source>Scenario</source>
+        <translation>Scenario</translation>
     </message>
 </context>
 <context>

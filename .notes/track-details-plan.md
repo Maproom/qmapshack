@@ -2,7 +2,7 @@
 
 Branch `QMS-1459`, the feature branch of the parent ticket QMS-1459.
 
-## State (2026-12-15)
+## State (2026-12-16)
 
 Tickets 1 to 8 are on `dev`, the rest is planned. Decided: inventory, plot review and work list, plot rework, main
 widget, arrange mode, limits, readout, overview map, track point info list, point table, filter window, track info,
@@ -15,7 +15,7 @@ Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to Q
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
 a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
 (PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) merged
-(PR #1480). c (QMS-1462) on branch `QMS-1462`: all steps done, next: PR.
+(PR #1480). c (QMS-1462) merged (PR #1483). d (QMS-1463) on branch `QMS-1463`: all steps done, next: PR.
 
 ## Goals
 
@@ -102,8 +102,10 @@ b. Graphs and readout; split into one development ticket each, merged in order:
       value and limit fields; "No data for this track".
    3. QMS-1477: box with the values at the focus line; a table and a tooltip in place of the three columns (L2).
 c. QMS-1462: Main widget: parts in a grid, header buttons, filter window.
-d. QMS-1463: Arrange dialog.
-e. QMS-1464: Scenarios, settings migration.
+d. QMS-1463: Arrange dialog. The scenario as an object in memory with layout and graph values, any number of graphs;
+   every opened tab starts with the default; `CGisItemTrk::getGraphSetup()` and its storage go.
+e. QMS-1464: Scenarios stored and selected in the header, "*" and the question before changes are lost, graph limits per
+   scenario, the track stores its scenario, the built-in scenarios; settings migration.
 f. QMS-1465: Track info part with its block dialog.
 
 Documentation: each development ticket checks the pages and images that show what it changes. No page shows the track
@@ -240,8 +242,8 @@ Everything the dialog shows becomes a part:
   the panels, their spans and the column/row proportions (stretch factors); the widget scales to the available size.
 - Normal view is static: no resize handles, no ×, no Parts button. Showing, hiding and placing parts happens only in
   arrange mode.
-- No scroll area: the user sets up the scenario to fit the screen. Parts get small minimum sizes, so a dense scenario
-  shrinks instead of enlarging the main window.
+- No scroll area: the user sets up the scenario to fit the screen. Cells and parts have no minimum size (user), so a dense
+  scenario shrinks instead of enlarging the main window.
 - Content that does not fit (size varies per track): content adapts first, then a scroll bar only when needed. Text
   wraps, so no horizontal scrolling. Graphs and the overview map draw to the cell's size; the point table and the
   info list scroll their rows.
@@ -266,17 +268,24 @@ As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77
   header (`CDetailsPrj.h:55-60`); a changed scenario is marked (*).
 - Ids are fixed: renaming keeps the id and tracks keep their scenario (project details makes a new id from the name,
   `CDetailsPrj.cpp:587`).
-- The track stores the scenario id and what its graphs show (user: "The user might want to display different values in a
-  graph per track") in the `.qms`; unknown id → default. Switching is always allowed, also on
-  read-only and device tracks, and never adds a history entry (limits do, through `updateHistory`,
-  `CGisItemTrk.h:762`); the id is saved with normal tracks, not on devices (as
-  projects, `gis/prj/IGisProject.cpp:271-279`).
-- A scenario stores: the grid (parts, cells, spans, proportions), which graph is in which cell, point table columns,
-  profile "Show Labels".
-- Stored with the track instead: limits; per graph its values, sides, x axis and activities
-  (`CGisItemTrk::getGraphSetup()`, track version 10, since c), empty for the default. Not stored (reset each time): filter window, point table row filter, overview
-  zoom toggle. Global as today: surface details (`TrackDetails/surfaceDetails`, `CSurfaceWidget.cpp:68`). Graph
-  colours come from the theme.
+- The track stores the scenario id in the `.qms`; unknown id → default, as for a new track. Switching is always allowed,
+  also on read-only and device tracks, and never adds a history entry; the id is saved with normal tracks, not on
+  devices (as projects, `gis/prj/IGisProject.cpp:271-279`).
+- What a graph shows belongs to the scenario only (user), a track has no values of its own: a track that needs others gets
+  a scenario by "Save as". Values the track lacks: "No data for this track" or missing lines (user).
+- Where a setting belongs:
+  - Scenario: the grid (parts, cells, spans, proportions); per graph its values, sides, x axis and activities; graph
+    limits per value; blocks of the track info; point table columns; "Show Labels"; readout shown.
+  - Track: scenario id, its own graph limits, colour and gradient, its own line width and arrows, energy parameters.
+  - All tracks: default line width and arrows, "All tracks" limits of the gradient, open blocks of the track info,
+    surface details (`TrackDetails/surfaceDetails`), filter parameters, activity colours.
+  - Not stored: filter window, point table row filter, overview zoom toggle. Graph colours come from the theme.
+- Graph limits: the mode "Scenario" replaces "All tracks" and is the default; a value without limits in the scenario is
+  automatic. "Automatic" and "This track" stay. The profile on the map uses them too (`CCanvas.cpp:990`). The gradient
+  keeps its modes: it colours the line on the map.
+- A change never alters the stored scenario, only "Save" and "Save as" do (user). Closing the tab or switching the
+  scenario with unsaved changes asks if they may be lost; no question if the track itself goes away.
+- Open, for e: which scenarios are built in and what they show.
 - Several tabs with one scenario: the "*" mark is per tab; saving in one tab updates the other open tabs with that
   scenario unless they have unsaved changes of their own.
 
@@ -290,20 +299,28 @@ values for line width and arrows.
 
 - **Dialog:** modal, with a grid editor built from `QTableWidget`; the widget behind it follows each change. The dialog
   copies the scenario when it opens; OK keeps the changes and marks the scenario (*), Cancel restores the copy.
-- **Grid:** rows and columns set by number (`setRowCount/setColumnCount`); spans by merging a selected rectangle
-  (`QTableView::setSpan()`, `qtableview.h:81`), split to undo; proportions by dragging the column and row headers
+- **Grid:** rows and columns set by two spin boxes (user); proportions by dragging the column and row headers
   (`QHeaderView::sectionResized`, `qheaderview.h:157`). The dialog rebuilds the table from the scenario data after
   each change, so the rules are ours:
   - adding a column/row: no span grows, the new cells are empty;
-  - removing the last column/row: spans reaching into it shrink by one, parts only in it go back to the unused list.
+  - removing the last column/row: only if it is empty, a part in it or reaching into it blocks it (user). The spin box
+    stops there and the dialog names the parts in the way.
+- **Dragging** (user; merge and split buttons dropped for it):
+  - an edge or corner changes the span, it stops at the next part; Shift + arrow keys move the right and lower edge;
+  - the middle moves the part to empty cells; onto another part the two swap their cells, and so their sizes; Ctrl +
+    arrow keys move it by one cell.
 - **Placing a part:** per cell, right-click, double-click or the Menu key opens a menu of the free parts plus "New
-  graph…"; a "Set part…" button does the same for the selected cell. A read-only list of unused parts beside the table.
+  graph"; a "Set part" button does the same for the selected cells, the part fills them. A read-only list of unused
+  parts beside the table.
+- **Readout:** not in the grid but above it across the full width, its height is fixed (user); a check box in the dialog
+  shows or hides it, the scenario stores that.
+- **New graph:** placed without data, the user opens its graph dialog and selects the values (user).
 - **Graph dialog:** values, left/right axis (at most two units), one x axis (distance or time); offers only values that
-  work over that x axis. Opened from the arrange dialog ("New graph…", "Edit graph…") and from the graph's context menu
-  in normal view; a change is stored in the track. A graph whose value the track lacks keeps its place and shows "No
+  work over that x axis. Opened from the arrange dialog ("Edit graph…") and from the graph's context menu
+  in normal view; a change belongs to the scenario. A graph whose value the track lacks keeps its place and shows "No
   data for this track".
 - Rejected: arranging in place on the live widget (handles, "+" cells, draggable borders); a grid grown by drops; a
-  split tree; dragging from a parts list.
+  split tree; dragging from a parts list; a minimum size of the cells.
 
 ## Plot rework
 
@@ -722,7 +739,8 @@ Decided:
    today; only a Close button. Progress stays in m.
 6. "Show Labels" in every graph's menu, enabled while the graph shows elevation.
 7. The "Graphs" tab keeps the three check boxes to show a graph, named by the graph's values, until c.
-8. The graphs' setups are stored as text; since c in the track, see "Scenarios". Defaults: today's three graphs.
+8. The graphs' setups are stored as text; since c in the track, from d on in the scenario, see "Scenarios".
+   Defaults: today's three graphs.
 
 Settled from the code:
 
@@ -821,6 +839,34 @@ Steps, each stopped for a build, test and review before the next:
    - [x] `layoutParts` in `IDetailsTrk.ui`: four rows of equal height, every part at least `kSizePartMin`.
 5. [x] `selftest` cases; translations; Clang-Tidy and Clazy; plan State. No documentation page shows the track details.
 
+### d (QMS-1463): arrange dialog
+
+- `CTrkScenario` (`gis/trk/`), no widgets: rows and columns with their proportions, parts with their cells, per graph its
+  id and `CPlotSetup`, readout shown. Parts are addressed by their index in `parts()`; the order stays when one is moved,
+  resized or swapped. Rows and columns up to 50, only to bound the spin boxes. No text form before e.
+- `defaultScenario()`: the layout of c on 8 rows and 10 columns of equal size: the left parts take 7 columns, the right
+  ones 3, each row of c two.
+- `CDetailsTrk::setScenario()` builds the grid: graphs created and deleted as needed, in a `std::map` by their id, as
+  connections hold references to its elements; a new `QGridLayout` each time, as one never drops rows and columns. A
+  graph leaves the map before its widget is deleted: its controller may reset the track's range, which calls back.
+- `CTrkArrangeDialog` changes its own copy and reports it with `sigChanged()`; the caller restores the scenario and the x
+  views after Cancel. Opened by "Arrange…" in the header, also on read-only tracks, not while a range is selected: the
+  range would be lost with its graph. The zoom in y of a graph edited or taken out is lost after Cancel.
+- Enter does not close the dialog, it ends the input of a number. Esc during a drag ends the drag only.
+- A graph without values shows how to select them, not "No data for this track" (`CPlotData::hint`).
+- `CPlotSetup::toStringList()`, `fromStringList()` are used by tests only; kept for e.
+- Track version back to 9. e takes version 11: tracks saved on this branch have version 10 with the graphs' values.
+- Not checked: the dialog in German and in the dark theme; Spanish and Italian texts not proofread.
+
+Steps, each stopped for a build, test and review before the next:
+
+1. [x] `CTrkScenario`; unit tests.
+2. [x] `CDetailsTrk` builds the grid from the default scenario, any number of graphs; storage in the track and
+   `kSizePartMin` out. Looks as before.
+3. [x] Graph without values: hint.
+4. [x] Arrange dialog and its header button.
+5. [x] `selftest` cases; translations; independent review; Clang-Tidy and Clazy; plan State.
+
 ## Limits
 
 ### How they worked before ticket 2
@@ -838,6 +884,8 @@ The behaviour (three modes, two meanings of "Automatic") is intentional and stay
 same scale, so tracks can be compared.
 
 ### Decisions
+
+From e on graphs have "Scenario" in place of "All tracks", see "Scenarios".
 
 1. Mode as a combo box ("Automatic", "This track", "All tracks") instead of three tool buttons; min/max editable only
    for the last two. Line width and arrows (S6, S7) get the same combo with "This track" and "All tracks".
@@ -892,7 +940,7 @@ the radio buttons jump when it is hidden.
 Today every plot draws an activity bar at the bottom of its graph area (`plot/IPlot.cpp:1198-1269`): translucent
 green, 26 px high; per range a 3 px line in the activity colour, a start line, the icon if the range is ≥ 20 px wide.
 
-- Per graph, chosen in the graph dialog ("Show activities"), stored in the track with the graph; the default shows them in
+- Per graph, chosen in the graph dialog ("Show activities"), stored in the scenario with the graph; the default shows them in
   one graph only.
 - As in project details (`diary/diary.js:178-182`): the fill below the first series takes each activity's hue and
   saturation at a fixed HSL lightness (175 light, 95 dark scheme), opaque; a part without activity takes the text colour at 14 % opacity.

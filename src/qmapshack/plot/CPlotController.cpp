@@ -356,13 +356,10 @@ QString CPlotController::valueName(const QString& key) {
   return ext.nameLongText;
 }
 
-QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk, const CPlotSetup& setup) {
+QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk) {
   // the elevation of a flat track is no source, but can be shown
   QStringList keys = {CKnownExtension::internalEle, CPlotSetup::kDem};
   keys << trk.getExistingDataSources();
-  for (const CPlotSetup::value_t& value : setup.values) {
-    keys << value.key;
-  }
   keys.removeDuplicates();
 
   QList<CPlotSetup::choice_t> list;

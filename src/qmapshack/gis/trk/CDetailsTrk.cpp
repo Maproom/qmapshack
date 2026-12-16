@@ -29,7 +29,6 @@
 #include "gis/trk/CTrkInfoPanel.h"
 #include "gis/trk/CTrkStyleWindow.h"
 #include "gis/trk/surface/CSurface.h"
-#include "helpers/CSettings.h"
 #include "plot/CPlotController.h"
 #include "plot/CPlotLimitsDialog.h"
 #include "plot/CPlotSetupDialog.h"
@@ -230,15 +229,6 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   windowFilter = new CTrkFilterWindow(trk, this);
   connect(toolFilter, &QToolButton::clicked, this, [this]() { showToolWindow(windowFilter); });
 
-  const std::array<CPlotSetup, 3> setupsDefault = {
-      CPlotController::profileSetup(), CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
-      CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}};
-  SETTINGS;
-  for (graph_t& graph : graphs) {
-    const QStringList& stored = cfg.value(QString("TrackDetails/graph%1").arg(graph.number)).toStringList();
-    setGraphSetup(graph, CPlotSetup::fromStringList(stored).value_or(setupsDefault[graph.number - 1]));
-  }
-
   updateData();
 }
 
@@ -294,6 +284,7 @@ void CDetailsTrk::updateData() {
     }
   }
 
+  loadGraphSetups();
   for (const graph_t& graph : graphs) {
     if (!graph.controller.isNull()) {
       graph.controller->updateData();
@@ -579,6 +570,20 @@ void CDetailsTrk::slotSetEnergyCycling() {
   trk.updateVisuals(CGisItemTrk::eVisualDetails, "CDetailsTrk::slotSetEnergyCycling()");
 }
 
+void CDetailsTrk::loadGraphSetups() {
+  const std::array<CPlotSetup, 3> setupsDefault = {
+      CPlotController::profileSetup(), CPlotSetup{{{CKnownExtension::internalSpeedDist}}, CPlotAxis::Kind::eLinear},
+      CPlotSetup{{{CKnownExtension::internalProgress}}, CPlotAxis::Kind::eTime}};
+  for (graph_t& graph : graphs) {
+    const QStringList& stored = trk.getGraphSetup(graph.number - 1);
+    if (graph.controller.isNull() || (graph.stored == stored)) {
+      continue;
+    }
+    graph.stored = stored;
+    setGraphSetup(graph, CPlotSetup::fromStringList(stored).value_or(setupsDefault[graph.number - 1]));
+  }
+}
+
 void CDetailsTrk::setGraphSetup(graph_t& graph, const CPlotSetup& setup) {
   graph.controller->setSetup(setup, true);
   adoptXView(graph);
@@ -599,8 +604,8 @@ void CDetailsTrk::editGraph(graph_t& graph) {
   const CPlotSetup after = dlg->getSetup();
   delete dlg;
   if (isAccepted) {
-    SETTINGS;
-    cfg.setValue(QString("TrackDetails/graph%1").arg(graph.number), after.toStringList());
+    graph.stored = after.toStringList();
+    trk.setGraphSetup(graph.number - 1, *graph.stored);
   } else if (after != before) {
     setGraphSetup(graph, before);
     graph.widget->setXView(viewBefore);

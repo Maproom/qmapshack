@@ -2641,6 +2641,15 @@ void CGisItemTrk::changed(const QString& what, const QString& icon) {
   updateVisuals(eVisualAll, "changed()");
 }
 
+void CGisItemTrk::setGraphSetup(qsizetype idx, const QStringList& setup) {
+  if (setup == getGraphSetup(idx)) {
+    return;
+  }
+  graphSetups.resize(qMax(graphSetups.size(), idx + 1));
+  graphSetups[idx] = setup;
+  updateHistory(eVisualNone);
+}
+
 void CGisItemTrk::updateHistory(quint32 visuals) {
   IGisItem::updateHistory();
   updateVisuals(visuals, "updateHistory()");

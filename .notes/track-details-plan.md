@@ -15,7 +15,8 @@ Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to Q
 (QMS-1460, QMS-1466 to QMS-1469; Tickets, "Feature branch"). a1 merged (PR #1470), a2 (PR #1471), a3 (PR #1472),
 a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
 (PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) merged
-(PR #1480). c (QMS-1462) merged (PR #1483). d (QMS-1463) on branch `QMS-1463`: all steps done, next: PR.
+(PR #1480). c (QMS-1462) merged (PR #1483). d (QMS-1463) merged (PR #1485).
+e (QMS-1464): done on its branch, section "e (QMS-1464)"; next: PR to `QMS-1459`.
 
 ## Goals
 
@@ -264,8 +265,8 @@ To build on: project details setups (`gis/prj/CDetailsPrj.cpp:398-419`, `CDetail
 
 As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77`):
 
-- Fixed and user scenarios in the settings; fixed ones changeable, with reset. Save / save as / rename / delete in the
-  header (`CDetailsPrj.h:55-60`); a changed scenario is marked (*).
+- Fixed scenarios in the resources, user scenarios in files (e); fixed ones changeable, with reset.
+  Save / save as / rename / delete in the header (`CDetailsPrj.h:55-60`); a changed scenario is marked (*).
 - Ids are fixed: renaming keeps the id and tracks keep their scenario (project details makes a new id from the name,
   `CDetailsPrj.cpp:587`).
 - The track stores the scenario id in the `.qms`; unknown id → default, as for a new track. Switching is always allowed,
@@ -280,20 +281,22 @@ As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77
   - All tracks: default line width and arrows, "All tracks" limits of the gradient, open blocks of the track info,
     surface details (`TrackDetails/surfaceDetails`), filter parameters, activity colours.
   - Not stored: filter window, point table row filter, overview zoom toggle. Graph colours come from the theme.
-- Graph limits: the mode "Scenario" replaces "All tracks" and is the default; a value without limits in the scenario is
-  automatic. "Automatic" and "This track" stay. The profile on the map uses them too (`CCanvas.cpp:990`). The gradient
+- Graph limits: part of the scenario, without modes (user). An empty field is automatic, a number applies to all tracks
+  with the scenario once it is saved. "Only this track" gives a track its own limits or automatic ones. The profile on the map uses them too (`CCanvas.cpp:990`). The gradient
   keeps its modes: it colours the line on the map.
 - A change never alters the stored scenario, only "Save" and "Save as" do (user). Closing the tab or switching the
-  scenario with unsaved changes asks if they may be lost; no question if the track itself goes away.
-- Open, for e: which scenarios are built in and what they show.
+  scenario with unsaved changes asks "Save / Discard / Cancel", Cancel is the default (user); no question if the track
+  itself goes away or QMapShack quits, the changes are lost then (user).
+- One built-in scenario, "Standard": the layout of d (user).
 - Several tabs with one scenario: the "*" mark is per tab; saving in one tab updates the other open tabs with that
   scenario unless they have unsaved changes of their own.
 
 ### Old settings
 
-`showGraph1..3`, `splitterSizes1..3`, `visibleTabName`, `propGraph2/3`, `trackPointListState` are dropped (the default
-scenario takes their place); only `trackPointListState` is still read, by `CTableTrk` if it has no columns stored. `lineScale`, `showArrows` stay as the "All tracks"
-values for line width and arrows.
+`showGraph1..3`, `splitterSizes1..3`, `visibleTabName`, `propGraph2/3` and `Limits` are read no more and stay in the
+configuration (user): `saveConfig()` does not clear it, and an older version still finds them. `CTableTrk` takes the
+columns of `trackPointListState` over. `lineScale`, `showArrows` stay as the "All tracks" values for line width and
+arrows.
 
 ## Arrange mode
 
@@ -867,6 +870,65 @@ Steps, each stopped for a build, test and review before the next:
 4. [x] Arrange dialog and its header button.
 5. [x] `selftest` cases; translations; independent review; Clang-Tidy and Clazy; plan State.
 
+### e (QMS-1464): scenarios
+
+Decided (user):
+
+- "Standard" is the only built-in scenario; it can be changed and reset.
+- Header: a combo box with the scenarios, "*" at a changed one, and one menu button "Scenario": Arrange..., Save,
+  Save as..., Rename... and Delete... (user scenarios), Reset... (Standard). Rejected: separate buttons, too wide.
+- The question before changes are lost: see "Scenarios".
+- Built-in scenarios are files in the resources, all others are files on disk, not in the settings. Their folder is
+  `<main path>/Scenarios`, created as the other folders of the main path. Without a main path the first save asks for the
+  folder for scenarios only, not for the main path.
+
+Interfaces (proposed):
+
+- `CTrkScenario::toJson()`, `fromJson()`: the form in the files. Reading places the parts by `setRows()`, `setColumns()` and
+  `place()`, so an invalid layout is refused; an unknown part is left out. `CPlotSetup::fromStringList()` refuses a
+  graph without values today, a scenario can have one: it has to accept it.
+- `CTrkScenarioStore` (`gis/trk/`), one object for all tabs: id, name and scenario of each; save, save as, rename, delete,
+  reset; a signal with the id of a changed one. Id `standard`, the others a random UUID. A name exists once. A file that
+  cannot be read is left out with a log message, a track with it shows Standard.
+- Files: `<name>.json` (user), safe for Windows, with id, name and scenario, so renaming keeps the id; written by `QSaveFile`. Standard is a JSON file in
+  `resources.qrc`, in place of `CTrkScenario::defaultScenario()`; a changed one is `standard.json` in the folder, "Reset"
+  deletes it.
+- Folder: the setting `Paths/scenarios` if the user was asked, it stays when a main path is set later; else
+  `<main path>/Scenarios`. Today `CMainWindow::setupHomePath()` alone creates the folders, when the user selects the main
+  path: for a main path set before, the first save creates it. Cancel when asked: nothing is saved, the "*" stays.
+- Documentation: the folders in `quickstart-main-window.md` and its image of the welcome page. The welcome page's list of
+  folders is one text: the new line goes into the `.ts` of every language, or the whole paragraph is English there.
+- Track: `scenarioId`, appended after `colorLimits` in the `.qms`, version 11; version 10 has other data there and is
+  not read. Empty or unknown: Standard, the id stays until the user selects another one.
+- The current history entry holds the track's data, so a new id goes there by `IGisItem::updateHistory()`: no new
+  entry, the track is marked as changed. Not on devices. `IGisItem::loadHistory()` would bring back the id of an old
+  entry: `selectHistory()` keeps the present one, as it does for `eFlagWriteAllowed`.
+- `CDetailsTrk`: the stored scenario beside the shown one, "*" if they differ. While a range is
+  selected, selector, "Arrange...", "Delete..." and "Reset..." are disabled: the range would be lost with its graph.
+- `CMainWindow::slotTabCloseRequest()` and `slotCloseTab()` delete the tab without asking: both ask `CDetailsTrk` first.
+- A scenario deleted in one tab: the others with it show Standard; one with unsaved changes keeps them as "Standard *",
+  and "Save" asks for a name, so that "Standard" is not replaced.
+- "Save as..." asks before it replaces a scenario, upper and lower case are the same name (user). "Save" asks only if
+  the folder was just selected and has a file of the scenario.
+- Setting the main path drops a folder selected for the scenarios.
+- Limits: `CLimitShared` is one store for all tracks. In the mode "Scenario" a limit reads the scenario of its track,
+  also for the profile on the map without open track details.
+- Table columns: `CTableTrk::columns` is shared by all open tables and becomes one per table. The columns of
+  older versions are not taken over (user). "Show Labels" is `Plot/showWptLabels`, shared with the map profile,
+  which keeps it.
+
+One ticket, not split (user). Steps, each stopped for a build, test and review before the next:
+
+1. [x] `CTrkScenario` and `CPlotSetup` as text; unit tests.
+2. [x] `CTrkScenarioStore`: files, folder, Standard from the resources; unit tests.
+3. [x] Header: combo box, menu, "*", several tabs, the question for the folder; `selftest` cases.
+4. [x] Track: id, version 11, history; `selftest` cases.
+5. [x] The question on closing and switching; `selftest` cases.
+6. [x] Graph limits of the scenario and "Only this track" in place of the modes, also in the map profile; unit tests.
+7. [x] Table columns and "Show Labels" of the scenario; the width of a column always fits (user).
+8. [x] Old settings: nothing to do, they stay (user).
+9. [x] `selftest` cases; translations; independent review; Clang-Tidy and Clazy; plan State.
+
 ## Limits
 
 ### How they worked before ticket 2
@@ -1019,7 +1081,7 @@ Columns (QMS-1446):
 
 - The header's context menu shows and hides them, also part of the scenario later. `CTableTrk::columns`, shared by all
   open tables, holds selection, order and width per value, also for values the track does not have; saved in
-  `TrackDetails/trackPointColumns`. `trackPointListState` of older versions is read if the new key is missing.
+  `TrackDetails/trackPointColumns`. Replaced by the scenario (QMS-1464).
 - In Qt 6 `QHeaderView::restoreState()` adds sections if the state has more than the model: check `count()` after it.
 - `CInvalidTrk` uses the same class without `enableColumnSelection()`: fixed columns, nothing saved.
 - `updateSurface()` notifies by `eVisualSurface`; `eVisualTrkTable` would also rebuild `CTableTrkInfo`.

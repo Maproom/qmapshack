@@ -115,6 +115,9 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   bool hasUnsavedChanges() const { return scenario != scenarioStored; }
   /** @brief List the scenarios in the header and mark the selected one if it has unsaved changes */
   void fillScenarioCombo();
+  /** @brief Make the list as wide as the longest name with a mark, up to kMaxScenarioChars; it shrinks in a narrow
+   * window */
+  void fitScenarioWidth();
   /** @brief The mark of the selected scenario and the entries of the menu for it */
   void updateScenarioActions();
 

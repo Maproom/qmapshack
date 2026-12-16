@@ -28,8 +28,8 @@
 /**
    @brief The scenarios of the track details, shared by all of them
 
-   "Standard" is built in; the user can change and reset it. All others are the user's own. Each is a file <id>.json in
-   folder(), a changed "Standard" too.
+   "Standard" is built in; the user can change and reset it. All others are the user's own. Each is a file in folder()
+   with the name of the scenario, a changed "Standard" too. The id is in the file.
  */
 class CTrkScenarioStore : public QObject {
   Q_OBJECT
@@ -38,6 +38,7 @@ class CTrkScenarioStore : public QObject {
     QString id; /**< stored in the tracks, stays when the scenario is renamed */
     QString name;
     CTrkScenario scenario;
+    QString fileName = {}; /**< in folder() */
   };
 
   /** The id of the built-in scenario */
@@ -61,6 +62,8 @@ class CTrkScenarioStore : public QObject {
   const entry_t& get(const QString& id) const;
   /** @return the id of the scenario with this name in upper or lower case, empty if there is none */
   QString idOf(const QString& name) const;
+  /** @return true if the folder has a file of this scenario */
+  bool hasFile(const QString& id) const;
   /** @return true if the user saved a change of "Standard" */
   bool isStandardChanged() const;
 
@@ -83,7 +86,14 @@ class CTrkScenarioStore : public QObject {
 
  private:
   static CTrkScenario builtInStandard();
-  static QString filename(const QString& id);
+  /** @return the complete path of the file, empty without a folder() */
+  static QString pathOf(const QString& file);
+  /**
+     @return a name for the file of the scenario @p name that works on every system and is not in use
+
+     @param current  the present file of this scenario, empty for a new one
+   */
+  static QString unusedFileName(const QString& name, const QString& current);
   static bool write(const entry_t& entry);
 
   /** @return the index in entries, -1 if there is none */

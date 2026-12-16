@@ -888,10 +888,16 @@ bool CDetailsTrk::saveScenario() {
     // the changes were not made to "Standard"
     return saveScenarioAs();
   }
+  const bool isNewFolder = CTrkScenarioStore::folder().isEmpty();
   if (!askScenarioFolder()) {
     return false;
   }
-  if (!CTrkScenarioStore::self().save(shownScenarioId, scenario)) {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  // it can be the folder of another computer
+  if (isNewFolder && scenarios.hasFile(shownScenarioId) && !askReplaceScenario(shownScenarioId)) {
+    return false;
+  }
+  if (!scenarios.save(shownScenarioId, scenario)) {
     showScenarioFolderError(tr("The scenario could not be saved."));
     return false;
   }

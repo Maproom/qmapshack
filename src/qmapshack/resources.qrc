@@ -1654,6 +1654,7 @@
         <file alias="icons/SaveGISAsGpx11.svgt">../icons/SaveGISAsGpx11.svg</file>
         <file alias="icons/SaveView.svgt">../icons/SaveView.svg</file>
         <file alias="icons/Scale.svgt">../icons/Scale.svg</file>
+        <file alias="icons/Scenario.svgt">../icons/Scenario.svg</file>
         <file alias="icons/Screenshot.svgt">../icons/Screenshot.svg</file>
         <file alias="icons/SearchDatabase.svgt">../icons/SearchDatabase.svg</file>
         <file alias="icons/SearchGeonames.svgt">../icons/SearchGeonames.svg</file>

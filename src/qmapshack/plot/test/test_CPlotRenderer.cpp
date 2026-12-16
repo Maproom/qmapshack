@@ -255,6 +255,11 @@ void test_CPlotRenderer::noData() {
   QVERIFY(!isUniform(image));  // the message
   QCOMPARE(renderer.pxOf(0), NOFLOAT);
   QCOMPARE(renderer.xAt(200), NOFLOAT);
+
+  CPlotData dataHint = lineData(points);
+  dataHint.hint = "Hint";
+  CPlotRenderer rendererHint(dataHint, CPlotStyle::normal(QFont()));
+  QVERIFY(image != render(rendererHint));
 }
 
 void test_CPlotRenderer::onePoint() {

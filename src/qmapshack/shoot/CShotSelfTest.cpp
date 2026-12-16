@@ -2827,6 +2827,12 @@ void checkScenarios(CPlotWidget* plot1) {
                     !details->findChild<QWidget*>("widgetReadout")->isVisible() &&
                     details->findChild<CPlotWidget*>("plotGraph1") == plot1;
     verdict(name, ok, geometries());
+
+    const QString hintEmpty = plot4->getData().hint;
+    scenario.setGraphSetup(4, {{{"gpxtpx:hr"}}});
+    details->setScenario(scenario);
+    verdict("a graph without values hints at selecting them, one whose value the track lacks does not",
+            !hintEmpty.isEmpty() && plot4->getData().hint.isEmpty() && plot4->getData().series().isEmpty(), hintEmpty);
   }
 
   {

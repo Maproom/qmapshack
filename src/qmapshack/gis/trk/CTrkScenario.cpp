@@ -18,6 +18,7 @@
 
 #include "gis/trk/CTrkScenario.h"
 
+#include <QMargins>
 #include <algorithm>
 #include <numeric>
 
@@ -119,36 +120,35 @@ bool CTrkScenario::place(Part type, const QRect& cells) {
   return true;
 }
 
-void CTrkScenario::remove(qint32 row, qint32 column) {
-  const qsizetype idx = indexAt(row, column);
-  if (idx >= 0) {
-    placed.removeAt(idx);
-  }
-}
+void CTrkScenario::remove(qsizetype idx) { placed.removeAt(idx); }
 
-bool CTrkScenario::move(qint32 row, qint32 column, const QRect& cells) {
-  const qsizetype idx = indexAt(row, column);
-  if ((idx < 0) || !isFree(cells, idx)) {
+bool CTrkScenario::move(qsizetype idx, const QRect& cells) {
+  if (!isFree(cells, idx)) {
     return false;
   }
   placed[idx].cells = cells;
   return true;
 }
 
-bool CTrkScenario::merge(const QRect& cells) {
-  const auto it = std::find_if(placed.cbegin(), placed.cend(),
-                               [&cells](const part_t& part) { return part.cells.intersects(cells); });
-  if ((it == placed.cend()) || !cells.contains(it->cells)) {
-    return false;
-  }
-  return move(it->cells.y(), it->cells.x(), cells);
-}
+void CTrkScenario::swap(qsizetype idx1, qsizetype idx2) { std::swap(placed[idx1].cells, placed[idx2].cells); }
 
-void CTrkScenario::split(qint32 row, qint32 column) {
-  const qsizetype idx = indexAt(row, column);
-  if (idx >= 0) {
-    placed[idx].cells.setSize({1, 1});
-  }
+void CTrkScenario::resize(qsizetype idx, const QRect& cells) {
+  QRect& current = placed[idx].cells;
+  const QRect start = current;
+  const QRect wanted(QPoint(qMin(cells.left(), start.right()), qMin(cells.top(), start.bottom())),
+                     QPoint(qMax(cells.right(), start.left()), qMax(cells.bottom(), start.top())));
+  // the edges that shrink it first, they may clear the way for the others
+  current = start.intersected(wanted);
+
+  const auto grow = [this, idx, &current](const QMargins& step, const auto& isWanted) {
+    while (isWanted() && isFree(current.marginsAdded(step), idx)) {
+      current = current.marginsAdded(step);
+    }
+  };
+  grow({1, 0, 0, 0}, [&]() { return current.left() > wanted.left(); });
+  grow({0, 0, 1, 0}, [&]() { return current.right() < wanted.right(); });
+  grow({0, 1, 0, 0}, [&]() { return current.top() > wanted.top(); });
+  grow({0, 0, 0, 1}, [&]() { return current.bottom() < wanted.bottom(); });
 }
 
 bool CTrkScenario::setGraphSetup(qint32 graphId, const CPlotSetup& setup) {

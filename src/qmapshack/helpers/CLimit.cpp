@@ -18,11 +18,13 @@
 
 #include "helpers/CLimit.h"
 
-#include "helpers/CLimitShared.h"
+#include "helpers/ILimitStore.h"
 
-CLimit::CLimit(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
-               fGetUnit getUnit, fMarkChanged markChanged, const QString& source)
-    : shared(shared),
+CLimit::CLimit(ILimitStore& shared, fGetLimit getMin, fGetLimit getMax, fGetLimit getMinAuto, fGetLimit getMaxAuto,
+               fGetUnit getUnit, fMarkChanged markChanged, const QString& source, mode_e modeDefault)
+    : modeDefault(modeDefault),
+      mode(modeDefault),
+      shared(shared),
       funcGetMin(getMin),
       funcGetMax(getMax),
       funcGetMinAuto(getMinAuto),
@@ -30,7 +32,7 @@ CLimit::CLimit(CLimitShared& shared, fGetLimit getMin, fGetLimit getMax, fGetLim
       funcGetUnit(getUnit),
       funcMarkChanged(markChanged),
       source(source) {
-  connect(&shared, &CLimitShared::sigChanged, this, [this](const QString& src) {
+  connect(&shared, &ILimitStore::sigChanged, this, [this](const QString& src) {
     if (mode == eModeSys && src == this->source) {
       emit sigChanged();
     }
@@ -42,7 +44,7 @@ void CLimit::setMode(mode_e m) {
 
   mode = m;
 
-  if (mode == eModeUser) {
+  if (mode == eModeUser && modeDefault == eModeAuto) {
     // user limits never set start with the range of the data
     minUser = minUser == NOFLOAT ? funcGetMin(source) : minUser;
     maxUser = maxUser == NOFLOAT ? funcGetMax(source) : maxUser;
@@ -55,10 +57,10 @@ void CLimit::setMode(mode_e m) {
   emit sigChanged();
 }
 
-bool CLimit::isDefault() const { return mode == eModeAuto && minUser == NOFLOAT && maxUser == NOFLOAT; }
+bool CLimit::isDefault() const { return mode == modeDefault && minUser == NOFLOAT && maxUser == NOFLOAT; }
 
 void CLimit::setDefault() {
-  mode = eModeAuto;
+  mode = modeDefault;
   minUser = NOFLOAT;
   maxUser = NOFLOAT;
 }
@@ -75,57 +77,44 @@ void CLimit::takeStored(mode_e storedMode, qreal storedMin, qreal storedMax) {
   maxUser = valid(storedMax);
 }
 
-qreal CLimit::getMin() const {
-  qreal val = NOFLOAT;
-
+qreal CLimit::getMinSet() const {
   switch (mode) {
     case eModeUser:
-      val = minUser;
-      break;
-
-    case eModeAuto:
-      val = funcGetMinAuto(source);
-      break;
-
+      return minUser;
     case eModeSys:
-      val = shared.getMin(source);
-      // nothing stored yet: every track shows its own range
-      if (val == NOFLOAT) {
-        val = funcGetMin(source);
-      }
+      return shared.get(source).min;
+    case eModeAuto:
       break;
   }
+  return NOFLOAT;
+}
 
-  return val;
+qreal CLimit::getMin() const {
+  const qreal val = getMinSet();
+  return val == NOFLOAT ? funcGetMinAuto(source) : val;
+}
+
+qreal CLimit::getMaxSet() const {
+  switch (mode) {
+    case eModeUser:
+      return maxUser;
+    case eModeSys:
+      return shared.get(source).max;
+    case eModeAuto:
+      break;
+  }
+  return NOFLOAT;
 }
 
 qreal CLimit::getMax() const {
-  qreal val = NOFLOAT;
-
-  switch (mode) {
-    case eModeUser:
-      val = maxUser;
-      break;
-
-    case eModeAuto:
-      val = funcGetMaxAuto(source);
-      break;
-
-    case eModeSys:
-      val = shared.getMax(source);
-      if (val == NOFLOAT) {
-        val = funcGetMax(source);
-      }
-      break;
-  }
-
-  return val;
+  const qreal val = getMaxSet();
+  return val == NOFLOAT ? funcGetMaxAuto(source) : val;
 }
 
 void CLimit::setMin(const qreal& val) {
   switch (mode) {
     case eModeUser: {
-      bool markAsChanged = (minUser != NOFLOAT) && (minUser != val);
+      const bool markAsChanged = minUser != val;
       minUser = val;
       if (markAsChanged) {
         funcMarkChanged();
@@ -135,7 +124,7 @@ void CLimit::setMin(const qreal& val) {
 
     case eModeSys:
       // the store signals every limit of this value, this one included
-      shared.setMin(source, val);
+      shared.set(source, {val, shared.get(source).max});
       return;
   }
 
@@ -145,7 +134,7 @@ void CLimit::setMin(const qreal& val) {
 void CLimit::setMax(const qreal& val) {
   switch (mode) {
     case eModeUser: {
-      bool markAsChanged = (maxUser != NOFLOAT) && (maxUser != val);
+      const bool markAsChanged = maxUser != val;
       maxUser = val;
       if (markAsChanged) {
         funcMarkChanged();
@@ -155,7 +144,7 @@ void CLimit::setMax(const qreal& val) {
 
     case eModeSys:
       // the store signals every limit of this value, this one included
-      shared.setMax(source, val);
+      shared.set(source, {shared.get(source).min, val});
       return;
   }
 

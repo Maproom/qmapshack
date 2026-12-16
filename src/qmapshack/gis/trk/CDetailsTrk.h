@@ -50,6 +50,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   const CTrkScenario& getScenario() const { return scenario; }
   /** @brief Show the parts and graphs of @p newScenario; a graph with the same id stays, with its zoom */
   void setScenario(const CTrkScenario& newScenario);
+  /** @brief Change the limits of a value in the scenario */
+  void setScenarioLimit(const QString& key, const CTrkScenario::limit_t& limit);
 
   /**
      @brief Ask to save or discard unsaved changes of the scenario

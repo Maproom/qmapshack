@@ -173,12 +173,17 @@ void test_CPlotSetup::textForm() {
 
   setup.xKind = Kind::eLinear;
   QVERIFY(*read != setup);
+
+  // a new graph has no values yet
+  const std::optional<CPlotSetup>& readEmpty = CPlotSetup::fromStringList(CPlotSetup().toStringList());
+  QVERIFY(readEmpty.has_value());
+  QVERIFY(*readEmpty == CPlotSetup());
 }
 
 void test_CPlotSetup::textFormInvalid_data() {
   QTest::addColumn<QStringList>("list");
   QTest::newRow("empty") << QStringList{};
-  QTest::newRow("no value") << QStringList{"time", "activities"};
+  QTest::newRow("x axis only") << QStringList{"time"};
   QTest::newRow("x axis") << QStringList{"foo", "activities", "Lele"};
   QTest::newRow("activities") << QStringList{"time", "foo", "Lele"};
   QTest::newRow("side") << QStringList{"time", "activities", "Xele"};

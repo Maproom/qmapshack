@@ -18,13 +18,61 @@
 
 #include "gis/trk/CTrkScenario.h"
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMargins>
+#include <QSet>
 #include <algorithm>
 #include <numeric>
 
 using Part = CTrkScenario::Part;
 
 namespace {
+// the text form, stored in the settings
+constexpr QLatin1StringView kKeyRows{"rows"};
+constexpr QLatin1StringView kKeyColumns{"columns"};
+constexpr QLatin1StringView kKeyReadout{"readout"};
+constexpr QLatin1StringView kKeyParts{"parts"};
+constexpr QLatin1StringView kKeyType{"type"};
+constexpr QLatin1StringView kKeyCells{"cells"};
+constexpr QLatin1StringView kKeyGraphId{"id"};
+constexpr QLatin1StringView kKeySetup{"setup"};
+// the sum of all rows or columns has to fit into a qint32
+constexpr qint32 kStretchMax = 1000000;
+
+struct part_name_t {
+  Part type;
+  QLatin1StringView name;
+};
+constexpr part_name_t kPartNames[] = {{Part::eGraph, QLatin1StringView("graph")},
+                                      {Part::eMap, QLatin1StringView("map")},
+                                      {Part::eInfo, QLatin1StringView("info")},
+                                      {Part::ePointInfo, QLatin1StringView("point info")},
+                                      {Part::ePoints, QLatin1StringView("points")}};
+
+QJsonArray toArray(const QList<qint32>& list) {
+  QJsonArray array;
+  for (const qint32 val : list) {
+    array << val;
+  }
+  return array;
+}
+
+/** @return the numbers of the array, none if one of them is no integer from @p min to @p max */
+std::optional<QList<qint32>> toNumbers(const QJsonValue& value, qint32 min, qint32 max) {
+  QList<qint32> list;
+  const QJsonArray& array = value.toArray();
+  for (const QJsonValue& item : array) {
+    const qint32 val = item.toInt(min - 1);
+    if ((val < min) || (val > max)) {
+      return {};
+    }
+    list << val;
+  }
+  return list;
+}
+
 /** @brief Change the number of rows or columns; new ones get the average size of the others */
 bool setCount(QList<qint32>& stretches, qint32 count, qint32 min) {
   if ((count < min) || (count > CTrkScenario::kMaxCount)) {
@@ -159,6 +207,69 @@ bool CTrkScenario::setGraphSetup(qint32 graphId, const CPlotSetup& setup) {
     }
   }
   return false;
+}
+
+QString CTrkScenario::toJson() const {
+  QJsonArray parts;
+  for (const part_t& part : placed) {
+    const auto it = std::find_if(std::cbegin(kPartNames), std::cend(kPartNames),
+                                 [&part](const part_name_t& entry) { return entry.type == part.type; });
+    QJsonObject object{{kKeyType, it->name},
+                       {kKeyCells, toArray({part.cells.x(), part.cells.y(), part.cells.width(), part.cells.height()})}};
+    if (part.type == Part::eGraph) {
+      object[kKeyGraphId] = part.graphId;
+      object[kKeySetup] = QJsonArray::fromStringList(part.setup.toStringList());
+    }
+    parts << object;
+  }
+  const QJsonObject root{{kKeyRows, toArray(stretchRows)},
+                         {kKeyColumns, toArray(stretchColumns)},
+                         {kKeyReadout, showReadout},
+                         {kKeyParts, parts}};
+  return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact));
+}
+
+std::optional<CTrkScenario> CTrkScenario::fromJson(const QString& json) {
+  const QJsonObject& root = QJsonDocument::fromJson(json.toUtf8()).object();
+  const auto& rows = toNumbers(root[kKeyRows], 1, kStretchMax);
+  const auto& columns = toNumbers(root[kKeyColumns], 1, kStretchMax);
+
+  CTrkScenario scenario;
+  if (!rows || !columns || !scenario.setRows(rows->size()) || !scenario.setColumns(columns->size())) {
+    return {};
+  }
+  scenario.stretchRows = *rows;
+  scenario.stretchColumns = *columns;
+  scenario.showReadout = root[kKeyReadout].toBool(true);
+
+  QSet<qint32> graphIds;
+  const QJsonArray& parts = root[kKeyParts].toArray();
+  for (const QJsonValue& value : parts) {
+    const QJsonObject& object = value.toObject();
+    const QString& name = object[kKeyType].toString();
+    const auto it = std::find_if(std::cbegin(kPartNames), std::cend(kPartNames),
+                                 [&name](const part_name_t& entry) { return entry.name == name; });
+    if (it == std::cend(kPartNames)) {
+      // of a newer version
+      continue;
+    }
+    const auto& cells = toNumbers(object[kKeyCells], 0, kMaxCount);
+    if (!cells || (cells->size() != 4) ||
+        !scenario.place(it->type, {cells->at(0), cells->at(1), cells->at(2), cells->at(3)})) {
+      return {};
+    }
+    if (it->type == Part::eGraph) {
+      const qint32 id = object[kKeyGraphId].toInt();
+      const std::optional<CPlotSetup>& setup = CPlotSetup::fromStringList(object[kKeySetup].toVariant().toStringList());
+      if ((id < 1) || graphIds.contains(id) || !setup) {
+        return {};
+      }
+      graphIds << id;
+      scenario.placed.last().graphId = id;
+      scenario.placed.last().setup = *setup;
+    }
+  }
+  return scenario;
 }
 
 qsizetype CTrkScenario::indexAt(qint32 row, qint32 column) const {

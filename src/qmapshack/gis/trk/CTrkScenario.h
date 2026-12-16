@@ -22,6 +22,7 @@
 #include <QList>
 #include <QRect>
 #include <array>
+#include <optional>
 
 #include "plot/CPlotSetup.h"
 
@@ -111,6 +112,15 @@ class CTrkScenario {
 
   bool isReadoutShown() const { return showReadout; }
   void setReadoutShown(bool on) { showReadout = on; }
+
+  /** @return the scenario as JSON text, to be stored */
+  QString toJson() const;
+  /**
+     @brief Read the text written by toJson(); parts of an unknown type are left out
+
+     @return the scenario, none if @p json is not valid
+   */
+  static std::optional<CTrkScenario> fromJson(const QString& json);
 
  private:
   QList<qint32> stretchRows = {kStretchNormal};

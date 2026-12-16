@@ -2387,16 +2387,21 @@ void checkMapPois(CHarness& h) {
 }
 
 /** A scenario replayed twice in one process. */
+/** @return the track details a part is in, nullptr if it is in none */
+CDetailsTrk* detailsOf(QWidget* part) {
+  while (nullptr != part && nullptr == qobject_cast<CDetailsTrk*>(part)) {
+    part = part->parentWidget();
+  }
+  return qobject_cast<CDetailsTrk*>(part);
+}
+
 /**
    The details graphs of one x axis kind zoom together: a wheel on graph 1 (distance) zooms graph 2 (distance) alike
    and leaves graph 3 (time); Reset Zoom on graph 2 gives graph 1 its whole x again.
  */
 void checkDetailsGraphsShareX(CPlotWidget* plot1) {
   const QString name = "the details graphs of one x axis zoom together, and Reset Zoom resets their x";
-  QWidget* details = plot1->parentWidget();
-  while (nullptr != details && !details->inherits("CDetailsTrk")) {
-    details = details->parentWidget();
-  }
+  QWidget* details = detailsOf(plot1);
   if (nullptr == details) {
     verdict(name, false, "no details dialog around the profile");
     return;
@@ -2557,7 +2562,7 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
 
 /**
    The graph dialog and the limits dialog of details graph 2: the graph follows each change, Cancel restores it and OK
-   stores it. Leaves graph 2, its stored setup and the limits as they were.
+   stores it. Leaves the scenario and the limits as they were.
  */
 void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   using YSide = CPlotData::YSide;
@@ -2574,7 +2579,8 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
     return;
   }
 
-  const CPlotSetup setupBefore = controller->getSetup();
+  CDetailsTrk* details = detailsOf(plot1);
+  const CTrkScenario scenarioBefore = details->getScenario();
 
   // the action returns once its dialog is closed; one left open by use is cancelled
   const auto withDialog = [plot](QAction* action, const std::function<void(QDialog&)>& use) {
@@ -2659,7 +2665,7 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
-    const QString name = "the graph dialog stores the graph in the track with OK, and refuses one without a value";
+    const QString name = "the graph dialog stores the graph in the scenario with OK, and refuses one without a value";
     controller->setSetup({{{speed}}}, true);
     bool isRefused = false;
     const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
@@ -2668,25 +2674,14 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
       press(dialog, "check_" + ele);
       okButton(dialog)->click();
     });
-    QByteArray buffer;
-    QDataStream out(&buffer, QIODevice::WriteOnly);
-    const CGisItemTrk& saved = trk;
-    saved >> out;
-    QDataStream in(buffer);
-    CTrackData data = saved.getTrackData();
-    CGisItemTrk loaded(data, nullptr);
-    loaded << in;
-    const auto graph2 = [](CGisItemTrk& track) {
-      const CDetailsTrk details(track);
-      return details.findChild<CPlotWidget*>("plotGraph2")->findChild<CPlotController*>()->getSetup();
-    };
-    const CPlotSetup setupLoaded = graph2(loaded);
+    const CPlotSetup setupStored = details->getScenario().partAt(2, 0)->setup;
     verdict(name,
-            used && isRefused && controller->getSetup() == CPlotSetup{{{ele}}} && setupLoaded == CPlotSetup{{{ele}}},
-            QString("refused %1, loaded %2").arg(isRefused).arg(setupLoaded.toStringList().join(' ')));
+            used && isRefused && controller->getSetup() == CPlotSetup{{{ele}}} && setupStored == CPlotSetup{{{ele}}},
+            QString("refused %1, stored %2").arg(isRefused).arg(setupStored.toStringList().join(' ')));
 
+    CTrackData data = trk.getTrackData();
     CGisItemTrk other(data, nullptr);
-    const CPlotSetup setupOther = graph2(other);
+    const CPlotSetup setupOther = CDetailsTrk(other).getScenario().partAt(2, 0)->setup;
     verdict("the graphs of one track do not change those of another", setupOther == CPlotSetup{{{speed}}},
             setupOther.toStringList().join(' '));
   }
@@ -2794,9 +2789,71 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
     verdict(name, 3 == actions.size() && isSwitched && areAll(before), QString("%1 actions").arg(actions.size()));
   }
 
-  controller->setSetup(setupBefore, true);
-  trk.setGraphSetup(1, {});
+  details->setScenario(scenarioBefore);
   settle(60);
+}
+
+/** The details with other scenarios than the default one, which they show again at the end */
+void checkScenarios(CPlotWidget* plot1) {
+  using Part = CTrkScenario::Part;
+  CDetailsTrk* details = detailsOf(plot1);
+  const CTrkScenario before = details->getScenario();
+  const QStringList names = {"widgetReadout", "plotGraph1",    "plotGraph2",          "plotGraph3",       "plotTrack",
+                             "plotGraph4",    "ITrkInfoPanel", "frameTrackPointInfo", "widgetTrackPoints"};
+  const auto geometries = [details, &names]() {
+    QStringList list;
+    for (const QString& name : names) {
+      const QWidget* widget = details->findChild<QWidget*>(name);
+      if (nullptr != widget && widget->isVisible()) {
+        const QRect& rect = widget->geometry();
+        list << QString("%1 %2,%3 %4x%5").arg(name).arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height());
+      }
+    }
+    return list.join(", ");
+  };
+  const QString geometryBefore = geometries();
+
+  {
+    const QString name = "the details show a scenario with a fourth graph, without the map and the readout";
+    CTrkScenario scenario = before;
+    scenario.remove(0, 7);
+    scenario.place(Part::eGraph, {7, 0, 3, 4});
+    scenario.setReadoutShown(false);
+    details->setScenario(scenario);
+    settle(60);
+    const CPlotWidget* plot4 = details->findChild<CPlotWidget*>("plotGraph4");
+    const bool ok = nullptr != plot4 && plot4->isVisible() && plot4->getData().series().isEmpty() &&
+                    !details->findChild<QWidget*>("plotTrack")->isVisible() &&
+                    !details->findChild<QWidget*>("widgetReadout")->isVisible() &&
+                    details->findChild<CPlotWidget*>("plotGraph1") == plot1;
+    verdict(name, ok, geometries());
+  }
+
+  {
+    const QString name = "a part in one cell of a 20 x 20 grid is small, and empty cells keep their size";
+    CTrkScenario scenario = before;
+    for (const QPoint& cell : {QPoint(0, 2), QPoint(0, 4), QPoint(0, 6), QPoint(7, 0), QPoint(7, 4), QPoint(7, 6)}) {
+      scenario.remove(cell.y(), cell.x());
+    }
+    scenario.setRows(20);
+    scenario.setColumns(20);
+    scenario.move(0, 0, {19, 19, 1, 1});
+    details->setScenario(scenario);
+    settle(60);
+    const QSize size = plot1->size();
+    const bool isShare = qAbs(size.width() - details->width() / 20) < 10 && size.height() < details->height() / 20 + 5;
+    verdict(name, isShare && plot1->x() > details->width() * 9 / 10,
+            QString("%1 of %2x%3").arg(geometries()).arg(details->width()).arg(details->height()));
+  }
+
+  {
+    const QString name = "the details show the default scenario as before, after others";
+    details->setScenario(before);
+    settle(60);
+    const bool isGone = nullptr == details->findChild<CPlotWidget*>("plotGraph4");
+    verdict(name, isGone && geometries() == geometryBefore,
+            QString("%1 | before %2").arg(geometries(), geometryBefore));
+  }
 }
 
 /** The readout above the graphs and the tooltip of a graph, with the mouse over details graph 1 */
@@ -3793,6 +3850,7 @@ void checkTrackDetails(CHarness& h) {
       checkDetailsGraphs(*trk, plot);
       checkGraphDialogs(*trk, plot);
       checkReadout(plot);
+      checkScenarios(plot);
     }
     closeDetails(canvas);
   }

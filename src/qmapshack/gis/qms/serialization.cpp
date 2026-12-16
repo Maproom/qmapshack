@@ -29,7 +29,7 @@
 #include "helpers/CThread.h"
 #include "helpers/CValue.h"
 
-#define VER_TRK quint8(10)
+#define VER_TRK quint8(9)
 #define VER_WPT quint8(4)
 #define VER_RTE quint8(4)
 #define VER_AREA quint8(2)
@@ -513,7 +513,6 @@ QDataStream& CGisItemTrk::operator>>(QDataStream& stream) const {
 
   graphLimits.write(out);
   colorLimits.write(out);
-  out << graphSetups;
 
   stream.writeRawData(MAGIC_TRK, MAGIC_SIZE);
   stream << VER_TRK;
@@ -610,10 +609,6 @@ QDataStream& CGisItemTrk::operator<<(QDataStream& stream) {
     colorLimits.read(in);
   } else {
     colorLimits.dropUnusedRanges();
-  }
-  graphSetups.clear();
-  if (version > 9) {
-    in >> graphSetups;
   }
 
   /* [Issue #408] Export of a database is broken

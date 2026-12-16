@@ -33,6 +33,7 @@
 #include <QDockWidget>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QGridLayout>
@@ -3315,6 +3316,40 @@ void checkTrackDetails(CHarness& h) {
   }
 
   checkReadoutTracks(h);
+
+  {
+    const QString name =
+        "the overview of the details is hidden before its map copy has activated maps and elevation data";
+    resetMap();
+    trk->edit();
+    QWidget* overview = nullptr;
+    for (QWidget* candidate : main->findChildren<QWidget*>("plotTrack")) {
+      overview = candidate->isVisible() ? candidate : overview;
+    }
+    const auto hasCopy = [&overview]() { return nullptr != overview && nullptr != overview->findChild<CCanvas*>(); };
+    const bool wasCopied = QTest::qWaitFor(hasCopy, 2000);
+    if (nullptr != overview) {
+      overview->hide();
+    }
+    const bool isGone = !hasCopy();
+    // as in a dialog's exec(): the lists of the copy still wait for their deleteLater(), which settle() would run
+    QEventLoop loop;
+    QTimer::singleShot(300, &loop, &QEventLoop::quit);
+    loop.exec();
+    if (nullptr != overview) {
+      overview->show();
+    }
+    verdict(name, wasCopied && isGone, QString("map copy made %1, gone %2").arg(wasCopied).arg(isGone));
+    settle(500);
+    QTabWidget* tabs = nullptr;
+    for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
+      tabs = qobject_cast<QTabWidget*>(w);
+    }
+    while (nullptr != tabs && tabs->count() > 1) {
+      emit tabs->tabCloseRequested(tabs->count() - 1);
+      settle(100);
+    }
+  }
 
   for (const QString& nameAction : {QString("actionGraphSetup"), QString("actionGraphLimits")}) {
     const QString name = "the details go away while a dialog of a graph is open: " + nameAction;

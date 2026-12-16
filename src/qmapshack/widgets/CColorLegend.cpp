@@ -227,7 +227,8 @@ void CColorLegend::paintEvent(QPaintEvent* /*event*/) {
 
     // draw values inbetween min/max
     const qreal delta = maximum - minimum;
-    qint32 step = legendRound(delta / 8, 0);
+    // at least 1: the labels are whole numbers, also for a range below 1
+    const qint32 step = qMax(1, qint32(legendRound(delta / 8, 0)));
     qint32 roundedMinimum = legendRound(minimum, delta > 60 ? -1 : 0);
 
     for (qint32 v = roundedMinimum; v < maximum; v += step) {

@@ -164,7 +164,10 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   }
 
   infoPanel = new CTrkInfoPanel(trk, this);
-  setScenario(CTrkScenarioStore::self().get(CTrkScenarioStore::kStandard).scenario);
+  setupScenarioMenu();
+  selectScenario(CTrkScenarioStore::kStandard);
+  connect(comboScenario, &QComboBox::activated, this, &CDetailsTrk::slotSelectScenario);
+  connect(&CTrkScenarioStore::self(), &CTrkScenarioStore::sigChanged, this, &CDetailsTrk::slotScenariosChanged);
 
   connect(toolReadOnly, &QToolButton::toggled, this, &CDetailsTrk::slotChangeReadOnlyMode);
 
@@ -186,8 +189,6 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   windowFilter = new CTrkFilterWindow(trk, this);
   connect(toolFilter, &QToolButton::clicked, this, [this]() { showToolWindow(windowFilter); });
-
-  connect(toolArrange, &QToolButton::clicked, this, &CDetailsTrk::slotArrange);
 
   updateData();
 }
@@ -462,8 +463,7 @@ void CDetailsTrk::updateTools() {
   toolSetEnergyCycling->setEnabled(canChange && trk.getEnergyCycling().isValid());
   toolFilter->setEnabled(canChange);
   windowFilter->setEnabled(canChange);
-  // the range would be lost with the graph it was started in
-  toolArrange->setEnabled(isNormal);
+  updateScenarioActions();
 }
 
 void CDetailsTrk::setMouseClickFocus(const CTrackData::trkpt_t* pt) {
@@ -664,6 +664,234 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
   }
   widgetReadout->setVisible(scenario.isReadoutShown());
   updateHoverText();
+  updateScenarioActions();
+}
+
+void CDetailsTrk::setupScenarioMenu() {
+  QMenu* menu = new QMenu(this);
+  const auto add = [this, menu](const QString& name, const QString& icon, const QString& text, auto slot) {
+    QAction* action = menu->addAction(QIcon(icon), text, this, slot);
+    action->setObjectName(name);
+    return action;
+  };
+  actionArrange = add("actionArrange", "://icons/EditView.svgt", tr("Arrange..."), &CDetailsTrk::slotArrange);
+  menu->addSeparator();
+  actionSaveScenario = add("actionSaveScenario", "://icons/Save.svgt", tr("Save"), &CDetailsTrk::slotSaveScenario);
+  add("actionSaveScenarioAs", "://icons/SaveGISAs.svgt", tr("Save as..."), &CDetailsTrk::slotSaveScenarioAs);
+  actionRenameScenario =
+      add("actionRenameScenario", "://icons/EditText.svgt", tr("Rename..."), &CDetailsTrk::slotRenameScenario);
+  actionDeleteScenario =
+      add("actionDeleteScenario", "://icons/DeleteOne.svgt", tr("Delete..."), &CDetailsTrk::slotDeleteScenario);
+  actionResetScenario =
+      add("actionResetScenario", "://icons/Reset.svgt", tr("Reset..."), &CDetailsTrk::slotResetScenario);
+  toolScenario->setMenu(menu);
+}
+
+void CDetailsTrk::selectScenario(const QString& id) {
+  const CTrkScenarioStore::entry_t& entry = CTrkScenarioStore::self().get(id);
+  shownScenarioId = entry.id;
+  scenarioStored = entry.scenario;
+  fillScenarioCombo();
+  setScenario(scenarioStored);
+}
+
+void CDetailsTrk::fillScenarioCombo() {
+  comboScenario->clear();
+  const QList<CTrkScenarioStore::entry_t>& entries = CTrkScenarioStore::self().list();
+  for (const CTrkScenarioStore::entry_t& entry : entries) {
+    comboScenario->addItem(entry.name, entry.id);
+  }
+  comboScenario->setCurrentIndex(comboScenario->findData(shownScenarioId));
+  updateScenarioActions();
+}
+
+void CDetailsTrk::updateScenarioActions() {
+  const CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const bool isStandard = shownScenarioId == CTrkScenarioStore::kStandard;
+  const bool isChanged = hasUnsavedChanges();
+  const QString& name = scenarios.get(shownScenarioId).name;
+  comboScenario->setItemText(comboScenario->currentIndex(), isChanged ? name + " *" : name);
+  actionSaveScenario->setEnabled(isChanged);
+  // a marked range would be lost with the graph it was started in
+  const bool canShowOther = trk.getMode() == CGisItemTrk::eModeNormal;
+  comboScenario->setEnabled(canShowOther);
+  actionArrange->setEnabled(canShowOther);
+  actionDeleteScenario->setEnabled(canShowOther);
+  actionRenameScenario->setVisible(!isStandard);
+  actionDeleteScenario->setVisible(!isStandard);
+  actionResetScenario->setVisible(isStandard);
+  actionResetScenario->setEnabled(canShowOther && (isChanged || scenarios.isStandardChanged()));
+}
+
+void CDetailsTrk::slotSelectScenario(int idx) {
+  const QString& id = comboScenario->itemData(idx).toString();
+  if (id != shownScenarioId) {
+    selectScenario(id);
+  }
+}
+
+void CDetailsTrk::slotScenariosChanged() {
+  const CTrkScenarioStore::entry_t& entry = CTrkScenarioStore::self().get(shownScenarioId);
+  const bool isChanged = hasUnsavedChanges();
+  const bool isOther = entry.scenario != scenarioStored;
+  // "Standard" if it was deleted
+  shownScenarioId = entry.id;
+  scenarioStored = entry.scenario;
+  fillScenarioCombo();
+  // unsaved changes stay
+  if (isOther && !isChanged) {
+    setScenario(scenarioStored);
+  }
+}
+
+// The track can go away while a dialog is open, and this and the dialog with it: no dialog on the stack.
+
+bool CDetailsTrk::askScenarioFolder() {
+  if (!CTrkScenarioStore::folder().isEmpty()) {
+    return true;
+  }
+  const QPointer<QFileDialog> dlg =
+      new QFileDialog(this, tr("Select the folder for your scenarios..."), QDir::homePath());
+  dlg->setFileMode(QFileDialog::Directory);
+  dlg->setOption(QFileDialog::ShowDirsOnly);
+  const bool isAccepted = dlg->exec() == QDialog::Accepted;
+  if (dlg.isNull()) {
+    return false;
+  }
+  const QString& path = dlg->selectedFiles().value(0);
+  delete dlg;
+  if (!isAccepted || path.isEmpty()) {
+    return false;
+  }
+  CTrkScenarioStore::self().setFolder(path);
+  return true;
+}
+
+QString CDetailsTrk::askScenarioName(const QString& title, const QString& name) {
+  const QPointer<QInputDialog> dlg = new QInputDialog(this);
+  dlg->setWindowTitle(title);
+  dlg->setLabelText(tr("Enter a name for the scenario."));
+  dlg->setTextValue(name);
+  const bool isAccepted = dlg->exec() == QDialog::Accepted;
+  if (dlg.isNull()) {
+    return {};
+  }
+  const QString& text = dlg->textValue().trimmed();
+  delete dlg;
+  return isAccepted ? text : QString();
+}
+
+bool CDetailsTrk::askYesNo(const QString& title, const QString& text) {
+  const QPointer<QMessageBox> dlg =
+      new QMessageBox(QMessageBox::Question, title, text, QMessageBox::Yes | QMessageBox::No, this);
+  dlg->setDefaultButton(QMessageBox::No);
+  const bool isYes = dlg->exec() == QMessageBox::Yes;
+  if (dlg.isNull()) {
+    return false;
+  }
+  delete dlg;
+  return isYes;
+}
+
+void CDetailsTrk::showScenarioMessage(const QString& title, const QString& text) {
+  QMessageBox* dlg = new QMessageBox(QMessageBox::Warning, title, text, QMessageBox::Ok, this);
+  dlg->setAttribute(Qt::WA_DeleteOnClose);
+  dlg->exec();
+}
+
+void CDetailsTrk::showScenarioNotSaved() {
+  showScenarioMessage(tr("Scenario..."),
+                      tr("The scenarios cannot be changed. Please check if you can write to this folder:\n%1")
+                          .arg(QDir::toNativeSeparators(CTrkScenarioStore::folder())));
+}
+
+void CDetailsTrk::slotSaveScenario() {
+  if (!askScenarioFolder()) {
+    return;
+  }
+  if (!CTrkScenarioStore::self().save(shownScenarioId, scenario)) {
+    showScenarioNotSaved();
+  }
+}
+
+void CDetailsTrk::slotSaveScenarioAs() {
+  // a new folder can have another "Standard", which would be shown then
+  const CTrkScenario current = scenario;
+  if (!askScenarioFolder()) {
+    return;
+  }
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const QString& title = tr("Save scenario...");
+  const bool isStandard = shownScenarioId == CTrkScenarioStore::kStandard;
+  const QString& name = askScenarioName(title, isStandard ? QString() : scenarios.get(shownScenarioId).name);
+  if (name.isEmpty()) {
+    return;
+  }
+
+  QString id = scenarios.idOf(name);
+  if (id == CTrkScenarioStore::kStandard) {
+    showScenarioMessage(title, tr("\"%1\" exists already. Please enter another name.").arg(name));
+    return;
+  }
+  bool isSaved = false;
+  if (id.isEmpty()) {
+    id = scenarios.saveAs(name, current);
+    isSaved = !id.isEmpty();
+  } else {
+    if ((id != shownScenarioId) &&
+        !askYesNo(title, tr("\"%1\" exists already. Do you want to replace it?").arg(name))) {
+      return;
+    }
+    isSaved = scenarios.save(id, current);
+  }
+  if (!isSaved) {
+    showScenarioNotSaved();
+  } else {
+    selectScenario(id);
+  }
+}
+
+void CDetailsTrk::slotRenameScenario() {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const QString& title = tr("Rename scenario...");
+  const QString oldName = scenarios.get(shownScenarioId).name;
+  const QString& name = askScenarioName(title, oldName);
+  if (name.isEmpty() || (name == oldName)) {
+    return;
+  }
+  const QString& idSameName = scenarios.idOf(name);
+  if (!idSameName.isEmpty() && (idSameName != shownScenarioId)) {
+    showScenarioMessage(title, tr("\"%1\" exists already. Please enter another name.").arg(name));
+  } else if (!scenarios.rename(shownScenarioId, name)) {
+    showScenarioNotSaved();
+  }
+}
+
+void CDetailsTrk::slotDeleteScenario() {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  if (!askYesNo(tr("Delete scenario..."),
+                tr("Do you want to delete \"%1\"? Tracks with this scenario will show \"%2\".")
+                    .arg(scenarios.get(shownScenarioId).name, scenarios.get(CTrkScenarioStore::kStandard).name))) {
+    return;
+  }
+  if (scenarios.remove(shownScenarioId)) {
+    selectScenario(CTrkScenarioStore::kStandard);
+  } else {
+    showScenarioNotSaved();
+  }
+}
+
+void CDetailsTrk::slotResetScenario() {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  if (!askYesNo(tr("Reset scenario..."),
+                tr("Do you want to reset \"%1\" to its default?").arg(scenarios.get(shownScenarioId).name))) {
+    return;
+  }
+  if (scenarios.resetStandard()) {
+    selectScenario(CTrkScenarioStore::kStandard);
+  } else {
+    showScenarioNotSaved();
+  }
 }
 
 void CDetailsTrk::showGraphSetup(graph_t& graph, const CPlotSetup& setup) {
@@ -688,6 +916,7 @@ void CDetailsTrk::editGraph(qint32 id) {
   delete dlg;
   if (isAccepted) {
     scenario.setGraphSetup(id, after);
+    updateScenarioActions();
   } else if (after != before) {
     showGraphSetup(graph, before);
     graph.widget->setXView(viewBefore);

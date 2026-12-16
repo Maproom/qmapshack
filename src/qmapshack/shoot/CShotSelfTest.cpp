@@ -41,6 +41,7 @@
 #include <QGuiApplication>
 #include <QHeaderView>
 #include <QImage>
+#include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -49,6 +50,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMessageBox>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -97,6 +99,7 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
 #include "gis/trk/CTrkReadout.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/surface/CSurface.h"
 #include "helpers/CLimit.h"
 #include "helpers/CSettings.h"
@@ -2798,13 +2801,13 @@ void checkArrangeDialog(CPlotWidget* plot1) {
   using Part = CTrkScenario::Part;
   CDetailsTrk* details = detailsOf(plot1);
   const CTrkScenario before = details->getScenario();
-  QToolButton* toolArrange = details->findChild<QToolButton*>("toolArrange");
-  if (nullptr == toolArrange) {
+  QAction* actionArrange = details->findChild<QAction*>("actionArrange");
+  if (nullptr == actionArrange) {
     verdict("the arrange dialog opens from the header", false, "the header lacks its button");
     return;
   }
 
-  const auto withDialog = [details, toolArrange](const std::function<void(QDialog&)>& use) {
+  const auto withDialog = [details, actionArrange](const std::function<void(QDialog&)>& use) {
     bool used = false;
     QTimer::singleShot(200, details, [&use, &used]() {
       QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
@@ -2819,7 +2822,7 @@ void checkArrangeDialog(CPlotWidget* plot1) {
         dialog->reject();
       }
     });
-    toolArrange->click();
+    actionArrange->trigger();
     settle(60);
     return used;
   };
@@ -3100,13 +3103,14 @@ void checkArrangeDialog(CPlotWidget* plot1) {
     CPlotWidget* plot = details->findChild<CPlotWidget*>("plotGraph2");
     click(plot, plot->getGraphArea().center().toPoint());
     settle(400);
-    const bool isOff = !toolArrange->isEnabled();
+    const bool isOff = !actionArrange->isEnabled();
     CTrkScenario changed = before;
     changed.remove(changed.indexAt(2, 0));
     details->setScenario(changed);
     settle(60);
     verdict("no arranging while a range is selected, and a graph with a started range can go",
-            isOff && toolArrange->isEnabled(), QString("off %1 on again %2").arg(isOff).arg(toolArrange->isEnabled()));
+            isOff && actionArrange->isEnabled(),
+            QString("off %1 on again %2").arg(isOff).arg(actionArrange->isEnabled()));
     details->setScenario(before);
     settle(60);
   }
@@ -3249,6 +3253,117 @@ void checkScenarios(CPlotWidget* plot1) {
     verdict(name, isGone && geometries() == geometryBefore,
             QString("%1 | before %2").arg(geometries(), geometryBefore));
   }
+}
+
+/** The scenarios in the header, with the details of two tracks; "Standard" is shown again at the end */
+void checkStoredScenarios(CGisItemTrk& trk, CPlotWidget* plot1) {
+  using Part = CTrkScenario::Part;
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const QTemporaryDir dir;
+  scenarios.setFolder(dir.path());
+  const CTrkScenario standard = scenarios.get(CTrkScenarioStore::kStandard).scenario;
+
+  CTrackData data = trk.getTrackData();
+  CGisItemTrk trkOther(data, nullptr);
+  CDetailsTrk* details = detailsOf(plot1);
+  CDetailsTrk other(trkOther);
+  const auto shown = [](const CDetailsTrk& d) { return d.findChild<QComboBox*>("comboScenario")->currentText(); };
+  const auto action = [](const CDetailsTrk& d, const QString& name) { return d.findChild<QAction*>(name); };
+  const auto select = [](const CDetailsTrk& d, const QString& name) {
+    QComboBox* combo = d.findChild<QComboBox*>("comboScenario");
+    const int idx = combo->findText(name);
+    combo->setCurrentIndex(idx);
+    emit combo->activated(idx);
+  };
+  /* trigger the entry, answer its dialog, and look if there was one */
+  const auto answer = [&](const CDetailsTrk& d, const QString& name, const QString& text) {
+    bool isAnswered = false;
+    QTimer::singleShot(200, details, [&isAnswered, &text]() {
+      QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+      if (QInputDialog* input = qobject_cast<QInputDialog*>(dialog)) {
+        input->setTextValue(text);
+        input->accept();
+      } else if (QMessageBox* box = qobject_cast<QMessageBox*>(dialog)) {
+        box->button(QMessageBox::Yes)->click();
+      } else if (nullptr != dialog) {
+        dialog->reject();
+        return;
+      }
+      isAnswered = nullptr != dialog;
+    });
+    action(d, name)->trigger();
+    settle(60);
+    return isAnswered;
+  };
+  const auto changedOf = [](CTrkScenario scenario, qint32 rows) {
+    scenario.setRows(rows);
+    return scenario;
+  };
+  const auto state = [&]() { return QString("'%1' '%2'").arg(shown(*details), shown(other)); };
+
+  {
+    const bool isClean = shown(*details) == "Standard" && !action(*details, "actionSaveScenario")->isEnabled() &&
+                         !action(*details, "actionResetScenario")->isEnabled() &&
+                         !action(*details, "actionRenameScenario")->isVisible();
+    details->setScenario(changedOf(standard, 9));
+    const bool isMarked = shown(*details) == "Standard *" && action(*details, "actionSaveScenario")->isEnabled();
+    details->setScenario(standard);
+    verdict("a changed scenario is marked in the header, until it is as stored again",
+            isClean && isMarked && shown(*details) == "Standard", QString("clean %1 %2").arg(isClean).arg(state()));
+  }
+
+  {
+    details->setScenario(changedOf(standard, 9));
+    const bool isAnswered = answer(*details, "actionSaveScenarioAs", "Mine");
+    const bool isSaved = shown(*details) == "Mine" && shown(other) == "Standard" && scenarios.list().size() == 2;
+    select(other, "Mine");
+    verdict("a scenario saved under a name can be selected in the details of another track",
+            isAnswered && isSaved && other.getScenario().rows() == 9 &&
+                scenarios.get(CTrkScenarioStore::kStandard).scenario == standard,
+            QString("answered %1 saved %2 %3").arg(isAnswered).arg(isSaved).arg(state()));
+  }
+
+  {
+    details->setScenario(changedOf(standard, 10));
+    const bool isUntouched = other.getScenario().rows() == 9;
+    action(*details, "actionSaveScenario")->trigger();
+    const bool isFollowing = other.getScenario().rows() == 10 && shown(other) == "Mine";
+    other.setScenario(changedOf(standard, 12));
+    details->setScenario(changedOf(standard, 11));
+    action(*details, "actionSaveScenario")->trigger();
+    verdict("other details follow a saved scenario, unless they have changes of their own",
+            isUntouched && isFollowing && shown(*details) == "Mine" && shown(other) == "Mine *" &&
+                other.getScenario().rows() == 12,
+            QString("untouched %1 following %2 %3").arg(isUntouched).arg(isFollowing).arg(state()));
+  }
+
+  {
+    const bool isAnswered = answer(*details, "actionRenameScenario", "New");
+    const bool isRenamed = shown(*details) == "New" && shown(other) == "New *";
+    const bool isDeleted = answer(*details, "actionDeleteScenario", "");
+    verdict("a deleted scenario makes way for the standard one, unsaved changes stay",
+            isAnswered && isRenamed && isDeleted && shown(*details) == "Standard" &&
+                details->getScenario() == standard && shown(other) == "Standard *" && other.getScenario().rows() == 12,
+            QString("renamed %1 deleted %2 %3").arg(isRenamed).arg(isDeleted).arg(state()));
+  }
+
+  {
+    details->setScenario(changedOf(standard, 9));
+    details->setScenario([&]() {
+      CTrkScenario scenario = standard;
+      scenario.remove(scenario.indexAt(0, 7));
+      scenario.place(Part::eGraph, {7, 0, 3, 4});
+      return scenario;
+    }());
+    action(*details, "actionSaveScenario")->trigger();
+    const bool isSaved = scenarios.isStandardChanged() && shown(*details) == "Standard";
+    const bool isAnswered = answer(*details, "actionResetScenario", "");
+    verdict("a changed standard scenario can be reset",
+            isSaved && isAnswered && !scenarios.isStandardChanged() && details->getScenario() == standard,
+            QString("saved %1 %2").arg(isSaved).arg(state()));
+  }
+  scenarios.setFolder("");
+  settle(60);
 }
 
 /** The readout above the graphs and the tooltip of a graph, with the mouse over details graph 1 */
@@ -4247,6 +4362,7 @@ void checkTrackDetails(CHarness& h) {
       checkReadout(plot);
       checkScenarios(plot);
       checkArrangeDialog(plot);
+      checkStoredScenarios(*trk, plot);
     }
     closeDetails(canvas);
   }
@@ -4284,8 +4400,9 @@ void checkTrackDetails(CHarness& h) {
   }
 
   const bool wasReadOnly = trk->isReadOnly();
-  for (const QString& opener : {QString("actionGraphSetup"), QString("actionGraphLimits"),
-                                QString("toolSetEnergyCycling"), QString("comment"), QString("links")}) {
+  for (const QString& opener :
+       {QString("actionGraphSetup"), QString("actionGraphLimits"), QString("actionSaveScenarioAs"),
+        QString("toolSetEnergyCycling"), QString("comment"), QString("links")}) {
     const QString name = "the details go away while a dialog is open: " + opener;
     resetMap();
     trk->setReadOnlyMode(false);

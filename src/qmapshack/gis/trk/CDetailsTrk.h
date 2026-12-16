@@ -65,6 +65,14 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void slotSetEnergyCycling();
   void slotShowHistory();
   void slotArrange();
+  void slotSelectScenario(int idx);
+  void slotSaveScenario();
+  void slotSaveScenarioAs();
+  void slotRenameScenario();
+  void slotDeleteScenario();
+  void slotResetScenario();
+  /** @brief Follow a change of the stored scenarios, also by the details of another track */
+  void slotScenariosChanged();
 
   void slotHasTrkPtInfo(bool yes);
 
@@ -97,6 +105,29 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   /** @brief Give the graphs the readout's values as their tooltip */
   void updateHoverText();
 
+  /** @brief Fill the menu of the scenarios in the header */
+  void setupScenarioMenu();
+  /** @brief Show the stored scenario with this id, "Standard" if there is none */
+  void selectScenario(const QString& id);
+  /** @return true if the scenario has unsaved changes */
+  bool hasUnsavedChanges() const { return scenario != scenarioStored; }
+  /** @brief List the scenarios in the header and mark the selected one if it has unsaved changes */
+  void fillScenarioCombo();
+  /** @brief The mark of the selected scenario and the entries of the menu for it */
+  void updateScenarioActions();
+
+  // these return false or an empty string, too, if the track went away meanwhile, and this with it
+
+  /** @return true if there is a folder for the scenarios; without one the user is asked */
+  bool askScenarioFolder();
+  /** @return the name; empty if cancelled */
+  QString askScenarioName(const QString& title, const QString& name);
+  /** @return true if the answer is yes */
+  bool askYesNo(const QString& title, const QString& text);
+
+  void showScenarioMessage(const QString& title, const QString& text);
+  void showScenarioNotSaved();
+
   /** @return the widget of a part that is no graph */
   QWidget* widgetOf(CTrkScenario::Part part) const;
   /** @return the graph with this id, a new one if there is none */
@@ -123,6 +154,14 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   bool originator = false;
 
   CTrkScenario scenario;
+  /** the scenario as it is stored under shownScenarioId */
+  CTrkScenario scenarioStored;
+  QString shownScenarioId;
+  QAction* actionArrange = nullptr;
+  QAction* actionSaveScenario = nullptr;
+  QAction* actionRenameScenario = nullptr;
+  QAction* actionDeleteScenario = nullptr;
+  QAction* actionResetScenario = nullptr;
   /** the graphs of the scenario by their id; a std::map, as connections hold references to its elements */
   std::map<qint32, graph_t> graphs;
   /** track point extensions with a column in the readout */

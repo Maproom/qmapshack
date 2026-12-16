@@ -38,9 +38,9 @@ class test_CTrkScenario : public QObject {
   void removeGraph();
   void removePart();
   void move();
-  void merge_data();
-  void merge();
-  void split();
+  void swap();
+  void resize_data();
+  void resize();
   void graphSetup();
 
  private:
@@ -107,7 +107,7 @@ void test_CTrkScenario::removeIsBlockedByPart() {
   QVERIFY(!scenario.setColumns(2));
   QCOMPARE(scenario, before);
 
-  scenario.remove(1, 1);
+  scenario.remove(scenario.indexAt(1, 1));
   QVERIFY(scenario.setRows(1));
   QVERIFY(scenario.setColumns(1));
 }
@@ -172,7 +172,7 @@ void test_CTrkScenario::newGraphIsEmpty() {
 
 void test_CTrkScenario::removeGraph() {
   CTrkScenario scenario = standard();
-  scenario.remove(1, 6);
+  scenario.remove(scenario.indexAt(1, 6));
   QVERIFY(scenario.partAt(0, 0) == nullptr);
   QCOMPARE(scenario.parts().size(), 6);
   QVERIFY(scenario.unusedParts().isEmpty());
@@ -184,9 +184,8 @@ void test_CTrkScenario::removeGraph() {
 
 void test_CTrkScenario::removePart() {
   CTrkScenario scenario = mapInTheMiddle();
-  scenario.remove(0, 0);
-  QCOMPARE(scenario, mapInTheMiddle());
-  scenario.remove(2, 2);
+  QCOMPARE(scenario.indexAt(0, 0), -1);
+  scenario.remove(scenario.indexAt(2, 2));
   QVERIFY(scenario.parts().isEmpty());
   QVERIFY(scenario.unusedParts().contains(Part::eMap));
 }
@@ -197,47 +196,56 @@ void test_CTrkScenario::move() {
   scenario.setGraphSetup(1, setupOf("ele"));
 
   // over its own cells
-  QVERIFY(scenario.move(1, 1, {2, 1, 2, 2}));
+  QVERIFY(scenario.move(scenario.indexAt(1, 1), {2, 1, 2, 2}));
   QCOMPARE(scenario.partAt(1, 3)->type, Part::eMap);
   QVERIFY(scenario.partAt(1, 1) == nullptr);
 
-  QVERIFY(!scenario.move(1, 2, {0, 0, 2, 2}));
-  QVERIFY(!scenario.move(3, 0, {1, 3, 1, 1}));
+  QVERIFY(!scenario.move(scenario.indexAt(1, 2), {0, 0, 2, 2}));
+  QVERIFY(!scenario.move(scenario.indexAt(1, 2), {3, 1, 2, 2}));
 
-  QVERIFY(scenario.move(0, 0, {0, 3, 1, 1}));
+  QVERIFY(scenario.move(scenario.indexAt(0, 0), {0, 3, 1, 1}));
   QCOMPARE(scenario.partAt(3, 0)->graphId, 1);
   QCOMPARE(scenario.partAt(3, 0)->setup, setupOf("ele"));
 }
 
-void test_CTrkScenario::merge_data() {
+void test_CTrkScenario::swap() {
+  CTrkScenario scenario = standard();
+  const CPlotSetup setup = scenario.partAt(0, 0)->setup;
+  // graph 1 and the map, which have different sizes
+  scenario.swap(scenario.indexAt(1, 6), scenario.indexAt(3, 9));
+  QCOMPARE(scenario.partAt(0, 0)->type, Part::eMap);
+  QCOMPARE(scenario.partAt(0, 0)->cells, QRect(0, 0, 7, 2));
+  QCOMPARE(scenario.partAt(0, 7)->graphId, 1);
+  QCOMPARE(scenario.partAt(0, 7)->cells, QRect(7, 0, 3, 4));
+  QCOMPARE(scenario.partAt(0, 7)->setup, setup);
+}
+
+void test_CTrkScenario::resize_data() {
   QTest::addColumn<QRect>("cells");
-  QTest::addColumn<bool>("expected");
-  QTest::newRow("part and empty cells") << QRect(0, 1, 4, 3) << true;
-  QTest::newRow("empty cells") << QRect(0, 3, 4, 1) << false;
-  QTest::newRow("cuts the part") << QRect(2, 1, 2, 2) << false;
-  QTest::newRow("two parts") << QRect(0, 0, 4, 4) << false;
-  QTest::newRow("out of the grid") << QRect(1, 1, 4, 2) << false;
+  QTest::addColumn<QRect>("expected");
+  // 7 x 2 cells at column 0, row 2; row 4 and the columns from 7 on are empty down to row 5
+  QTest::newRow("smaller") << QRect(1, 3, 3, 1) << QRect(1, 3, 3, 1);
+  QTest::newRow("larger") << QRect(0, 2, 9, 3) << QRect(0, 2, 9, 3);
+  QTest::newRow("smaller and larger") << QRect(2, 3, 7, 2) << QRect(2, 3, 7, 2);
+  QTest::newRow("stops at a part above") << QRect(0, 0, 7, 4) << QRect(0, 2, 7, 2);
+  QTest::newRow("stops at a part below") << QRect(0, 2, 7, 6) << QRect(0, 2, 7, 3);
+  QTest::newRow("stops at the end of the grid") << QRect(-3, 2, 50, 2) << QRect(0, 2, 10, 2);
+  QTest::newRow("beyond the opposite edge") << QRect(QPoint(20, 2), QPoint(6, 3)) << QRect(6, 2, 1, 2);
 }
 
-void test_CTrkScenario::merge() {
+void test_CTrkScenario::resize() {
   QFETCH(QRect, cells);
-  QFETCH(bool, expected);
-  CTrkScenario scenario = mapInTheMiddle();
-  scenario.place(Part::eGraph, {0, 0, 1, 1});
-  const CTrkScenario before = scenario;
-  QCOMPARE(scenario.merge(cells), expected);
-  if (expected) {
-    QCOMPARE(scenario.partAt(1, 1)->cells, cells);
-  } else {
-    QCOMPARE(scenario, before);
-  }
-}
-
-void test_CTrkScenario::split() {
-  CTrkScenario scenario = mapInTheMiddle();
-  scenario.split(2, 2);
-  QCOMPARE(scenario.partAt(1, 1)->cells, QRect(1, 1, 1, 1));
-  QVERIFY(scenario.partAt(2, 2) == nullptr);
+  QFETCH(QRect, expected);
+  CTrkScenario scenario;
+  scenario.setRows(8);
+  scenario.setColumns(10);
+  QVERIFY(scenario.place(Part::eGraph, {0, 0, 10, 2}));
+  QVERIFY(scenario.place(Part::eMap, {0, 2, 7, 2}));
+  QVERIFY(scenario.place(Part::ePoints, {0, 5, 10, 3}));
+  scenario.resize(scenario.indexAt(3, 6), cells);
+  QCOMPARE(scenario.parts()[1].cells, expected);
+  QCOMPARE(scenario.parts()[0].cells, QRect(0, 0, 10, 2));
+  QCOMPARE(scenario.parts()[2].cells, QRect(0, 5, 10, 3));
 }
 
 void test_CTrkScenario::graphSetup() {

@@ -430,7 +430,9 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
     activities.printSummary(str);
     str += "<br/>";
   } else {
-    str += "<br/>";
+    if (feature & eFeatureShowName) {
+      str += "<br/>";
+    }
     IUnit::self().meter2distance(totalDistance, val1, unit1);
     str += tr("Length: %1%2").arg(val1, unit1);
 
@@ -798,7 +800,7 @@ void CGisItemTrk::updateSurface() {
   if (propHandler != nullptr) {
     propHandler->setupData();
   }
-  // only the details (Surface tab, color source), the legend and the table of track points show surfaces
+  // only the details (surfaces, color source), the legend and the table of track points show surfaces
   updateVisuals(eVisualDetails | eVisualColorLegend | eVisualSurface, "updateSurface()");
   // the map shows the surfaces only as color source
   if (CKnownExtension::get(getColorizeSource()).isCategorical()) {
@@ -2226,7 +2228,7 @@ bool CGisItemTrk::setMode(mode_e m, const QString& owner) {
   CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
 
   if (!dlgDetails.isNull()) {
-    dlgDetails->enableTabFilter();
+    dlgDetails->updateTools();
   }
 
   return true;

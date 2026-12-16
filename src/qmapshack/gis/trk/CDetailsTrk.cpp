@@ -42,6 +42,8 @@
 
 /** Height of the history window when it opens first; its width follows the entries */
 static constexpr qint32 kHeightHistory = 300;
+static constexpr qint32 kMaxScenarioChars = 24;
+static constexpr QLatin1StringView kScenarioMark{" *"};
 
 static void showToolWindow(QWidget* window) {
   window->show();
@@ -674,7 +676,7 @@ void CDetailsTrk::setupScenarioMenu() {
     action->setObjectName(name);
     return action;
   };
-  actionArrange = add("actionArrange", "://icons/EditView.svgt", tr("Arrange..."), &CDetailsTrk::slotArrange);
+  actionArrange = add("actionArrange", "://icons/Scenario.svgt", tr("Arrange..."), &CDetailsTrk::slotArrange);
   menu->addSeparator();
   actionSaveScenario = add("actionSaveScenario", "://icons/Save.svgt", tr("Save"), &CDetailsTrk::slotSaveScenario);
   add("actionSaveScenarioAs", "://icons/SaveGISAs.svgt", tr("Save as..."), &CDetailsTrk::slotSaveScenarioAs);
@@ -706,8 +708,20 @@ void CDetailsTrk::fillScenarioCombo() {
   for (const CTrkScenarioStore::entry_t& entry : entries) {
     comboScenario->addItem(entry.name, entry.id);
   }
+  fitScenarioWidth();
   comboScenario->setCurrentIndex(comboScenario->findData(shownScenarioId));
   updateScenarioActions();
+}
+
+void CDetailsTrk::fitScenarioWidth() {
+  const QFontMetrics& metrics = comboScenario->fontMetrics();
+  qint32 width = 0;
+  for (const CTrkScenarioStore::entry_t& entry : CTrkScenarioStore::self().list()) {
+    width = qMax(width, metrics.horizontalAdvance(entry.name + kScenarioMark));
+  }
+  // the combo box counts in this character
+  const qint32 widthChar = metrics.horizontalAdvance('X');
+  comboScenario->setMinimumContentsLength(qMin((width + widthChar - 1) / widthChar, kMaxScenarioChars));
 }
 
 void CDetailsTrk::updateScenarioActions() {
@@ -715,7 +729,7 @@ void CDetailsTrk::updateScenarioActions() {
   const bool isStandard = shownScenarioId == CTrkScenarioStore::kStandard;
   const bool isChanged = hasUnsavedChanges();
   const QString& name = scenarios.get(shownScenarioId).name;
-  comboScenario->setItemText(comboScenario->currentIndex(), isChanged ? name + " *" : name);
+  comboScenario->setItemText(comboScenario->currentIndex(), isChanged ? name + kScenarioMark : name);
   actionSaveScenario->setEnabled(isChanged);
   // a marked range would be lost with the graph it was started in
   const bool canShowOther = trk.getMode() == CGisItemTrk::eModeNormal;

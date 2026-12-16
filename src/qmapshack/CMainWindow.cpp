@@ -1034,7 +1034,20 @@ void CMainWindow::testForNoView() {
   }
 }
 
+/** @return false if the tab has to stay, or is gone already */
+static bool askCloseTab(QWidget* widget) {
+  CDetailsTrk* details = dynamic_cast<CDetailsTrk*>(widget);
+  return (nullptr == details) || details->askUnsavedScenario();
+}
+
 void CMainWindow::slotTabCloseRequest(int i) {
+  QWidget* widget = tabWidget->widget(i);
+  if (!askCloseTab(widget)) {
+    return;
+  }
+  // other tabs can be gone meanwhile
+  i = tabWidget->indexOf(widget);
+
   QMutexLocker lock(&CMapItem::mutexActiveMaps);
   if (dynamic_cast<CCanvas*>(tabWidget->widget(i)) == nullptr) {
     // the project details wait for a thread that needs the mutex
@@ -1515,7 +1528,7 @@ void CMainWindow::slotCloseTab() {
   CCanvas* canvas = dynamic_cast<CCanvas*>(tabWidget->currentWidget());
   if (canvas == nullptr) {
     QWidget* widget = tabWidget->currentWidget();
-    if (widget != nullptr) {
+    if (widget != nullptr && askCloseTab(widget)) {
       widget->deleteLater();
     }
   }

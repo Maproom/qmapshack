@@ -42,6 +42,10 @@ class test_CTrkScenario : public QObject {
   void resize_data();
   void resize();
   void graphSetup();
+  void textForm();
+  void textFormUnknownPart();
+  void textFormInvalid_data();
+  void textFormInvalid();
 
  private:
   static CPlotSetup setupOf(const QString& key) { return CPlotSetup{{{key}}}; }
@@ -256,6 +260,77 @@ void test_CTrkScenario::graphSetup() {
   // 0 is the id of the parts that are no graphs
   QVERIFY(!scenario.setGraphSetup(0, setupOf("ele")));
   QVERIFY(!scenario.setGraphSetup(9, setupOf("ele")));
+}
+
+void test_CTrkScenario::textForm() {
+  CTrkScenario scenario = standard();
+  QCOMPARE(CTrkScenario::fromJson(scenario.toJson()), scenario);
+
+  // gaps in the ids of the graphs, another order of the parts, a graph without values, other sizes
+  scenario.remove(scenario.indexAt(0, 0));
+  scenario.swap(scenario.indexAt(2, 0), scenario.indexAt(0, 7));
+  scenario.setRows(12);
+  QVERIFY(scenario.place(Part::eGraph, {0, 9, 3, 2}));
+  scenario.setRowStretch(3, 250);
+  scenario.setColumnStretch(9, 1);
+  scenario.setReadoutShown(false);
+  CPlotSetup setup{{{"ele"}, {"ns:a,b;\"c\" \u00e4", CPlotData::YSide::eRight}}, CPlotAxis::Kind::eTime};
+  setup.showActivities = false;
+  QVERIFY(scenario.setGraphSetup(3, setup));
+  QCOMPARE(CTrkScenario::fromJson(scenario.toJson()), scenario);
+
+  // an empty grid
+  QCOMPARE(CTrkScenario::fromJson(CTrkScenario().toJson()), CTrkScenario());
+}
+
+void test_CTrkScenario::textFormUnknownPart() {
+  const std::optional<CTrkScenario>& scenario = CTrkScenario::fromJson(
+      R"({"rows":[1],"columns":[1,2],"parts":[{"type":"foo","cells":[0,0,1,1]},{"type":"map","cells":[1,0,1,1]}]})");
+  QVERIFY(scenario.has_value());
+  QCOMPARE(scenario->parts().size(), 1);
+  QCOMPARE(scenario->partAt(0, 1)->type, Part::eMap);
+  QVERIFY(scenario->isReadoutShown());
+}
+
+void test_CTrkScenario::textFormInvalid_data() {
+  QTest::addColumn<QString>("json");
+  const auto grid = [](const QString& parts) {
+    return QString(R"({"rows":[100,100],"columns":[100,100],"parts":[%1]})").arg(parts);
+  };
+  const QString map = R"({"type":"map","cells":[0,0,1,1]})";
+  const QString graph = R"({"type":"graph","id":1,"cells":[1,0,1,1],"setup":["time","activities"]})";
+  // the base of the rows below is valid
+  QVERIFY(CTrkScenario::fromJson(grid(map + "," + graph)).has_value());
+
+  QStringList tooMany;
+  for (qint32 i = 0; i <= CTrkScenario::kMaxCount; i++) {
+    tooMany << "1";
+  }
+
+  QTest::newRow("empty") << "";
+  QTest::newRow("no JSON") << "foo";
+  QTest::newRow("cut off") << grid(map).chopped(1);
+  QTest::newRow("no rows") << R"({"rows":[],"columns":[1]})";
+  QTest::newRow("no columns") << R"({"rows":[1]})";
+  QTest::newRow("too many rows") << QString(R"({"rows":[%1],"columns":[1]})").arg(tooMany.join(","));
+  QTest::newRow("size 0") << R"({"rows":[0],"columns":[1]})";
+  QTest::newRow("huge size") << R"({"rows":[2147483647,2147483647],"columns":[1]})";
+  QTest::newRow("size is text") << R"({"rows":["a"],"columns":[1]})";
+  QTest::newRow("out of the grid") << grid(R"({"type":"map","cells":[1,1,2,1]})");
+  QTest::newRow("huge part") << grid(R"({"type":"map","cells":[1,1,2147483647,1]})");
+  QTest::newRow("three numbers") << grid(R"({"type":"map","cells":[0,0,1]})");
+  QTest::newRow("no size") << grid(R"({"type":"map","cells":[0,0,0,1]})");
+  QTest::newRow("overlap") << grid(map + R"(,{"type":"info","cells":[0,0,1,1]})");
+  QTest::newRow("part twice") << grid(map + R"(,{"type":"map","cells":[1,1,1,1]})");
+  QTest::newRow("graph without id") << grid(R"({"type":"graph","cells":[0,0,1,1],"setup":["time","activities"]})");
+  QTest::newRow("graph without setup") << grid(R"({"type":"graph","id":1,"cells":[0,0,1,1]})");
+  QTest::newRow("id twice") << grid(graph +
+                                    R"(,{"type":"graph","id":1,"cells":[0,0,1,1],"setup":["time","activities"]})");
+}
+
+void test_CTrkScenario::textFormInvalid() {
+  QFETCH(QString, json);
+  QVERIFY(!CTrkScenario::fromJson(json).has_value());
 }
 
 QTEST_GUILESS_MAIN(test_CTrkScenario)

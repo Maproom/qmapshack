@@ -35,6 +35,7 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -3424,6 +3425,138 @@ void checkStoredScenarios(CGisItemTrk& trk, CPlotWidget* plot1) {
             isSaved && isAnswered && !scenarios.isStandardChanged() && details->getScenario() == standard,
             QString("saved %1 %2").arg(isSaved).arg(state()));
   }
+
+  /* trigger the entry, enter the folder or the name, and answer each question; returns the questions */
+  const auto questions = [&](const QString& name, const QString& input, QMessageBox::StandardButton button) {
+    QStringList asked;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&]() {
+      QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+      if (QFileDialog* file = qobject_cast<QFileDialog*>(dialog)) {
+        file->setDirectory(input);
+        dialog->accept();
+      } else if (QInputDialog* text = qobject_cast<QInputDialog*>(dialog)) {
+        text->setTextValue(input);
+        text->accept();
+      } else if (QMessageBox* box = qobject_cast<QMessageBox*>(dialog)) {
+        asked << box->text();
+        box->button(button)->click();
+      }
+    });
+    timer.start(200);
+    action(*details, name)->trigger();
+    settle(60);
+    return asked;
+  };
+
+  {
+    const QTemporaryDir dirOther;
+    scenarios.setFolder(dirOther.path());
+    scenarios.save(CTrkScenarioStore::kStandard, changedOf(standard, 10));
+    const auto saved = [&](QMessageBox::StandardButton button, qsizetype& count) {
+      scenarios.setFolder("");
+      details->setScenario(changedOf(standard, 9));
+      count = questions("actionSaveScenario", dirOther.path(), button).size();
+      return scenarios.get(CTrkScenarioStore::kStandard).scenario.rows();
+    };
+    qsizetype countNo = 0;
+    qsizetype countYes = 0;
+    const qint32 rowsNo = saved(QMessageBox::No, countNo);
+    const bool isKept = shown(*details) == "Standard *";
+    const qint32 rowsYes = saved(QMessageBox::Yes, countYes);
+    verdict("a scenario in the folder the user selects for the first save is replaced only after a question",
+            countNo == 1 && rowsNo == 10 && isKept && countYes == 1 && rowsYes == 9 && shown(*details) == "Standard",
+            QString("no: asked %1 rows %2 kept %3, yes: asked %4 rows %5")
+                .arg(countNo)
+                .arg(rowsNo)
+                .arg(isKept)
+                .arg(countYes)
+                .arg(rowsYes));
+    scenarios.resetStandard();
+
+    const qsizetype countNew = questions("actionSaveScenarioAs", "Twice", QMessageBox::No).size();
+    const QString id = scenarios.idOf("Twice");
+    const qsizetype size = scenarios.list().size();
+    details->setScenario(changedOf(standard, 11));
+    const QStringList asked = questions("actionSaveScenarioAs", "Twice", QMessageBox::No) +
+                              questions("actionSaveScenarioAs", "twice", QMessageBox::No);
+    const bool isUntouched = scenarios.get(id).scenario.rows() != 11;
+    questions("actionSaveScenarioAs", "twice", QMessageBox::Yes);
+    verdict("a name that exists already is replaced only after a question, in upper or lower case",
+            countNew == 0 && asked.size() == 2 && isUntouched && scenarios.get(id).scenario.rows() == 11 &&
+                scenarios.list().size() == size && shown(*details) == "Twice",
+            QString("new %1, asked '%2' untouched %3 scenarios %4 of %5 %6")
+                .arg(countNew)
+                .arg(asked.join("' '"))
+                .arg(isUntouched)
+                .arg(scenarios.list().size())
+                .arg(size)
+                .arg(state()));
+  }
+
+  /* the marked range has to stay while the scenario is saved and renamed */
+  const auto marked = [&trk]() {
+    int idx1 = NOIDX;
+    int idx2 = NOIDX;
+    trk.getMouseRange(idx1, idx2, true);
+    return trk.getMode() == CGisItemTrk::eModeRange ? QString("%1-%2").arg(idx1).arg(idx2) : QString("none");
+  };
+  const auto saveWithRange = [&](const QString& name, const std::function<void()>& mark,
+                                 const std::function<void()>& unmark) {
+    details->setScenario(changedOf(standard, 9));
+    questions("actionSaveScenarioAs", "Marked", QMessageBox::No);
+    details->setScenario(changedOf(standard, 10));
+    settle(60);
+    mark();
+    settle(100);
+    QStringList ranges = {marked()};
+    const auto isOn = [&](const QString& entry) { return action(*details, entry)->isEnabled(); };
+    const bool isSafe = details->findChild<QToolButton*>("toolScenario")->isEnabled() && isOn("actionSaveScenario") &&
+                        isOn("actionSaveScenarioAs") && isOn("actionRenameScenario") && !isOn("actionArrange") &&
+                        !isOn("actionDeleteScenario") && !isOn("actionResetScenario") &&
+                        !details->findChild<QComboBox*>("comboScenario")->isEnabled();
+    action(*details, "actionSaveScenario")->trigger();
+    settle(60);
+    ranges << marked();
+    const bool isSaved = scenarios.get(scenarios.idOf("Marked")).scenario.rows() == 10;
+    questions("actionRenameScenario", "Renamed", QMessageBox::No);
+    ranges << marked();
+    questions("actionSaveScenarioAs", "Copied", QMessageBox::No);
+    ranges << marked();
+    const bool isKept = !ranges.contains("none") && ranges.count(ranges.first()) == 4;
+    const bool isShown = shown(*details) == "Copied" && !isOn("actionDeleteScenario");
+    unmark();
+    settle(100);
+    verdict(name, isSafe && isSaved && isKept && isShown && marked() == "none" && isOn("actionDeleteScenario"),
+            QString("entries %1 saved %2 ranges %3 shown %4 %5 after it %6")
+                .arg(isSafe)
+                .arg(isSaved)
+                .arg(ranges.join(" "))
+                .arg(isShown)
+                .arg(state(), marked()));
+    scenarios.remove(scenarios.idOf("Renamed"));
+    scenarios.remove(scenarios.idOf("Copied"));
+    details->setScenario(standard);
+    settle(60);
+  };
+  saveWithRange(
+      "a scenario can be saved and renamed with a range marked in a graph, and the range stays",
+      [plot1]() {
+        const QPoint pos = center(plot1);
+        CShotSynth::move(plot1, pos);
+        click(plot1, pos);
+        CShotSynth::move(plot1, pos + QPoint(plot1->width() / 5, 0));
+        click(plot1, pos + QPoint(plot1->width() / 5, 0));
+      },
+      [plot1]() { click(plot1, center(plot1)); });
+  QAbstractItemView* table = details->findChild<QAbstractItemView*>("treeTrackPoint");
+  saveWithRange(
+      "a scenario can be saved and renamed with rows marked in the table, and the range stays",
+      [table]() {
+        table->selectionModel()->select(QItemSelection(table->model()->index(5, 0), table->model()->index(12, 0)),
+                                        QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+      },
+      [table]() { table->clearSelection(); });
   scenarios.setFolder("");
   settle(60);
 }
@@ -3469,7 +3602,7 @@ void checkTrackScenario(const CGisItemTrk& trk) {
   }
 
   {
-    const QString file = dir.filePath(id + ".json");
+    const QString file = dir.filePath(scenarios.get(id).name + ".json");
     const bool isGone = QFile::rename(file, file + ".bak");
     scenarios.reload();
     const CDetailsTrk details(track);

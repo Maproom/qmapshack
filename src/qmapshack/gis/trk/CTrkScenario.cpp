@@ -40,6 +40,8 @@ constexpr QLatin1StringView kKeySetup{"setup"};
 constexpr QLatin1StringView kKeyLimits{"limits"};
 constexpr QLatin1StringView kKeyMin{"min"};
 constexpr QLatin1StringView kKeyMax{"max"};
+constexpr QLatin1StringView kKeyPointColumns{"point columns"};
+constexpr QLatin1StringView kKeyLabels{"labels"};
 // the sum of all rows or columns has to fit into a qint32
 constexpr qint32 kStretchMax = 1000000;
 
@@ -215,7 +217,9 @@ QJsonObject CTrkScenario::toJson() const {
           {kKeyColumns, toArray(stretchColumns)},
           {kKeyReadout, showReadout},
           {kKeyParts, parts},
-          {kKeyLimits, limits}};
+          {kKeyLimits, limits},
+          {kKeyPointColumns, QJsonArray::fromStringList(columnsOfPoints)},
+          {kKeyLabels, showLabels}};
 }
 
 std::optional<CTrkScenario> CTrkScenario::fromJson(const QJsonObject& json) {
@@ -229,6 +233,12 @@ std::optional<CTrkScenario> CTrkScenario::fromJson(const QJsonObject& json) {
   scenario.stretchRows = *rows;
   scenario.stretchColumns = *columns;
   scenario.showReadout = json[kKeyReadout].toBool(true);
+  scenario.showLabels = json[kKeyLabels].toBool(false);
+  QStringList pointColumns = json[kKeyPointColumns].toVariant().toStringList();
+  pointColumns.removeDuplicates();
+  if (!pointColumns.isEmpty()) {
+    scenario.columnsOfPoints = pointColumns;
+  }
 
   QSet<qint32> graphIds;
   const QJsonArray& parts = json[kKeyParts].toArray();
@@ -264,6 +274,13 @@ std::optional<CTrkScenario> CTrkScenario::fromJson(const QJsonObject& json) {
     scenario.setLimit(it.key(), {object[kKeyMin].toDouble(NOFLOAT), object[kKeyMax].toDouble(NOFLOAT)});
   }
   return scenario;
+}
+
+const QStringList& CTrkScenario::defaultPointColumns() {
+  // the keys of CTrkPtModel::columnKey()
+  static const QStringList keys = {"#num",   "#time",  "#ele",    "#delta",   "#dist",
+                                   "#speed", "#slope", "#ascent", "#descent", "#position"};
+  return keys;
 }
 
 void CTrkScenario::setLimit(const QString& key, const limit_t& limit) {

@@ -135,6 +135,10 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   connect(treeTrackPointInfo, &CTableTrkInfo::sigHasTrkPtInfo, this, &CDetailsTrk::slotHasTrkPtInfo);
   treeTrackPoint->enableColumnSelection();
   treeTrackPoint->setTrack(&trk);
+  connect(treeTrackPoint, &CTableTrk::sigColumnsChanged, this, [this](const QStringList& keys) {
+    scenario.setPointColumns(keys);
+    updateScenarioActions();
+  });
 
   // a tool bar moves the buttons that do not fit into a menu, it does not widen the panel
   QToolBar* toolBarPoints = new QToolBar(this);
@@ -594,9 +598,14 @@ CDetailsTrk::graph_t& CDetailsTrk::findOrCreateGraph(qint32 id) {
   graph.controller->setClickMode(CPlotController::ClickMode::eRange);
   graph.controller->addTrackActions(true);
   connect(graph.controller, &CPlotController::sigShowLabels, this, [this](bool on) {
+    if (scenario.areLabelsShown() == on) {
+      return;
+    }
+    scenario.setLabelsShown(on);
     for (const auto& [id, other] : graphs) {
       other.controller->setShowLabels(on);
     }
+    updateScenarioActions();
   });
   QMenu* menu = graph.widget->getMenu();
   menu->addSeparator();
@@ -657,6 +666,9 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
       if (!graph.controller.isNull() && (graph.controller->getSetup() != part.setup)) {
         showGraphSetup(graph, part.setup);
       }
+      if (!graph.controller.isNull()) {
+        graph.controller->setShowLabels(scenario.areLabelsShown());
+      }
       widget = graph.widget;
     }
     // the stretches alone decide the size
@@ -669,6 +681,7 @@ void CDetailsTrk::setScenario(const CTrkScenario& newScenario) {
   for (const Part part : unused) {
     widgetOf(part)->hide();
   }
+  treeTrackPoint->setColumns(scenario.pointColumns());
   widgetReadout->setVisible(scenario.isReadoutShown());
   updateHoverText();
   updateScenarioActions();

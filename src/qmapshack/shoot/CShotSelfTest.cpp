@@ -98,6 +98,7 @@
 #include "gis/trk/CDetailsTrk.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
+#include "gis/trk/CTableTrk.h"
 #include "gis/trk/CTrkReadout.h"
 #include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/surface/CSurface.h"
@@ -4586,6 +4587,105 @@ void checkUnsavedScenario(CHarness& h) {
   settle(60);
 }
 
+/** The columns of the track points and "Show Labels" as parts of the scenario */
+void checkScenarioColumns(CHarness& h) {
+  CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  const CTrkScenario standard = scenarios.get(CTrkScenarioStore::kStandard).scenario;
+  CTrackData data = h.trk->getTrackData();
+  CGisItemTrk trk1(data, nullptr);
+  CGisItemTrk trk2(data, nullptr);
+  CDetailsTrk details(trk1);
+  CDetailsTrk other(trk2);
+  const auto tableOf = [](const CDetailsTrk& d) { return d.findChild<CTableTrk*>("treeTrackPoint"); };
+  const auto shown = [&tableOf](const CDetailsTrk& d) {
+    const QTreeView* table = tableOf(d);
+    QStringList names;
+    for (qint32 visual = 0; visual < table->header()->count(); visual++) {
+      const qint32 column = table->header()->logicalIndex(visual);
+      if (!table->isColumnHidden(column)) {
+        names << table->model()->headerData(column, Qt::Horizontal).toString();
+      }
+    }
+    return names.join(' ');
+  };
+  const auto mark = [](const CDetailsTrk& d) { return d.findChild<QComboBox*>("comboScenario")->currentText(); };
+  const auto toggle = [&tableOf](const CDetailsTrk& d, const QString& name) {
+    QTimer::singleShot(100, &d, [name]() {
+      QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+      if (nullptr == menu) {
+        return;
+      }
+      for (QAction* action : menu->actions()) {
+        if (action->text() == name) {
+          action->trigger();
+        }
+      }
+      menu->close();
+    });
+    emit tableOf(d)->header()->customContextMenuRequested({5, 5});
+  };
+
+  const QString before = shown(details);
+  {
+    const bool isClean = mark(details) == "Standard";
+    tableOf(details)->setColumnWidth(CTableTrk::eColTime, 400);
+    const bool isWidthFree = mark(details) == "Standard";
+    toggle(details, "Time");
+    const QString hidden = shown(details);
+    const bool isMarked = mark(details) == "Standard *";
+    toggle(details, "Time");
+    verdict("a hidden column changes the scenario, shown again it has its place, and a width changes nothing",
+            isClean && isWidthFree && isMarked && hidden == QString(before).remove("Time ") &&
+                shown(details) == before && mark(details) == "Standard" && shown(other) == before,
+            QString("%1 %2 | %3 | %4").arg(isClean).arg(isWidthFree).arg(hidden, shown(details)));
+  }
+
+  {
+    QHeaderView* header = tableOf(details)->header();
+    header->moveSection(header->visualIndex(CTableTrk::eColPosition), 1);
+    const QString moved = shown(details);
+    const bool isMarked = mark(details) == "Standard *";
+    other.setScenario(details.getScenario());
+    const QString taken = shown(other);
+    details.setScenario(standard);
+    other.setScenario(standard);
+    verdict("a moved column changes the scenario, and the table follows the scenario",
+            isMarked && moved.startsWith("# Position Time") && taken == moved && shown(details) == before &&
+                shown(other) == before,
+            QString("%1 | %2 | %3").arg(moved, taken, shown(details)));
+  }
+
+  {
+    CTrkScenario scenario = standard;
+    scenario.setPointColumns({"#num", "lacking:value", "#ele"});
+    details.setScenario(scenario);
+    const QString without = shown(details);
+    toggle(details, "Time");
+    const QStringList& keys = details.getScenario().pointColumns();
+    verdict("a column of a value the track lacks stays in the scenario",
+            without == "# Ele." && keys.size() == 4 && keys.contains("lacking:value") && keys.contains("#time"),
+            without + " | " + keys.join(' '));
+    details.setScenario(standard);
+  }
+
+  {
+    SETTINGS;
+    const QVariant settingBefore = cfg.value("Plot/showWptLabels");
+    CPlotWidget* plot1 = details.findChild<CPlotWidget*>("plotGraph1");
+    CPlotWidget* plot2 = details.findChild<CPlotWidget*>("plotGraph2");
+    const bool isOff = !plot1->getStyle().showMarkerLabels;
+    plot1->findChild<CPlotController*>()->setShowLabels(true);
+    const bool isOn = plot2->getStyle().showMarkerLabels && details.getScenario().areLabelsShown();
+    const bool isMarked = mark(details) == "Standard *";
+    const bool isOther = other.findChild<CPlotWidget*>("plotGraph1")->getStyle().showMarkerLabels;
+    details.setScenario(standard);
+    const bool isBack = !plot1->getStyle().showMarkerLabels && mark(details) == "Standard";
+    verdict("Show Labels changes the scenario, not the setting of the map profile",
+            isOff && isOn && isMarked && !isOther && isBack && cfg.value("Plot/showWptLabels") == settingBefore,
+            QString("%1%2%3%4%5").arg(isOff).arg(isOn).arg(isMarked).arg(isOther).arg(isBack));
+  }
+}
+
 /** The graph limits of the scenario, with a graph outside the details as the profile on the map is */
 void checkScenarioLimits(CHarness& h) {
   CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
@@ -4750,6 +4850,7 @@ void checkTrackDetails(CHarness& h) {
   checkDetailsHeader(h);
   checkUnsavedScenario(h);
   checkScenarioLimits(h);
+  checkScenarioColumns(h);
 
   {
     const QString name =

@@ -47,6 +47,7 @@ class test_CTrkScenario : public QObject {
   void jsonFormInvalid_data();
   void jsonFormInvalid();
   void limits();
+  void pointColumnsAndLabels();
 
  private:
   static CPlotSetup setupOf(const QString& key) { return CPlotSetup{{{key}}}; }
@@ -346,6 +347,22 @@ void test_CTrkScenario::limits() {
   scenario.setLimit("ql:ele", {});
   scenario.setLimit("ql:speeddist", {});
   QCOMPARE(scenario, CTrkScenario());
+}
+
+void test_CTrkScenario::pointColumnsAndLabels() {
+  CTrkScenario scenario;
+  QCOMPARE(scenario.pointColumns(), CTrkScenario::defaultPointColumns());
+  QVERIFY(!scenario.areLabelsShown());
+
+  scenario.setPointColumns({"#num", "gpxtpx:hr", "#ele"});
+  scenario.setLabelsShown(true);
+  QVERIFY(scenario != CTrkScenario());
+  QCOMPARE(CTrkScenario::fromJson(scenario.toJson()), scenario);
+
+  // stored without columns
+  QJsonObject json = scenario.toJson();
+  json.remove("point columns");
+  QCOMPARE(CTrkScenario::fromJson(json)->pointColumns(), CTrkScenario::defaultPointColumns());
 }
 
 QTEST_GUILESS_MAIN(test_CTrkScenario)

@@ -310,6 +310,12 @@
      </item>
      <item>
       <widget class="QComboBox" name="comboScenario">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="minimumSize">
         <size>
          <width>80</width>
@@ -317,7 +323,7 @@
         </size>
        </property>
        <property name="toolTip">
-        <string>Scenario: the parts and graphs shown below. A * marks unsaved changes.</string>
+        <string>Scenario: the layout, graphs, limits and table columns shown below. A * marks unsaved changes.</string>
        </property>
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
@@ -333,7 +339,7 @@
         </sizepolicy>
        </property>
        <property name="toolTip">
-        <string>Arrange and save the parts and graphs shown below</string>
+        <string>Arrange the parts and graphs shown below, and save them with limits and table columns</string>
        </property>
        <property name="text">
         <string>Scenario</string>

@@ -627,19 +627,12 @@ void CPlotController::addTrackActions(bool withLabels) {
   if (!withLabels) {
     return;
   }
-  SETTINGS;
-  const bool on = cfg.value("Plot/showWptLabels", false).toBool();
   menu->addSeparator();
   actionShowLabels = new QAction(tr("Show Labels"), this);
   actionShowLabels->setObjectName("actionShowWptLabels");
   actionShowLabels->setCheckable(true);
-  actionShowLabels->setChecked(on);
   connect(actionShowLabels, &QAction::toggled, this, &CPlotController::slotShowLabels);
   menu->addAction(actionShowLabels);
-
-  CPlotStyle style = widget->getStyle();
-  style.showMarkerLabels = on;
-  widget->setStyle(style);
 }
 
 void CPlotController::slotMenuAboutToShow(qreal x) {
@@ -709,9 +702,6 @@ void CPlotController::slotShowLabels(bool on) {
   CPlotStyle style = widget->getStyle();
   style.showMarkerLabels = on;
   widget->setStyle(style);
-
-  SETTINGS;
-  cfg.setValue("Plot/showWptLabels", on);
   emit sigShowLabels(on);
 }
 

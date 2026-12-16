@@ -990,6 +990,14 @@ void CCanvas::slotCheckTrackOnFocus() {
     controller->setClickMode(isWindow ? CPlotController::ClickMode::eRange : CPlotController::ClickMode::eNone);
     controller->setSetup(CPlotController::profileSetup(), true);
     controller->addTrackActions(isWindow);
+    if (isWindow) {
+      SETTINGS;
+      controller->setShowLabels(cfg.value("Plot/showWptLabels", false).toBool());
+      connect(controller, &CPlotController::sigShowLabels, this, [](bool on) {
+        SETTINGS;
+        cfg.setValue("Plot/showWptLabels", on);
+      });
+    }
     // the track deletes its controller with it; later, as the controller is a child of the profile
     profileGone = connect(controller, &QObject::destroyed, this, [this]() {
       saveSizeTrackProfile();

@@ -16,8 +16,6 @@
 
 **********************************************************************************************/
 
-#include "gis/trk/CCombineTrk.h"
-#include "plot/CPlotTrack.h"
 #include "shoot/CShotSelfTest.h"
 
 #include <qpa/qwindowsysteminterface.h>
@@ -94,6 +92,7 @@
 #include "gis/IWksItem.h"
 #include "gis/proj_x.h"
 #include "gis/search/CGeoSearch.h"
+#include "gis/trk/CCombineTrk.h"
 #include "gis/trk/CDetailsTrk.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
@@ -107,6 +106,7 @@
 #include "map/IMapItem.h"
 #include "mouse/CMouseNormal.h"
 #include "plot/CPlotController.h"
+#include "plot/CPlotTrack.h"
 #include "plot/CPlotWidget.h"
 #include "poi/CPoiCategory.h"
 #include "poi/CPoiFileItem.h"
@@ -163,6 +163,23 @@ void verdict(const QString& name, bool ok, const QString& detail = QString()) {
 }
 
 void settle(qint32 ms = 60) { QTest::qWait(ms); }
+
+/** @return the tabs with the maps and the details */
+QTabWidget* tabsOf(const CCanvas* canvas) {
+  QTabWidget* tabs = nullptr;
+  for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
+    tabs = qobject_cast<QTabWidget*>(w);
+  }
+  return tabs;
+}
+
+void closeDetails(const CCanvas* canvas) {
+  QTabWidget* tabs = tabsOf(canvas);
+  while (nullptr != tabs && tabs->count() > 1) {
+    emit tabs->tabCloseRequested(tabs->count() - 1);
+    settle(100);
+  }
+}
 
 /** Counts the menus shown. */
 class CMenuCounter : public QObject {
@@ -2377,7 +2394,7 @@ void checkMapPois(CHarness& h) {
 void checkDetailsGraphsShareX(CPlotWidget* plot1) {
   const QString name = "the details graphs of one x axis zoom together, and Reset Zoom resets their x";
   QWidget* details = plot1->parentWidget();
-  while (nullptr != details && nullptr == details->findChild<QCheckBox*>("checkGraph2")) {
+  while (nullptr != details && !details->inherits("CDetailsTrk")) {
     details = details->parentWidget();
   }
   if (nullptr == details) {
@@ -2439,23 +2456,21 @@ void checkDetailsGraphsShareX(CPlotWidget* plot1) {
 }
 
 /**
-   The details graphs 2 and 3 show y within their graph limit, a graph hides with its check box, and Show Labels needs
-   elevation. Runs after checkDetailsGraphsShareX(), which sets graph 2 and 3 to a distance and a time property.
+   The details graphs 2 and 3 show y within their graph limit, and Show Labels needs elevation. Runs after
+   checkDetailsGraphsShareX(), which sets graph 2 and 3 to a distance and a time property.
  */
 void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
   QWidget* details = plot1->parentWidget();
-  while (nullptr != details && nullptr == details->findChild<QCheckBox*>("checkGraph2")) {
+  while (nullptr != details && !details->inherits("CDetailsTrk")) {
     details = details->parentWidget();
   }
   QList<CPlotWidget*> plots = {plot1};
-  QList<QCheckBox*> checks;
   for (qint32 n = 1; n <= 3 && nullptr != details; n++) {
     if (n > 1) {
       plots << details->findChild<CPlotWidget*>(QString("plotGraph%1").arg(n));
     }
-    checks << details->findChild<QCheckBox*>(QString("checkGraph%1").arg(n));
   }
-  if (nullptr == details || plots.contains(nullptr) || checks.contains(nullptr)) {
+  if (nullptr == details || plots.contains(nullptr)) {
     verdict("the details graphs show y within their graph limit", false, "the details dialog lacks a graph");
     return;
   }
@@ -2493,14 +2508,16 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
-    const QString name = "a details graph hides and shows with its check box";
-    checks[1]->click();
-    settle(60);
-    const bool hidden = plots[1]->isHidden();
-    checks[1]->click();
-    settle(60);
-    const bool shown = !plots[1]->isHidden();
-    verdict(name, hidden && shown, QString("hidden %1, shown %2").arg(hidden).arg(shown));
+    const QString name = "the details show every part";
+    QStringList wrong;
+    for (const char* part : {"widgetReadout", "plotGraph1", "plotGraph2", "plotGraph3", "widgetTrackPoints",
+                             "plotTrack", "ITrkInfoPanel", "frameTrackPointInfo"}) {
+      const QWidget* widget = details->findChild<QWidget*>(part);
+      if (nullptr == widget || !widget->isVisible()) {
+        wrong << part;
+      }
+    }
+    verdict(name, wrong.isEmpty(), wrong.join(", "));
   }
 
   {
@@ -2960,18 +2977,9 @@ void checkScenarioTwice(CHarness& h) {
     const QJsonArray& details = recorder.stop();
     qDebug().noquote() << "shoot: case" << name << "recorded" << QJsonDocument(details).toJson(QJsonDocument::Compact);
 
-    QTabWidget* tabs = nullptr;
-    for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
-      tabs = qobject_cast<QTabWidget*>(w);
-    }
+    QTabWidget* tabs = tabsOf(canvas);
     // The recording opened the tab; the replays must find the window without it.
-    const auto closeDetails = [tabs]() {
-      while (nullptr != tabs && tabs->count() > 1) {
-        emit tabs->tabCloseRequested(tabs->count() - 1);
-        settle(100);
-      }
-    };
-    closeDetails();
+    closeDetails(canvas);
     const qint32 before = (nullptr == tabs) ? -1 : tabs->count();
     const auto imageInto = [main, tabs](QImage& image, qint32& tabCount) {
       return [main, tabs, &image, &tabCount]() -> qint32 {
@@ -2988,7 +2996,7 @@ void checkScenarioTwice(CHarness& h) {
     CShotReplay::clear(details, ctx);
     replayFailures += CShotReplay::replay(details, ctx, imageInto(second, secondTabs));
     CShotReplay::clear(details, ctx);
-    closeDetails();
+    closeDetails(canvas);
 
     verdict(
         name,
@@ -3042,14 +3050,7 @@ void checkScenarioTwice(CHarness& h) {
                   .arg(replayFailures)
                   .arg(recorded, firstState, secondState, cleared));
     }
-    QTabWidget* tabs = nullptr;
-    for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
-      tabs = qobject_cast<QTabWidget*>(w);
-    }
-    while (nullptr != tabs && tabs->count() > 1) {
-      emit tabs->tabCloseRequested(tabs->count() - 1);
-      settle(100);
-    }
+    closeDetails(canvas);
   }
 }
 
@@ -3282,6 +3283,398 @@ void checkPlotSetups(CHarness& h) {
   }
 }
 
+/** The track info of the details: blocks that fold to their title, in a part that scrolls as a whole. */
+void checkTrackInfo(CHarness& h) {
+  CGisItemTrk& trk = *h.trk;
+  h.resetMap();
+  const bool wasReadOnly = trk.isReadOnly();
+  const QString description = trk.getDescription();
+  trk.setReadOnlyMode(false);
+  QString text;
+  for (int i = 0; i < 60; i++) {
+    text += QString("<p>Paragraph %1 of a long description</p>").arg(i);
+  }
+  trk.setDescription(text);
+  trk.edit();
+  settle(500);
+  QWidget* info = nullptr;
+  for (QWidget* candidate : h.main->findChildren<QWidget*>("ITrkInfoPanel")) {
+    info = candidate->isVisible() ? candidate : info;
+  }
+  if (nullptr == info) {
+    verdict("the track info shows its blocks", false, "the details have no track info");
+    return;
+  }
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  settle(100);
+
+  const QList<std::tuple<QString, QString, QString>> blocks = {
+      {"toolSummary", "labelInfo", "summaryOpen"},
+      {"toolActivities", "labelActivityInfo", "activitiesOpen"},
+      {"toolComment", "textCmtDesc", "commentOpen"},
+      {"toolSurfaces", "widgetSurface", "surfacesOpen"}};
+  QScrollArea* scroll = info->findChild<QScrollArea*>("scrollInfo");
+  QScrollBar* bar = scroll->verticalScrollBar();
+  QTextBrowser* comment = info->findChild<QTextBrowser*>("textCmtDesc");
+  {
+    const bool isWhole = 0 == comment->verticalScrollBar()->maximum() && comment->height() > scroll->height();
+    scroll->ensureWidgetVisible(comment, 0, 0);
+    bar->setValue(bar->maximum() / 2);
+    const qint32 before = bar->value();
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+    settle(100);
+    const qint32 after = bar->value();
+    const QPoint pos = scroll->viewport()->rect().center();
+    const bool isOverText = scroll->viewport()->childAt(pos) == comment->viewport();
+    QWidget* top = scroll->window();
+    QTest::wheelEvent(top->windowHandle(), scroll->viewport()->mapTo(top, pos), QPoint(0, -120));
+    settle(100);
+    verdict("the track info scrolls as a whole, also over a long description, and keeps its place",
+            isWhole && isOverText && 0 < before && before == after && after < bar->value(),
+            QString("whole %1, over the text %2, at %3, %4 after an update, %5 after the wheel")
+                .arg(isWhole)
+                .arg(isOverText)
+                .arg(before)
+                .arg(after)
+                .arg(bar->value()));
+  }
+
+  const trkact_t activity = (*trk.getTrackData().begin()).getAct();
+  QWidget* activities = info->findChild<QWidget*>("blockActivities");
+  trk.setActivity(CTrackData::trkpt_t::eAct20Foot);
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  const bool isHiddenForOne = activities->isHidden();
+  trk.setMode(CGisItemTrk::eModeRange, "checkTrackInfo");
+  trk.setMouseRangeByTotalIndex(0, 100, "checkTrackInfo");
+  trk.setActivityRange(CTrackData::trkpt_t::eAct20Bike);
+  trk.setMode(CGisItemTrk::eModeNormal, "checkTrackInfo");
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  settle(100);
+  verdict("the track info shows the activities only if there is more than one",
+          isHiddenForOne && activities->isVisible() && 2 == trk.getActivities().getActivityCount(),
+          QString("hidden for one %1, visible for %2 %3")
+              .arg(isHiddenForOne)
+              .arg(trk.getActivities().getActivityCount())
+              .arg(activities->isVisible()));
+
+  SETTINGS;
+  QStringList wrong;
+  for (const auto& [nameTitle, nameContent, nameSetting] : blocks) {
+    QToolButton* title = info->findChild<QToolButton*>(nameTitle);
+    QWidget* content = info->findChild<QWidget*>(nameContent);
+    const QString key = "TrackDetails/Info/" + nameSetting;
+    const bool wasOpen = content->isVisible();
+    scroll->ensureWidgetVisible(title);
+    settle(50);
+    click(title, center(title));
+    settle(50);
+    // an update must not open it
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+    const bool isFolded = !content->isVisible() && title->isVisible() && !cfg.value(key, true).toBool();
+    scroll->ensureWidgetVisible(title);
+    settle(50);
+    click(title, center(title));
+    settle(50);
+    if (!wasOpen || !isFolded || !content->isVisible() || !cfg.value(key, false).toBool()) {
+      wrong << nameTitle;
+    }
+  }
+  verdict("each block of the track info folds to its title and opens again", wrong.isEmpty(), wrong.join(", "));
+
+  trk.setActivity(activity);
+  trk.setDescription(description);
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  // as narrow as in the smallest main window
+  const QRect geometry = info->geometry();
+  info->setGeometry(QRect(geometry.topLeft(), QSize(190, geometry.height())));
+  settle(100);
+  const qint32 range = scroll->horizontalScrollBar()->maximum();
+  info->setGeometry(geometry);
+  verdict("the track info does not scroll sideways in a narrow cell", 0 == range, QString("%1 px too wide").arg(range));
+  trk.setReadOnlyMode(wasReadOnly);
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+}
+
+/** The header of the details: tools that change the track, only while it may be changed, and the history. */
+void checkDetailsHeader(CHarness& h) {
+  CGisItemTrk& trk = *h.trk;
+  h.resetMap();
+  trk.edit();
+  settle(500);
+  QToolButton* button = nullptr;
+  for (QToolButton* candidate : h.main->findChildren<QToolButton*>("toolStyle")) {
+    button = candidate->isVisible() ? candidate : button;
+  }
+  QPointer<QWidget> window =
+      (nullptr == button) ? nullptr : button->parentWidget()->findChild<QWidget*>("ITrkStyleWindow");
+  if (window.isNull()) {
+    verdict("the style window opens from the header", false, "the details have no style button or window");
+    return;
+  }
+  QWidget* details = button->parentWidget();
+  QToolButton* toolActivity = details->findChild<QToolButton*>("toolActivity");
+  QToolButton* toolEnergy = details->findChild<QToolButton*>("toolSetEnergyCycling");
+  QToolButton* toolHistory = details->findChild<QToolButton*>("toolHistory");
+  QPointer<QListWidget> windowHistory = details->findChild<QListWidget*>("listHistory");
+  QToolButton* toolFilter = details->findChild<QToolButton*>("toolFilter");
+  QPointer<QWidget> windowFilter = details->findChild<QWidget*>("ITrkFilterWindow");
+  if (nullptr == toolActivity || nullptr == toolEnergy || nullptr == toolHistory || windowHistory.isNull() ||
+      nullptr == toolFilter || windowFilter.isNull()) {
+    verdict("the header has buttons for activity, energy, history and filter", false, "the details lack one of them");
+    return;
+  }
+  const QString before = trk.getColorizeSource();
+  const bool wasReadOnly = trk.isReadOnly();
+  trk.setReadOnlyMode(false);
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkDetailsHeader()");
+
+  const bool wasHidden = !window->isVisible();
+  click(button, center(button));
+  settle(100);
+  verdict("the style window opens from the header", wasHidden && window->isVisible() && window->isWindow(),
+          window->windowTitle());
+
+  {
+    QRadioButton* radioValue = window->findChild<QRadioButton*>("radioColorValue");
+    QRadioButton* radioActivity = window->findChild<QRadioButton*>("radioColorActivity");
+    QWidget* legend = window->findChild<QWidget*>("widgetLegend");
+    radioValue->click();
+    settle(100);
+    const QString value = trk.getColorizeSource();
+    const bool hasLegend = legend->isVisible();
+    radioActivity->click();
+    settle(100);
+    verdict("the style window colors the track by a value and by activity",
+            !value.isEmpty() && "activity" != value && hasLegend && "activity" == trk.getColorizeSource() &&
+                !legend->isVisible(),
+            value + ", then " + trk.getColorizeSource());
+  }
+
+  {
+    // as the Style window of another track does
+    QSpinBox* spinWidth = window->findChild<QSpinBox*>("spinLineWidth");
+    QCheckBox* checkArrows = window->findChild<QCheckBox*>("checkWithArrows");
+    const CValue::mode_e modeWidth = trk.lineScale.getMode();
+    const CValue::mode_e modeArrows = trk.showArrows.getMode();
+    trk.lineScale.setMode(CValue::eModeSys);
+    trk.showArrows.setMode(CValue::eModeSys);
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkDetailsHeader()");
+    const qint32 width = spinWidth->value();
+    const bool hasArrows = checkArrows->isChecked();
+    CValue widthOther("TrackDetails/lineScale", 1.0, []() {});
+    CValue arrowsOther("TrackDetails/showArrows", true, []() {});
+    widthOther = width + 2;
+    arrowsOther = !hasArrows;
+    QEvent activate(QEvent::WindowActivate);
+    QApplication::sendEvent(window, &activate);
+    verdict("the style window takes over the width and arrows of all tracks when it is activated",
+            width + 2 == spinWidth->value() && hasArrows != checkArrows->isChecked(),
+            QString("width %1, then %2, arrows %3, then %4")
+                .arg(width)
+                .arg(spinWidth->value())
+                .arg(hasArrows)
+                .arg(checkArrows->isChecked()));
+    widthOther = width;
+    arrowsOther = hasArrows;
+    trk.lineScale.setMode(modeWidth);
+    trk.showArrows.setMode(modeArrows);
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkDetailsHeader()");
+  }
+
+  {
+    trk.edit();
+    trk.edit();
+    qint32 updates = 0;
+    const QMetaObject::Connection counter =
+        QObject::connect(windowHistory->model(), &QAbstractItemModel::modelReset, h.main, [&updates]() { updates++; });
+    emit h.main->sigCanvasChange();
+    settle(50);
+    QObject::disconnect(counter);
+    verdict("details edited again update once when the map view changes", 1 == updates,
+            QString("%1 updates").arg(updates));
+  }
+
+  {
+    const auto buttons = [&window]() {
+      return window->findChild<QWidget*>("widgetColorActivity")->findChildren<QToolButton*>().size();
+    };
+    const auto areOn = [&]() {
+      return button->isEnabled() && window->isEnabled() && toolActivity->isEnabled() && toolEnergy->isEnabled() &&
+             toolFilter->isEnabled() && windowFilter->isEnabled();
+    };
+    const auto areOff = [&]() {
+      return !button->isEnabled() && !window->isEnabled() && !toolActivity->isEnabled() && !toolEnergy->isEnabled() &&
+             !toolFilter->isEnabled() && !windowFilter->isEnabled();
+    };
+    const qsizetype count = buttons();
+    trk.setMode(CGisItemTrk::eModeRange, "checkDetailsHeader");
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkDetailsHeader()");
+    const bool isOffInRange = areOff() && window->isVisible() && toolHistory->isEnabled();
+    trk.setMode(CGisItemTrk::eModeNormal, "checkDetailsHeader");
+    const bool isOnAgain = areOn() && count == buttons() && 0 < count;
+    trk.setReadOnlyMode(true);
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkDetailsHeader()");
+    const bool isOffReadOnly = areOff() && toolHistory->isEnabled();
+    trk.setReadOnlyMode(false);
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkDetailsHeader()");
+    verdict("style, activity, energy and filter are disabled with a range and on a read-only track, history is not",
+            isOffInRange && isOnAgain && isOffReadOnly && areOn(),
+            QString("range %1, after it %2 with %3 of %4 activity buttons, read-only %5")
+                .arg(isOffInRange)
+                .arg(isOnAgain)
+                .arg(buttons())
+                .arg(count)
+                .arg(isOffReadOnly));
+  }
+
+  {
+    const QString name = trk.getName();
+    trk.setName("Renamed");
+    QListWidget* list = windowHistory;
+    const qint32 last = list->count() - 1;
+    const bool hasEntry = 1 <= last && last == list->currentRow();
+    const bool wasClosed = !windowHistory->isVisible();
+    click(toolHistory, center(toolHistory));
+    settle(100);
+    const bool isOpen = wasClosed && windowHistory->isVisible();
+    const bool isWide = 0 == list->horizontalScrollBar()->maximum();
+    list->scrollToItem(list->item(last - 1));
+    click(list->viewport(), list->visualItemRect(list->item(last - 1)).center());
+    settle(100);
+    const QString back = trk.getName();
+    const bool staysOpen = windowHistory->isVisible() && last == list->count() - 1;
+    list->scrollToItem(list->item(last));
+    click(list->viewport(), list->visualItemRect(list->item(last)).center());
+    settle(100);
+    verdict("the history opens from the header as wide as its entries, goes back and forth and stays open",
+            hasEntry && isOpen && isWide && staysOpen && name == back && "Renamed" == trk.getName(),
+            QString("entries %1, open %2, wide %3, stays %4, %5, then %6")
+                .arg(last + 1)
+                .arg(isOpen)
+                .arg(isWide)
+                .arg(staysOpen)
+                .arg(back, trk.getName()));
+    trk.setName(name);
+  }
+
+  {
+    QString title;
+    qsizetype entries = 0;
+    QTimer::singleShot(200, h.main, [&title, &entries]() {
+      if (QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget()); nullptr != menu) {
+        title = menu->title();
+        entries = menu->actions().size();
+        menu->close();
+      }
+    });
+    click(toolActivity, center(toolActivity));
+    verdict("the activity button opens the menu of activities", 1 < entries,
+            QString("%1 with %2 entries").arg(title).arg(entries));
+
+    QString dialogName;
+    QTimer::singleShot(200, h.main, [&dialogName]() {
+      if (QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget()); nullptr != dialog) {
+        dialogName = dialog->metaObject()->className();
+        dialog->reject();
+      }
+    });
+    click(toolEnergy, center(toolEnergy));
+    verdict("the energy button opens its dialog", "CEnergyCyclingDialog" == dialogName, dialogName);
+  }
+
+  {
+    const bool wasClosed = !windowFilter->isVisible();
+    click(toolFilter, center(toolFilter));
+    settle(100);
+    const bool isOpen = wasClosed && windowFilter->isVisible() && windowFilter->isWindow();
+
+    QComboBox* combo = windowFilter->findChild<QComboBox*>("comboFilter");
+    QLayout* pages = windowFilter->findChild<QWidget*>("widgetFilter")->layout();
+    const qint32 width = windowFilter->width();
+    qint32 filters = 0;
+    QStringList misfits;
+    for (int i = 0; i < combo->count(); i++) {
+      if (!combo->itemData(i).isValid()) {
+        continue;
+      }
+      filters++;
+      combo->setCurrentIndex(i);
+      settle(20);
+      qint32 visible = 0;
+      for (int n = 0; n < pages->count(); n++) {
+        visible += pages->itemAt(n)->widget()->isVisible() ? 1 : 0;
+      }
+      QWidget* page = pages->itemAt(combo->itemData(i).toInt())->widget();
+      const qint32 need = page->hasHeightForWidth() ? page->heightForWidth(page->width()) : page->sizeHint().height();
+      const qint32 unused = windowFilter->height() - (page->mapTo(windowFilter, QPoint(0, 0)).y() + need);
+      if (1 != visible || !page->isVisible() || unused < 0 || 30 < unused || width != windowFilter->width()) {
+        misfits << QString("%1 (%2 visible, %3 px unused)").arg(combo->itemText(i)).arg(visible).arg(unused);
+      }
+    }
+    verdict("the filter window opens from the header and fits each filter",
+            isOpen && 19 == filters && misfits.isEmpty(),
+            QString("open %1, filters %2, width %3 %4").arg(isOpen).arg(filters).arg(width).arg(misfits.join(", ")));
+
+    {
+      QWidget* page = windowFilter->findChild<QWidget*>("IFilterSpeed");
+      for (int i = 0; i < combo->count(); i++) {
+        if (combo->itemData(i).isValid() && page == pages->itemAt(combo->itemData(i).toInt())->widget()) {
+          combo->setCurrentIndex(i);
+        }
+      }
+      QComboBox* comboActivity = page->findChild<QComboBox*>("comboActivityType");
+      const qint32 activityBefore = comboActivity->currentIndex();
+      QStringList heights;
+      bool isFitting = true;
+      for (const qint32 activity : {0, 2, 1, 0, activityBefore}) {
+        comboActivity->setCurrentIndex(activity);
+        emit comboActivity->activated(activity);
+        settle(50);
+        const qint32 need = windowFilter->layout()->hasHeightForWidth()
+                                ? windowFilter->layout()->totalHeightForWidth(windowFilter->width())
+                                : windowFilter->sizeHint().height();
+        isFitting = isFitting && need == windowFilter->height();
+        heights << QString("%1 of %2").arg(windowFilter->height()).arg(need);
+      }
+      verdict("the filter window follows the activity of Change Speed", isFitting, heights.join(", "));
+    }
+
+    const auto apply = [&](const QString& name) {
+      QWidget* page = windowFilter->findChild<QWidget*>(name);
+      for (int i = 0; i < combo->count(); i++) {
+        if (combo->itemData(i).isValid() && page == pages->itemAt(combo->itemData(i).toInt())->widget()) {
+          combo->setCurrentIndex(i);
+        }
+      }
+      settle(50);
+      QPushButton* pushApply = page->findChild<QPushButton*>("pushApply");
+      click(pushApply, center(pushApply));
+      settle(100);
+      return trk.getNumberOfVisiblePoints();
+    };
+    const qint32 all = apply("IFilterReset");
+    const qint32 reduced = apply("IFilterDouglasPeuker");
+    const qint32 again = apply("IFilterReset");
+    verdict("the filter window hides points and shows them again and stays open",
+            0 < reduced && reduced < all && all == again && windowFilter->isVisible(),
+            QString("%1, %2, then %3 points").arg(all).arg(reduced).arg(again));
+  }
+
+  trk.setColorizeSource(before);
+  trk.setReadOnlyMode(wasReadOnly);
+  QTabWidget* tabs = tabsOf(h.canvas);
+  if (nullptr != tabs) {
+    tabs->setCurrentIndex(0);
+    settle(100);
+    const bool isOnMap =
+        !window.isNull() && window->isVisible() && windowHistory->isVisible() && windowFilter->isVisible();
+    closeDetails(h.canvas);
+    const bool areGone = window.isNull() && windowHistory.isNull() && windowFilter.isNull();
+    verdict("the windows of the details stay open on the map tab and close with the details", isOnMap && areGone,
+            QString("on the map tab %1, gone %2").arg(isOnMap).arg(areGone));
+  }
+}
+
 /** The overview of a track draws to any size: the maps all over it, the outline of the track whole. */
 void checkOverviewSize(CHarness& h) {
   const QList<QSize> sizes = {QSize(500, 150), QSize(150, 400)};
@@ -3393,18 +3786,13 @@ void checkTrackDetails(CHarness& h) {
       checkGraphDialogs(*trk, plot);
       checkReadout(plot);
     }
-    QTabWidget* tabs = nullptr;
-    for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
-      tabs = qobject_cast<QTabWidget*>(w);
-    }
-    while (nullptr != tabs && tabs->count() > 1) {
-      emit tabs->tabCloseRequested(tabs->count() - 1);
-      settle(100);
-    }
+    closeDetails(canvas);
   }
 
   checkReadoutTracks(h);
   checkOverviewSize(h);
+  checkTrackInfo(h);
+  checkDetailsHeader(h);
 
   {
     const QString name =
@@ -3430,19 +3818,15 @@ void checkTrackDetails(CHarness& h) {
     }
     verdict(name, wasCopied && isGone, QString("map copy made %1, gone %2").arg(wasCopied).arg(isGone));
     settle(500);
-    QTabWidget* tabs = nullptr;
-    for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
-      tabs = qobject_cast<QTabWidget*>(w);
-    }
-    while (nullptr != tabs && tabs->count() > 1) {
-      emit tabs->tabCloseRequested(tabs->count() - 1);
-      settle(100);
-    }
+    closeDetails(canvas);
   }
 
-  for (const QString& nameAction : {QString("actionGraphSetup"), QString("actionGraphLimits")}) {
-    const QString name = "the details go away while a dialog of a graph is open: " + nameAction;
+  const bool wasReadOnly = trk->isReadOnly();
+  for (const QString& opener : {QString("actionGraphSetup"), QString("actionGraphLimits"),
+                                QString("toolSetEnergyCycling"), QString("comment"), QString("links")}) {
+    const QString name = "the details go away while a dialog is open: " + opener;
     resetMap();
+    trk->setReadOnlyMode(false);
     trk->edit();
     settle(500);
     QPointer<QWidget> details;
@@ -3451,20 +3835,26 @@ void checkTrackDetails(CHarness& h) {
         details = w->inherits("CDetailsTrk") ? w : nullptr;
       }
     }
-    QAction* action = details.isNull() ? nullptr : details->findChild<QAction*>(nameAction);
     bool wasOpen = false;
-    if (nullptr != action) {
+    if (!details.isNull()) {
       QTimer::singleShot(200, main, [&details, &wasOpen]() {
         wasOpen = nullptr != QApplication::activeModalWidget();
         // as a device with the track that is unplugged
         delete details;
       });
-      action->trigger();
+      if (QAction* action = details->findChild<QAction*>(opener); nullptr != action) {
+        action->trigger();
+      } else if (QToolButton* button = details->findChild<QToolButton*>(opener); nullptr != button) {
+        button->click();
+      } else {
+        emit details->findChild<QTextBrowser*>("textCmtDesc")->anchorClicked(QUrl(opener));
+      }
     }
-    settle(100);
+    settle(500);
     verdict(name, wasOpen && details.isNull() && nullptr == QApplication::activeModalWidget(),
             QString("open %1, gone %2").arg(wasOpen).arg(details.isNull()));
   }
+  trk->setReadOnlyMode(wasReadOnly);
 
   {
     CColorLegend legend(main);
@@ -3495,14 +3885,7 @@ void checkTrackDetails(CHarness& h) {
       click(plot, center(plot));
       settle(100);
       const bool started = controller->isSelectingRange();
-      QTabWidget* tabs = nullptr;
-      for (QWidget* w = canvas->parentWidget(); nullptr != w && nullptr == tabs; w = w->parentWidget()) {
-        tabs = qobject_cast<QTabWidget*>(w);
-      }
-      while (nullptr != tabs && tabs->count() > 1) {
-        emit tabs->tabCloseRequested(tabs->count() - 1);
-        settle(100);
-      }
+      closeDetails(canvas);
       const bool normal = CGisItemTrk::eModeNormal == trk->getMode();
       verdict(name, started && normal,
               QString("range started %1, track back in normal mode %2").arg(started).arg(normal));

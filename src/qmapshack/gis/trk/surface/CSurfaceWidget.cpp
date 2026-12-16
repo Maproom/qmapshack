@@ -107,26 +107,23 @@ void CSurfaceWidget::setData(const CSurfaceTrk& surface) {
     case CSurfaceTrk::eStateNoDatabase:
       if (surface.isSwitchedOff()) {
         labelHint->setText(
-            "<b>" + tr("Surfaces") + "</b><br/>" +
             tr("The surface database covering this track is switched off. Switch it on in %1.")
                 .arg("<a href='setup'>" + tr("Tool") + " &rarr; " + tr("Create Surface Database") + "</a>"));
         labelHint->show();
         return;
       }
       labelHint->setText(
-          "<b>" + tr("Surfaces") + "</b><br/>" +
           tr("No surface database covers this track. Build one from an OpenStreetMap extract "
              "(.osm.pbf, e.g. from download.geofabrik.de) with %1.")
               .arg("<a href='setup'>" + tr("Tool") + " &rarr; " + tr("Create Surface Database") + "</a>"));
       labelHint->show();
       return;
     case CSurfaceTrk::eStateAnalyzing:
-      labelHint->setText("<b>" + tr("Surfaces") + "</b><br/>" + tr("Analyzing the track..."));
+      labelHint->setText(tr("Analyzing the track..."));
       labelHint->show();
       return;
     case CSurfaceTrk::eStateOff:
-      labelHint->setText("<b>" + tr("Surfaces") + "</b><br/>" +
-                         tr("Surfaces are shown for tracks in a project. Copy the track into a project to see them."));
+      labelHint->setText(tr("Surfaces are shown for tracks in a project. Copy the track into a project to see them."));
       labelHint->show();
       return;
     case CSurfaceTrk::eStateNoTrack:
@@ -134,7 +131,7 @@ void CSurfaceWidget::setData(const CSurfaceTrk& surface) {
       return;
     default:
       labelHint->setVisible(!ready);
-      labelHint->setText("<b>" + tr("Surfaces") + "</b><br/>" + tr("The track is too short."));
+      labelHint->setText(tr("The track is too short."));
       break;
   }
   if (!ready) {

@@ -856,26 +856,6 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="192"/>
-        <source>Reduce visible track points</source>
-        <translation>Smanji vidljive točke traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="195"/>
-        <source>Change elevation of track points</source>
-        <translation type="unfinished">Promjeni nadmorske visine točaka traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="198"/>
-        <source>Change timestamp of track points</source>
-        <translation>Promjeni vremenske oznake točaka traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="201"/>
-        <source>Miscellaneous</source>
-        <translation>Razno</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="489"/>
         <source>Color</source>
         <translation>Boja</translation>
@@ -896,11 +876,6 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
         <translation> - Izračun zahtijeva valjane podatke o vremenu, nadmorskoj visini i nagibu.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="217"/>
-        <source>Hide Points (Douglas Peuker)</source>
-        <translation type="unfinished">Sakrij Točke (Douglas Peuker)</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="167"/>
         <source>Graph...</source>
         <translation type="unfinished"></translation>
@@ -908,96 +883,6 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="163"/>
         <source>Limits...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="219"/>
-        <source>Hide Zero Speed Drift</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="221"/>
-        <source>Hide Invalid Points</source>
-        <translation type="unfinished">Sakrij Nevažeće Točke</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="222"/>
-        <source>Reset Hidden Track Points</source>
-        <translation type="unfinished">Vrati Skrivene Točke Traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="223"/>
-        <source>Remove Track Points</source>
-        <translation type="unfinished">Ukloni Točke Traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="226"/>
-        <source>Smooth Profile (Median Method)</source>
-        <translation type="unfinished">Glatki Profil (Srednja Metoda)</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="228"/>
-        <source>Interpolate Elevation Data</source>
-        <translation type="unfinished">Interpoliraj podatke o elevaciji</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="230"/>
-        <source>Replace Elevation Data</source>
-        <translation type="unfinished">Zamijeni Podatke o Elevaciji</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="232"/>
-        <source>Offset Elevation</source>
-        <translation type="unfinished">Pomaknuta elevacija</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="235"/>
-        <source>Change Time</source>
-        <translation type="unfinished">Promijeni Vrijeme</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="236"/>
-        <source>Obscure Timestamps</source>
-        <translation type="unfinished">Anonimiziraj Vremenske oznake</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="237"/>
-        <source>Change Speed</source>
-        <translation type="unfinished">Promjena Brzine</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="240"/>
-        <source>Remove Extension from all Track Points</source>
-        <translation type="unfinished">Ukloni produžetak sa svih Točaka Traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="242"/>
-        <source>Split Segments into Tracks</source>
-        <translation type="unfinished">Podijeli segmente na Tragove</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="244"/>
-        <source>Convert track subpoints to points</source>
-        <translation type="unfinished">Pretvori podtočke traga u točke</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="246"/>
-        <source>Calculate Terrain Slope</source>
-        <translation type="unfinished">Izračunaj Nagib Terena</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="248"/>
-        <source>Change Start Point</source>
-        <translation type="unfinished">Promijeni Startnu Točku</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="250"/>
-        <source>Cut Loops</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CDetailsTrk.cpp" line="251"/>
-        <source>Split Track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1098,6 +983,11 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
     <message>
         <location filename="../gis/trk/CDetailsTrk.cpp" line="772"/>
         <source>To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CDetailsTrk.cpp" line="286"/>
+        <source>History: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9882,11 +9772,6 @@ red %2, kolona %3:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="56"/>
-        <source>A surface database holds the roads and paths of an OpenStreetMap extract with their surface and type. With it, QMapShack shows the surfaces and way types of every track in the track&apos;s Surface tab and can color tracks by surface (Style tab). Download an extract (.osm.pbf) e.g. from %1, the same file as for a Routino database. For a small country building takes about a minute and some 300 MB of memory.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="67"/>
         <source>OSM extract</source>
         <translation type="unfinished"></translation>
@@ -10047,6 +9932,11 @@ red %2, kolona %3:
         <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="320"/>
         <source>%1
 from %2, built %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../tool/CSurfaceDatabaseBuilder.cpp" line="56"/>
+        <source>A surface database holds the roads and paths of an OpenStreetMap extract with their surface and type. With it, QMapShack shows the surfaces and way types of every track in the track&apos;s details and can color tracks by surface (Style window). Download an extract (.osm.pbf) e.g. from %1, the same file as for a Routino database. For a small country building takes about a minute and some 300 MB of memory.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10463,6 +10353,129 @@ red %2, kolona %3:
     </message>
 </context>
 <context>
+    <name>CTrkFilterWindow</name>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="67"/>
+        <source>Reduce visible track points</source>
+        <translation>Smanji vidljive točke traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="68"/>
+        <source>Hide Points (Douglas Peuker)</source>
+        <translation type="unfinished">Sakrij Točke (Douglas Peuker)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="70"/>
+        <source>Hide Zero Speed Drift</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="72"/>
+        <source>Hide Invalid Points</source>
+        <translation type="unfinished">Sakrij Nevažeće Točke</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="73"/>
+        <source>Reset Hidden Track Points</source>
+        <translation type="unfinished">Vrati Skrivene Točke Traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="74"/>
+        <source>Remove Track Points</source>
+        <translation type="unfinished">Ukloni Točke Traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="76"/>
+        <source>Change elevation of track points</source>
+        <translation type="unfinished">Promjeni nadmorske visine točaka traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="77"/>
+        <source>Smooth Profile (Median Method)</source>
+        <translation type="unfinished">Glatki Profil (Srednja Metoda)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="79"/>
+        <source>Interpolate Elevation Data</source>
+        <translation type="unfinished">Interpoliraj podatke o elevaciji</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="82"/>
+        <source>Replace Elevation Data</source>
+        <translation type="unfinished">Zamijeni Podatke o Elevaciji</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="83"/>
+        <source>Offset Elevation</source>
+        <translation type="unfinished">Pomaknuta elevacija</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="85"/>
+        <source>Change timestamp of track points</source>
+        <translation>Promjeni vremenske oznake točaka traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="86"/>
+        <source>Change Time</source>
+        <translation type="unfinished">Promijeni Vrijeme</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="87"/>
+        <source>Obscure Timestamps</source>
+        <translation type="unfinished">Anonimiziraj Vremenske oznake</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="88"/>
+        <source>Change Speed</source>
+        <translation type="unfinished">Promjena Brzine</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="90"/>
+        <source>Miscellaneous</source>
+        <translation>Razno</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="92"/>
+        <source>Remove Extension from all Track Points</source>
+        <translation type="unfinished">Ukloni produžetak sa svih Točaka Traga</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="94"/>
+        <source>Split Segments into Tracks</source>
+        <translation type="unfinished">Podijeli segmente na Tragove</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="96"/>
+        <source>Convert track subpoints to points</source>
+        <translation type="unfinished">Pretvori podtočke traga u točke</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="98"/>
+        <source>Calculate Terrain Slope</source>
+        <translation type="unfinished">Izračunaj Nagib Terena</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="100"/>
+        <source>Change Start Point</source>
+        <translation type="unfinished">Promijeni Startnu Točku</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="102"/>
+        <source>Cut Loops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="103"/>
+        <source>Split Track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkFilterWindow.cpp" line="114"/>
+        <source>Filter: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CTrkReadout</name>
     <message>
         <location filename="../gis/trk/CTrkReadout.cpp" line="109"/>
@@ -10474,6 +10487,29 @@ red %2, kolona %3:
         <location filename="../gis/trk/CTrkReadout.cpp" line="109"/>
         <location filename="../gis/trk/CTrkReadout.cpp" line="196"/>
         <source>Range</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CTrkStyleWindow</name>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="39"/>
+        <source>Automatic (track&apos;s range)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="41"/>
+        <source>This track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="42"/>
+        <source>All tracks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkStyleWindow.cpp" line="88"/>
+        <source>Style: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -14507,11 +14543,6 @@ na temelju elevacije.</translation>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="397"/>
-        <source>Info</source>
-        <translation>Informacija</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="588"/>
         <source>Style</source>
         <translation>Stil</translation>
@@ -14546,21 +14577,6 @@ na temelju elevacije.</translation>
         <location filename="../gis/trk/IDetailsTrk.ui" line="956"/>
         <source>Minimum</source>
         <translation>Minimum</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1040"/>
-        <source>Graphs</source>
-        <translation>Grafovi</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="637"/>
-        <source>Width</source>
-        <translation>Širina</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="842"/>
-        <source>with arrows</source>
-        <translation>sa strelicama</translation>
     </message>
     <message>
         <source>The track was imported to QMapShack and was changed. It does not show the original data anymore. Please see history for changes. </source>
@@ -14605,39 +14621,9 @@ na temelju elevacije.</translation>
         <translation>Globalno promijeni širinu linije za sve tragove koji koriste globalne postavke.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="976"/>
-        <source>Color</source>
-        <translation>Boja</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="993"/>
-        <source> points</source>
-        <translation> točke</translation>
-    </message>
-    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1532"/>
         <source>Activity</source>
         <translation>Aktivnost</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1555"/>
-        <source>Set Track Activity</source>
-        <translation>Postavi Aktivnost Traga</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1613"/>
-        <source>To differentiate the track statistics select an activity from the list for the complete track. Or select a part of the track to assign an activity.</source>
-        <translation>Za razlikovanje statistike traga odaberi aktivnost s popisa za cijeli trag. Ili odaberi dio traga za dodjeljivanje aktivnosti.</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1643"/>
-        <source>Surface</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1676"/>
-        <source>Points</source>
-        <translation>Točke</translation>
     </message>
     <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="1722"/>
@@ -14645,9 +14631,34 @@ na temelju elevacije.</translation>
         <translation>Filter</translation>
     </message>
     <message>
-        <location filename="../gis/trk/IDetailsTrk.ui" line="1759"/>
-        <source>Hist.</source>
-        <translation>Povij.</translation>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="178"/>
+        <source>Color, width and arrows of the track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="207"/>
+        <source>Set the activity of the complete track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="236"/>
+        <source>Energy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="262"/>
+        <source>Changes of the track: select one to go back to it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="265"/>
+        <source>History</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="291"/>
+        <source>Change the points of the track with a filter</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -21064,6 +21075,92 @@ Ili jednostavno upišite novo vrijeme/datum.</translation>
 </source>
         <translation>!!! neuspješno !!!
 </translation>
+    </message>
+</context>
+<context>
+    <name>ITrkInfoPanel</name>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="49"/>
+        <source>Summary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="99"/>
+        <source>Activities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="128"/>
+        <source>Comment, description and links</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkInfoPanel.ui" line="160"/>
+        <source>Surfaces and way types</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ITrkStyleWindow</name>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="21"/>
+        <source>Color by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="30"/>
+        <source>Solid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="37"/>
+        <source>Activity</source>
+        <translation>Aktivnost</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="44"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="66"/>
+        <source>Width</source>
+        <translation>Širina</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="76"/>
+        <source>Arrows: for this track only, or shared by all tracks with this setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="83"/>
+        <source>Limits of the color gradient: automatic, for this track only, or shared by all tracks with this setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="90"/>
+        <source>with arrows</source>
+        <translation>sa strelicama</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="97"/>
+        <source>Line width: for this track only, or shared by all tracks with this setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="117"/>
+        <source>Color</source>
+        <translation>Boja</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="130"/>
+        <source>Limits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/ITrkStyleWindow.ui" line="147"/>
+        <source> points</source>
+        <translation> točke</translation>
     </message>
 </context>
 <context>

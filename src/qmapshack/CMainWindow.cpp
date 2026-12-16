@@ -814,7 +814,7 @@ void CMainWindow::addWidgetToTab(QWidget* w) {
 
   CDetailsTrk* detailsTrk = dynamic_cast<CDetailsTrk*>(w);
   if (detailsTrk != nullptr) {
-    connect(this, &CMainWindow::sigCanvasChange, detailsTrk, &CDetailsTrk::updateData);
+    connect(this, &CMainWindow::sigCanvasChange, detailsTrk, &CDetailsTrk::updateData, Qt::UniqueConnection);
   }
 }
 

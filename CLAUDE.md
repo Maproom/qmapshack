@@ -248,7 +248,7 @@ smallest the main window can be. Each of these reads a *preferred* width as a *r
   `Preferred` for a splitter child that may shrink.
 - **A `QTreeWidget` row is as high as the item's size hint, which does not follow the width.** A
   wrapped label in an item widget is clipped as the tree narrows; recompute the item size hints from
-  `heightForWidth()` on resize, as `CDetailsTrk::updateFilterRowHeights()` does.
+  `heightForWidth()` on resize.
 - **A combo box beside a field frame adds both widths**; stack it above instead.
 
 ---

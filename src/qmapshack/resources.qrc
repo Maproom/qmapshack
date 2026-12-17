@@ -1752,6 +1752,7 @@
         <file alias="icons/WptProj.svgt">../icons/WptProj.svg</file>
         <file alias="icons/WptProx.svgt">../icons/WptProx.svg</file>
         <file alias="icons/Zoom.svgt">../icons/Zoom.svg</file>
+        <file alias="icons/Zoom.svg">../icons/Zoom.svg</file>
         <file alias="icons/waypoint_final.svgt">../icons/waypoint_final.svg</file>
         <file alias="icons/waypoint_parking.svgt">../icons/waypoint_parking.svg</file>
         <file alias="icons/waypoint_physical.svgt">../icons/waypoint_physical.svg</file>

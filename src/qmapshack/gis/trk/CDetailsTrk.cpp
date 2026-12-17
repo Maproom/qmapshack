@@ -146,7 +146,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
   auto addPointFilter = [&](const QString& name, CTableTrk::filter_e filter) {
     QAction* action = actionGroupPoints->addAction(name);
     action->setCheckable(true);
-    action->setChecked(filter == CTableTrk::eFilterAll);
+    action->setChecked(filter == CTableTrk::eFilterVisible);
     toolBarPoints->addAction(action);
     connect(action, &QAction::triggered, this, [this, filter]() { treeTrackPoint->setFilter(filter); });
 

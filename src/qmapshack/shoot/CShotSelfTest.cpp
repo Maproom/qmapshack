@@ -2522,7 +2522,7 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
     const QString name = "the details show every part";
     QStringList wrong;
     for (const char* part : {"widgetReadout", "plotGraph1", "plotGraph2", "plotGraph3", "widgetTrackPoints",
-                             "plotTrack", "ITrkInfoPanel", "frameTrackPointInfo"}) {
+                             "plotTrack", "partSummary", "partComment", "frameTrackPointInfo"}) {
       const QWidget* widget = details->findChild<QWidget*>(part);
       if (nullptr == widget || !widget->isVisible()) {
         wrong << part;
@@ -2866,11 +2866,14 @@ void checkArrangeDialog(CPlotWidget* plot1) {
     return isEnabled;
   };
   // the entry of the menu "Set part"
-  const auto place = [](QDialog& dialog, qsizetype idx) {
+  const auto place = [](QDialog& dialog, const QString& text) {
     QMenu* menu = dialog.findChild<QPushButton*>("pushPlace")->menu();
     emit menu->aboutToShow();
-    if (idx < menu->actions().size()) {
-      menu->actions().at(idx)->trigger();
+    for (QAction* action : menu->actions()) {
+      if (action->text() == text) {
+        action->trigger();
+        break;
+      }
     }
     settle(20);
   };
@@ -2902,13 +2905,13 @@ void checkArrangeDialog(CPlotWidget* plot1) {
       expect(labelBlocked->text().isEmpty(), "the hint goes");
 
       select(dialog, {0, 8, 4, 2});
-      place(dialog, 0);
+      place(dialog, "New graph");
       expect(nullptr != at(9, 3) && at(9, 3)->graphId == 4 && at(9, 3)->setup.values.isEmpty(), "new graph");
       expect(nullptr != details->findChild<CPlotWidget*>("plotGraph4"), "new graph shown");
 
       select(dialog, {8, 1, 1, 1});
       expect(press(dialog, "pushTakeOut") && nullptr == at(0, 7), "map taken out");
-      expect(dialog.findChild<QListWidget*>("listUnused")->count() == 1, "map in the list");
+      expect(dialog.findChild<QListWidget*>("listUnused")->count() == 3, "map in the list");
 
       QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
       const auto rectOf = [table](const QRect& cells) {
@@ -2941,11 +2944,11 @@ void checkArrangeDialog(CPlotWidget* plot1) {
       const Qt::CursorShape middle = dragTo(rectOf({0, 0, 7, 2}).center(), rectOf({0, 2, 7, 2}).center());
       expect(middle == Qt::OpenHandCursor && isGraph1At({0, 2, 7, 2}) && nullptr != at(0, 0) && at(0, 0)->graphId == 2,
              "graphs 1 and 2 swapped");
-      dragTo(rectOf({0, 2, 7, 2}).center(), rectOf({7, 4, 3, 2}).center());
-      expect(isGraph1At({7, 4, 3, 2}) && nullptr != at(2, 0) && at(2, 0)->cells == QRect(0, 2, 7, 2) &&
-                 at(2, 0)->type == Part::eInfo,
-             "graph 1 and the track info swapped with their sizes");
-      dragTo(rectOf({7, 4, 3, 2}).center(), rectOf({0, 2, 7, 2}).center());
+      dragTo(rectOf({0, 2, 7, 2}).center(), rectOf({7, 4, 3, 1}).center());
+      expect(isGraph1At({7, 4, 3, 1}) && nullptr != at(2, 0) && at(2, 0)->cells == QRect(0, 2, 7, 2) &&
+                 at(2, 0)->type == Part::eSummary,
+             "graph 1 and the summary swapped with their sizes");
+      dragTo(rectOf({7, 4, 3, 1}).center(), rectOf({0, 2, 7, 2}).center());
       dragTo(rectOf({0, 2, 7, 2}).center(), rectOf({0, 0, 7, 2}).center());
       expect(isGraph1At({0, 0, 7, 2}), "graph 1 swapped back");
       dragTo(rectOf({0, 0, 7, 2}).center(), rectOf({7, 9, 1, 1}).center());
@@ -2955,7 +2958,7 @@ void checkArrangeDialog(CPlotWidget* plot1) {
       key(Qt::Key_Down, Qt::ShiftModifier, 2);
       expect(isGraph1At({7, 0, 5, 4}), "graph 1 resized and dragged back");
       select(dialog, {0, 0, 7, 2});
-      place(dialog, 0);
+      place(dialog, "Map");
       expect(nullptr != at(0, 0) && at(0, 0)->type == Part::eMap, "map placed");
 
       const QPoint inset(2, 2);
@@ -3218,8 +3221,8 @@ void checkScenarios(CPlotWidget* plot1) {
   using Part = CTrkScenario::Part;
   CDetailsTrk* details = detailsOf(plot1);
   const CTrkScenario before = details->getScenario();
-  const QStringList names = {"widgetReadout", "plotGraph1",    "plotGraph2",          "plotGraph3",       "plotTrack",
-                             "plotGraph4",    "ITrkInfoPanel", "frameTrackPointInfo", "widgetTrackPoints"};
+  const QStringList names = {"widgetReadout", "plotGraph1",  "plotGraph2",  "plotGraph3",          "plotTrack",
+                             "plotGraph4",    "partSummary", "partComment", "frameTrackPointInfo", "widgetTrackPoints"};
   const auto geometries = [details, &names]() {
     QStringList list;
     for (const QString& name : names) {
@@ -4130,10 +4133,12 @@ void checkPlotSetups(CHarness& h) {
 
 /** The track info of the details: blocks that fold to their title, in a part that scrolls as a whole. */
 void checkTrackInfo(CHarness& h) {
+  using Part = CTrkScenario::Part;
   CGisItemTrk& trk = *h.trk;
   h.resetMap();
   const bool wasReadOnly = trk.isReadOnly();
   const QString description = trk.getDescription();
+  const trkact_t activity = (*trk.getTrackData().begin()).getAct();
   trk.setReadOnlyMode(false);
   QString text;
   for (int i = 0; i < 60; i++) {
@@ -4142,102 +4147,90 @@ void checkTrackInfo(CHarness& h) {
   trk.setDescription(text);
   trk.edit();
   settle(500);
-  QWidget* info = nullptr;
-  for (QWidget* candidate : h.main->findChildren<QWidget*>("ITrkInfoPanel")) {
-    info = candidate->isVisible() ? candidate : info;
+  QPointer<CDetailsTrk> details;
+  for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+    details = candidate->isVisible() ? candidate : details.data();
   }
-  if (nullptr == info) {
-    verdict("the track info shows its blocks", false, "the details have no track info");
+  if (details.isNull()) {
+    verdict("the track info parts follow the scenario", false, "no track details");
     return;
   }
-  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
-  settle(100);
+  const CTrkScenario before = details->getScenario();
+  const QStringList names = {"partSummary", "partActivities", "partComment", "partSurface"};
+  const auto shown = [&details, &names]() {
+    QStringList list;
+    for (const QString& name : names) {
+      const QWidget* part = details->findChild<QWidget*>(name);
+      if (nullptr != part && part->isVisible()) {
+        list << name;
+      }
+    }
+    return list;
+  };
 
-  const QList<std::tuple<QString, QString, QString>> blocks = {
-      {"toolSummary", "labelInfo", "summaryOpen"},
-      {"toolActivities", "labelActivityInfo", "activitiesOpen"},
-      {"toolComment", "textCmtDesc", "commentOpen"},
-      {"toolSurfaces", "widgetSurface", "surfacesOpen"}};
-  QScrollArea* scroll = info->findChild<QScrollArea*>("scrollInfo");
-  QScrollBar* bar = scroll->verticalScrollBar();
-  QTextBrowser* comment = info->findChild<QTextBrowser*>("textCmtDesc");
   {
-    const bool isWhole = 0 == comment->verticalScrollBar()->maximum() && comment->height() > scroll->height();
-    scroll->ensureWidgetVisible(comment, 0, 0);
+    const QStringList standard = shown();
+    CTrkScenario scenario = before;
+    scenario.remove(scenario.indexAt(6, 7));
+    scenario.place(Part::eActivities, {7, 6, 3, 1});
+    scenario.place(Part::eSurface, {7, 7, 3, 1});
+    details->setScenario(scenario);
+    settle(100);
+    verdict("the track info parts follow the scenario",
+            standard == QStringList({"partSummary", "partComment"}) && shown() == names,
+            QString("Standard: %1; all four: %2").arg(standard.join(", "), shown().join(", ")));
+  }
+
+  {
+    QTextBrowser* comment = details->findChild<QTextBrowser*>("partComment");
+    QScrollBar* bar = comment->verticalScrollBar();
     bar->setValue(bar->maximum() / 2);
     const qint32 before = bar->value();
     trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
     settle(100);
     const qint32 after = bar->value();
-    const QPoint pos = scroll->viewport()->rect().center();
-    const bool isOverText = scroll->viewport()->childAt(pos) == comment->viewport();
-    QWidget* top = scroll->window();
-    QTest::wheelEvent(top->windowHandle(), scroll->viewport()->mapTo(top, pos), QPoint(0, -120));
+    QWidget* top = comment->window();
+    const QPoint pos = comment->viewport()->rect().center();
+    QTest::wheelEvent(top->windowHandle(), comment->viewport()->mapTo(top, pos), QPoint(0, -120));
     settle(100);
-    verdict("the track info scrolls as a whole, also over a long description, and keeps its place",
-            isWhole && isOverText && 0 < before && before == after && after < bar->value(),
-            QString("whole %1, over the text %2, at %3, %4 after an update, %5 after the wheel")
-                .arg(isWhole)
-                .arg(isOverText)
-                .arg(before)
-                .arg(after)
-                .arg(bar->value()));
+    verdict("the comment scrolls by itself and keeps its place on an update",
+            0 < before && before == after && after < bar->value(),
+            QString("at %1, %2 after an update, %3 after the wheel").arg(before).arg(after).arg(bar->value()));
   }
 
-  const trkact_t activity = (*trk.getTrackData().begin()).getAct();
-  QWidget* activities = info->findChild<QWidget*>("blockActivities");
-  trk.setActivity(CTrackData::trkpt_t::eAct20Foot);
-  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
-  const bool isHiddenForOne = activities->isHidden();
   trk.setMode(CGisItemTrk::eModeRange, "checkTrackInfo");
   trk.setMouseRangeByTotalIndex(0, 100, "checkTrackInfo");
   trk.setActivityRange(CTrackData::trkpt_t::eAct20Bike);
   trk.setMode(CGisItemTrk::eModeNormal, "checkTrackInfo");
-  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
-  settle(100);
-  verdict("the track info shows the activities only if there is more than one",
-          isHiddenForOne && activities->isVisible() && 2 == trk.getActivities().getActivityCount(),
-          QString("hidden for one %1, visible for %2 %3")
-              .arg(isHiddenForOne)
-              .arg(trk.getActivities().getActivityCount())
-              .arg(activities->isVisible()));
-
-  SETTINGS;
-  QStringList wrong;
-  for (const auto& [nameTitle, nameContent, nameSetting] : blocks) {
-    QToolButton* title = info->findChild<QToolButton*>(nameTitle);
-    QWidget* content = info->findChild<QWidget*>(nameContent);
-    const QString key = "TrackDetails/Info/" + nameSetting;
-    const bool wasOpen = content->isVisible();
-    scroll->ensureWidgetVisible(title);
-    settle(50);
-    click(title, center(title));
-    settle(50);
-    // an update must not open it
-    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
-    const bool isFolded = !content->isVisible() && title->isVisible() && !cfg.value(key, true).toBool();
-    scroll->ensureWidgetVisible(title);
-    settle(50);
-    click(title, center(title));
-    settle(50);
-    if (!wasOpen || !isFolded || !content->isVisible() || !cfg.value(key, false).toBool()) {
-      wrong << nameTitle;
-    }
-  }
-  verdict("each block of the track info folds to its title and opens again", wrong.isEmpty(), wrong.join(", "));
-
-  trk.setActivity(activity);
   trk.setDescription(description);
   trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
-  // as narrow as in the smallest main window
-  const QRect geometry = info->geometry();
-  info->setGeometry(QRect(geometry.topLeft(), QSize(190, geometry.height())));
   settle(100);
-  const qint32 range = scroll->horizontalScrollBar()->maximum();
-  info->setGeometry(geometry);
-  verdict("the track info does not scroll sideways in a narrow cell", 0 == range, QString("%1 px too wide").arg(range));
+  {
+    // as narrow as in the smallest main window
+    QStringList wrong;
+    for (const QString& name : names) {
+      QAbstractScrollArea* part = details->findChild<QAbstractScrollArea*>(name);
+      const QRect geometry = part->geometry();
+      part->setGeometry(QRect(geometry.topLeft(), QSize(190, geometry.height())));
+      settle(100);
+      const qint32 range = part->horizontalScrollBar()->maximum();
+      // only the table of the activities may be wider than the part
+      const QScrollArea* scroll = qobject_cast<QScrollArea*>(part);
+      const bool isWide = name == "partActivities" && scroll->widget()->sizeHint().width() > part->viewport()->width();
+      if ((0 < range) != isWide) {
+        wrong << QString("%1 %2 px too wide").arg(name).arg(range);
+      }
+      part->setGeometry(geometry);
+    }
+    verdict("only the activities scroll sideways in a narrow cell, when their table is wider", wrong.isEmpty(),
+            wrong.join(", "));
+  }
+
+  details->setScenario(before);
+  trk.setActivity(activity);
   trk.setReadOnlyMode(wasReadOnly);
   trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  settle(60);
 }
 
 /** The header of the details: tools that change the track, only while it may be changed, and the history. */
@@ -5039,7 +5032,7 @@ void checkTrackDetails(CHarness& h) {
       } else if (QToolButton* button = details->findChild<QToolButton*>(opener); nullptr != button) {
         button->click();
       } else {
-        emit details->findChild<QTextBrowser*>("textCmtDesc")->anchorClicked(QUrl(opener));
+        emit details->findChild<QTextBrowser*>("partComment")->anchorClicked(QUrl(opener));
       }
     }
     settle(500);

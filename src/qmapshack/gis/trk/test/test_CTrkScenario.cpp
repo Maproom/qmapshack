@@ -63,7 +63,10 @@ class test_CTrkScenario : public QObject {
     }
     scenario.place(Part::ePoints, {0, 6, 7, 2});
     scenario.place(Part::eMap, {7, 0, 3, 4});
-    scenario.place(Part::eInfo, {7, 4, 3, 2});
+    scenario.place(Part::eSummary, {7, 4, 2, 1});
+    scenario.place(Part::eActivities, {9, 4, 1, 1});
+    scenario.place(Part::eComment, {7, 5, 2, 1});
+    scenario.place(Part::eSurface, {9, 5, 1, 1});
     scenario.place(Part::ePointInfo, {7, 6, 3, 2});
     return scenario;
   }
@@ -157,7 +160,8 @@ void test_CTrkScenario::placeNeedsEmptyCells() {
 void test_CTrkScenario::partOnlyOnce() {
   CTrkScenario scenario = mapInTheMiddle();
   QVERIFY(!scenario.place(Part::eMap, {0, 0, 1, 1}));
-  QCOMPARE(scenario.unusedParts(), QList<Part>({Part::eInfo, Part::ePointInfo, Part::ePoints}));
+  QCOMPARE(scenario.unusedParts(), QList<Part>({Part::eSummary, Part::eActivities, Part::eComment, Part::eSurface,
+                                                Part::ePointInfo, Part::ePoints}));
   QVERIFY(scenario.place(Part::eGraph, {0, 0, 1, 1}));
   QVERIFY(scenario.place(Part::eGraph, {1, 0, 1, 1}));
 }
@@ -174,7 +178,7 @@ void test_CTrkScenario::removeGraph() {
   CTrkScenario scenario = standard();
   scenario.remove(scenario.indexAt(1, 6));
   QVERIFY(scenario.partAt(0, 0) == nullptr);
-  QCOMPARE(scenario.parts().size(), 6);
+  QCOMPARE(scenario.parts().size(), 9);
   QVERIFY(scenario.unusedParts().isEmpty());
   // the id of a graph in the grid is not given again
   QVERIFY(scenario.place(Part::eGraph, {0, 0, 7, 2}));
@@ -316,7 +320,7 @@ void test_CTrkScenario::jsonFormInvalid_data() {
   QTest::newRow("huge part") << grid(R"({"type":"map","cells":[1,1,2147483647,1]})");
   QTest::newRow("three numbers") << grid(R"({"type":"map","cells":[0,0,1]})");
   QTest::newRow("no size") << grid(R"({"type":"map","cells":[0,0,0,1]})");
-  QTest::newRow("overlap") << grid(map + R"(,{"type":"info","cells":[0,0,1,1]})");
+  QTest::newRow("overlap") << grid(map + R"(,{"type":"summary","cells":[0,0,1,1]})");
   QTest::newRow("part twice") << grid(map + R"(,{"type":"map","cells":[1,1,1,1]})");
   QTest::newRow("graph without id") << grid(R"({"type":"graph","cells":[0,0,1,1],"setup":["time","activities"]})");
   QTest::newRow("graph without setup") << grid(R"({"type":"graph","id":1,"cells":[0,0,1,1]})");

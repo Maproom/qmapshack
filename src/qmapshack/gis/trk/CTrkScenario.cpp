@@ -49,11 +49,11 @@ struct part_name_t {
   Part type;
   QLatin1StringView name;
 };
-constexpr part_name_t kPartNames[] = {{Part::eGraph, QLatin1StringView("graph")},
-                                      {Part::eMap, QLatin1StringView("map")},
-                                      {Part::eInfo, QLatin1StringView("info")},
-                                      {Part::ePointInfo, QLatin1StringView("point info")},
-                                      {Part::ePoints, QLatin1StringView("points")}};
+constexpr part_name_t kPartNames[] = {
+    {Part::eGraph, QLatin1StringView("graph")},          {Part::eMap, QLatin1StringView("map")},
+    {Part::eSummary, QLatin1StringView("summary")},      {Part::eActivities, QLatin1StringView("activities")},
+    {Part::eComment, QLatin1StringView("comment")},      {Part::eSurface, QLatin1StringView("surface")},
+    {Part::ePointInfo, QLatin1StringView("point info")}, {Part::ePoints, QLatin1StringView("points")}};
 
 QJsonArray toArray(const QList<qint32>& list) {
   QJsonArray array;
@@ -124,7 +124,8 @@ const CTrkScenario::part_t* CTrkScenario::partAt(qint32 row, qint32 column) cons
 }
 
 QList<Part> CTrkScenario::unusedParts() const {
-  QList<Part> unused = {Part::eMap, Part::eInfo, Part::ePointInfo, Part::ePoints};
+  QList<Part> unused = {Part::eMap,     Part::eSummary,   Part::eActivities, Part::eComment,
+                        Part::eSurface, Part::ePointInfo, Part::ePoints};
   for (const part_t& part : placed) {
     unused.removeOne(part.type);
   }

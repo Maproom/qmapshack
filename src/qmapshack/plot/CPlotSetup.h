@@ -88,10 +88,11 @@ class CPlotSetup {
   /** @return the setup written by toStringList(), none if @p list is not valid */
   static std::optional<CPlotSetup> fromStringList(const QStringList& list);
 
-  QList<value_t> values; /**< the first one is filled, the others are lines; a side shows only values in the unit of its
-                            first one */
+  QList<value_t> values; /**< the first one is filled if isFilled, the others are lines; a side shows only values in the
+                            unit of its first one */
   CPlotAxis::Kind xKind = CPlotAxis::Kind::eLinear; /**< eLinear: distance, eTime: time */
-  bool showActivities = true;
+  bool showActivities = true;                       /**< as the colours of the fill; none without a fill */
+  bool isFilled = true;                             /**< false: every value is a line */
 };
 
 #endif  // CPLOTSETUP_H

@@ -53,6 +53,19 @@ CPlotSetupDialog::CPlotSetupDialog(const CGisItemTrk& trk, const CPlotSetup& new
   for (const CPlotSetup::choice_t& choice : choices) {
     addRow(choice);
   }
+  const qint32 n = layoutValues->rowCount();
+  radioNoFill = new QRadioButton(this);
+  radioNoFill->setObjectName("radioNoFill");
+  radioNoFill->setToolTip(tr("All values are lines."));
+  radioNoFill->setAutoExclusive(false);
+  labelNoFill = new QLabel(tr("None"), this);
+  layoutValues->addWidget(radioNoFill, n, 2, Qt::AlignCenter);
+  // beside its button: it is a choice of the filled column, not a value
+  layoutValues->addWidget(labelNoFill, n, 3, 1, 2);
+  connect(radioNoFill, &QRadioButton::clicked, this, [this]() {
+    setup.isFilled = false;
+    applyChange();
+  });
   layoutValues->setRowStretch(layoutValues->rowCount(), 1);
 
   // a graph over time keeps its axis on a track without times
@@ -111,6 +124,7 @@ void CPlotSetupDialog::addRow(const CPlotSetup::choice_t& choice) {
   });
 
   connect(row.radioFilled, &QRadioButton::clicked, this, [this, key]() {
+    setup.isFilled = true;
     setup.setFilledValue(key, choices);
     applyChange();
   });
@@ -134,7 +148,9 @@ void CPlotSetupDialog::updateUi() {
   const QSignalBlocker blockActivities(checkActivities);
   radioDistance->setChecked(setup.xKind == Kind::eLinear);
   radioTime->setChecked(setup.xKind == Kind::eTime);
-  checkActivities->setChecked(setup.showActivities);
+  // activities are the colours of the fill
+  checkActivities->setEnabled(setup.isFilled);
+  checkActivities->setChecked(setup.showActivities && setup.isFilled);
 
   // the graph colours the lines it draws in the order of the setup
   QStringList keysLine;
@@ -165,7 +181,7 @@ void CPlotSetupDialog::updateUi() {
     const qsizetype idxLine = keysLine.indexOf(row.choice.key);
     // a value without data is not drawn, the next one is filled
     row.radioFilled->setEnabled(idxLine >= 0);
-    row.radioFilled->setChecked(idxLine == 0);
+    row.radioFilled->setChecked(setup.isFilled && (idxLine == 0));
 
     QPalette paletteLine;
     paletteLine.setColor(QPalette::Window,
@@ -173,6 +189,10 @@ void CPlotSetupDialog::updateUi() {
     row.labelColor->setPalette(paletteLine);
     row.labelUnit->setEnabled(isShown);
   }
+
+  radioNoFill->setEnabled(!keysLine.isEmpty());
+  labelNoFill->setEnabled(!keysLine.isEmpty());
+  radioNoFill->setChecked(!setup.isFilled);
 
   buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!setup.values.isEmpty());
 }

@@ -27,6 +27,7 @@ constexpr QLatin1StringView kDistance{"distance"};
 constexpr QLatin1StringView kTime{"time"};
 constexpr QLatin1StringView kActivities{"activities"};
 constexpr QLatin1StringView kNoActivities{"no activities"};
+constexpr QLatin1StringView kNoFill{"no fill"};
 constexpr QLatin1Char kLeft{'L'};
 constexpr QLatin1Char kRight{'R'};
 
@@ -124,6 +125,9 @@ void CPlotSetup::setXKind(CPlotAxis::Kind kind, const QList<choice_t>& choices) 
 QStringList CPlotSetup::toStringList() const {
   QStringList list;
   list << (xKind == CPlotAxis::Kind::eTime ? kTime : kDistance) << (showActivities ? kActivities : kNoActivities);
+  if (!isFilled) {
+    list << kNoFill;
+  }
   for (const value_t& value : values) {
     list << (value.side == YSide::eLeft ? kLeft : kRight) + value.key;
   }
@@ -139,7 +143,9 @@ std::optional<CPlotSetup> CPlotSetup::fromStringList(const QStringList& list) {
   CPlotSetup setup;
   setup.xKind = list[0] == kTime ? CPlotAxis::Kind::eTime : CPlotAxis::Kind::eLinear;
   setup.showActivities = list[1] == kActivities;
-  for (const QString& text : list.mid(2)) {
+  // optional, a value starts with its side
+  setup.isFilled = (list.size() < 3) || (list[2] != kNoFill);
+  for (const QString& text : list.mid(setup.isFilled ? 2 : 3)) {
     const QString& key = text.mid(1);
     if (key.isEmpty() || setup.hasValue(key) || ((text[0] != kLeft) && (text[0] != kRight))) {
       return {};

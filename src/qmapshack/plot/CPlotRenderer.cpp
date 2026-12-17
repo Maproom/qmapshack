@@ -374,7 +374,8 @@ void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primar
     const qreal base = mapY(axisYItem, graphArea, qBound(axisYItem.min(), 0.0, axisYItem.max()));
     const QColor color = item.color.isValid() ? item.color : seriesColor(idx, palette);
     // the first series is filled down to the base, in the activity colours if there are activities
-    const bool fillActivities = idx == 0 && style.showActivities && !data.xranges.isEmpty();
+    const bool isFilled = idx == 0 && data.isFirstFilled;
+    const bool fillActivities = isFilled && style.showActivities && !data.xranges.isEmpty();
     if (fillActivities) {
       drawActivityFill(p, palette, item, axisYItem, base);
     }
@@ -385,7 +386,7 @@ void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primar
         line << QPointF(mapX(axes.x, graphArea, pt.x()), mapY(axisYItem, graphArea, pt.y()));
       }
 
-      if (idx == 0 && !fillActivities) {
+      if (isFilled && !fillActivities) {
         QPolygonF area = line;
         area.prepend(QPointF(line.first().x(), base));
         area.append(QPointF(line.last().x(), base));

@@ -209,7 +209,15 @@ bool CTrkScenarioStore::resetStandard() {
   return true;
 }
 
-CTrkScenario CTrkScenarioStore::builtInStandard() {
+void CTrkScenarioStore::setBuiltInStandard(const CTrkScenario& scenario) {
+  builtIn = scenario;
+  reload();
+}
+
+CTrkScenario CTrkScenarioStore::builtInStandard() const {
+  if (builtIn) {
+    return *builtIn;
+  }
   const std::optional<CTrkScenario>& scenario =
       CTrkScenario::fromJson(readFile("://scenarios/standard.json").value(kKeyScenario).toObject());
   Q_ASSERT(scenario);

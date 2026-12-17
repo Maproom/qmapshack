@@ -428,7 +428,7 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
 
   if ((feature & eFeatureShowActivity) && (actCnt > 1)) {
     str += "<br/>";
-    activities.printSummary(str);
+    activities.printTable(str);
     str += "<br/>";
   } else {
     if (feature & eFeatureShowName) {
@@ -447,7 +447,7 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
     }
     str += "<br />";
 
-    if (timeIsValid && (totalElapsedSeconds != NOTIME)) {
+    if (timeIsValid && (totalElapsedSeconds != NOTIME) && (totalElapsedSeconds != 0)) {
       IUnit::self().seconds2time(totalElapsedSeconds, val1, unit1);
       IUnit::self().meter2speed(totalDistance / totalElapsedSeconds, val2, unit2);
       str += tr("Time: %1%2, Speed: %3%4").arg(val1, unit1, val2, unit2);
@@ -456,7 +456,7 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
     }
     str += "<br />";
 
-    if (timeIsValid && (totalElapsedSecondsMoving != NOTIME)) {
+    if (timeIsValid && (totalElapsedSecondsMoving != NOTIME) && (totalElapsedSecondsMoving != 0)) {
       IUnit::self().seconds2time(totalElapsedSecondsMoving, val1, unit1);
       IUnit::self().meter2speed(totalDistance / totalElapsedSecondsMoving, val2, unit2);
       str += tr("Moving: %1%2, Speed: %3%4").arg(val1, unit1, val2, unit2);
@@ -491,25 +491,7 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
     str += tr("Energy Use Cycling: %L1").arg(energyUseCycling, 0, 'f', 0) % "kcal<br/>";
   }
 
-  if ((allValidFlags & (CTrackData::trkpt_t::eValidEle | CTrackData::trkpt_t::eInvalidEle)) ==
-      (CTrackData::trkpt_t::eValidEle | CTrackData::trkpt_t::eInvalidEle)) {
-    str += CUiTheme::spanBold(CUiTheme::Role::eError, tr("Invalid elevations!")) % "<br/>";
-  }
-
-  if ((allValidFlags & (CTrackData::trkpt_t::eValidTime | CTrackData::trkpt_t::eInvalidTime)) ==
-      (CTrackData::trkpt_t::eValidTime | CTrackData::trkpt_t::eInvalidTime)) {
-    str += CUiTheme::spanBold(CUiTheme::Role::eError, tr("Invalid timestamps!")) % "<br/>";
-  }
-
-  if ((allValidFlags & (CTrackData::trkpt_t::eValidPos | CTrackData::trkpt_t::eInvalidPos)) ==
-      (CTrackData::trkpt_t::eValidPos | CTrackData::trkpt_t::eInvalidPos)) {
-    str += CUiTheme::spanBold(CUiTheme::Role::eError, tr("Invalid positions!")) % "<br/>";
-  }
-
-  if ((allValidFlags & (CTrackData::trkpt_t::eValidSlope | CTrackData::trkpt_t::eInvalidSlope)) ==
-      (CTrackData::trkpt_t::eValidSlope | CTrackData::trkpt_t::eInvalidSlope)) {
-    str += CUiTheme::spanBold(CUiTheme::Role::eError, tr("Invalid slopes!")) % "<br/>";
-  }
+  str += getInfoWarnings();
 
   if (feature & eFeatureShowFullText) {
     QStringList actNames;
@@ -556,6 +538,83 @@ CTrackData::range_stats_t CGisItemTrk::getRangeStats(const CTrackData::trkpt_t& 
     stats.descent = NOFLOAT;
   }
   return stats;
+}
+
+QString CGisItemTrk::getInfoSummary() const {
+  const bool timeIsValid = (allValidFlags & CTrackData::trkpt_t::eInvalidTime) == 0;
+  const bool eleIsValid = (allValidFlags & CTrackData::trkpt_t::eInvalidEle) == 0;
+  QString val1, unit1, val2, unit2;
+
+  QString str = "<table>";
+  const auto row = [&str](const QString& head, const QString& cell1, const QString& cell2 = QString()) {
+    str += "<tr><td>" % head % "</td><td>" % cell1 % "</td>";
+    str += cell2.isNull() ? QString() : QString("<td>&nbsp;&nbsp;%1</td>").arg(cell2);
+    str += "</tr>";
+  };
+
+  IUnit::self().meter2distance(totalDistance, val1, unit1);
+  const QString length = val1 % " " % unit1;
+  QString climb = QString("%1-, %2-").arg(QChar(0x2197)).arg(QChar(0x2198));
+  if (eleIsValid && totalAscent != NOFLOAT && totalDescent != NOFLOAT) {
+    IUnit::self().meter2elevation(totalAscent, val1, unit1);
+    IUnit::self().meter2elevation(totalDescent, val2, unit2);
+    climb = QString("%1%2%3, %4%5%6").arg(QChar(0x2197)).arg(val1, unit1).arg(QChar(0x2198)).arg(val2, unit2);
+  }
+  // a single activity has no table in the activities part: its icon leads the summary
+  QString icon;
+  const QList<trkact_t>& acts = activities.getAllActivities().values();
+  if ((acts.size() == 1) && (acts.first() != CTrackData::trkpt_t::eAct20None)) {
+    const CActivityTrk::desc_t& desc = activities.getDescriptor(acts.first());
+    icon = QString("<img width=16 height=16 src='%1'/>&nbsp;").arg(CSvgtIcon::htmlImageSrc(desc.iconSvg));
+  }
+  row(icon % tr("Length"), length, climb);
+
+  const auto timeAndSpeed = [&](const QString& head, quint32 seconds) {
+    if (timeIsValid && (seconds != NOTIME) && (seconds != 0)) {
+      IUnit::self().seconds2time(seconds, val1, unit1);
+      IUnit::self().meter2speed(totalDistance / seconds, val2, unit2);
+      row(head, val1 % unit1, val2 % unit2);
+    } else {
+      row(head, "-", "-");
+    }
+  };
+  timeAndSpeed(tr("Time"), totalElapsedSeconds);
+  timeAndSpeed(tr("Moving"), totalElapsedSecondsMoving);
+
+  const bool hasStart = timeIsValid && timeStart.isValid();
+  const bool hasEnd = timeIsValid && timeEnd.isValid();
+  const QPointF& center = boundingRect.center();
+  row(tr("Start"), hasStart ? IUnit::datetime2string(timeStart, IUnit::eTimeFormatLong, center) : "-");
+  QString end = "-";
+  if (hasEnd) {
+    // the same day as the start: the time is enough
+    const bool sameDay = hasStart && IUnit::datetime2string(timeStart, IUnit::eTimeFormatIso, center).left(10) ==
+                                         IUnit::datetime2string(timeEnd, IUnit::eTimeFormatIso, center).left(10);
+    end = IUnit::datetime2string(timeEnd, sameDay ? IUnit::eTimeFormatTime : IUnit::eTimeFormatLong, center);
+  }
+  row(tr("End"), end);
+  row(tr("Points"), tr("%1 of %2").arg(cntVisiblePoints).arg(cntTotalPoints));
+
+  const qreal energyUseCycling = energyCycling.getEnergyUseCycling();
+  if (energyCycling.isValid() && energyUseCycling != NOFLOAT) {
+    row(tr("Energy"), QString("%L1 kcal").arg(energyUseCycling, 0, 'f', 0));
+  }
+  str += "</table>";
+  return str + getInfoWarnings();
+}
+
+QString CGisItemTrk::getInfoWarnings() const {
+  QString str;
+  const auto warn = [&](quint32 valid, quint32 invalid, const QString& text) {
+    if ((allValidFlags & (valid | invalid)) == (valid | invalid)) {
+      str += CUiTheme::spanBold(CUiTheme::Role::eError, text) % "<br/>";
+    }
+  };
+  warn(CTrackData::trkpt_t::eValidEle, CTrackData::trkpt_t::eInvalidEle, tr("Invalid elevations!"));
+  warn(CTrackData::trkpt_t::eValidTime, CTrackData::trkpt_t::eInvalidTime, tr("Invalid timestamps!"));
+  warn(CTrackData::trkpt_t::eValidPos, CTrackData::trkpt_t::eInvalidPos, tr("Invalid positions!"));
+  warn(CTrackData::trkpt_t::eValidSlope, CTrackData::trkpt_t::eInvalidSlope, tr("Invalid slopes!"));
+  return str;
 }
 
 QString CGisItemTrk::getInfoRange() const {

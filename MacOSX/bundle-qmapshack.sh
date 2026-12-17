@@ -32,24 +32,15 @@ function copyAdditionalLibraries {
             # copy only if built as standalone package (QMS not as a brew pkg)
             echo "---build needs brew at runtime---"
 
-            if [ "$BUILD_GDAL" = "x" ]; then
-                ( cd $GDAL_DEV_PATH/lib; find libgdal*.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
-                for pkg in openjpeg libkml minizip uriparser geos sqlite brotli dbus libmtp libusb
-                do
-                    ( cd $(brew --prefix $pkg)/lib; find *.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
-                done
-            else
+            if [ -z "$BUILD_GDAL" ]; then
                 for pkg in gdal openexr geos jpeg-xl dbus libmtp libusb
                 do
                     ( cd $(brew --prefix $pkg)/lib; find *.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
                 done
+                $LOCAL_DEV_PATH/bin/otoolrecursive -u $BUILD_BUNDLE_FRW_DIR/libgdal.dylib | xargs -I{} cp -v {} $BUILD_BUNDLE_FRW_DIR
             fi
 
-            $LOCAL_DEV_PATH/bin/otoolrecursive -u $BUILD_BUNDLE_FRW_DIR/libgdal.dylib | xargs -I{} cp -v {} $BUILD_BUNDLE_FRW_DIR
-
-            if [ "$BUILD_PROJ" = "x" ]; then
-                ( cd $PROJ_DEV_PATH/lib; find libproj*.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
-            else
+            if [ -z "$BUILD_PROJ" ]; then
                 ( cd $(brew --prefix proj)/lib; find *.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
             fi
 
@@ -145,20 +136,6 @@ function copyExtTools {
 }
 
 
-function archiveBundle {
-    ARCHIVE=$(printf "%s/%s-MacOSX_%s.tar.gz" "$BUILD_RELEASE_DIR" "$APP_NAME" "$APP_VERSION")
-    echo $ARCHIVE
-
-    rm $ARCHIVE
-
-    cd $BUILD_RELEASE_DIR
-    tar -zcvf $ARCHIVE $APP_BUNDLE $APP_BUNDLE_QMAPTOOL
-    cd ..
-}
-
-
-
-
 echo "---extract version -----------------"
 extractVersion
 readRevisionHash
@@ -216,18 +193,11 @@ if [ -z "$BREW_PACKAGE_BUILD" ]; then
     # copy only if built as standalone package (QMS not as a brew pkg)
 # 2. sign gdalbuild (special hack), since it is an executable copied from outside into the bundle
 # install_name_tool -add_rpath @executable_path/../Frameworks $BUILD_RELEASE_DIR/QMapShack.app/Contents/Tools/gdalbuildvrt
-# codesign -s <Apple Dev Account> --force --deep --sign - $BUILD_RELEASE_DIR/QMapShack.app/Contents/Tools/gdalbuildvrt
-codesign -s manfred.kern@gmail.com --force --deep --sign - $BUILD_RELEASE_DIR/QMapShack.app/Contents/Tools/gdalbuildvrt
-# codesign  --force --deep --sign - $BUILD_RELEASE_DIR/QMapShack.app/Contents/Tools/gdalbuildvrt
+# codesign --sign <Apple Dev Account> --force --deep $BUILD_RELEASE_DIR/QMapShack.app/Contents/Tools/gdalbuildvrt
+codesign --sign - --force --deep $BUILD_RELEASE_DIR/QMapShack.app/Contents/Tools/gdalbuildvrt
 fi
 
 # 3. sign the complete app bundle
-# codesign -s <Apple Dev Account> --force --deep --sign - $BUILD_RELEASE_DIR/QMapShack.app
-codesign -s manfred.kern@gmail.com --force --deep --sign - $BUILD_RELEASE_DIR/QMapShack.app
-# codesign --force --deep --sign - $BUILD_RELEASE_DIR/QMapShack.app
+# codesign --sign <Apple Dev Account> --force --deep $BUILD_RELEASE_DIR/QMapShack.app
+codesign --sign - --force --deep $BUILD_RELEASE_DIR/QMapShack.app
 
-
-if [ "$1" = "archive" ]; then
-    extractVersion
-    archiveBundle
-fi

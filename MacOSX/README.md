@@ -1,11 +1,11 @@
-QMapShack (QMS) build process for Mac
+## QMapShack (QMS) build process for Mac
 
 The build process relies on a fixed local build environment.
 The root directory of the local build environment must be empty and is referenced as $QMSDEVDIR
 
-This directory contains sub-directories while building:
+#### This directory contains sub-directories while building:
 
-- _routino*_ : for downloading and building Routino
+- _routino_ : for downloading and building Routino
 - _proj_ : for downloading and building PROJ
 - _gdal_ : for downloading and building GDAL
 - _local_ : contains all files and directories installed by locally built packages
@@ -15,7 +15,7 @@ This directory contains sub-directories while building:
 - _release/Release_ : contains the created _Release_ build app bundles
 - _release/RelWithDebInfo_ : contains the created _RelWithDebInfo_ build app bundles
 
-Local packages to be built are:
+#### Local packages to be built are:
 
 - Routino
 - GDAL : if _config.sh_ contains `BUILD_GDAL="x"`
@@ -28,12 +28,12 @@ The _HomeBrew_ package manager is the package manager of choice.
 The package manager _MacPorts_ is also supported.  
 All packages are taken from _MacPorts_ and no local packages are built.
 
-Environment variable:
+#### Environment variable:
 
 - QMSDEVDIR (mandatory)  
 the build environment folder
 
-Parameters to configure build:
+#### Parameters to configure build:
 
 - BUILD_TYPE (optional) : Can be set with `-d` on the command line    
 If not set, create a stripped _Release_ build.  
@@ -45,7 +45,7 @@ _HomeBrew_ packages are listed in _install-brew-packages.sh_
 If set, all packages are taken from _MacPorts_ and no local packages are built
 
 
-To run the complete build process:
+#### To run the complete build process:
 
 1. Create a directory and cd into this directory.  
 This directory will be referenced as $QMSDEVDIR
@@ -63,7 +63,7 @@ Note:
 
 _Release_ and _RelWithDebInfo_ builds use their own _build_ and _release_ subfolders, allowing to keep and maintain both builds in parallel, but sharing common folder _local_ for Routino, PROJ and GDAL builds.  
 
-To debug a _RelWithDebInfo_ build:  
+#### To debug a _RelWithDebInfo_ build:  
 
 Debug build allows for debugging at source level and inspect variables by name.  
 Run QMapshack with _lldb_ debugger from command line with  
@@ -89,19 +89,18 @@ memory card, appears as a device of its own.
 
 ---
 
-Contents of this folder _MacOSX_
+## Contents of folder _MacOSX_
 
-Folders:
+#### Folders:
 
-- _archive_ : Outdated scripts to be deleted soon
-- _resources_ : Resources like icons, info.plist specifically needed for macOS
+- _resources_ : Resources specifically needed for macOS like icons and _info.plist_ 
 
-Scripts for the overall build process:
+#### Scripts for the overall build process:
 
 - _build-all.sh_ : Automatically builds QMapShack. (calls sub build scripts, more modular)  
 The only manual intervention is to pass the _admin_ password for changing paths in dylibs
 
-Scripts for partial steps of the build process:
+#### Scripts for partial steps of the build process:
 
 - _install-packages.sh_ : Installs _HomeBrew_ (if needed) and packages for the build process.  
 Package files are also copied to local environment

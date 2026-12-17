@@ -1,7 +1,6 @@
 #!/bin/sh
 
 set -a
-APP_NAME=QMapTool
 APP_NAME=$1
 set +a
 
@@ -16,11 +15,6 @@ fi
 
 # vars for bundling
 set -a
-declare APP_LANG=("ca" "cs" "de" "en" "es" "fr" "nl" "ru" "hr" "it")
-APP_NAME_LOWER="$(tr [A-Z] [a-z] <<< "$APP_NAME")"
-APP_BUNDLE=$APP_NAME.app
-
-APP_BUNDLE_QMAPTOOL=QMapTool.app
 
 BUILD_BUNDLE_DIR=$BUILD_RELEASE_DIR/$APP_BUNDLE
 BUILD_BUNDLE_CONTENTS_DIR=$BUILD_BUNDLE_DIR/Contents

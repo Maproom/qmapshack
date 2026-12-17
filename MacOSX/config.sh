@@ -39,7 +39,7 @@ echo ${NC}
 # Check if you build qmapshack outside of the source dir (cloned from GitHub)
 ########################################################################
 
-if [ "$QMSDEVDIR" = "" ]; then
+if [ -z "$QMSDEVDIR" ]; then
     echo $ATTN
     echo "shell var QMSDEVDIR is not set"
     echo "Please export QMSDEVDIR to a folder outside of qmapshack"
@@ -154,11 +154,14 @@ if [ "$MACPORTS_BUILD" = "x" ]; then
     export PACKAGES_PATH=$MACPORTS
 fi
 
+# Environment variables for building QMS
+export OSX_DEPLOYMENT_TARGET=12.0  # MacOS build target "Monterey"
+
 # Directories for QMS
-export BUILD_QMAPSHACK_DIR="$QMSDEVDIR/build/$BUILD_TYPE"  # QMS build dir
-export BUILD_RELEASE_DIR=$QMSDEVDIR/release/$BUILD_TYPE    # app bundles will be put
-export QMS_SRC_DIR=$QMSDEVDIR/qmapshack                    # QMS source dir (clone from GitHub)
-export QMS_OSX_DIR=$QMSDEVDIR/qmapshack/MacOSX             # Sources only for MacOS
+export BUILD_QMAPSHACK_DIR=$QMSDEVDIR/build/$BUILD_TYPE  # QMS build dir
+export BUILD_RELEASE_DIR=$QMSDEVDIR/release/$BUILD_TYPE  # app bundles will be put
+export QMS_SRC_DIR=$QMSDEVDIR/qmapshack                  # QMS source dir (clone from GitHub)
+export QMS_OSX_DIR=$QMSDEVDIR/qmapshack/MacOSX           # Sources only for MacOS
 
 # Qt6
 if [ "$MACPORTS_BUILD" = "x" ]; then
@@ -175,25 +178,22 @@ if [ "$MACPORTS_BUILD" = "x" ]; then
     export PROJ_DEV_PATH=$PACKAGES_PATH/lib/proj9
 else
     # ROUTINO, GDAL, PROJ are compiled from source
-    export ROUTINO_RELEASE="3.4.4"
+    export ROUTINO_RELEASE="3.5"
     export ROUTINO_DEV_PATH=$LOCAL_DEV_PATH
     if [ "$BUILD_GDAL" = "x" ]; then
-        export GDAL_RELEASE="3.13"
+        export GDAL_RELEASE="3.13.4"
         export GDAL_DEV_PATH=$LOCAL_DEV_PATH
     else
         export GDAL_DEV_PATH=$(brew --prefix gdal)
     fi
     if [ "$BUILD_PROJ" = "x" ]; then
-        export PROJ_RELEASE="9.9"
-        export PROJ_DATA_RELEASE="1.25"
+        export PROJ_RELEASE="9.9.1"
+        export PROJ_DATA_RELEASE="1.26"
         export PROJ_DEV_PATH=$LOCAL_DEV_PATH
     else
         export PROJ_DEV_PATH=$(brew --prefix proj)
     fi
 fi
-
-# Environment variables for building QMS
-export OSX_DEPLOYMENT_TARGET=12.0  # MacOS build target
 
 # Prefer local development environment:
 export PATH=$LOCAL_DEV_PATH/bin:$PATH

@@ -65,11 +65,6 @@ qint32 lineAt(const QHeaderView& header, qint32 pos) {
   return line;
 }
 
-QColor mixed(const QColor& c1, const QColor& c2, qreal share2) {
-  const auto mix = [share2](qreal v1, qreal v2) { return v1 * (1 - share2) + v2 * share2; };
-  return QColor::fromRgbF(mix(c1.redF(), c2.redF()), mix(c1.greenF(), c2.greenF()), mix(c1.blueF(), c2.blueF()));
-}
-
 void shareSize(QHeaderView& header, const QList<qint32>& stretches, qint32 size) {
   const qint32 sum = std::accumulate(stretches.cbegin(), stretches.cend(), 0);
   qint32 sumBefore = 0;

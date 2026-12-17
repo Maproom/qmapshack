@@ -675,19 +675,24 @@ void test_CPlotRenderer::activityFill() {
     QCOMPARE(QColor(image.pixel(qRound(renderer.pxOf(25)), qRound(area.bottom() - 5))), QColor(0, 0, 255));
   }
 
-  data.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"} << CPlotData::xrange_t{50, 100, QColor(), "None"};
-  const QList<QPair<QPalette, qint32>> schemes = {{lightPalette(), 175}, {darkPalette(), 95}};
-  for (const auto& [palette, lightness] : schemes) {
+  // two colours of one hue, as the default activities have
+  data.xranges << CPlotData::xrange_t{0, 30, Qt::darkRed, "Bike"} << CPlotData::xrange_t{30, 60, Qt::red, "Train"}
+               << CPlotData::xrange_t{60, 100, QColor(), "None"};
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
     CPlotRenderer renderer = halfFilled(data);
     const QImage image = render(renderer, palette);
     const QRectF area = renderer.layout(kRect);
     const qint32 y = qRound(area.bottom() - 5);
-
-    const QColor activity(image.pixel(qRound(renderer.pxOf(25)), y));
-    QCOMPARE(activity, QColor::fromHsl(0, 255, lightness).toRgb());
-
-    const QColor none(image.pixel(qRound(renderer.pxOf(75)), y));
     const QColor base = palette.color(QPalette::Base);
+
+    const QColor bike(image.pixel(qRound(renderer.pxOf(15)), y));
+    const QColor train(image.pixel(qRound(renderer.pxOf(45)), y));
+    QVERIFY(bike != base);
+    QVERIFY(train != base);
+    QVERIFY(qAbs(bike.lightness() - train.lightness()) >= 16);
+    QVERIFY(bike.red() > bike.green());
+
+    const QColor none(image.pixel(qRound(renderer.pxOf(85)), y));
     QVERIFY(none != base);
     QCOMPARE(none.red(), none.green());
     QCOMPARE(none.green(), none.blue());

@@ -128,21 +128,14 @@ void CDiaryView::setData(QJsonObject data) {
   const QPalette& pal = palette();
   const QColor& text = pal.color(QPalette::Text);
   const QColor& base = pal.color(QPalette::Base);
-  // a share of the text colour on the background
-  auto mixed = [&text, &base](qreal share) {
-    return QColor::fromRgbF(base.redF() + share * (text.redF() - base.redF()),
-                            base.greenF() + share * (text.greenF() - base.greenF()),
-                            base.blueF() + share * (text.blueF() - base.blueF()))
-        .name();
-  };
 
   data["dark"] = CUiTheme::isDark();
   data["fontSize"] = QFontInfo(font()).pixelSize();
   data["colors"] = QJsonObject{{"window", pal.color(QPalette::Window).name()},
                                {"base", base.name()},
                                {"text", text.name()},
-                               {"dim", mixed(0.65)},
-                               {"line", mixed(0.2)},
+                               {"dim", mixed(base, text, 0.65).name()},
+                               {"line", mixed(base, text, 0.2).name()},
                                {"link", pal.color(QPalette::Link).name()},
                                {"highlight", pal.color(QPalette::Highlight).name()},
                                {"ink", CSvgtIconEngine::roleColor(CSvgtIconEngine::Role::Ink).name()},

@@ -26,6 +26,8 @@
 #include <iterator>
 #include <limits>
 
+#include "theme/CUiTheme.h"
+
 namespace {
 constexpr qreal kRectRadius = 3;
 constexpr qreal kTicLength = 5;
@@ -54,9 +56,10 @@ constexpr color_pair_t kSeriesColors[] = {
     {0xffa05000, 0xffffa64d},  // orange
     {0xff505050, 0xffc0c0c0},  // grey
 };
-constexpr qint32 kActivityLightness = 175;                /**< HSL lightness (0-255) of an activity fill */
-constexpr qint32 kActivityLightnessDark = 95;             /**< the same on a dark background */
-constexpr qreal kNoActivityFill = 0.14;                   /**< opacity of the fill in a part without activity */
+constexpr qreal kActivityShare = 0.45;    /**< share of the activity colour in its fill, the rest background */
+constexpr qreal kActivityShareDark = 0.6; /**< the same on a dark background */
+constexpr qreal kActivityLiftDark = 0.35; /**< share of white in the activity colour first, on a dark background */
+constexpr qreal kNoActivityFill = 0.14;   /**< opacity of the fill in a part without activity */
 constexpr color_pair_t kFill = {0xff0000ff, 0xff1f4fbf};  // below the first series
 constexpr color_pair_t kSelectionFill = {0xff006400, 0xff2e8b57};
 constexpr color_pair_t kSelectionLine = {0xff00ff00, 0xff7cfc00};
@@ -68,11 +71,14 @@ QColor pick(const color_pair_t& pair, const QPalette& palette) {
   return QColor::fromRgba(isDark(palette) ? pair.dark : pair.light);
 }
 
-/** @return the fill of an activity: its hue at a fixed lightness, vivid on the light and on the dark background */
+/** @return the fill of an activity: its colour mixed into the background, so colours of one hue stay apart */
 QColor activityFill(const QColor& color, const QPalette& palette) {
-  const QColor hsl = color.toHsl();
-  return QColor::fromHsl(hsl.hslHue(), hsl.hslSaturation(),
-                         isDark(palette) ? kActivityLightnessDark : kActivityLightness);
+  const QColor& base = palette.color(QPalette::Base);
+  if (isDark(palette)) {
+    // dark colours would vanish in a dark background
+    return mixed(base, mixed(color, Qt::white, kActivityLiftDark), kActivityShareDark);
+  }
+  return mixed(base, color, kActivityShare);
 }
 
 qreal mapX(const CPlotAxis& axis, const QRectF& area, qreal x) {

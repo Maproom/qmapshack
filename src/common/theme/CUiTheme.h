@@ -36,6 +36,12 @@ class QWidget;
  */
 inline bool paletteIsDark() { return QGuiApplication::palette().color(QPalette::Window).lightness() < 128; }
 
+/** @return @p c1 with the share @p share2 (0-1) of @p c2 mixed in, opaque */
+inline QColor mixed(const QColor& c1, const QColor& c2, qreal share2) {
+  const auto mix = [share2](qreal v1, qreal v2) { return v1 * (1 - share2) + v2 * share2; };
+  return QColor::fromRgbF(mix(c1.redF(), c2.redF()), mix(c1.greenF(), c2.greenF()), mix(c1.blueF(), c2.blueF()));
+}
+
 /**
    @brief Status colours for rich text, from a fixed light/dark scheme.
 

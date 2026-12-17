@@ -19,6 +19,7 @@
 #ifndef CPLOTSETUPDIALOG_H
 #define CPLOTSETUPDIALOG_H
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
 #include <QList>

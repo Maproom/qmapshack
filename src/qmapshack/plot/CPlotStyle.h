@@ -50,7 +50,7 @@ class CPlotStyle {
   bool showMarkers = true;    /**< icon and stem of each marker */
   bool showMarkerLabels = false;
   bool showFocusValues = true; /**< a box with the value of each series at the focus line */
-  bool showActivities = true;  /**< the fill below the first series in the colour of each x range */
+  bool showActivities = true;  /**< the x ranges: as a line or in the fill of the first series, and in the legend */
   Frame frame = Frame::eNone;
 };
 

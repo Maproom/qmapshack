@@ -118,6 +118,8 @@ class CPlotRenderer {
   void drawActivityFill(QPainter& p, const QPalette& palette, const CPlotData::series_t& item,
                         const CPlotAxis& axisYItem, qreal base) const;
   void drawSelection(QPainter& p, const QPalette& palette) const;
+  /** @brief The activities as a line on the x axis, each with its icon where it fits */
+  void drawActivityLine(QPainter& p, const QPalette& palette) const;
   void drawMarkers(QPainter& p, const QPalette& palette, const QRect& rect) const;
   void drawMarkerLabels(QPainter& p, const QPalette& palette) const;
   void drawGrid(QPainter& p, const QPalette& palette) const;

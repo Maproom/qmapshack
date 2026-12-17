@@ -43,6 +43,10 @@ class CPlotSetup {
     bool operator==(const value_t&) const = default;
   };
 
+  /** How a graph marks the activities of the track */
+  /** How a graph marks the activities; eFill without a fill is drawn as eLine. The order of the graph dialog's list */
+  enum class Activities { eNone, eLine, eFill };
+
   /** A value a graph can show */
   struct choice_t {
     /** @return true if both have the same unit; the one of a value over time only depends on the track's length */
@@ -91,8 +95,8 @@ class CPlotSetup {
   QList<value_t> values; /**< the first one is filled if isFilled, the others are lines; a side shows only values in the
                             unit of its first one */
   CPlotAxis::Kind xKind = CPlotAxis::Kind::eLinear; /**< eLinear: distance, eTime: time */
-  bool showActivities = true;                       /**< as the colours of the fill; none without a fill */
-  bool isFilled = true;                             /**< false: every value is a line */
+  Activities activities = Activities::eLine;
+  bool isFilled = true; /**< false: every value is a line */
 };
 
 #endif  // CPLOTSETUP_H

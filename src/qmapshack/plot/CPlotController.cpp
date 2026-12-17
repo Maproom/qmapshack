@@ -120,6 +120,7 @@ QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, CPlotAxis::Kin
       const CActivityTrk::desc_t& desc = CActivityTrk::getDescriptor(range.activity);
       xrange.color = desc.color;
       xrange.label = desc.name;
+      xrange.icon = QIcon(desc.iconSvg);
     }
     ranges << xrange;
   }
@@ -441,8 +442,11 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
     data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
   }
   data.isFirstFilled = setup.isFilled;
-  if (setup.showActivities && setup.isFilled) {
+  using Activities = CPlotSetup::Activities;
+  if (setup.activities != Activities::eNone) {
     data.xranges = activityRanges(trk, setup.xKind);
+    // without a fill to colour, the fill is a line too
+    data.isXRangeLine = (setup.activities == Activities::eLine) || !setup.isFilled;
   }
   return data;
 }

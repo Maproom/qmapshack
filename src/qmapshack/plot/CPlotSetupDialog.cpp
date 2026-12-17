@@ -29,6 +29,7 @@
 
 using YSide = CPlotData::YSide;
 using Kind = CPlotAxis::Kind;
+using Activities = CPlotSetup::Activities;
 
 namespace {
 /** Size of the line in a value's colour, logical pixels */
@@ -75,8 +76,10 @@ CPlotSetupDialog::CPlotSetupDialog(const CGisItemTrk& trk, const CPlotSetup& new
     setup.setXKind(on ? Kind::eTime : Kind::eLinear, choices);
     applyChange();
   });
-  connect(checkActivities, &QCheckBox::toggled, this, [this](bool on) {
-    setup.showActivities = on;
+  // in the order of CPlotSetup::Activities
+  comboActivities->addItems({tr("None"), tr("Line on the x axis"), tr("Fill")});
+  connect(comboActivities, &QComboBox::currentIndexChanged, this, [this]() {
+    setup.activities = Activities(comboActivities->currentIndex());
     applyChange();
   });
 
@@ -145,12 +148,10 @@ void CPlotSetupDialog::applyChange() {
 
 void CPlotSetupDialog::updateUi() {
   const QSignalBlocker blockTime(radioTime);
-  const QSignalBlocker blockActivities(checkActivities);
+  const QSignalBlocker blockActivities(comboActivities);
   radioDistance->setChecked(setup.xKind == Kind::eLinear);
   radioTime->setChecked(setup.xKind == Kind::eTime);
-  // activities are the colours of the fill
-  checkActivities->setEnabled(setup.isFilled);
-  checkActivities->setChecked(setup.showActivities && setup.isFilled);
+  comboActivities->setCurrentIndex(qint32(setup.activities));
 
   // the graph colours the lines it draws in the order of the setup
   QStringList keysLine;

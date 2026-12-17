@@ -4,9 +4,9 @@
     "columns": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
     "readout": true,
     "parts": [
-      {"type": "graph", "cells": [0, 0, 9, 3], "id": 1, "setup": ["distance", "activities", "Lql:ele", "Lql:dem"]},
-      {"type": "graph", "cells": [0, 3, 9, 3], "id": 2, "setup": ["distance", "activities", "Lql:speeddist"]},
-      {"type": "graph", "cells": [0, 6, 9, 3], "id": 3, "setup": ["time", "activities", "Lql:progress"]},
+      {"type": "graph", "cells": [0, 0, 9, 3], "id": 1, "setup": ["distance", "activity line", "Lql:ele", "Lql:dem"]},
+      {"type": "graph", "cells": [0, 3, 9, 3], "id": 2, "setup": ["distance", "activity line", "Lql:speeddist"]},
+      {"type": "graph", "cells": [0, 6, 9, 3], "id": 3, "setup": ["time", "activity line", "Lql:progress"]},
       {"type": "points", "cells": [0, 9, 5, 2]},
       {"type": "map", "cells": [9, 0, 3, 4]},
       {"type": "summary", "cells": [9, 4, 3, 2]},

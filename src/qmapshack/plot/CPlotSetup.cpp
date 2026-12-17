@@ -25,7 +25,8 @@ using YSide = CPlotData::YSide;
 namespace {
 constexpr QLatin1StringView kDistance{"distance"};
 constexpr QLatin1StringView kTime{"time"};
-constexpr QLatin1StringView kActivities{"activities"};
+constexpr QLatin1StringView kActivityFill{"activities"};  // in the fill
+constexpr QLatin1StringView kActivityLine{"activity line"};
 constexpr QLatin1StringView kNoActivities{"no activities"};
 constexpr QLatin1StringView kNoFill{"no fill"};
 constexpr QLatin1Char kLeft{'L'};
@@ -124,7 +125,18 @@ void CPlotSetup::setXKind(CPlotAxis::Kind kind, const QList<choice_t>& choices) 
 
 QStringList CPlotSetup::toStringList() const {
   QStringList list;
-  list << (xKind == CPlotAxis::Kind::eTime ? kTime : kDistance) << (showActivities ? kActivities : kNoActivities);
+  list << (xKind == CPlotAxis::Kind::eTime ? kTime : kDistance);
+  switch (activities) {
+    case Activities::eNone:
+      list << kNoActivities;
+      break;
+    case Activities::eLine:
+      list << kActivityLine;
+      break;
+    case Activities::eFill:
+      list << kActivityFill;
+      break;
+  }
   if (!isFilled) {
     list << kNoFill;
   }
@@ -136,13 +148,15 @@ QStringList CPlotSetup::toStringList() const {
 
 std::optional<CPlotSetup> CPlotSetup::fromStringList(const QStringList& list) {
   if ((list.size() < 2) || ((list[0] != kTime) && (list[0] != kDistance)) ||
-      ((list[1] != kActivities) && (list[1] != kNoActivities))) {
+      ((list[1] != kActivityFill) && (list[1] != kActivityLine) && (list[1] != kNoActivities))) {
     return {};
   }
 
   CPlotSetup setup;
   setup.xKind = list[0] == kTime ? CPlotAxis::Kind::eTime : CPlotAxis::Kind::eLinear;
-  setup.showActivities = list[1] == kActivities;
+  setup.activities = list[1] == kActivityFill   ? Activities::eFill
+                     : list[1] == kActivityLine ? Activities::eLine
+                                                : Activities::eNone;
   // optional, a value starts with its side
   setup.isFilled = (list.size() < 3) || (list[2] != kNoFill);
   for (const QString& text : list.mid(setup.isFilled ? 2 : 3)) {

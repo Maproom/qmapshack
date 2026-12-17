@@ -60,6 +60,7 @@ class test_CPlotSetup : public QObject {
   void sameUnitOtherFactor();
   void timeOnlyHasItsOwnAxis();
   void setFilledValue();
+  void noFill();
   void setSide_data();
   void setSide();
   void distanceDropsTimeOnly();
@@ -132,6 +133,15 @@ void test_CPlotSetup::setFilledValue() {
   QCOMPARE(textOf(setup), "ele:L speed:R");
 }
 
+void test_CPlotSetup::noFill() {
+  CPlotSetup setup = makeSetup({"ele", "speed"});
+  setup.isFilled = false;
+  // the order stays, a new value is a line too
+  setup.addValue("dem", kChoices);
+  QVERIFY(!setup.isFilled);
+  QCOMPARE(textOf(setup), "ele:L dem:L speed:R");
+}
+
 void test_CPlotSetup::setSide_data() {
   QTest::addColumn<QStringList>("keys");
   QTest::addColumn<QString>("key");
@@ -174,6 +184,17 @@ void test_CPlotSetup::textForm() {
   setup.xKind = Kind::eLinear;
   QVERIFY(*read != setup);
 
+  setup.isFilled = false;
+  const std::optional<CPlotSetup>& readNoFill = CPlotSetup::fromStringList(setup.toStringList());
+  QVERIFY(readNoFill.has_value());
+  QVERIFY(*readNoFill == setup);
+
+  // a setup stored without the fill entry is filled
+  const std::optional<CPlotSetup>& readOld = CPlotSetup::fromStringList({"time", "activities", "Lele"});
+  QVERIFY(readOld.has_value());
+  QVERIFY(readOld->isFilled);
+  QCOMPARE(readOld->values.size(), 1);
+
   // a new graph has no values yet
   const std::optional<CPlotSetup>& readEmpty = CPlotSetup::fromStringList(CPlotSetup().toStringList());
   QVERIFY(readEmpty.has_value());
@@ -190,6 +211,7 @@ void test_CPlotSetup::textFormInvalid_data() {
   QTest::newRow("no key") << QStringList{"time", "activities", "L"};
   QTest::newRow("empty value") << QStringList{"time", "activities", ""};
   QTest::newRow("value twice") << QStringList{"time", "activities", "Lele", "Rele"};
+  QTest::newRow("no fill twice") << QStringList{"time", "activities", "no fill", "no fill"};
 }
 
 void test_CPlotSetup::textFormInvalid() {

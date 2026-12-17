@@ -68,6 +68,8 @@ class CPlotSetupDialog : public QDialog, private Ui::IPlotSetupDialog {
   CPlotSetup setup;
   const QList<CPlotSetup::choice_t> choices;
   QList<row_t> rows;
+  QRadioButton* radioNoFill;
+  QLabel* labelNoFill;
 };
 
 #endif  // CPLOTSETUPDIALOG_H

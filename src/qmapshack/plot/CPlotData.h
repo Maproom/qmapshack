@@ -108,8 +108,9 @@ class CPlotData {
   axis_t yAxisLeft;
   axis_t yAxisRight;
 
-  QList<marker_t> markers; /**< waypoints, info points */
-  QList<xrange_t> xranges; /**< activities */
+  QList<marker_t> markers;   /**< waypoints, info points */
+  QList<xrange_t> xranges;   /**< activities */
+  bool isFirstFilled = true; /**< the first series is filled down to its base */
 
   qreal selectionX1 = NOFLOAT;
   qreal selectionX2 = NOFLOAT;

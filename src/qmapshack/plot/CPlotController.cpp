@@ -440,7 +440,8 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
     }
     data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
   }
-  if (setup.showActivities) {
+  data.isFirstFilled = setup.isFilled;
+  if (setup.showActivities && setup.isFilled) {
     data.xranges = activityRanges(trk, setup.xKind);
   }
   return data;

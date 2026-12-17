@@ -1,0 +1,81 @@
+{
+    "scenarios": {
+        "details": [
+            {
+                "do": "view",
+                "lat": 47.525,
+                "lon": 10.563,
+                "zoom": 7
+            },
+            {
+                "button": "activate",
+                "do": "click",
+                "row": "bev km50",
+                "widget": "dockMaps/treeWidget"
+            },
+            {
+                "do": "expand",
+                "row": "Track details",
+                "widget": "dockWorkspace/treeWks"
+            },
+            {
+                "do": "select",
+                "row": "Track details/trk:Aggenstein",
+                "widget": "dockWorkspace/treeWks"
+            },
+            {
+                "at": [
+                    0.3,
+                    0.5
+                ],
+                "do": "menu",
+                "row": "Track details/trk:Aggenstein",
+                "widget": "dockWorkspace/treeWks"
+            },
+            {
+                "action": "actionEditDetails",
+                "do": "trigger"
+            }
+        ]
+    },
+    "shots": [
+        {
+            "id": "track-details/track-details-dialog",
+            "mark": [
+                {
+                    "color": "blue",
+                    "group": [
+                        "toolActivity",
+                        "toolSetEnergyCycling",
+                        "toolHistory",
+                        "toolFilter"
+                    ],
+                    "root": "main",
+                    "shape": "frame",
+                    "widget": "toolStyle"
+                },
+                {
+                    "color": "yellow",
+                    "group": [
+                        "toolScenario"
+                    ],
+                    "root": "main",
+                    "shape": "frame",
+                    "widget": "comboScenario"
+                }
+            ],
+            "rect": [
+                290,
+                62,
+                1110,
+                988
+            ],
+            "scenario": "details",
+            "size": [
+                1400,
+                1050
+            ],
+            "widget": ""
+        }
+    ]
+}

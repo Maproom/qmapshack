@@ -146,6 +146,15 @@ The graphs of a track.
 ```
 ````
 
+An image wider than the page, such as a whole dialog, gets a width. The page then shrinks it, and a click opens it
+at full size. A figure takes `:width:` the same way.
+
+````
+```{image} ../images/track-details/track-details-dialog.png
+:width: 100%
+```
+````
+
 | Rule | Check |
 |---|---|
 | The image exists. | Sphinx |

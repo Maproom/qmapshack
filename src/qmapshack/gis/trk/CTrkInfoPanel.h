@@ -48,11 +48,12 @@ class CTrkInfoPanel : public QObject {
   void slotLinkActivated(const QUrl& url);
 
  private:
+  /** @return the edit links unless read-only, then description, comment and links, each only if there is one */
+  QString commentText() const;
   /** @brief Let the user edit @p html; @p set gets the new text, unless cancelled */
   void editText(const QString& html, const std::function<void(const QString&)>& set);
 
   CGisItemTrk& trk;
-  QWidget* parentWidget;
 
   QLabel* labelSummary;
   QLabel* labelActivities;

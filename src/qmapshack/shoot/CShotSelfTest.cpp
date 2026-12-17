@@ -70,6 +70,7 @@
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QTextDocument>
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
@@ -4131,7 +4132,8 @@ void checkPlotSetups(CHarness& h) {
   }
 }
 
-/** The track info of the details: blocks that fold to their title, in a part that scrolls as a whole. */
+/** The track info parts: placed by the scenario, the comment's scrolling and edit links, the summary and activities
+ * tables, their width in a narrow cell. */
 void checkTrackInfo(CHarness& h) {
   using Part = CTrkScenario::Part;
   CGisItemTrk& trk = *h.trk;
@@ -4198,10 +4200,46 @@ void checkTrackInfo(CHarness& h) {
             QString("at %1, %2 after an update, %3 after the wheel").arg(before).arg(after).arg(bar->value()));
   }
 
+  {
+    const QTextBrowser* comment = details->findChild<QTextBrowser*>("partComment");
+    const QString& editable = comment->toPlainText();
+    trk.setReadOnlyMode(true);
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+    const QString& readOnly = comment->toPlainText();
+    trk.setReadOnlyMode(false);
+    trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+    verdict("the comment has the edit links only on an editable track, and no empty entry",
+            editable.startsWith("Edit: description \u00b7 comment \u00b7 links") && editable.contains("Paragraph 59") &&
+                !editable.contains("Comment") && !readOnly.contains("Edit:") && readOnly.startsWith("Paragraph 0"),
+            QString("editable '%1', read-only '%2'").arg(editable.left(60), readOnly.left(30)));
+  }
+
+  {
+    const QLabel* summary = qobject_cast<QLabel*>(details->findChild<QScrollArea*>("partSummary")->widget());
+    const QString& text = summary->text();
+    verdict("the summary is a table", text.startsWith("<table>") && text.contains(">Points</td>"), text.left(80));
+  }
+
+  QLabel* activities = qobject_cast<QLabel*>(details->findChild<QScrollArea*>("partActivities")->widget());
+  trk.setActivity(CTrackData::trkpt_t::eAct20Foot);
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  const QString forOne = activities->text();
+  const QLabel* summary = qobject_cast<QLabel*>(details->findChild<QScrollArea*>("partSummary")->widget());
+  const bool hasIconForOne = summary->text().startsWith("<table><tr><td><img");
   trk.setMode(CGisItemTrk::eModeRange, "checkTrackInfo");
   trk.setMouseRangeByTotalIndex(0, 100, "checkTrackInfo");
   trk.setActivityRange(CTrackData::trkpt_t::eAct20Bike);
   trk.setMode(CGisItemTrk::eModeNormal, "checkTrackInfo");
+  trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
+  verdict("the activities part has a note for one activity and a row per activity for more",
+          forOne == "Activities are listed when the track has more than one." &&
+              activities->text().startsWith("<table>") && 4 == activities->text().count("<tr>") &&
+              activities->text().contains(">Total</th>") && activities->text().contains(">Moving</th>"),
+          QString("one: '%1', %2 rows for two").arg(forOne).arg(activities->text().count("<tr>")));
+  verdict("the summary starts with the icon of a single activity, not with several",
+          hasIconForOne && !summary->text().contains("<img"), summary->text().left(80));
+  const QString& tooltip = trk.getInfo(IGisItem::eFeatureShowActivity);
+  verdict("the track's tooltip has the same activities table", tooltip.contains(activities->text()), tooltip.left(80));
   trk.setDescription(description);
   trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
   settle(100);
@@ -4213,11 +4251,26 @@ void checkTrackInfo(CHarness& h) {
       const QRect geometry = part->geometry();
       part->setGeometry(QRect(geometry.topLeft(), QSize(190, geometry.height())));
       settle(100);
+      const qint32 width = part->width();
       const qint32 range = part->horizontalScrollBar()->maximum();
       // only the table of the activities may be wider than the part
       const QScrollArea* scroll = qobject_cast<QScrollArea*>(part);
       const bool isWide = name == "partActivities" && scroll->widget()->sizeHint().width() > part->viewport()->width();
-      if ((0 < range) != isWide) {
+      // a label that does not scroll must fit its text into the width it has
+      const QLabel* label = scroll ? qobject_cast<QLabel*>(scroll->widget()) : nullptr;
+      qreal needed = 0;
+      if (label && !isWide) {
+        QTextDocument doc;
+        doc.setDefaultFont(label->font());
+        doc.setHtml(label->text());
+        doc.setTextWidth(label->contentsRect().width());
+        needed = doc.idealWidth() - label->contentsRect().width();
+      }
+      if (190 != width) {
+        wrong << QString("%1 is %2 px wide, not 190").arg(name).arg(width);
+      } else if (0 < needed) {
+        wrong << QString("%1 cut by %2 px").arg(name).arg(needed);
+      } else if ((0 < range) != isWide) {
         wrong << QString("%1 %2 px too wide").arg(name).arg(range);
       }
       part->setGeometry(geometry);
@@ -4939,6 +4992,27 @@ void checkScenarioLimits(CHarness& h) {
 
 /** The track details and the map profile in the running application, beyond what the recorder records. */
 void checkTrackDetails(CHarness& h) {
+  // the cases name cells of this layout, whatever the built-in "Standard" is
+  const std::optional<CTrkScenario>& layout = CTrkScenario::fromJson(QJsonDocument::fromJson(R"({
+    "rows": [100, 100, 100, 100, 100, 100, 100, 100],
+    "columns": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+    "parts": [
+      {"type": "graph", "cells": [0, 0, 7, 2], "id": 1, "setup": ["distance", "activities", "Lql:ele", "Lql:dem"]},
+      {"type": "graph", "cells": [0, 2, 7, 2], "id": 2, "setup": ["distance", "activities", "Lql:speeddist"]},
+      {"type": "graph", "cells": [0, 4, 7, 2], "id": 3, "setup": ["time", "activities", "Lql:progress"]},
+      {"type": "points", "cells": [0, 6, 7, 2]},
+      {"type": "map", "cells": [7, 0, 3, 4]},
+      {"type": "summary", "cells": [7, 4, 3, 1]},
+      {"type": "comment", "cells": [7, 5, 3, 1]},
+      {"type": "point info", "cells": [7, 6, 3, 2]}
+    ]})")
+                                                                         .object());
+  verdict("the track details cases have their own layout", layout.has_value(), "");
+  if (!layout) {
+    return;
+  }
+  CTrkScenarioStore::self().setBuiltInStandard(*layout);
+
   CMainWindow* main = h.main;
   CCanvas* canvas = h.canvas;
   CGisItemTrk* trk = h.trk;

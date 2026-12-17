@@ -24,6 +24,11 @@
 #include "svgticon/CSvgtIcon.h"
 #include "units/IUnit.h"
 
+namespace {
+/** @return the speed, NOFLOAT without time */
+qreal speedOf(qreal meter, qreal seconds) { return seconds > 0 ? meter / seconds : NOFLOAT; }
+}  // namespace
+
 QVector<CActivityTrk::desc_t> CActivityTrk::actDescriptor;
 
 #define DESCRIPTOR_ENTRY(name, icon, enumAct, colorIdx)                             \
@@ -191,203 +196,54 @@ void CActivityTrk::update() {
   //    }
 }
 
-void CActivityTrk::printSummary(QString& str) const { printSummary(activitySummary, allActivities, str); }
-
-void CActivityTrk::printSummary(const QMap<trkact_t, summary_t>& summary, const QSet<trkact_t>& acts, QString& str) {
-  QString val, unit;
-  qreal total;
-  qreal distance;
-  bool printTotal = false;
-  bool printNoAct = false;
-
-  str += "<table>";
-
-  // gather any used activities
-  QVector<const desc_t*> descs;
-  for (const desc_t& desc : std::as_const(actDescriptor)) {
-    if (acts.contains(desc.activity)) {
-      descs << &desc;
-    }
-  }
-
-  const summary_t& sumActNone = summary[CTrackData::trkpt_t::eAct20None];
-
-  if (sumActNone.distance != 0) {
-    printNoAct = true;
-  }
-  if (descs.size() > 1 || (descs.size() == 1 && printNoAct)) {
-    printTotal = true;
-  }
-
-  // ############### build header ###############
-  str += "<tr>";
-  str += "<th></th>";
-  for (const desc_t* desc : std::as_const(descs)) {
-    // The activity icon is a themable .svgt; rich text bypasses the icon engine, so bake it to
-    // a themed PNG first. width/height keep the box at 16px; %2 (the colour swatch) is a raster.
-    str += QString(
-               "<th align='right'>"
-               "<img width=16 height=16 src='%1'/><br/>"
-               "<img src='%2'/>"
-               "</th>")
-               .arg(CSvgtIcon::htmlImageSrc(desc->iconSvg), desc->line);
-  }
-  if (printNoAct) {
-    str += QString("<th align='right'><img width=16 height=16 src='%1'/></th>")
-               .arg(CSvgtIcon::htmlImageSrc("://icons/ActNone.svgt"));
-  }
-  if (printTotal) {
-    str += "<th align='right'>" + tr("Total") + "</th>";
-  }
-  str += "</tr>";
-
-  // ############### build Distance row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Distance:") + "</td>";
-  distance = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
+void CActivityTrk::printTable(QString& str) const {
+  const auto row = [&str](const QString& head, const summary_t& s) {
+    QString val, unit;
+    str += "<tr><td>" + head + "</td>";
     IUnit::self().meter2distance(s.distance, val, unit);
     str += QString("<td align='right'>&nbsp;&nbsp;%1 %2</td>").arg(val, unit);
-    distance += s.distance;
-  }
-  if (printNoAct) {
-    IUnit::self().meter2distance(sumActNone.distance, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1 %2</td>").arg(val, unit);
-    distance += sumActNone.distance;
-  }
-  if (printTotal) {
-    IUnit::self().meter2distance(distance, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1 %2</td>").arg(val, unit);
-  }
-  str += "</tr>";
-
-  // ############### build Ascent row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Ascent:") + "</td>";
-  total = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
     IUnit::self().meter2elevation(qMin(s.ascent, NOFLOAT), val, unit);
     str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += s.ascent;
-  }
-  if (printNoAct) {
-    IUnit::self().meter2elevation(qMin(sumActNone.ascent, NOFLOAT), val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += sumActNone.ascent;
-  }
-  if (printTotal) {
-    IUnit::self().meter2elevation(qMin(total, NOFLOAT), val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-  }
-  str += "</tr>";
-
-  // ############### build Descent row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Descent:") + "</td>";
-  total = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
     IUnit::self().meter2elevation(qMin(s.descent, NOFLOAT), val, unit);
     str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += s.descent;
-  }
-  if (printNoAct) {
-    IUnit::self().meter2elevation(qMin(sumActNone.descent, NOFLOAT), val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += sumActNone.descent;
-  }
-  if (printTotal) {
-    IUnit::self().meter2elevation(qMin(total, NOFLOAT), val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-  }
-  str += "</tr>";
+    for (const qreal seconds : {s.ellapsedSecondsMoving, s.ellapsedSeconds}) {
+      QString val2, unit2;
+      IUnit::self().seconds2time(seconds, val, unit);
+      IUnit::self().meter2speed(speedOf(s.distance, seconds), val2, unit2);
+      str += QString("<td align='right'>&nbsp;&nbsp;%1%2, %3%4</td>").arg(val, unit, val2, unit2);
+    }
+    str += "</tr>";
+  };
 
-  // ############### build Speed Moving row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Speed Moving:") + "</td>";
-  total = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
-    IUnit::self().meter2speed(s.distance / s.ellapsedSecondsMoving, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += s.ellapsedSecondsMoving;
-  }
-  if (printNoAct) {
-    IUnit::self().meter2speed(sumActNone.distance / sumActNone.ellapsedSecondsMoving, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += sumActNone.ellapsedSecondsMoving;
-  }
-  if (printTotal) {
-    IUnit::self().meter2speed(distance / total, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-  }
-  str += "</tr>";
+  str += "<table>";
+  str += "<tr><th></th><th align='right'>" + tr("Distance") + "</th><th align='right'>" + QChar(0x2197) +
+         "</th><th align='right'>" + QChar(0x2198) + "</th><th align='right'>" + tr("Moving") +
+         "</th><th align='right'>" + tr("Total") + "</th></tr>";
 
-  // ############### build Speed row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Speed Total:") + "</td>";
-  total = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
-    IUnit::self().meter2speed(s.distance / s.ellapsedSeconds, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += s.ellapsedSeconds;
+  summary_t total;
+  const auto add = [&total](const summary_t& s) {
+    total.distance += s.distance;
+    total.ascent += s.ascent;
+    total.descent += s.descent;
+    total.ellapsedSeconds += s.ellapsedSeconds;
+    total.ellapsedSecondsMoving += s.ellapsedSecondsMoving;
+  };
+  for (const desc_t& desc : std::as_const(actDescriptor)) {
+    if (allActivities.contains(desc.activity)) {
+      const summary_t& s = activitySummary[desc.activity];
+      // the icon is a themable .svgt, baked for rich text; the line is the colour swatch, a raster
+      row(QString("<img width=16 height=16 src='%1'/>&nbsp;<img src='%2'/>")
+              .arg(CSvgtIcon::htmlImageSrc(desc.iconSvg), desc.line),
+          s);
+      add(s);
+    }
   }
-  if (printNoAct) {
-    IUnit::self().meter2speed(sumActNone.distance / sumActNone.ellapsedSeconds, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += sumActNone.ellapsedSeconds;
+  const summary_t& none = activitySummary[CTrackData::trkpt_t::eAct20None];
+  if (none.distance != 0) {
+    row(QString("<img width=16 height=16 src='%1'/>").arg(CSvgtIcon::htmlImageSrc("://icons/ActNone.svgt")), none);
+    add(none);
   }
-  if (printTotal) {
-    IUnit::self().meter2speed(distance / total, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-  }
-  str += "</tr>";
-
-  // ############### build Time Moving row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Time Moving:") + "</td>";
-  total = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
-    IUnit::self().seconds2time(s.ellapsedSecondsMoving, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += s.ellapsedSecondsMoving;
-  }
-  if (printNoAct) {
-    IUnit::self().seconds2time(sumActNone.ellapsedSecondsMoving, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += sumActNone.ellapsedSecondsMoving;
-  }
-  if (printTotal) {
-    IUnit::self().seconds2time(total, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-  }
-  str += "</tr>";
-
-  // ############### build Time Moving row ###############
-  str += "<tr>";
-  str += "<td>" + tr("Time Total:") + "</td>";
-  total = 0;
-  for (const desc_t* desc : std::as_const(descs)) {
-    const summary_t& s = summary[desc->activity];
-    IUnit::self().seconds2time(s.ellapsedSeconds, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += s.ellapsedSeconds;
-  }
-  if (printNoAct) {
-    IUnit::self().seconds2time(sumActNone.ellapsedSeconds, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-    total += sumActNone.ellapsedSeconds;
-  }
-  if (printTotal) {
-    IUnit::self().seconds2time(total, val, unit);
-    str += QString("<td align='right'>&nbsp;&nbsp;%1%2</td>").arg(val, unit);
-  }
-  str += "</tr>";
-
+  row("&Sigma;", total);
   str += "</table>";
 }
 

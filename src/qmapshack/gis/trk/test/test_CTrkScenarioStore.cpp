@@ -115,11 +115,11 @@ void test_CTrkScenarioStore::standardIsBuiltIn() {
   QVERIFY(!QFileInfo::exists(dir->filePath("Scenarios")));
 
   const CTrkScenario& standard = scenarios.get(CTrkScenarioStore::kStandard).scenario;
-  QCOMPARE(standard.rows(), 8);
-  QCOMPARE(standard.columns(), 10);
+  QCOMPARE(standard.rows(), 11);
+  QCOMPARE(standard.columns(), 12);
   QVERIFY(standard.isReadoutShown());
-  QCOMPARE(standard.unusedParts(), QList<Part>({Part::eActivities, Part::eSurface}));
-  QCOMPARE(standard.parts().size(), 8);
+  QCOMPARE(standard.unusedParts(), QList<Part>({Part::eSurface}));
+  QCOMPARE(standard.parts().size(), 9);
   // no gap: every cell is covered
   for (qint32 row = 0; row < standard.rows(); row++) {
     for (qint32 column = 0; column < standard.columns(); column++) {
@@ -127,13 +127,14 @@ void test_CTrkScenarioStore::standardIsBuiltIn() {
     }
   }
   QCOMPARE(standard.partAt(0, 0)->setup, CPlotSetup({{{"ql:ele"}, {"ql:dem"}}}));
-  QCOMPARE(standard.partAt(2, 0)->setup, CPlotSetup({{{"ql:speeddist"}}}));
-  QCOMPARE(standard.partAt(4, 0)->setup, CPlotSetup({{{"ql:progress"}}, CPlotAxis::Kind::eTime}));
-  QCOMPARE(standard.partAt(7, 6)->type, Part::ePoints);
-  QCOMPARE(standard.partAt(3, 9)->type, Part::eMap);
-  QCOMPARE(standard.partAt(4, 7)->type, Part::eSummary);
-  QCOMPARE(standard.partAt(5, 7)->type, Part::eComment);
-  QCOMPARE(standard.partAt(6, 7)->type, Part::ePointInfo);
+  QCOMPARE(standard.partAt(3, 0)->setup, CPlotSetup({{{"ql:speeddist"}}}));
+  QCOMPARE(standard.partAt(6, 0)->setup, CPlotSetup({{{"ql:progress"}}, CPlotAxis::Kind::eTime}));
+  QCOMPARE(standard.partAt(10, 4)->type, Part::ePoints);
+  QCOMPARE(standard.partAt(10, 8)->type, Part::eActivities);
+  QCOMPARE(standard.partAt(3, 11)->type, Part::eMap);
+  QCOMPARE(standard.partAt(4, 9)->type, Part::eSummary);
+  QCOMPARE(standard.partAt(6, 9)->type, Part::eComment);
+  QCOMPARE(standard.partAt(9, 9)->type, Part::ePointInfo);
 }
 
 void test_CTrkScenarioStore::folderOfMainPath() {

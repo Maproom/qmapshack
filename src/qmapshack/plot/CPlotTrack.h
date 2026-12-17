@@ -36,8 +36,8 @@ class QToolButton;
    @brief Overview of a track
 
    A track (setTrack(CGisItemTrk*)) is drawn on the maps of the current map view, as soon as they are drawn, with the
-   point in focus and the selected range: the whole track, or the surroundings of the point in focus. A list of points
-   (setTrack(const QPolygonF&)) is drawn as an outline.
+   point in focus and the selected range: the whole track, or zoomed in by the mouse wheel around the point in focus. A
+   list of points (setTrack(const QPolygonF&)) is drawn as an outline.
  */
 class CPlotTrack : public QWidget {
   Q_DECLARE_TR_FUNCTIONS(CPlotTrack)
@@ -61,6 +61,7 @@ class CPlotTrack : public QWidget {
   void resizeEvent(QResizeEvent* e) override;
   void showEvent(QShowEvent* e) override;
   void paintEvent(QPaintEvent* e) override;
+  void wheelEvent(QWheelEvent* e) override;
 
  private:
   /**
@@ -76,6 +77,9 @@ class CPlotTrack : public QWidget {
 
   /** @return [rad], the area the map should show, null if none */
   QRectF areaWanted() const;
+  /** @return [rad], half the extent of a square around @p area, the whole track */
+  static qreal halfExtentOf(const QRectF& area);
+  void setZoom(qint32 steps);
   void drawMap();
   void slotDrawn(const QImage& image, const QPolygonF& shapePx);
   void paintTrack(QPainter& p);
@@ -97,7 +101,9 @@ class CPlotTrack : public QWidget {
   CMapSnapshot snapshot;
   // the resize events of a layout come in bursts
   QTimer timerDraw;
-  QToolButton* toolAround;
+  QToolButton* toolWhole;
+  qint32 zoomSteps = 0;  /**< each halves the extent of the whole track, 0: the whole track */
+  qint32 wheelDelta = 0; /**< of a wheel turn not yet a step */
   // [rad], visible points, continuous across 180°
   QPolygonF lineRad;
   // something has changed during a draw

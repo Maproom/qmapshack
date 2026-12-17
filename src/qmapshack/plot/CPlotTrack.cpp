@@ -20,14 +20,15 @@
 
 #include <QtWidgets>
 
+#include "CMainWindow.h"
 #include "canvas/IDrawContext.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CDraw.h"
 
 namespace {
 constexpr qint32 kDrawDelayMs = 100;
-// half the extent around the point in focus [rad], about 500 m
-constexpr qreal kAroundHalf = 500.0 / 6371000.0;
+// the smallest half extent when zoomed in [rad], about 125 m
+constexpr qreal kZoomMinHalf = 125.0 / 6371000.0;
 // [px]
 constexpr qint32 kToolOffset = 4;
 // [px]
@@ -51,14 +52,14 @@ CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent), snapshot(QSize(), thi
     update();
   });
 
-  toolAround = new QToolButton(this);
+  toolWhole = new QToolButton(this);
   // on the map, not themed
-  toolAround->setIcon(QIcon("://icons/Zoom.svg"));
-  toolAround->setCheckable(true);
-  toolAround->setAutoRaise(true);
-  toolAround->setToolTip(tr("Show the surroundings of the point in focus"));
-  toolAround->hide();
-  connect(toolAround, &QToolButton::toggled, this, &CPlotTrack::drawMap);
+  toolWhole->setIcon(QIcon("://icons/Zoom.svg"));
+  toolWhole->setAutoRaise(true);
+  toolWhole->setToolTip(tr("Show the whole track. The mouse wheel zooms in around the point in focus."));
+  toolWhole->setEnabled(false);
+  toolWhole->hide();
+  connect(toolWhole, &QToolButton::clicked, this, [this]() { setZoom(0); });
 }
 
 CPlotTrack::~CPlotTrack() {}
@@ -66,6 +67,8 @@ CPlotTrack::~CPlotTrack() {}
 QSize CPlotTrack::sizeHint() const { return kSizeHint; }
 
 void CPlotTrack::setTrack(CGisItemTrk* track) {
+  // a change of the same track keeps the zoom
+  const bool isOther = track != trk;
   trk = track;
   setupProjection(trk->getBoundingRect());
   // the outline until the map is drawn
@@ -81,7 +84,12 @@ void CPlotTrack::setTrack(CGisItemTrk* track) {
   } else {
     hasMap = false;
   }
-  toolAround->show();
+  if (isOther) {
+    zoomSteps = 0;
+    wheelDelta = 0;
+    toolWhole->setEnabled(false);
+  }
+  toolWhole->show();
   timerDraw.start();
   update();
 }
@@ -94,7 +102,7 @@ void CPlotTrack::setTrack(const QPolygonF& track) {
 
 void CPlotTrack::setMouseFocus(const CTrackData::trkpt_t* pt) {
   idxFocus = pt != nullptr ? pt->idxVisible : NOIDX;
-  if (toolAround->isChecked()) {
+  if (zoomSteps > 0) {
     drawMap();
   }
 
@@ -133,7 +141,7 @@ void CPlotTrack::hideEvent(QHideEvent* e) {
 void CPlotTrack::resizeEvent(QResizeEvent* e) {
   QWidget::resizeEvent(e);
   setSize(e->size(), devicePixelRatioF());
-  toolAround->move(width() - toolAround->width() - kToolOffset, kToolOffset);
+  toolWhole->move(width() - toolWhole->width() - kToolOffset, kToolOffset);
   timerDraw.start();
 }
 
@@ -153,13 +161,51 @@ void CPlotTrack::paintEvent(QPaintEvent* e) {
   }
 }
 
-QRectF CPlotTrack::areaWanted() const {
-  if (toolAround->isChecked() && idxFocus >= 0 && idxFocus < lineRad.size()) {
-    const QPointF& center = lineRad[idxFocus];
-    const qreal dx = kAroundHalf / qMax(qCos(center.y()), 0.01);
-    return QRectF(center - QPointF(dx, kAroundHalf), center + QPointF(dx, kAroundHalf));
+void CPlotTrack::wheelEvent(QWheelEvent* e) {
+  if (trk == nullptr || lineRad.isEmpty()) {
+    QWidget::wheelEvent(e);
+    return;
   }
-  return CMapSnapshot::areaAround(lineRad);
+  e->accept();
+  // a touchpad sends a step in parts
+  wheelDelta += CMainWindow::self().flipMouseWheel() ? -e->angleDelta().y() : e->angleDelta().y();
+  constexpr qint32 kStep = QWheelEvent::DefaultDeltasPerStep;
+  const qreal halfExtent = halfExtentOf(CMapSnapshot::areaAround(lineRad));
+  qint32 steps = zoomSteps;
+  for (; wheelDelta >= kStep; wheelDelta -= kStep) {
+    if (halfExtent / qPow(2, steps + 1) >= kZoomMinHalf) {
+      steps++;
+    }
+  }
+  for (; wheelDelta <= -kStep; wheelDelta += kStep) {
+    steps = qMax(steps - 1, 0);
+  }
+  if (steps != zoomSteps) {
+    setZoom(steps);
+  }
+}
+
+QRectF CPlotTrack::areaWanted() const {
+  const QRectF& whole = CMapSnapshot::areaAround(lineRad);
+  if (zoomSteps == 0 || lineRad.isEmpty()) {
+    return whole;
+  }
+  // without a focus around the start, a point of the track
+  const QPointF center = (idxFocus >= 0 && idxFocus < lineRad.size()) ? lineRad[idxFocus] : lineRad.first();
+  const qreal dy = halfExtentOf(whole) / qPow(2, zoomSteps);
+  const qreal dx = dy / qMax(qCos(center.y()), 0.01);
+  return QRectF(center - QPointF(dx, dy), center + QPointF(dx, dy));
+}
+
+qreal CPlotTrack::halfExtentOf(const QRectF& area) {
+  return qMax(area.width() * qCos(area.center().y()), area.height()) / 2;
+}
+
+void CPlotTrack::setZoom(qint32 steps) {
+  zoomSteps = steps;
+  toolWhole->setEnabled(zoomSteps > 0);
+  // a wheel turn comes in bursts
+  timerDraw.start();
 }
 
 void CPlotTrack::drawMap() {

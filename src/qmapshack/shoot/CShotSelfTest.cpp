@@ -4651,6 +4651,87 @@ void checkOverviewSize(CHarness& h) {
           QString("%1x%2 in a dialog %3 wide").arg(preview->width()).arg(preview->height()).arg(dialog.width()));
 }
 
+/** The overview zooms in by the mouse wheel and back to the whole track by its button. */
+void checkOverviewZoom(CHarness& h) {
+  CPlotTrack map(h.main);
+  map.setWindowFlags(Qt::Tool);
+  map.resize(300, 300);
+  map.setTrack(h.trk);
+  // the wheel zooms around the point in focus: the one nearest the middle of the track's area [rad]
+  const QPointF middle = h.trk->getBoundingRect().center();
+  const CTrackData::trkpt_t* focus = nullptr;
+  qreal distanceFocus = 0;
+  for (qint32 i = 0; i < h.trk->getNumberOfVisiblePoints(); i++) {
+    const CTrackData::trkpt_t* pt = h.trk->getTrackData().getTrkPtByVisibleIndex(i);
+    const qreal distance = QLineF(middle, QPointF(pt->lon, pt->lat) * DEG_TO_RAD).length();
+    if (focus == nullptr || distance < distanceFocus) {
+      focus = pt;
+      distanceFocus = distance;
+    }
+  }
+  map.setMouseFocus(focus);
+  map.show();
+  settle(1500);
+  QToolButton* button = map.findChild<QToolButton*>();
+  // the width of the track in the image
+  const auto trackWidth = [&map]() {
+    const QImage image = map.grab().toImage();
+    qint32 left = image.width();
+    qint32 right = -1;
+    for (qint32 y = 0; y < image.height(); y++) {
+      for (qint32 x = 0; x < image.width(); x++) {
+        if (image.pixelColor(x, y) == QColor(Qt::darkBlue)) {
+          left = qMin(left, x);
+          right = qMax(right, x);
+        }
+      }
+    }
+    return right - left;
+  };
+  // in: a step as the map view zooms in
+  const qint32 in = CMainWindow::self().flipMouseWheel() ? -120 : 120;
+  const auto wheel = [&map](qint32 delta) {
+    const QPointF pos = map.rect().center();
+    QWheelEvent e(pos, map.mapToGlobal(pos), QPoint(), QPoint(0, delta), Qt::NoButton, Qt::NoModifier,
+                  Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&map, &e);
+    settle(1500);
+  };
+
+  const qint32 whole = trackWidth();
+  const bool isOffWhole = !button->isEnabled();
+  wheel(in);
+  wheel(in);
+  const qint32 zoomed = trackWidth();
+  const bool isOnZoomed = button->isEnabled();
+  button->click();
+  settle(1500);
+  const qint32 back = trackWidth();
+  const bool isOffBack = !button->isEnabled();
+  wheel(-in);
+  const qint32 out = trackWidth();
+  // the other way round with View->Flip Mouse Wheel
+  QAction* actionFlip = h.main->findChild<QAction*>("actionFlipMouseWheel");
+  actionFlip->toggle();
+  wheel(-in);
+  const qint32 flipped = trackWidth();
+  actionFlip->toggle();
+  verdict(
+      "the overview zooms in by the wheel as the map view does, its button shows the whole track, no zoom out past "
+      "it",
+      isOffWhole && isOnZoomed && isOffBack && zoomed > whole * 3 / 2 && qAbs(back - whole) <= 2 &&
+          qAbs(out - whole) <= 2 && flipped > whole * 6 / 5,
+      QString("track %1 px wide, zoomed %2, back %3, out %4, flipped %5; button %6 %7 %8")
+          .arg(whole)
+          .arg(zoomed)
+          .arg(back)
+          .arg(out)
+          .arg(flipped)
+          .arg(isOffWhole)
+          .arg(isOnZoomed)
+          .arg(isOffBack));
+}
+
 /** The question about unsaved changes of the scenario, when the tab is closed or another scenario is selected */
 void checkUnsavedScenario(CHarness& h) {
   CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
@@ -5046,6 +5127,7 @@ void checkTrackDetails(CHarness& h) {
 
   checkReadoutTracks(h);
   checkOverviewSize(h);
+  checkOverviewZoom(h);
   checkTrackInfo(h);
   checkDetailsHeader(h);
   checkUnsavedScenario(h);

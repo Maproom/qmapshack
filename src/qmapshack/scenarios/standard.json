@@ -1,17 +1,18 @@
 {
   "scenario": {
-    "rows": [100, 100, 100, 100, 100, 100, 100, 100],
-    "columns": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+    "rows": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+    "columns": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
     "readout": true,
     "parts": [
-      {"type": "graph", "cells": [0, 0, 7, 2], "id": 1, "setup": ["distance", "activities", "Lql:ele", "Lql:dem"]},
-      {"type": "graph", "cells": [0, 2, 7, 2], "id": 2, "setup": ["distance", "activities", "Lql:speeddist"]},
-      {"type": "graph", "cells": [0, 4, 7, 2], "id": 3, "setup": ["time", "activities", "Lql:progress"]},
-      {"type": "points", "cells": [0, 6, 7, 2]},
-      {"type": "map", "cells": [7, 0, 3, 4]},
-      {"type": "summary", "cells": [7, 4, 3, 1]},
-      {"type": "comment", "cells": [7, 5, 3, 1]},
-      {"type": "point info", "cells": [7, 6, 3, 2]}
+      {"type": "graph", "cells": [0, 0, 9, 3], "id": 1, "setup": ["distance", "activities", "Lql:ele", "Lql:dem"]},
+      {"type": "graph", "cells": [0, 3, 9, 3], "id": 2, "setup": ["distance", "activities", "Lql:speeddist"]},
+      {"type": "graph", "cells": [0, 6, 9, 3], "id": 3, "setup": ["time", "activities", "Lql:progress"]},
+      {"type": "points", "cells": [0, 9, 5, 2]},
+      {"type": "map", "cells": [9, 0, 3, 4]},
+      {"type": "summary", "cells": [9, 4, 3, 2]},
+      {"type": "comment", "cells": [9, 6, 3, 3]},
+      {"type": "point info", "cells": [9, 9, 3, 2]},
+      {"type": "activities", "cells": [5, 9, 4, 2]}
     ]
   }
 }

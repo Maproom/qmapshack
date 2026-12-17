@@ -48,8 +48,10 @@ QLabel* makeLabel(bool isWrapped) {
 }
 }  // namespace
 
-CTrkInfoPanel::CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent) : QObject(parent), trk(trk), parentWidget(parent) {
+CTrkInfoPanel::CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent) : QObject(parent), trk(trk) {
   labelSummary = makeLabel(true);
+  // a table in rich text asks for more width than it needs: the cell decides
+  labelSummary->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
   partSummary = makeScrolled(labelSummary, parent);
 
   // a table does not wrap: the part scrolls horizontally too
@@ -92,21 +94,51 @@ QWidget* CTrkInfoPanel::widget(Part part) const {
 }
 
 void CTrkInfoPanel::updateData() {
-  labelSummary->setText(trk.getInfo(IGisItem::eFeatureNone));
+  labelSummary->setText(trk.getInfoSummary());
 
-  QString str;
-  trk.getActivities().printSummary(str);
+  // a single one has the values of the summary
+  QString str = tr("Activities are listed when the track has more than one.");
+  if (trk.getActivities().getActivityCount() > 1) {
+    str.clear();
+    trk.getActivities().printTable(str);
+  }
   labelActivities->setText(str);
 
   // setHtml() scrolls to the top: an update keeps the place
   const qint32 position = textComment->verticalScrollBar()->value();
-  textComment->setHtml(IGisItem::createText(trk.isReadOnly(), trk.getComment(), trk.getDescription(), trk.getLinks()));
+  textComment->setHtml(commentText());
   textComment->verticalScrollBar()->setValue(position);
   widgetSurface->setData(trk.getSurface());
 }
 
+QString CTrkInfoPanel::commentText() const {
+  QString str;
+  if (!trk.isReadOnly()) {
+    str += "<p>" %
+           tr("Edit: %1 · %2 · %3")
+               .arg(QString("<a href='description'>%1</a>").arg(tr("description")),
+                    QString("<a href='comment'>%1</a>").arg(tr("comment")),
+                    QString("<a href='links'>%1</a>").arg(tr("links"))) %
+           "</p>";
+  }
+  for (const QString& text : {trk.getDescription(), trk.getComment()}) {
+    if (!IGisItem::removeHtml(text).simplified().isEmpty()) {
+      str += "<div>" % text % "</div>";
+    }
+  }
+  QStringList links;
+  for (const IGisItem::link_t& link : trk.getLinks()) {
+    links << QString("<a href='%1'>%2</a>")
+                 .arg(link.uri.toString(), link.text.isEmpty() ? link.uri.toString() : link.text);
+  }
+  if (!links.isEmpty()) {
+    str += "<p>" % links.join(" &middot; ") % "</p>";
+  }
+  return str;
+}
+
 void CTrkInfoPanel::editText(const QString& html, const std::function<void(const QString&)>& set) {
-  const QPointer<CTextEditWidget> dlg = new CTextEditWidget(html, parentWidget);
+  const QPointer<CTextEditWidget> dlg = new CTextEditWidget(html, textComment);
   const bool isAccepted = dlg->exec() == QDialog::Accepted;
   if (dlg.isNull()) {
     // the track went away meanwhile, and this with it
@@ -126,7 +158,7 @@ void CTrkInfoPanel::slotLinkActivated(const QUrl& url) {
     editText(trk.getDescription(), [this](const QString& html) { trk.setDescription(html); });
   } else if (url.toString() == "links") {
     QList<IGisItem::link_t> links = trk.getLinks();
-    const QPointer<CLinksDialog> dlg = new CLinksDialog(links, parentWidget);
+    const QPointer<CLinksDialog> dlg = new CLinksDialog(links, textComment);
     const bool isAccepted = dlg->exec() == QDialog::Accepted;
     if (dlg.isNull()) {
       // the track went away meanwhile, and this with it

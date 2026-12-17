@@ -89,13 +89,6 @@ class CActivityTrk {
    */
   static QMenu* getMenu(const IGisItem::key_t& key, QWidget* parent, bool execute = false);
   /**
-     @brief Convert array of summaries to HTML table
-     @param summary   The map of summaries
-     @param acts      Set of all activities in the summary
-     @param str       string to receive HTML
-   */
-  static void printSummary(const QMap<trkact_t, summary_t>& summary, const QSet<trkact_t>& acts, QString& str);
-  /**
      @brief Get constant reference to activity descriptor table
      @return The constant reference to the descriptor table.
    */
@@ -152,10 +145,10 @@ class CActivityTrk {
   void getActivityNames(QStringList& names) const;
 
   /**
-     @brief Convert internal summary to HTML table
+     @brief A row per activity and a total row: distance, ascent, descent, moving and total time with speed
      @param str   string to receive HTML
    */
-  void printSummary(QString& str) const;
+  void printTable(QString& str) const;
 
   /**
      @brief Add internal summary to given array of summaries

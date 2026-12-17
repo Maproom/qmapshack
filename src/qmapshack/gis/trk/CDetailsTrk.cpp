@@ -195,6 +195,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   windowFilter = new CTrkFilterWindow(trk, this);
   connect(toolFilter, &QToolButton::clicked, this, [this]() { showToolWindow(windowFilter); });
+  connect(toolHelp, &QToolButton::clicked, this, []() { CMainWindow::self().showHelp("pages/track-details.html"); });
 
   updateData();
 }

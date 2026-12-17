@@ -110,7 +110,7 @@ class CTrkPtModel : public QAbstractTableModel {
   QString text(const CTrackData::trkpt_t& trkpt, qint32 column) const;
 
   const CGisItemTrk* trk = nullptr;
-  CTableTrk::filter_e filter = CTableTrk::eFilterAll;
+  CTableTrk::filter_e filter = CTableTrk::eFilterVisible;
   qint32 cntPoints = 0;
   QList<qint32> points; /**< for each row the index within the complete track, ascending */
   bool withValues = false;

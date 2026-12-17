@@ -48,6 +48,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScopeGuard>
@@ -2847,6 +2848,13 @@ void checkMarks(CHarness& h) {
          {},
          {},
          main},
+        {"a yellow frame keeps its color",
+         "frame-yellow",
+         atTab,
+         {{"widget", leftName}, {"part", "tab"}, {"shape", "frame"}, {"color", "yellow"}},
+         {},
+         {},
+         main},
         {"pointing at a button in a workspace row offers it first", "frame", atButton, buttonMark, {}, {}, main},
         {"pointing at the map offers the place under the pointer first",
          "pointer",
@@ -2936,6 +2944,83 @@ void checkMarks(CHarness& h) {
                   .arg(QString::fromUtf8(QJsonDocument(placed).toJson(QJsonDocument::Compact)), reported.value(0),
                        tip.isEmpty() ? QString("nothing") : QString(tip).replace('\n', " / ")));
     }
+
+    // A frame dragged over @p area of @p window, pointed at @p at first: the mark placed, empty for none.
+    const auto dragged = [](QWidget* window, QWidget* at, const QRect& area, const QJsonObject& shot) {
+      const QPoint windowHome = window->pos();
+      const QPoint shift = QGuiApplication::primaryScreen()->geometry().center() - area.center();
+      window->move(window->pos() + shift);
+      window->raise();
+      settle();
+      const QRect moved = area.translated(shift);
+      QStringList sent;
+      CShotMarker marker([&sent](const QString& line) { sent << line; }, [](const QString&) {}, nullptr);
+      marker.setMarker("frame-blue");
+      marker.setShot(shot);
+      QCursor::setPos(at->mapToGlobal(at->rect().center()));
+      settle();
+      marker.markAtPointer("selftest/drag");
+      const auto mouse = [window](QEvent::Type type, const QPoint& global, Qt::MouseButtons buttons) {
+        QMouseEvent event(type, QPointF(window->mapFromGlobal(global)), QPointF(global),
+                          QEvent::MouseMove == type ? Qt::NoButton : Qt::LeftButton, buttons, Qt::NoModifier);
+        QApplication::sendEvent(window, &event);
+      };
+      mouse(QEvent::MouseButtonPress, moved.topLeft(), Qt::LeftButton);
+      mouse(QEvent::MouseMove, moved.center(), Qt::LeftButton);
+      mouse(QEvent::MouseMove, moved.bottomRight(), Qt::LeftButton);
+      mouse(QEvent::MouseButtonRelease, moved.bottomRight(), Qt::NoButton);
+      marker.cancel();
+      QJsonObject placed;
+      for (const QString& line : std::as_const(sent)) {
+        if (line.startsWith("mark-placed ")) {
+          placed = QJsonDocument::fromJson(line.section('\t', 1).toUtf8()).object();
+        }
+      }
+      window->move(windowHome);
+      settle();
+      return placed;
+    };
+    const auto compact = [](const QJsonObject& o) {
+      return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+    };
+
+    // Two widgets side by side: one mark around both.
+    {
+      const QRect area = QRect(p.button->mapToGlobal(QPoint(0, 0)), p.button->size())
+                             .united(QRect(p.check->mapToGlobal(QPoint(0, 0)), p.check->size()))
+                             .adjusted(-2, -2, 2, 2);
+      const QJsonObject& placed = dragged(p.window, p.button, area, dialogShot);
+      verdict("marks: a frame dragged around two widgets frames both in one mark",
+              "probeButton" == placed["widget"].toString() && QJsonArray{"probeCheck"} == placed["group"].toArray() &&
+                  "blue" == placed["color"].toString(),
+              compact(placed));
+    }
+
+    // A widget scrolled out of view lies under the rectangle too, but is not framed.
+    {
+      QScrollArea scroll;
+      scroll.setObjectName("probeScroll");
+      QWidget* content = new QWidget;
+      content->resize(200, 400);
+      QPushButton* shown = new QPushButton("shown", content);
+      shown->setObjectName("probeShown");
+      shown->setGeometry(10, 10, 80, 24);
+      QPushButton* scrolled = new QPushButton("scrolled", content);
+      scrolled->setObjectName("probeScrolled");
+      scrolled->setGeometry(10, 300, 80, 24);
+      scroll.setWidget(content);
+      scroll.resize(220, 120);
+      scroll.show();
+      settle();
+      // Across the left part of the view and far below it, so neither the view nor the content lies inside.
+      const QRect area(scroll.mapToGlobal(QPoint(-2, -2)), QSize(110, 420));
+      const QJsonObject& placed =
+          dragged(&scroll, shown, area,
+                  {{"widget", QString()}, {"window", QString::fromLatin1(scroll.metaObject()->className())}});
+      verdict("marks: a frame dragged over a scrolled view leaves out what is scrolled away",
+              "probeShown" == placed["widget"].toString().section('/', -1) && !placed.contains("group"),
+              compact(placed));
+    }
   }
 
   // A name more than one widget carries.
@@ -2980,6 +3065,72 @@ void checkMarks(CHarness& h) {
         QJsonArray{QJsonObject{{"widget", leftName}, {"shape", "cursor"}, {"cursor", "resize"}}}, marks);
     verdict("marks: a resize cursor on something that is no splitter is refused", problem.contains("no splitter"),
             problem);
+  }
+  const QList<std::tuple<QString, QJsonObject, QString>> refusedMarks = {
+      {"an unknown color", {{"widget", leftName}, {"color", "green"}}, "unknown color"},
+      {"a color on a disc", {{"widget", leftName}, {"shape", "disc"}, {"color", "yellow"}}, "only a frame"},
+      {"a group on a disc", {{"widget", leftName}, {"shape", "disc"}, {"group", QJsonArray{tabbed}}}, "a group"}};
+  for (const auto& [what, mark, why] : refusedMarks) {
+    QList<CShotMarks::mark_t> marks;
+    const QString& problem = CShotMarks::parse(QJsonArray{mark}, marks);
+    verdict(QString("marks: %1 is refused").arg(what), problem.contains(why), problem);
+  }
+
+  // A group's frame goes around all its widgets.
+  {
+    CShotMarks::placed_t placed;
+    const QString& problem = CShotMarks::place(
+        markOf({{"root", "window"}, {"widget", "probeButton"}, {"group", QJsonArray{"probeCheck"}}}), p.window, placed);
+    const QRect both = QRect(p.button->mapToGlobal(QPoint(0, 0)), p.button->size())
+                           .united(QRect(p.check->mapToGlobal(QPoint(0, 0)), p.check->size()));
+    verdict("marks: a frame with a group goes around all its widgets", problem.isEmpty() && placed.area == both,
+            problem.isEmpty() ? QString("%1,%2 %3x%4, both %5,%6 %7x%8")
+                                    .arg(placed.area.x())
+                                    .arg(placed.area.y())
+                                    .arg(placed.area.width())
+                                    .arg(placed.area.height())
+                                    .arg(both.x())
+                                    .arg(both.y())
+                                    .arg(both.width())
+                                    .arg(both.height())
+                              : problem);
+  }
+
+  // A frame in its color: each new pixel leans to it, none to red.
+  for (const QString& color : {QString("yellow"), QString("blue")}) {
+    CShotMarks::placed_t placed;
+    QString problem = CShotMarks::place(markOf({{"widget", leftName}, {"color", color}}), main, placed);
+    const QImage before = CShotWriter::render(main, main->size());
+    QImage image = before;
+    QList<QRect> drawn;
+    if (problem.isEmpty()) {
+      problem = CShotMarks::paint(image, {placed}, main, QRect(), &drawn);
+    }
+    qint32 colored = 0;
+    qint32 red = 0;
+    QString firstRed;
+    for (qint32 y = 0; problem.isEmpty() && y < image.height(); y++) {
+      for (qint32 x = 0; x < image.width(); x++) {
+        const QColor c = image.pixelColor(x, y);
+        if (c == before.pixelColor(x, y)) {
+          continue;
+        }
+        colored += ("yellow" == color) ? (c.red() > 180 && c.green() > 160 && c.blue() < 120)
+                                       : (c.blue() > 180 && c.red() < 160);
+        if (c.red() > 180 && c.green() < 90 && c.blue() < 90) {
+          if (0 == red++) {
+            firstRed = QString(" (first at %1,%2: %3, before %4)")
+                           .arg(x)
+                           .arg(y)
+                           .arg(c.name(QColor::HexArgb), before.pixelColor(x, y).name(QColor::HexArgb))
+                           .append(drawn.value(0).contains(x, y) ? QString() : QString(", outside the frame"));
+          }
+        }
+      }
+    }
+    verdict(
+        QString("marks: a %1 frame is drawn %1").arg(color), problem.isEmpty() && colored > 0 && 0 == red,
+        problem.isEmpty() ? QString("%1 %2 pixels, %3 red%4").arg(colored).arg(color).arg(red).arg(firstRed) : problem);
   }
 
   // Through a shot file, as a build takes it: drawn, or the shot fails.

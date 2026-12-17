@@ -251,6 +251,8 @@ CShotDocPanel::CShotDocPanel(const QString& page, const QString& sizeFile, QWidg
   };
   const QList<marker_t> kinds = {
       {"frame", "Frame", "a red rectangle around a button, a list, a field, a docker or a tab."},
+      {"frame-yellow", "Frame", "a yellow rectangle, to set a group apart from the red frames."},
+      {"frame-blue", "Frame", "a blue rectangle, to set a second group apart."},
       {"disc", "Disc", "a red spot on something small: a slider's knob, the arrow that opens a list entry."},
       {"arrow", "Arrow", "a red arrow pointing at anything; then click where it starts. It runs in steps of 45°."},
       {"pointer", "Pointer", "a red mouse pointer where to click, also on a place on the map."},

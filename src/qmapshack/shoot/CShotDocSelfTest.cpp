@@ -41,6 +41,7 @@
 #include <QMessageBox>
 #include <QPointer>
 #include <QRect>
+#include <QRegularExpression>
 #include <QScreen>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -715,11 +716,11 @@ void testTooltips() {
 
   // A button's tooltip starts with its one bold name, then says what it does; a marker's says what it draws.
   QStringList wrong;
+  static const QRegularExpression reDraws(": a (red|yellow|blue) ");
   for (const QToolButton* button : panel.findChildren<QToolButton*>()) {
     const QString& tip = button->toolTip();
     const bool marker = tip.contains("Ctrl+Shift+F10 places it");
-    if (!tip.isEmpty() &&
-        (!tip.startsWith("<qt><b>") || 1 != tip.count("<b>") || (marker && !tip.contains(": a red ")))) {
+    if (!tip.isEmpty() && (!tip.startsWith("<qt><b>") || 1 != tip.count("<b>") || (marker && !tip.contains(reDraws)))) {
       wrong << tip;
     }
   }
@@ -729,7 +730,7 @@ void testTooltips() {
   // Hovering a marker button while another window is active still shows its tooltip.
   QToolButton* frame = nullptr;
   for (QToolButton* button : panel.findChildren<QToolButton*>()) {
-    if ("Frame" == button->text()) {
+    if (nullptr == frame && "Frame" == button->text()) {
       frame = button;
     }
   }

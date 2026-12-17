@@ -50,7 +50,9 @@ struct mark_t {
                      point, else a frame */
   QPoint tail;    /**< an arrow's tail from its target's centre, image pixels, snapped to 45° */
   QString cursor; /**< `pointer`, `hand` or `resize` */
-  QString name;   /**< what the writer reads */
+  QString color;  /**< a frame's `yellow` or `blue`; empty is red */
+  QStringList group; /**< more widgets below the root a frame goes around, besides `widget` */
+  QString name;      /**< what the writer reads */
 };
 
 /** @brief Whether a mark's target is on screen. */

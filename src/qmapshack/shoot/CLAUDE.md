@@ -125,9 +125,11 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   `activeTarget()` falls back to the window under the pointer: the state then has no active window.
 - **A docker behind a tab stays `isVisible()`**, moved to negative coordinates; a separator is found by walking from
   one neighbour to the other with `QMainWindow::isSeparator()`, through tab bars only.
-- **Every mark is the one red** (a disc see-through), with a thin light outline. The hand cursor is a drawn pointing hand
-  with light finger lines: DejaVu's U+261D is an outline glyph and fills to a blob. `CShotMarks::icon()` draws the
-  panel's marker buttons with the same code.
+- **Every mark is the one red** (a disc see-through), a frame also yellow or blue (`color`, marker
+  `frame-yellow`/`frame-blue`), with a thin light outline. A frame always waits for a click or a drag after
+  Ctrl+Shift+F10; a drag frames the outermost addressable widgets completely inside it and shown whole (`group`,
+  `CShotMarker::frameGroup()`). The hand cursor is a drawn pointing hand with light finger lines: DejaVu's U+261D is
+  an outline glyph and fills to a blob. `CShotMarks::icon()` draws the panel's marker buttons with the same code.
 - **`--only` is not a path glob**: `*` crosses `/`. Quote it.
 - **An exposure is built by `shootOne()` and deleted when the shot returns.** Its `TYPE` needs
   `Q_OBJECT` or `SHOT_EXPOSE` does not compile; the built widget is checked against
@@ -280,8 +282,8 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
 
 ## Updating the images after a code change
 
-1. `shots.py --lang <lang> -o <scratch> replay`, en and de one after the other: two `shots.py` at once can take
-   each other's lock check for a running QMapShack.
+1. `shots.py --lang <lang> -o <scratch> replay` for every language in `LANGUAGES` (en, de, es, it), one after the
+   other: two `shots.py` at once can take each other's lock check for a running QMapShack.
 2. Compare `<scratch>` with `doc/<lang>/images` on RGB and alpha. Pillow's `getbbox()` on an RGBA difference
    looks at alpha only and calls changed images identical.
 3. Take an image again only when what its page explains changed (`.notes/documentation-plan.md`, Open). Shifted maps

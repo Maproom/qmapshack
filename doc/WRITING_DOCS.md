@@ -110,7 +110,7 @@ base again, and take it again. Then **Publ. All**, generate and commit.
 | ![](../src/icons/32x32/DocClean.png) | Clean | delete shots and images no page uses |
 | ![](../src/icons/32x32/DocPublishAll.png) | Publ. All | put every image of the page you took again into the project |
 | **Marks** | | |
-| | Frame, Disc, Arrow, Pointer, Hand, Resize | the marker **Ctrl+Shift+F10** places; click it again to put it away |
+| | Frame (red, yellow, blue), Disc, Arrow, Pointer, Hand, Resize | the marker **Ctrl+Shift+F10** places; click it again to put it away |
 | ![](../src/icons/32x32/ShowAll.png) | Show | show the selected image's marks in QMapShack; they go into the image either way |
 | ![](../src/icons/32x32/DocDelete.png) | Remove | take the selected mark off the image |
 
@@ -195,6 +195,8 @@ A mark shows the reader where to look in an image: a red rectangle around a butt
 knob, a red arrow pointing at something, or a red mouse pointer where to click or drag. It belongs to the image and
 is drawn again whenever the image is taken again.
 
+A frame also comes in yellow and blue, to set groups apart in one image. Use red for one thing to look at.
+
 A highlighted menu entry needs no mark: the highlight already shows it.
 
 ### Placing a mark
@@ -203,6 +205,8 @@ A highlighted menu entry needs no mark: the highlight already shows it.
 2. In the panel, under **Marks**, click the button of the marker you want: Frame, Disc, Arrow, Pointer, Hand or
    Resize.
 3. In QMapShack, point at what you want to mark and press **Ctrl+Shift+F10**.
+4. For a frame, click to take what QMapShack outlines, or drag a rectangle around several widgets in a row or a column: the
+   frame goes around all widgets completely inside it.
 
 If it is in a menu or dialog, open that first.
 
@@ -216,6 +220,7 @@ When nothing can be marked there, or the marker does not fit, QMapShack says why
 | Button | Draws | On | |
 |---|---|---|---|
 | Frame | a red rectangle around it | a button, a list, a field, a docker, a tab, a button in a list's row | |
+| Frame, yellow or blue | a yellow or blue rectangle around it | the same as the red Frame | for groups, such as the buttons that change a track and those of its scenario |
 | Disc | a red spot on it | a small part: a slider's knob, the arrow that opens a list entry, a place on the map | refused on anything bigger, such as a tab or a field: use Frame |
 | Arrow | a red arrow pointing at it | anything | then click where the arrow starts; it runs in steps of 45° |
 | Pointer | a red mouse pointer | where to click, a place on the map | |

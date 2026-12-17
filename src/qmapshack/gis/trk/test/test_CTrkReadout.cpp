@@ -16,6 +16,8 @@
 
 **********************************************************************************************/
 
+#include <QTextDocument>
+#include <QTextTable>
 #include <QtTest>
 
 #include "gis/trk/CTrkReadout.h"
@@ -57,6 +59,7 @@ class test_CTrkReadout : public QObject {
   void height();
   void paint();
   void toolTip();
+  void toolTipStripes();
 
  private:
   /** @return the least width that shows everything */
@@ -173,6 +176,25 @@ void test_CTrkReadout::toolTip() {
   readout.setPoint({});
   readout.setRange({});
   QVERIFY(readout.toToolTip().isEmpty());
+}
+
+// every other row of values has a background, whatever cells it has
+void test_CTrkReadout::toolTipStripes() {
+  CTrkReadout readout(nullptr);
+  readout.setColumns(columns());
+  readout.setPoint(pointRow());
+  readout.setRange(rangeRow());
+
+  QTextDocument doc;
+  doc.setHtml(readout.toToolTip());
+  const QTextTable* table = qobject_cast<QTextTable*>(doc.rootFrame()->childFrames().value(0));
+  QVERIFY(table != nullptr);
+  // title, 10 columns, the point's way type, the range's start
+  QCOMPARE(table->rows(), 13);
+  for (qint32 row = 0; row < table->rows(); row++) {
+    const bool isStriped = table->cellAt(row, 0).format().background().style() != Qt::NoBrush;
+    QCOMPARE(isStriped, row % 2 == 1);
+  }
 }
 
 QTEST_MAIN(test_CTrkReadout)

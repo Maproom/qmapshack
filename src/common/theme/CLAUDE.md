@@ -160,5 +160,8 @@ inverts on dark. Set **nothing** on a plain item-view row so it keeps the palett
 `QPalette::Disabled, QPalette::Text`, never `Qt::gray`. Never bake a colour into a `tr()` string or
 a `.ui` `<string>`; the translation carries it.
 
+**A `tr`/`td` background in rich text also lands under each cell's text**, so a translucent one shows twice
+as boxes: wrap the cell's content in `<span style='background-color:transparent'>` (`CTrkReadout::toToolTip()`).
+
 Following a live scheme switch, `CQmsStyle` cues, canvas and printing, the surfaces that stay light on
 purpose and how to test a switch: `src/common/theme/CLAUDE.md`.

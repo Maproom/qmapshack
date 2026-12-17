@@ -144,24 +144,37 @@ QString CTrkReadout::toToolTip() const {
     return "";
   }
 
+  // a row's background also lands under each cell's text, which a translucent colour shows twice
+  auto td = [](const QString& html, const QString& attributes = "") {
+    return "<td" + attributes + "><span style='background-color:transparent'>" + html + "</span></td>";
+  };
   QString rows;
-  auto addRow = [&rows](const QString& name, const QString& cellPoint, const QString& cellRange) {
+  qint32 count = 0;
+  // every other row striped, translucent so it fits a light and a dark tooltip alike
+  auto addTr = [&rows, &count, &td](const QString& name, const QString& cells) {
+    rows += (count++ % 2 == 0 ? "<tr bgcolor='#26808080'>" : "<tr>") + td(name.toHtmlEscaped() + "&nbsp;&nbsp;") +
+            cells + "</tr>";
+  };
+  auto addRow = [&addTr, &td](const QString& name, const QString& cellPoint, const QString& cellRange) {
     if (!cellPoint.isEmpty() || !cellRange.isEmpty()) {
-      rows += "<tr><td>" + name.toHtmlEscaped() + "&nbsp;&nbsp;</td><td>" + cellPoint + "&nbsp;&nbsp;</td><td>" +
-              cellRange + "</td></tr>";
+      addTr(name, td(cellPoint + "&nbsp;&nbsp;") + td(cellRange));
     }
   };
   for (qsizetype i = 0; i < columns.size(); i++) {
     addRow(columns[i].nameLong, toolTipCell(point, i), toolTipCell(range, i));
   }
+  // spans the range column, so a long value does not push it as far from the names
   for (const extra_t& extra : point.extras) {
-    addRow(extra.name, extra.text.toHtmlEscaped(), "");
+    if (!extra.text.isEmpty()) {
+      addTr(extra.name, td(extra.text.toHtmlEscaped(), " colspan='2'"));
+    }
   }
   for (const extra_t& extra : range.extras) {
     addRow(extra.name, "", extra.text.toHtmlEscaped());
   }
-  return "<table style='white-space:pre'><tr><td></td><td><b>" + point.title.toHtmlEscaped() + "</b></td><td><b>" +
-         range.title.toHtmlEscaped() + "</b></td></tr>" + rows + "</table>";
+  return "<table style='white-space:pre' cellspacing='0' cellpadding='1'><tr><td></td><td><b>" +
+         point.title.toHtmlEscaped() + "</b></td><td><b>" + range.title.toHtmlEscaped() + "</b></td></tr>" + rows +
+         "</table>";
 }
 
 QSize CTrkReadout::sizeHint() const { return {400, 3 * fontMetrics().height() + 2 * kPadY}; }

@@ -408,7 +408,7 @@ CTrkReadout::row_t CDetailsTrk::readoutPoint(const CTrackData::trkpt_t& pt) cons
 
   if (hasTime) {
     row.extras << CTrkReadout::extra_t{tr("Date"),
-                                       IUnit::datetime2string(pt.time, IUnit::eTimeFormatLong, pt.radPoint())};
+                                       IUnit::datetime2string(pt.time, IUnit::eTimeFormatShortPlusSecs, pt.radPoint())};
   }
   if (pt.surfaceClass >= 0) {
     row.extras << CTrkReadout::extra_t{tr("Surface class"), CSurface::className(CSurface::class_e(pt.surfaceClass))}

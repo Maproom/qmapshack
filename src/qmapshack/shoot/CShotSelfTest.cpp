@@ -3774,7 +3774,8 @@ void checkReadoutTracks(CHarness& h) {
     const CTrackData::trkpt_t* pt = trk->getTrackData().getTrkPtByTotalIndex(idx);
     details->setMouseFocus(pt);
     details->setMouseRangeFocus(trk->getTrackData().getTrkPtByTotalIndex(0), pt);
-    const QString& html = details->findChild<CTrkReadout*>("widgetReadout")->toToolTip();
+    static const QRegularExpression reSpan("</?span[^>]*>");
+    const QString html = details->findChild<CTrkReadout*>("widgetReadout")->toToolTip().remove(reSpan);
     static const QRegularExpression reMarkup("(<[^>]*>|&nbsp;)+");
     const bool hasNaN = html.contains("nan") || html.contains("inf");
     verdict(name, !hasNaN && use(html), QString(html).replace(reMarkup, " ").simplified());

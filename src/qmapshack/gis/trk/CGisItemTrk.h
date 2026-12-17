@@ -207,6 +207,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
      @return
    */
   QString getInfo(quint32 feature) const override;
+  /** @return the summary as a table of values and the warnings below it */
+  QString getInfoSummary() const;
   /// get a summary of a selected range
   QString getInfoRange() const;
   /** @return the statistics between two track points; ascent and descent NOFLOAT if the track's elevation is invalid */
@@ -316,6 +318,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   qreal getMax(const QString& source) const;
 
  private:
+  /** @return the red warnings about invalid values, each on a line of its own */
+  QString getInfoWarnings() const;
   void drawColorized(QPainter& p) const;
   void drawColorizedByActivity(QPainter& p) const;
   void drawColorizedByCategory(QPainter& p) const;

@@ -22,6 +22,7 @@
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <optional>
 
 #include "gis/trk/CTrkScenario.h"
 
@@ -79,13 +80,15 @@ class CTrkScenarioStore : public QObject {
   bool remove(const QString& id);
   /** @brief Make "Standard" the built-in one again */
   bool resetStandard();
+  /** @brief Take @p scenario as the built-in "Standard" from now on: the self test's cases need cells that stay */
+  void setBuiltInStandard(const CTrkScenario& scenario);
 
  signals:
   /** a scenario was saved, renamed or deleted, or all were read again */
   void sigChanged();
 
  private:
-  static CTrkScenario builtInStandard();
+  CTrkScenario builtInStandard() const;
   /** @return the complete path of the file, empty without a folder() */
   static QString pathOf(const QString& file);
   /**
@@ -102,7 +105,8 @@ class CTrkScenarioStore : public QObject {
   bool store(const entry_t& entry);
   void sort();
 
-  QList<entry_t> entries; /**< the first one is "Standard" */
+  QList<entry_t> entries;              /**< the first one is "Standard" */
+  std::optional<CTrkScenario> builtIn; /**< in place of the resource, see setBuiltInStandard() */
 };
 
 #endif  // CTRKSCENARIOSTORE_H

@@ -202,7 +202,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 void CDetailsTrk::changeEvent(QEvent* e) {
   QWidget::changeEvent(e);
 
-  // rebuilds the comment browser, the getInfo() markup of the summary and the themed tooltip, none
+  // rebuilds the comment browser, the getInfoSummary() markup and the themed tooltip, none
   // of which can be repaired from the content they already hold
   if (CUiTheme::isPaletteChange(e)) {
     updateData();
@@ -568,8 +568,11 @@ QWidget* CDetailsTrk::widgetOf(CTrkScenario::Part part) const {
   switch (part) {
     case CTrkScenario::Part::eMap:
       return plotTrack;
-    case CTrkScenario::Part::eInfo:
-      return infoPanel;
+    case CTrkScenario::Part::eSummary:
+    case CTrkScenario::Part::eActivities:
+    case CTrkScenario::Part::eComment:
+    case CTrkScenario::Part::eSurface:
+      return infoPanel->widget(part);
     case CTrkScenario::Part::ePointInfo:
       return frameTrackPointInfo;
     case CTrkScenario::Part::ePoints:

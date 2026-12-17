@@ -22,69 +22,91 @@
 
 #include "CMainWindow.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/surface/CSurfaceWidget.h"
 #include "helpers/CLinksDialog.h"
-#include "helpers/CSettings.h"
 #include "widgets/CTextEditWidget.h"
 
-CTrkInfoPanel::CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
-  setupUi(this);
+using Part = CTrkScenario::Part;
 
-  setupBlock(toolSummary, labelInfo, "summaryOpen");
-  setupBlock(toolActivities, labelActivityInfo, "activitiesOpen");
-  setupBlock(toolComment, textCmtDesc, "commentOpen");
-  setupBlock(toolSurfaces, widgetSurface, "surfacesOpen");
-
-  textCmtDesc->viewport()->setAutoFillBackground(false);
-  connect(textCmtDesc->document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged, this,
-          &CTrkInfoPanel::slotFitComment);
-  // queued: a dialog of the slot can outlive the browser, which still works on its click
-  connect(textCmtDesc, &QTextBrowser::anchorClicked, this, &CTrkInfoPanel::slotLinkActivated, Qt::QueuedConnection);
-  connect(widgetSurface, &CSurfaceWidget::sigSetup, &CMainWindow::self(), &CMainWindow::slotCreateSurfaceDatabase);
+namespace {
+/** @return a scroll area around @p content, a child of @p parent */
+QWidget* makeScrolled(QWidget* content, QWidget* parent) {
+  QScrollArea* scroll = new QScrollArea(parent);
+  scroll->setWidgetResizable(true);
+  scroll->setWidget(content);
+  return scroll;
 }
 
-void CTrkInfoPanel::setupBlock(QToolButton* title, QWidget* content, const QString& name) {
-  QFont font = title->font();
-  font.setBold(true);
-  title->setFont(font);
+/** @return a label for rich text at the top left, wrapped if @p isWrapped */
+QLabel* makeLabel(bool isWrapped) {
+  QLabel* label = new QLabel();
+  label->setAlignment(Qt::AlignLeading | Qt::AlignLeft | Qt::AlignTop);
+  label->setWordWrap(isWrapped);
+  label->setMargin(3);
+  label->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::TextSelectableByMouse);
+  return label;
+}
+}  // namespace
 
-  const QString key = "TrackDetails/Info/" + name;
-  const auto fold = [title, content](bool open) {
-    title->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
-    content->setVisible(open);
-  };
-  SETTINGS;
-  fold(cfg.value(key, true).toBool());
-  // not a checkable button: the style frames those while they are on
-  connect(title, &QToolButton::clicked, this, [content, fold, key]() {
-    const bool open = content->isHidden();
-    fold(open);
-    SETTINGS;
-    cfg.setValue(key, open);
-  });
+CTrkInfoPanel::CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent) : QObject(parent), trk(trk), parentWidget(parent) {
+  labelSummary = makeLabel(true);
+  partSummary = makeScrolled(labelSummary, parent);
+
+  // a table does not wrap: the part scrolls horizontally too
+  labelActivities = makeLabel(false);
+  partActivities = makeScrolled(labelActivities, parent);
+
+  textComment = new QTextBrowser(parent);
+  textComment->setOpenLinks(false);
+  textComment->viewport()->setAutoFillBackground(false);
+  // queued: a dialog of the slot can outlive the browser, which still works on its click
+  connect(textComment, &QTextBrowser::anchorClicked, this, &CTrkInfoPanel::slotLinkActivated, Qt::QueuedConnection);
+
+  widgetSurface = new CSurfaceWidget();
+  partSurface = makeScrolled(widgetSurface, parent);
+  connect(widgetSurface, &CSurfaceWidget::sigSetup, &CMainWindow::self(), &CMainWindow::slotCreateSurfaceDatabase);
+
+  partSummary->setObjectName("partSummary");
+  partActivities->setObjectName("partActivities");
+  textComment->setObjectName("partComment");
+  partSurface->setObjectName("partSurface");
+}
+
+QWidget* CTrkInfoPanel::widget(Part part) const {
+  switch (part) {
+    case Part::eSummary:
+      return partSummary;
+    case Part::eActivities:
+      return partActivities;
+    case Part::eComment:
+      return textComment;
+    case Part::eSurface:
+      return partSurface;
+    case Part::eGraph:
+    case Part::eMap:
+    case Part::ePointInfo:
+    case Part::ePoints:
+      break;
+  }
+  return nullptr;
 }
 
 void CTrkInfoPanel::updateData() {
-  labelInfo->setText(trk.getInfo(IGisItem::eFeatureNone));
+  labelSummary->setText(trk.getInfo(IGisItem::eFeatureNone));
 
   QString str;
   trk.getActivities().printSummary(str);
-  labelActivityInfo->setText(str);
-  // a single one has the values of the summary
-  blockActivities->setVisible(trk.getActivities().getActivityCount() > 1);
+  labelActivities->setText(str);
 
-  textCmtDesc->setHtml(IGisItem::createText(trk.isReadOnly(), trk.getComment(), trk.getDescription(), trk.getLinks()));
+  // setHtml() scrolls to the top: an update keeps the place
+  const qint32 position = textComment->verticalScrollBar()->value();
+  textComment->setHtml(IGisItem::createText(trk.isReadOnly(), trk.getComment(), trk.getDescription(), trk.getLinks()));
+  textComment->verticalScrollBar()->setValue(position);
   widgetSurface->setData(trk.getSurface());
 }
 
-void CTrkInfoPanel::slotFitComment(const QSizeF& size) {
-  // content wider than the part, e.g. a picture, scrolls by itself
-  const bool isWide = textCmtDesc->viewport()->width() < size.width();
-  const qint32 bar = isWide ? textCmtDesc->horizontalScrollBar()->sizeHint().height() : 0;
-  textCmtDesc->setFixedHeight(qCeil(size.height()) + bar);
-}
-
 void CTrkInfoPanel::editText(const QString& html, const std::function<void(const QString&)>& set) {
-  const QPointer<CTextEditWidget> dlg = new CTextEditWidget(html, this);
+  const QPointer<CTextEditWidget> dlg = new CTextEditWidget(html, parentWidget);
   const bool isAccepted = dlg->exec() == QDialog::Accepted;
   if (dlg.isNull()) {
     // the track went away meanwhile, and this with it
@@ -104,7 +126,7 @@ void CTrkInfoPanel::slotLinkActivated(const QUrl& url) {
     editText(trk.getDescription(), [this](const QString& html) { trk.setDescription(html); });
   } else if (url.toString() == "links") {
     QList<IGisItem::link_t> links = trk.getLinks();
-    const QPointer<CLinksDialog> dlg = new CLinksDialog(links, this);
+    const QPointer<CLinksDialog> dlg = new CLinksDialog(links, parentWidget);
     const bool isAccepted = dlg->exec() == QDialog::Accepted;
     if (dlg.isNull()) {
       // the track went away meanwhile, and this with it

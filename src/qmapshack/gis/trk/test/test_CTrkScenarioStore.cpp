@@ -118,8 +118,8 @@ void test_CTrkScenarioStore::standardIsBuiltIn() {
   QCOMPARE(standard.rows(), 8);
   QCOMPARE(standard.columns(), 10);
   QVERIFY(standard.isReadoutShown());
-  QVERIFY(standard.unusedParts().isEmpty());
-  QCOMPARE(standard.parts().size(), 7);
+  QCOMPARE(standard.unusedParts(), QList<Part>({Part::eActivities, Part::eSurface}));
+  QCOMPARE(standard.parts().size(), 8);
   // no gap: every cell is covered
   for (qint32 row = 0; row < standard.rows(); row++) {
     for (qint32 column = 0; column < standard.columns(); column++) {
@@ -131,7 +131,8 @@ void test_CTrkScenarioStore::standardIsBuiltIn() {
   QCOMPARE(standard.partAt(4, 0)->setup, CPlotSetup({{{"ql:progress"}}, CPlotAxis::Kind::eTime}));
   QCOMPARE(standard.partAt(7, 6)->type, Part::ePoints);
   QCOMPARE(standard.partAt(3, 9)->type, Part::eMap);
-  QCOMPARE(standard.partAt(4, 7)->type, Part::eInfo);
+  QCOMPARE(standard.partAt(4, 7)->type, Part::eSummary);
+  QCOMPARE(standard.partAt(5, 7)->type, Part::eComment);
   QCOMPARE(standard.partAt(6, 7)->type, Part::ePointInfo);
 }
 

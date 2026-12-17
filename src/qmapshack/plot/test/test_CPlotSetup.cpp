@@ -174,7 +174,7 @@ void test_CPlotSetup::distanceDropsTimeOnly() {
 
 void test_CPlotSetup::textForm() {
   CPlotSetup setup = makeSetup({"ele", "speed"});
-  setup.showActivities = false;
+  setup.activities = CPlotSetup::Activities::eNone;
   // a key of an unknown extension can hold any character
   setup.values << CPlotSetup::value_t{"ns:a,b;c d", YSide::eRight};
   const std::optional<CPlotSetup>& read = CPlotSetup::fromStringList(setup.toStringList());
@@ -183,6 +183,13 @@ void test_CPlotSetup::textForm() {
 
   setup.xKind = Kind::eLinear;
   QVERIFY(*read != setup);
+
+  // each way to mark the activities
+  for (const CPlotSetup::Activities activities :
+       {CPlotSetup::Activities::eLine, CPlotSetup::Activities::eFill, CPlotSetup::Activities::eNone}) {
+    setup.activities = activities;
+    QCOMPARE(CPlotSetup::fromStringList(setup.toStringList())->activities, activities);
+  }
 
   setup.isFilled = false;
   const std::optional<CPlotSetup>& readNoFill = CPlotSetup::fromStringList(setup.toStringList());

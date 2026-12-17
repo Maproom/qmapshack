@@ -76,6 +76,7 @@ class CPlotData {
     qreal x2 = NOFLOAT;
     QColor color; /**< invalid: a part without activity */
     QString label;
+    QIcon icon;
   };
 
   explicit CPlotData(CPlotAxis::Kind kind = CPlotAxis::Kind::eLinear) : xKind(kind) {}
@@ -110,6 +111,7 @@ class CPlotData {
 
   QList<marker_t> markers;   /**< waypoints, info points */
   QList<xrange_t> xranges;   /**< activities */
+  bool isXRangeLine = false; /**< the xranges as a line on the x axis, else in the fill of the first series */
   bool isFirstFilled = true; /**< the first series is filled down to its base */
 
   qreal selectionX1 = NOFLOAT;

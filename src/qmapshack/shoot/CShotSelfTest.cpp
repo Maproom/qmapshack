@@ -2642,12 +2642,15 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
       added = shown();
       press(dialog, "radioFilled_" + ele);
       filled = shown();
-      press(dialog, "checkActivities");
+      if (QComboBox* combo = dialog.findChild<QComboBox*>("comboActivities"); nullptr != combo) {
+        combo->setCurrentIndex(qint32(CPlotSetup::Activities::eNone));
+        settle(60);
+      }
       plain = shown();
     });
     const bool ok = used && hadActivities &&
-                    added.startsWith(QString("distance activities L%1 R%2 lines 2").arg(speed, ele)) &&
-                    filled.startsWith(QString("distance activities R%2 L%1 lines 2").arg(speed, ele)) &&
+                    added.startsWith(QString("distance activity line L%1 R%2 lines 2").arg(speed, ele)) &&
+                    filled.startsWith(QString("distance activity line R%2 L%1 lines 2").arg(speed, ele)) &&
                     plain.startsWith("distance no activities") && plain.endsWith("ranges 0");
     verdict(name, ok && controller->getSetup() == before,
             QString("%1 | %2 | %3 | then %4").arg(added, filled, plain, shown()));
@@ -5078,9 +5081,9 @@ void checkTrackDetails(CHarness& h) {
     "rows": [100, 100, 100, 100, 100, 100, 100, 100],
     "columns": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
     "parts": [
-      {"type": "graph", "cells": [0, 0, 7, 2], "id": 1, "setup": ["distance", "activities", "Lql:ele", "Lql:dem"]},
-      {"type": "graph", "cells": [0, 2, 7, 2], "id": 2, "setup": ["distance", "activities", "Lql:speeddist"]},
-      {"type": "graph", "cells": [0, 4, 7, 2], "id": 3, "setup": ["time", "activities", "Lql:progress"]},
+      {"type": "graph", "cells": [0, 0, 7, 2], "id": 1, "setup": ["distance", "activity line", "Lql:ele", "Lql:dem"]},
+      {"type": "graph", "cells": [0, 2, 7, 2], "id": 2, "setup": ["distance", "activity line", "Lql:speeddist"]},
+      {"type": "graph", "cells": [0, 4, 7, 2], "id": 3, "setup": ["time", "activity line", "Lql:progress"]},
       {"type": "points", "cells": [0, 6, 7, 2]},
       {"type": "map", "cells": [7, 0, 3, 4]},
       {"type": "summary", "cells": [7, 4, 3, 1]},

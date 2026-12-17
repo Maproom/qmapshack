@@ -127,6 +127,7 @@ class test_CPlotRenderer : public QObject {
   void focusValues();
   void focusValuesStyle();
   void activityFill();
+  void activityLine();
   void legendRow();
   void smokeAllParts();
 };
@@ -697,6 +698,38 @@ void test_CPlotRenderer::activityFill() {
     QCOMPARE(none.red(), none.green());
     QCOMPARE(none.green(), none.blue());
     QVERIFY(qAbs(none.red() - base.red()) < 64);  // faint
+  }
+}
+
+// the activities as a line on the x axis in their own colour; the fill keeps its plain colour
+void test_CPlotRenderer::activityLine() {
+  CPlotData data = lineData({{0, 10}, {100, 10}});
+  data.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"} << CPlotData::xrange_t{50, 100, Qt::darkCyan, "Foot"};
+  data.isXRangeLine = true;
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
+    CPlotRenderer renderer = halfFilled(data);
+    const QImage image = render(renderer, palette);
+    const QRectF area = renderer.layout(kRect);
+    const qint32 x = qRound(renderer.pxOf(15));
+
+    const bool isDark = palette.color(QPalette::Base).lightness() < 128;
+    const QColor line(image.pixel(x, qRound(area.bottom() - 3)));
+    if (isDark) {
+      // lifted toward white to show on the dark background
+      QVERIFY(line.lightness() > QColor(Qt::darkRed).lightness());
+      QVERIFY(line.red() > line.green());
+    } else {
+      QCOMPARE(line, QColor(Qt::darkRed));
+    }
+
+    // a line up to the series where the next activity starts, none in the fill elsewhere
+    const qint32 xStart = qRound(renderer.pxOf(50) - 0.5);
+    const QColor start(image.pixel(xStart, qRound(area.bottom() - 30)));
+    QVERIFY(start.blue() > start.red() + 40 || start.green() > start.red() + 40);
+    QVERIFY(start != QColor(image.pixel(x, qRound(area.bottom() - 30))));
+
+    const QColor fill(image.pixel(x, qRound(area.bottom() - 30)));
+    QCOMPARE(fill, isDark ? QColor(0x1f, 0x4f, 0xbf) : QColor(0, 0, 255));
   }
 }
 

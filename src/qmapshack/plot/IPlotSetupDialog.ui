@@ -96,11 +96,28 @@
     </widget>
    </item>
    <item>
-    <widget class="QCheckBox" name="checkActivities">
-     <property name="text">
-      <string>Show activities</string>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="layoutActivities">
+     <item>
+      <widget class="QLabel" name="labelActivities">
+       <property name="text">
+        <string>Activities</string>
+       </property>
+       <property name="buddy">
+        <cstring>comboActivities</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="comboActivities"/>
+     </item>
+     <item>
+      <spacer name="spacerActivities">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QDialogButtonBox" name="buttonBox">

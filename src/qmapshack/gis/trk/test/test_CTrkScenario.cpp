@@ -275,7 +275,7 @@ void test_CTrkScenario::jsonForm() {
   scenario.setColumnStretch(9, 1);
   scenario.setReadoutShown(false);
   CPlotSetup setup{{{"ele"}, {"ns:a,b;\"c\" \u00e4", CPlotData::YSide::eRight}}, CPlotAxis::Kind::eTime};
-  setup.showActivities = false;
+  setup.activities = CPlotSetup::Activities::eNone;
   QVERIFY(scenario.setGraphSetup(3, setup));
   QCOMPARE(CTrkScenario::fromJson(scenario.toJson()), scenario);
 

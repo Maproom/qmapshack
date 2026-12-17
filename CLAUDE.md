@@ -55,7 +55,7 @@ src/
 - **Read `README_CODING.md` before writing code.**
 - **Before a PR: Clang-Tidy and Clazy**: `ninja -C build -t compdb > <scratch>/compile_commands.json`, then
   `$B/clang-tidy -p <scratch> <files>` and `$B/clazy-standalone -p <scratch>/compile_commands.json <files>`, with
-  `B=/usr/bin` (LLVM 18; files as absolute paths). No
+  `B=/opt/Qt/Tools/QtCreator/libexec/qtcreator/clang/bin` (LLVM 18; files as absolute paths). No
   `.clang-tidy`: default checks. `#pragma pack` from `CGarminImg.h` is known.
 - **Dead code goes in the change that makes it dead**, never left for a later ticket.
 - **Never commit or push** without being asked for that specific change.
@@ -254,6 +254,11 @@ smallest the main window can be. Each of these reads a *preferred* width as a *r
   wrapped label in an item widget is clipped as the tree narrows; recompute the item size hints from
   `heightForWidth()` on resize.
 - **A combo box beside a field frame adds both widths**; stack it above instead.
+- **A window's size comes from its layout and size policies in the `.ui`**, never from `resize()` in code or an event
+  handler. A window that fits its contents gets `sizeConstraint` `SetFixedSize`; with the default constraint it can open
+  shorter than its contents.
+- **`QComboBox` is `Fixed` vertically by default** (`QToolButton` both ways): beside buttons set to `Preferred` it
+  stays lower unless it gets `Preferred` too.
 
 ---
 

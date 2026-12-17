@@ -104,6 +104,7 @@ class test_CPlotRenderer : public QObject {
   void noData();
   void onePoint();
   void flatData();
+  void chosenColor();
   void rightAxisOnly();
   void ticMarks_data();
   void ticMarks();
@@ -287,10 +288,45 @@ void test_CPlotRenderer::flatData() {
   QVERIFY(found);
 }
 
+// a series drawn in the colour chosen for it, in either scheme
+void test_CPlotRenderer::chosenColor() {
+  CPlotData data;
+  CPlotData::series_t series;
+  series.points = {{0, 7}, {10, 7}, {20, 7}};
+  series.colorIdx = 3;
+  data.addSeries(series);
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
+    CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
+    const QImage image = render(renderer, palette);
+    const QRectF area = renderer.layout(kRect);
+    const QColor line = CPlotRenderer::seriesColor(3, palette);
+    QVERIFY(line != CPlotRenderer::seriesColor(0, palette));
+    const qint32 px = qRound(renderer.pxOf(5));
+    bool found = false;
+    for (qint32 y = qRound(area.center().y()) - 1; y <= qRound(area.center().y()) + 1; y++) {
+      found |= QColor(image.pixel(px, y)) == line || QColor(image.pixel(px + 1, y)) == line;
+    }
+    QVERIFY(found);
+  }
+
+  // the fill takes the colour of its line
+  CPlotData filled;
+  series.points = {{0, 10}, {100, 10}};
+  series.colorIdx = 1;
+  filled.addSeries(series);
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
+    CPlotRenderer renderer = halfFilled(filled);
+    const QImage image = render(renderer, palette);
+    const QRectF area = renderer.layout(kRect);
+    QCOMPARE(image.pixel(qRound(renderer.pxOf(25)), qRound(area.bottom() - 30)),
+             CPlotRenderer::fillColor(CPlotRenderer::seriesColor(1, palette), palette).rgb());
+  }
+}
+
 // with only a right y axis the left margin still holds half the first x label
 void test_CPlotRenderer::rightAxisOnly() {
   CPlotData data;
-  data.addSeries({"Speed", YSide::eRight, {{0, 0}, {100, 10}}, QColor()});
+  data.addSeries({"Speed", YSide::eRight, {{0, 0}, {100, 10}}});
   data.markers << CPlotData::marker_t{50, 5, QIcon(), "W", YSide::eRight};
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
   const QFontMetrics fm(QFont{});
@@ -324,10 +360,10 @@ void test_CPlotRenderer::ticMarks() {
 
   CPlotData data;
   if (hasLeft) {
-    data.addSeries({"Left", YSide::eLeft, {{0, 5}, {100, 5}}, QColor()});
+    data.addSeries({"Left", YSide::eLeft, {{0, 5}, {100, 5}}});
   }
   if (hasRight) {
-    data.addSeries({"Right", YSide::eRight, {{0, 5}, {100, 5}}, QColor()});
+    data.addSeries({"Right", YSide::eRight, {{0, 5}, {100, 5}}});
   }
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
   // the lines stay off the edges
@@ -359,7 +395,7 @@ void test_CPlotRenderer::ticMarks() {
 void test_CPlotRenderer::markerSide() {
   auto withMarker = [](qreal y, YSide side) {
     CPlotData data = lineData({{0, 1}, {100, 1}});
-    data.addSeries({"Right", YSide::eRight, {{0, 1}, {100, 1}}, QColor()});
+    data.addSeries({"Right", YSide::eRight, {{0, 1}, {100, 1}}});
     data.markers << CPlotData::marker_t{50, y, QIcon(), "", side};
     CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
     renderer.setYView(YSide::eLeft, 0, 20);
@@ -450,7 +486,7 @@ void test_CPlotRenderer::extentNumbers() {
 
   // the line stays off both edges
   CPlotData data;
-  data.addSeries({"", side, {{45, 10}, {55, 20}}, QColor()});
+  data.addSeries({"", side, {{45, 10}, {55, 20}}});
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
   renderer.setXView(0, 100);
   renderer.setYView(side, viewMin, viewMax);
@@ -585,8 +621,8 @@ CPlotData focusData(qint32 focus) {
   CPlotData data;
   data.yAxisLeft = {"Elevation", "m", 1.0};
   data.yAxisRight = {"Speed", "km/h", 3.6};
-  CPlotData::series_t ele{"Elevation", YSide::eLeft, {}, QColor()};
-  CPlotData::series_t speed{"Speed", YSide::eRight, {}, QColor()};
+  CPlotData::series_t ele{"Elevation", YSide::eLeft, {}};
+  CPlotData::series_t speed{"Speed", YSide::eRight, {}};
   for (qint32 i = 0; i <= 100; i++) {
     ele.points << QPointF(i, 100 + i);
     ele.ids << i;
@@ -673,7 +709,8 @@ void test_CPlotRenderer::activityFill() {
     CPlotRenderer renderer = halfFilled(data);
     const QImage image = render(renderer);
     const QRectF area = renderer.layout(kRect);
-    QCOMPARE(QColor(image.pixel(qRound(renderer.pxOf(25)), qRound(area.bottom() - 5))), QColor(0, 0, 255));
+    QCOMPARE(image.pixel(qRound(renderer.pxOf(25)), qRound(area.bottom() - 5)),
+             CPlotRenderer::fillColor(CPlotRenderer::seriesColor(0, lightPalette()), lightPalette()).rgb());
   }
 
   // two colours of one hue, as the default activities have
@@ -701,7 +738,7 @@ void test_CPlotRenderer::activityFill() {
   }
 }
 
-// the activities as a line on the x axis in their own colour; the fill keeps its plain colour
+// the activities as a line on the x axis in their own colour; the fill keeps the colour of its line
 void test_CPlotRenderer::activityLine() {
   CPlotData data = lineData({{0, 10}, {100, 10}});
   data.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"} << CPlotData::xrange_t{50, 100, Qt::darkCyan, "Foot"};
@@ -729,7 +766,7 @@ void test_CPlotRenderer::activityLine() {
     QVERIFY(start != QColor(image.pixel(x, qRound(area.bottom() - 30))));
 
     const QColor fill(image.pixel(x, qRound(area.bottom() - 30)));
-    QCOMPARE(fill, isDark ? QColor(0x1f, 0x4f, 0xbf) : QColor(0, 0, 255));
+    QCOMPARE(fill.rgb(), CPlotRenderer::fillColor(CPlotRenderer::seriesColor(0, palette), palette).rgb());
   }
 }
 
@@ -744,7 +781,7 @@ void test_CPlotRenderer::legendRow() {
 
   const CPlotData one = lineData({{0, 0}, {100, 10}});
   CPlotData two = one;
-  two.addSeries({"DEM", YSide::eLeft, {{0, 1}, {100, 11}}, QColor()});
+  two.addSeries({"DEM", YSide::eLeft, {{0, 1}, {100, 11}}});
   CPlotData activity = one;
   activity.xranges << CPlotData::xrange_t{0, 50, Qt::darkRed, "Bike"};
   CPlotData noColor = one;
@@ -809,7 +846,7 @@ void test_CPlotRenderer::linesOverSelection() {
   QFETCH(qint32, side);
 
   CPlotData data = lineData({{0, 10}, {100, 10}});
-  data.addSeries({"Second", YSide(side), {{0, 5}, {100, 5}}, QColor()});
+  data.addSeries({"Second", YSide(side), {{0, 5}, {100, 5}}});
   data.selectionX1 = 20;
   data.selectionX2 = 80;
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
@@ -842,7 +879,8 @@ void test_CPlotRenderer::crossingFill() {
   const qint32 px = qRound(renderer.pxOf(110));
   // off the grid line at 60
   const qint32 py = qRound(area.bottom() - area.height() * 60 / 120) + 3;
-  QCOMPARE(QColor(image.pixel(px, py)), QColor(0, 0, 255));
+  QCOMPARE(image.pixel(px, py),
+           CPlotRenderer::fillColor(CPlotRenderer::seriesColor(0, lightPalette()), lightPalette()).rgb());
 }
 
 // every part at once, light and dark, zoomed and in each style: paints without a crash
@@ -859,10 +897,10 @@ void test_CPlotRenderer::smokeAllParts() {
     ele << QPointF(1.7e9 + i * 60, 500 + 100 * std::sin(i / 10.0));
     speed << QPointF(1.7e9 + i * 60, i % 10 == 5 ? NOFLOAT : 3 + std::cos(i / 7.0));
   }
-  data.addSeries({"Elevation", YSide::eLeft, ele, QColor()});
-  data.addSeries({"Speed", YSide::eRight, speed, QColor()});
+  data.addSeries({"Elevation", YSide::eLeft, ele});
+  data.addSeries({"Speed", YSide::eRight, speed});
   for (qint32 i = 0; i < 20; i++) {
-    data.addSeries({QString::number(i), YSide::eLeft, ele, QColor()});
+    data.addSeries({QString::number(i), YSide::eLeft, ele});
   }
   data.markers << CPlotData::marker_t{1.7e9 + 600, 550, QIcon(), "A"}
                << CPlotData::marker_t{1.7e9 + 3000, NOFLOAT, QIcon(), "B"};

@@ -56,15 +56,15 @@ constexpr color_pair_t kSeriesColors[] = {
     {0xffa05000, 0xffffa64d},  // orange
     {0xff505050, 0xffc0c0c0},  // grey
 };
-constexpr qreal kActivityShare = 0.45;    /**< share of the activity colour in its fill, the rest background */
-constexpr qreal kActivityShareDark = 0.6; /**< the same on a dark background */
-constexpr qreal kActivityLiftDark = 0.35; /**< share of white in the activity colour first, on a dark background */
-constexpr qreal kActivityLineHeight = 6;  /**< [px] height of the activity line on the x axis */
-constexpr qreal kActivityIconSize = 16;   /**< [px] */
-constexpr qreal kActivityChipPad = 2;     /**< [px] around the icon */
+static_assert(std::size(kSeriesColors) == CPlotData::kColorCount);
+constexpr qreal kFillShare = 0.45;       /**< share of a colour in its fill, the rest background */
+constexpr qreal kFillShareDark = 0.6;    /**< the same on a dark background */
+constexpr qreal kLiftDark = 0.35;        /**< share of white in the activity colour first, on a dark background */
+constexpr qreal kActivityLineHeight = 6; /**< [px] height of the activity line on the x axis */
+constexpr qreal kActivityIconSize = 16;  /**< [px] */
+constexpr qreal kActivityChipPad = 2;    /**< [px] around the icon */
 constexpr qreal kActivityChipOpacity = 0.85;
-constexpr qreal kNoActivityFill = 0.14;                   /**< opacity of the fill in a part without activity */
-constexpr color_pair_t kFill = {0xff0000ff, 0xff1f4fbf};  // below the first series
+constexpr qreal kNoActivityFill = 0.14; /**< opacity of the fill in a part without activity */
 constexpr color_pair_t kSelectionFill = {0xff006400, 0xff2e8b57};
 constexpr color_pair_t kSelectionLine = {0xff00ff00, 0xff7cfc00};
 constexpr color_pair_t kFocus = {0xffff0000, 0xffff5050};
@@ -75,19 +75,9 @@ QColor pick(const color_pair_t& pair, const QPalette& palette) {
   return QColor::fromRgba(isDark(palette) ? pair.dark : pair.light);
 }
 
-/** @return the fill of an activity: its colour mixed into the background, so colours of one hue stay apart */
-QColor activityFill(const QColor& color, const QPalette& palette) {
-  const QColor& base = palette.color(QPalette::Base);
-  if (isDark(palette)) {
-    // dark colours would vanish in a dark background
-    return mixed(base, mixed(color, Qt::white, kActivityLiftDark), kActivityShareDark);
-  }
-  return mixed(base, color, kActivityShare);
-}
-
 /** @return the colour of an activity's line: its own, lifted on a dark background */
 QColor activityLineColor(const QColor& color, const QPalette& palette) {
-  return isDark(palette) ? mixed(color, Qt::white, kActivityLiftDark) : color;
+  return isDark(palette) ? mixed(color, Qt::white, kLiftDark) : color;
 }
 
 /** @return the y of @p points at @p x, linear between two points; NOFLOAT in a gap or outside */
@@ -310,6 +300,20 @@ qreal CPlotRenderer::pxOf(qreal x) const {
   return mapX(axes.x, graphArea, x);
 }
 
+QColor CPlotRenderer::colorOf(qsizetype idx, const QPalette& palette) const {
+  const qint32 colorIdx = data.series()[idx].colorIdx;
+  return seriesColor(colorIdx >= 0 ? colorIdx : idx, palette);
+}
+
+QColor CPlotRenderer::fillColor(const QColor& color, const QPalette& palette) {
+  const QColor& base = palette.color(QPalette::Base);
+  if (isDark(palette)) {
+    // dark colours would vanish in a dark background
+    return mixed(base, mixed(color, Qt::white, kLiftDark), kFillShareDark);
+  }
+  return mixed(base, color, kFillShare);
+}
+
 QColor CPlotRenderer::seriesColor(qsizetype idx, const QPalette& palette) {
   constexpr qsizetype n = std::size(kSeriesColors);
   return pick(kSeriesColors[idx % n], palette);
@@ -405,7 +409,7 @@ void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primar
     }
 
     const qreal base = mapY(axisYItem, graphArea, qBound(axisYItem.min(), 0.0, axisYItem.max()));
-    const QColor color = item.color.isValid() ? item.color : seriesColor(idx, palette);
+    const QColor color = colorOf(idx, palette);
     // the first series is filled down to the base if it has a fill, in the activity colours if they are not a line
     const bool isFilled = idx == 0 && data.isFirstFilled;
     const bool fillActivities = isFilled && style.showActivities && !data.isXRangeLine && !data.xranges.isEmpty();
@@ -424,7 +428,7 @@ void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primar
         area.prepend(QPointF(line.first().x(), base));
         area.append(QPointF(line.last().x(), base));
         p.setPen(Qt::NoPen);
-        p.setBrush(pick(kFill, palette));
+        p.setBrush(fillColor(color, palette));
         p.drawPolygon(area, Qt::WindingFill);
       }
 
@@ -457,7 +461,7 @@ void CPlotRenderer::drawActivityFill(QPainter& p, const QPalette& palette, const
     QColor fill = palette.color(QPalette::Text);
     fill.setAlphaF(kNoActivityFill);
     if (range.color.isValid()) {
-      fill = activityFill(range.color, palette);
+      fill = fillColor(range.color, palette);
     }
     p.setBrush(fill);
     for (const QPolygonF& run : visibleRuns(item.points, x1, x2)) {
@@ -560,7 +564,7 @@ void CPlotRenderer::drawSelection(QPainter& p, const QPalette& palette) const {
     p.drawPolyline(line);
   }
 
-  p.setPen(QPen(seriesColor(0, palette), 2));
+  p.setPen(QPen(colorOf(0, palette), 2));
   for (const qreal x : {data.selectionX1, data.selectionX2}) {
     const qreal px = pxOf(x);
     if (px != NOFLOAT) {
@@ -869,14 +873,14 @@ void CPlotRenderer::drawLegend(QPainter& p, const QPalette& palette, const QRect
   };
   for (qsizetype idx = 0; idx < seriesCount; idx++) {
     const CPlotData::series_t& item = series[idx];
-    p.setPen(QPen(item.color.isValid() ? item.color : seriesColor(idx, palette), style.lineWidth));
+    p.setPen(QPen(colorOf(idx, palette), style.lineWidth));
     p.drawLine(QPointF(x, y - h / 2), QPointF(x + kSwatchWidth, y - h / 2));
     label(item.label);
   }
   for (const CPlotData::xrange_t* range : legendActivities()) {
     // as in the graph, framed in the text colour to show on any background
     const QColor swatch =
-        data.isXRangeLine ? activityLineColor(range->color, palette) : activityFill(range->color, palette);
+        data.isXRangeLine ? activityLineColor(range->color, palette) : fillColor(range->color, palette);
     p.setPen(QPen(palette.color(QPalette::Text), 1));
     p.setBrush(swatch);
     p.drawRect(QRectF(x + 0.5, y - h + 0.5, (kSwatchWidth - 1), h - 1));
@@ -920,8 +924,7 @@ void CPlotRenderer::drawFocusValues(QPainter& p, const QPalette& palette, const 
     }
     const CPlotData::axis_t& axis = item.side == CPlotData::YSide::eLeft ? data.yAxisLeft : data.yAxisRight;
     const QString& number = plain.toString(y * axis.scale, 'f', item.digits);
-    lines << line_t{axis.unit.isEmpty() ? number : number + " " + axis.unit,
-                    item.color.isValid() ? item.color : seriesColor(idx, palette)};
+    lines << line_t{axis.unit.isEmpty() ? number : number + " " + axis.unit, colorOf(idx, palette)};
 
     // outside the graph while zoomed or beyond a limit
     const qreal py = pyOf(item.side, y);

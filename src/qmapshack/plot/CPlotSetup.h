@@ -39,6 +39,7 @@ class CPlotSetup {
   struct value_t {
     QString key; /**< a data source of the track, see CKnownExtension, or kDem */
     CPlotData::YSide side = CPlotData::YSide::eLeft;
+    qint32 colorIdx = -1; /**< below CPlotData::kColorCount, see CPlotRenderer::seriesColor(); -1: by its place */
 
     bool operator==(const value_t&) const = default;
   };
@@ -83,6 +84,9 @@ class CPlotSetup {
 
   /** @brief Show the value @p key on @p side; if that side has another unit, all values change their side */
   void setSide(const QString& key, CPlotData::YSide side, const QList<choice_t>& choices);
+
+  /** @brief Draw the value @p key in series colour @p colorIdx, see value_t::colorIdx */
+  void setColorIdx(const QString& key, qint32 colorIdx);
 
   /** @brief Set the x axis; a distance axis drops the values that work over time only */
   void setXKind(CPlotAxis::Kind kind, const QList<choice_t>& choices);

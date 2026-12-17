@@ -2657,6 +2657,46 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
   }
 
   {
+    const QString name = "a value's colour is chosen in the graph dialog, and Fill without a fill is the line";
+    const CPlotSetup before{{{speed}}};
+    controller->setSetup(before, true);
+    QString chosen;
+    qint32 colorDrawn = -1;
+    bool isOffUnshown = false, isFillLine = false;
+    const bool used = withDialog(actionSetup, [&](QDialog& dialog) {
+      QToolButton* button = dialog.findChild<QToolButton*>("buttonColor_" + speed);
+      QToolButton* buttonUnshown = dialog.findChild<QToolButton*>("buttonColor_" + ele);
+      isOffUnshown = nullptr != buttonUnshown && !buttonUnshown->isEnabled();
+      if (nullptr != button && nullptr != button->menu()) {
+        for (QAction* action : button->menu()->actions()) {
+          if (action->data().toInt() == 4) {
+            action->trigger();
+            settle(60);
+            break;
+          }
+        }
+      }
+      chosen = shown();
+      colorDrawn = plot->getData().series().isEmpty() ? -1 : plot->getData().series().first().colorIdx;
+
+      if (QComboBox* combo = dialog.findChild<QComboBox*>("comboActivities"); nullptr != combo) {
+        combo->setCurrentIndex(qint32(CPlotSetup::Activities::eFill));
+        settle(60);
+        press(dialog, "radioNoFill");
+        isFillLine = plot->getData().isXRangeLine && !plot->getData().xranges.isEmpty();
+      }
+    });
+    const bool ok = used && isOffUnshown && chosen.startsWith(QString("distance activity line 4L%1").arg(speed)) &&
+                    colorDrawn == 4 && isFillLine;
+    verdict(name, ok && controller->getSetup() == before,
+            QString("%1, drawn %2 | unshown off %3, fill without a fill a line %4")
+                .arg(chosen)
+                .arg(colorDrawn)
+                .arg(isOffUnshown)
+                .arg(isFillLine));
+  }
+
+  {
     const QString name = "Cancel in the graph dialog restores the zoom of the only graph over time";
     CPlotWidget* plotTime = plot1->parentWidget()->findChild<CPlotWidget*>("plotGraph3");
     const CPlotData::extent_t extent = plotTime->getData().xExtent();

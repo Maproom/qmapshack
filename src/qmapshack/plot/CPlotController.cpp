@@ -428,8 +428,8 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       sideEle = value.side;
       label = hasOtherEle ? tr("GPS") : label;
     }
-    data.addSeries({label, value.side, line.points, QColor(), limitKey(value.key), line.ids,
-                    digitsOf(value.key, line.points, info.factor)});
+    data.addSeries({label, value.side, line.points, limitKey(value.key), line.ids,
+                    digitsOf(value.key, line.points, info.factor), value.colorIdx});
   }
 
   if (sideEle.has_value()) {
@@ -437,7 +437,7 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       const line_t& line = linePoints(trk, setup.xKind, [&trk](const CTrackData::trkpt_t& pt) {
         return (pt.ele == NOINT) ? NOFLOAT : trk.getElevationInterpolated(pt.distance);
       });
-      data.addSeries({tr("Interp."), *sideEle, line.points, QColor(), CKnownExtension::internalEle, line.ids, 0});
+      data.addSeries({tr("Interp."), *sideEle, line.points, CKnownExtension::internalEle, line.ids, 0});
     }
     data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
   }

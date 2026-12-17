@@ -33,7 +33,7 @@ myst_heading_anchors = 3
 
 # A MyST extension is enabled only once a page uses it. Never a math extension: it loads MathJax
 # from the internet into the offline help.
-myst_enable_extensions = []
+myst_enable_extensions = ["attrs_inline"]
 
 
 def alt_text_from_name(app, doctree):

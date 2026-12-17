@@ -12,11 +12,14 @@ Das macht QMapShack zum perfekten Werkzeug, um die Welt zu erkunden.
 :hidden:
 
 pages/quickstart
+pages/track-details
 genindex
 ```
 
 - [Schnellstart](pages/quickstart.md): Ihre ersten Schritte, vom ersten Start bis zum Track auf Ihrem Gerät.
     Die Seiten folgen der Reihenfolge, in der Sie QMapShack einrichten.
+- [Trackdetails](pages/track-details.md): was jeder Teil der Trackdetails zeigt und wo jede Einstellung
+    gespeichert wird.
 - [Stichwortverzeichnis](genindex): ein Thema über ein Stichwort finden.
 
 Themen, die hier noch fehlen, stehen im [QMapShack-Wiki][WIKI].

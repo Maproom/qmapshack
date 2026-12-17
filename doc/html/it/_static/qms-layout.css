@@ -20,3 +20,66 @@ article li > img.below-right {
   margin: 0.5em 0 0 auto;
   border: 1px solid var(--color-background-border);
 }
+
+
+/* Panels side by side: a {container} qms-places holding {admonition}s of class qms-place. */
+article .qms-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+article .admonition.qms-place {
+  margin: 0;
+  padding: 0 0.9rem 0.6rem;
+  border-left: 0;
+  border-top: 0.35rem solid var(--qms-place);
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: var(--color-background-secondary);
+  box-shadow: none;
+}
+
+article .admonition.qms-place > .admonition-title {
+  margin: 0 -0.9rem 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+article .admonition.qms-place > .admonition-title::before {
+  display: none;
+}
+
+article .admonition.qms-place ul {
+  padding-left: 1.1rem;
+}
+
+/* One color per place, for the panel and the tag of the same class. */
+.qms-scenario { --qms-place: #ffe600; --qms-ink: #111; }
+.qms-track    { --qms-place: #4aa8ff; --qms-ink: #111; }
+.qms-settings { --qms-place: var(--color-foreground-primary); --qms-ink: var(--color-foreground-primary); }
+.qms-none     { --qms-place: var(--color-foreground-muted); --qms-ink: var(--color-foreground-primary); }
+
+/* A tag: [Scenario]{.qms-tag .qms-scenario} */
+.qms-tag {
+  display: inline-block;
+  padding: 0 0.5em;
+  border-radius: 1em;
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--qms-place);
+  color: var(--qms-ink);
+}
+
+.qms-tag.qms-settings,
+.qms-tag.qms-none {
+  background: transparent;
+  border: 1.5px solid var(--qms-place);
+}
+
+.qms-tag.qms-none {
+  border-style: dashed;
+}

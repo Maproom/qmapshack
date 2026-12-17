@@ -111,7 +111,8 @@ qint32 scaleWidth(const CPlotAxis& axis, const QFontMetrics& fm) {
     return 0;
   }
   qint32 width = 0;
-  for (const CPlotAxis::tic_t& tic : axis.tics()) {
+  const QList<CPlotAxis::tic_t>& ticList = axis.tics();
+  for (const CPlotAxis::tic_t& tic : ticList) {
     width = qMax(width, fm.horizontalAdvance(tic.label));
   }
   return width;
@@ -418,7 +419,8 @@ void CPlotRenderer::drawSeries(QPainter& p, const QPalette& palette, bool primar
       drawActivityFill(p, palette, item, axisYItem, base);
     }
 
-    for (const QPolygonF& run : visibleRuns(item.points, axes.x.min(), axes.x.max())) {
+    const QList<QPolygonF>& runs = visibleRuns(item.points, axes.x.min(), axes.x.max());
+    for (const QPolygonF& run : runs) {
       QPolygonF line;
       for (const QPointF& pt : run) {
         line << QPointF(mapX(axes.x, graphArea, pt.x()), mapY(axisYItem, graphArea, pt.y()));
@@ -465,7 +467,8 @@ void CPlotRenderer::drawActivityFill(QPainter& p, const QPalette& palette, const
       fill = fillColor(range.color, palette);
     }
     p.setBrush(fill);
-    for (const QPolygonF& run : visibleRuns(item.points, x1, x2)) {
+    const QList<QPolygonF>& runs = visibleRuns(item.points, x1, x2);
+    for (const QPolygonF& run : runs) {
       QPolygonF area;
       area << QPointF(mapX(axes.x, graphArea, run.first().x()), base);
       for (const QPointF& pt : run) {
@@ -548,7 +551,8 @@ void CPlotRenderer::drawSelection(QPainter& p, const QPalette& palette) const {
   p.save();
   p.setClipRect(graphArea);
   const qreal base = mapY(axisYItem, graphArea, qBound(axisYItem.min(), 0.0, axisYItem.max()));
-  for (const QPolygonF& run : visibleRuns(item.points, x1, x2)) {
+  const QList<QPolygonF>& runs = visibleRuns(item.points, x1, x2);
+  for (const QPolygonF& run : runs) {
     QPolygonF line;
     for (const QPointF& pt : run) {
       line << QPointF(mapX(axes.x, graphArea, pt.x()), mapY(axisYItem, graphArea, pt.y()));
@@ -675,7 +679,8 @@ void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
     const qreal py = mapY(axisYGrid, graphArea, tic.val);
     p.drawLine(QPointF(graphArea.left(), py), QPointF(graphArea.left() + kTicLength, py));
   }
-  for (const CPlotAxis::tic_t& tic : axisYRight.tics()) {
+  const QList<CPlotAxis::tic_t>& ticList = axisYRight.tics();
+  for (const CPlotAxis::tic_t& tic : ticList) {
     const qreal py = mapY(axisYRight, graphArea, tic.val);
     p.drawLine(QPointF(graphArea.right(), py), QPointF(graphArea.right() - kTicLength, py));
   }
@@ -694,7 +699,8 @@ void CPlotRenderer::drawScales(QPainter& p, const QPalette& palette, const QFont
 
   // x: skip a label that would overlap the one before
   qreal lastRight = -std::numeric_limits<qreal>::max();
-  for (const CPlotAxis::tic_t& tic : axes.x.tics()) {
+  const QList<CPlotAxis::tic_t>& ticList = axes.x.tics();
+  for (const CPlotAxis::tic_t& tic : ticList) {
     const qreal width = fm.horizontalAdvance(tic.label);
     const QRectF rectText(mapX(axes.x, graphArea, tic.val) - width / 2, graphArea.bottom() + dy, width, fm.height());
     if (rectText.left() < lastRight + 5) {
@@ -879,7 +885,8 @@ void CPlotRenderer::drawLegend(QPainter& p, const QPalette& palette, const QRect
     p.drawLine(QPointF(x, y - h / 2), QPointF(x + kSwatchWidth, y - h / 2));
     label(item.label);
   }
-  for (const CPlotData::xrange_t* range : legendActivities()) {
+  const QList<const CPlotData::xrange_t*>& ranges = legendActivities();
+  for (const CPlotData::xrange_t* range : ranges) {
     // as in the graph, framed in the text colour to show on any background
     const QColor swatch =
         data.isXRangeLine ? activityLineColor(range->color, palette) : fillColor(range->color, palette);

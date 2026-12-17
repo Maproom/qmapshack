@@ -168,7 +168,8 @@ std::optional<CPlotSetup> CPlotSetup::fromStringList(const QStringList& list) {
                                                 : Activities::eNone;
   // optional, a value starts with its side, after its colour if it has one
   setup.isFilled = (list.size() < 3) || (list[2] != kNoFill);
-  for (const QString& entry : list.mid(setup.isFilled ? 2 : 3)) {
+  const QStringList& values = list.mid(setup.isFilled ? 2 : 3);
+  for (const QString& entry : values) {
     // one digit; a colour the list lacks is dropped
     const qint32 digit = entry.isEmpty() ? -1 : entry[0].unicode() - u'0';
     const bool hasColor = digit >= 0 && digit <= 9;

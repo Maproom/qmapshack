@@ -9,6 +9,7 @@ V1.XX.X
 [QMS-1453] Track details: one list of track point infos and attached waypoints along the track
 [QMS-1455] Track details: overview map with the map behind the track and a view around the point
 [QMS-1457] Track details: one filter parameter area under the list of filters
+[QMS-1459] Track details: graphs and information arranged freely and saved as scenarios
 [QMS-1489] macOS build scripts maintenance: Build with latest stable PROJ/GDAL/Routino releases
 [QMS-1491] Documentation images: frames in yellow and blue, around several widgets
 

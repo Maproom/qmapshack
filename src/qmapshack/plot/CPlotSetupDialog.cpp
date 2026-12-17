@@ -165,7 +165,8 @@ QMenu* CPlotSetupDialog::colorMenu(const QString& key) {
   }
   // the swatches follow the colour scheme
   connect(menu, &QMenu::aboutToShow, this, [this, menu]() {
-    for (QAction* action : menu->actions()) {
+    const QList<QAction*>& entries = menu->actions();
+    for (QAction* action : entries) {
       if (const qint32 colorIdx = action->data().toInt(); action->data().isValid() && colorIdx >= 0) {
         action->setIcon(colorSwatch(colorIdx));
       }

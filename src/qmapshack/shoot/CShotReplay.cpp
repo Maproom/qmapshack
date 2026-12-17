@@ -229,12 +229,14 @@ void CShotReplay::clear(const QJsonArray& scenario, CShotContext& ctx) {
   }
   // A controller owns the range it started, so the track refuses other resets; its slotStopRange() gives the
   // track's mode back.
-  for (CPlotController* controller : main->findChildren<CPlotController*>()) {
+  const QList<CPlotController*>& controllers = main->findChildren<CPlotController*>();
+  for (CPlotController* controller : controllers) {
     if (controller->isSelectingRange()) {
       controller->slotStopRange();
     }
   }
-  for (CPlotWidget* plot : main->findChildren<CPlotWidget*>()) {
+  const QList<CPlotWidget*>& plots = main->findChildren<CPlotWidget*>();
+  for (CPlotWidget* plot : plots) {
     if (plot->isZoomed()) {
       plot->resetZoom();
     }

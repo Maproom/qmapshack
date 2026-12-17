@@ -96,9 +96,10 @@ void CMapSnapshot::setSize(const QSize& size) {
   }
 }
 
-void CMapSnapshot::draw(const QRectF& area, const QPolygonF& shape) {
+void CMapSnapshot::draw(const QRectF& area, const QPolygonF& shape, qint32 zoomIn) {
   this->area = area;
   this->shape = shape;
+  this->zoomIn = zoomIn;
   isPending = true;
   if (timerStart.isActive()) {
     return;
@@ -158,6 +159,9 @@ void CMapSnapshot::run() {
   duration.start();
   isWaitingForTiles = false;
   canvas->zoomTo(area);
+  const qint32 zoomArea = canvas->getZoomIndex();
+  canvas->zoom(zoomArea - zoomIn);
+  zoomedIn = zoomArea - canvas->getZoomIndex();
   drawMaps(true);
   timerPoll.start();
 }

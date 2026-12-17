@@ -27,8 +27,6 @@
 
 namespace {
 constexpr qint32 kDrawDelayMs = 100;
-// the smallest half extent when zoomed in [rad], about 125 m
-constexpr qreal kZoomMinHalf = 125.0 / 6371000.0;
 // [px]
 constexpr qint32 kToolOffset = 4;
 // [px]
@@ -170,12 +168,9 @@ void CPlotTrack::wheelEvent(QWheelEvent* e) {
   // a touchpad sends a step in parts
   wheelDelta += CMainWindow::self().flipMouseWheel() ? -e->angleDelta().y() : e->angleDelta().y();
   constexpr qint32 kStep = QWheelEvent::DefaultDeltasPerStep;
-  const qreal halfExtent = halfExtentOf(CMapSnapshot::areaAround(lineRad));
   qint32 steps = zoomSteps;
   for (; wheelDelta >= kStep; wheelDelta -= kStep) {
-    if (halfExtent / qPow(2, steps + 1) >= kZoomMinHalf) {
-      steps++;
-    }
+    steps++;
   }
   for (; wheelDelta <= -kStep; wheelDelta += kStep) {
     steps = qMax(steps - 1, 0);
@@ -190,15 +185,9 @@ QRectF CPlotTrack::areaWanted() const {
   if (zoomSteps == 0 || lineRad.isEmpty()) {
     return whole;
   }
-  // without a focus around the start, a point of the track
+  // the whole track's size around the focus, without one around the start: the zoom steps go past its scale
   const QPointF center = (idxFocus >= 0 && idxFocus < lineRad.size()) ? lineRad[idxFocus] : lineRad.first();
-  const qreal dy = halfExtentOf(whole) / qPow(2, zoomSteps);
-  const qreal dx = dy / qMax(qCos(center.y()), 0.01);
-  return QRectF(center - QPointF(dx, dy), center + QPointF(dx, dy));
-}
-
-qreal CPlotTrack::halfExtentOf(const QRectF& area) {
-  return qMax(area.width() * qCos(area.center().y()), area.height()) / 2;
+  return whole.translated(center - whole.center());
 }
 
 void CPlotTrack::setZoom(qint32 steps) {
@@ -219,13 +208,19 @@ void CPlotTrack::drawMap() {
   }
   isOutdated = false;
   snapshot.setSize(size());
-  snapshot.draw(areaWanted(), lineRad);
+  snapshot.draw(areaWanted(), lineRad, zoomSteps);
 }
 
 void CPlotTrack::slotDrawn(const QImage& image, const QPolygonF& shapePx) {
   imageMap = image;
   linePx = shapePx;
   hasMap = true;
+  // at the finest scale of the map view the wheel zooms no further
+  if (!isOutdated && snapshot.getZoomedIn() < zoomSteps) {
+    zoomSteps = snapshot.getZoomedIn();
+    wheelDelta = 0;
+    toolWhole->setEnabled(zoomSteps > 0);
+  }
   update();
   if (isOutdated) {
     drawMap();

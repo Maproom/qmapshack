@@ -16,7 +16,9 @@ Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to Q
 a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
 (PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) merged
 (PR #1480). c (QMS-1462) merged (PR #1483). d (QMS-1463) merged (PR #1485).
-e (QMS-1464) merged (PR #1487). f (QMS-1465): four parts, a new Standard; done on branch `QMS-1465`, PR next.
+e (QMS-1464) merged (PR #1487). f (QMS-1465) merged (PR #1488). All development tickets merged; fixes from use on `QMS-1459`
+(grid, tooltip, summary, point table, map zoom, help button); documentation page `track-details` in en, de, es, it.
+`QMS-1459` checked for its PR to `dev`; changelog line written.
 
 ## Goals
 
@@ -111,8 +113,7 @@ f. QMS-1465: Track info as four parts: summary, comment, activities, surfaces.
 
 Documentation: each development ticket checks the pages and images that show what it changes. No page shows the track
 details dialog yet; a's map profile is in `quickstart-load-file.md` (summary box and profile on the map) and its image.
-A page on the track details belongs to the track chapter of `.notes/documentation-plan.md` (future pages), not to
-this feature branch.
+The page `track-details` describes the dialog; the dialog's help button opens it.
 
 ## Inventory
 

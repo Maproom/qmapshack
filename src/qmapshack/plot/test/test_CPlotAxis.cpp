@@ -28,7 +28,8 @@ constexpr qreal kDay = 86400;
 
 QStringList ticLabels(const CPlotAxis& axis) {
   QStringList list;
-  for (const CPlotAxis::tic_t& tic : axis.tics()) {
+  const QList<CPlotAxis::tic_t>& ticList = axis.tics();
+  for (const CPlotAxis::tic_t& tic : ticList) {
     list << tic.label;
   }
   return list;

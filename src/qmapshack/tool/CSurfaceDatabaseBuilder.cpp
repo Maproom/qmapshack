@@ -55,8 +55,8 @@ CSurfaceDatabaseBuilder::CSurfaceDatabaseBuilder(QWidget* parent) : QWidget(pare
       "<b>" + tr("Surface Database") + "</b><br/>" +
       tr("A surface database holds the roads and paths of an OpenStreetMap extract with their surface and type. "
          "With it, QMapShack shows the surfaces and way types of every track in the track's details and can color "
-         "tracks by surface (Style window). Download an extract (.osm.pbf) e.g. from %1, the same file as for a Routino "
-         "database. For a small country building takes about a minute and some 300 MB of memory.")
+         "tracks by surface (Style window). Download an extract (.osm.pbf) e.g. from %1, the same file as for a "
+         "Routino database. For a small country building takes about a minute and some 300 MB of memory.")
           .arg("<a href='https://download.geofabrik.de'>download.geofabrik.de</a>"));
   layoutHelpBlock->addWidget(help);
   layout->addWidget(helpBlock);

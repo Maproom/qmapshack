@@ -2559,7 +2559,8 @@ void checkDetailsGraphs(CGisItemTrk& trk, CPlotWidget* plot1) {
     QStringList has;
     for (qint32 i = 0; i < plots.size(); i++) {
       emit plots[i]->sigMenuAboutToShow(NOFLOAT);
-      for (const QAction* action : plots[i]->getMenu()->actions()) {
+      const QList<QAction*>& entries = plots[i]->getMenu()->actions();
+      for (const QAction* action : entries) {
         if ("actionShowWptLabels" == action->objectName() && action->isEnabled()) {
           has << QString::number(i + 1);
         }
@@ -2670,7 +2671,8 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
       QToolButton* buttonUnshown = dialog.findChild<QToolButton*>("buttonColor_" + ele);
       isOffUnshown = nullptr != buttonUnshown && !buttonUnshown->isEnabled();
       if (nullptr != button && nullptr != button->menu()) {
-        for (QAction* action : button->menu()->actions()) {
+        const QList<QAction*>& entries = button->menu()->actions();
+        for (QAction* action : entries) {
           if (action->data().toInt() == 4) {
             action->trigger();
             settle(60);
@@ -2849,7 +2851,8 @@ void checkGraphDialogs(CGisItemTrk& trk, CPlotWidget* plot1) {
     const QString name = "Show Labels switched in one details graph is switched in all";
     QList<QAction*> actions;
     for (const char* graph : {"plotGraph1", "plotGraph2", "plotGraph3"}) {
-      for (QAction* action : plot1->parentWidget()->findChild<CPlotWidget*>(graph)->getMenu()->actions()) {
+      const QList<QAction*>& entries = plot1->parentWidget()->findChild<CPlotWidget*>(graph)->getMenu()->actions();
+      for (QAction* action : entries) {
         if ("actionShowWptLabels" == action->objectName()) {
           actions << action;
         }
@@ -2915,7 +2918,8 @@ void checkArrangeDialog(CPlotWidget* plot1) {
   const auto place = [](QDialog& dialog, const QString& text) {
     QMenu* menu = dialog.findChild<QPushButton*>("pushPlace")->menu();
     emit menu->aboutToShow();
-    for (QAction* action : menu->actions()) {
+    const QList<QAction*>& entries = menu->actions();
+    for (QAction* action : entries) {
       if (action->text() == text) {
         action->trigger();
         break;
@@ -3225,7 +3229,8 @@ void checkArrangeDialog(CPlotWidget* plot1) {
       QContextMenuEvent event(QContextMenuEvent::Mouse, pos, table->viewport()->mapToGlobal(pos));
       QApplication::sendEvent(table->viewport(), &event);
       if (QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget())) {
-        for (const QAction* action : menu->actions()) {
+        const QList<QAction*>& actions = menu->actions();
+        for (const QAction* action : actions) {
           entries << action->text();
         }
         menu->close();
@@ -4196,7 +4201,8 @@ void checkTrackInfo(CHarness& h) {
   trk.edit();
   settle(500);
   QPointer<CDetailsTrk> details;
-  for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+  const QList<CDetailsTrk*>& allDetails = h.main->findChildren<CDetailsTrk*>();
+  for (CDetailsTrk* candidate : allDetails) {
     details = candidate->isVisible() ? candidate : details.data();
   }
   if (details.isNull()) {
@@ -4335,7 +4341,8 @@ void checkDetailsHeader(CHarness& h) {
   trk.edit();
   settle(500);
   QToolButton* button = nullptr;
-  for (QToolButton* candidate : h.main->findChildren<QToolButton*>("toolStyle")) {
+  const QList<QToolButton*>& buttons = h.main->findChildren<QToolButton*>("toolStyle");
+  for (QToolButton* candidate : buttons) {
     button = candidate->isVisible() ? candidate : button;
   }
   QPointer<QWidget> window =
@@ -4613,7 +4620,8 @@ void checkDetailsHelp(CHarness& h) {
   h.trk->edit();
   settle(500);
   QPointer<CDetailsTrk> details;
-  for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+  const QList<CDetailsTrk*>& allDetails = h.main->findChildren<CDetailsTrk*>();
+  for (CDetailsTrk* candidate : allDetails) {
     details = candidate->isVisible() ? candidate : details.data();
   }
   QToolButton* button = details.isNull() ? nullptr : details->findChild<QToolButton*>("toolHelp");
@@ -4626,7 +4634,8 @@ void checkDetailsHelp(CHarness& h) {
   settle(500);
   QString shown;
   bool isVisible = false;
-  for (CHelp* help : h.main->findChildren<CHelp*>()) {
+  const QList<CHelp*>& helps = h.main->findChildren<CHelp*>();
+  for (CHelp* help : helps) {
     const CHelpBrowser* browser = help->findChild<CHelpBrowser*>();
     if (nullptr != browser) {
       shown = browser->url().toLocalFile();
@@ -4822,7 +4831,8 @@ void checkUnsavedScenario(CHarness& h) {
     h.trk->edit();
     settle(300);
     QPointer<CDetailsTrk> details;
-    for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+    const QList<CDetailsTrk*>& allDetails = h.main->findChildren<CDetailsTrk*>();
+    for (CDetailsTrk* candidate : allDetails) {
       details = candidate->isVisible() ? candidate : details.data();
     }
     return details;
@@ -4949,7 +4959,8 @@ void checkScenarioColumns(CHarness& h) {
       if (nullptr == menu) {
         return;
       }
-      for (QAction* action : menu->actions()) {
+      const QList<QAction*>& entries = menu->actions();
+      for (QAction* action : entries) {
         if (action->text() == name) {
           action->trigger();
         }
@@ -5048,7 +5059,8 @@ void checkScenarioLimits(CHarness& h) {
   h.trk->edit();
   settle(300);
   QPointer<CDetailsTrk> details;
-  for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+  const QList<CDetailsTrk*>& allDetails = h.main->findChildren<CDetailsTrk*>();
+  for (CDetailsTrk* candidate : allDetails) {
     details = candidate->isVisible() ? candidate : details.data();
   }
   const QComboBox* combo = details->findChild<QComboBox*>("comboScenario");
@@ -5178,7 +5190,8 @@ void checkTrackDetails(CHarness& h) {
     trk->edit();
     settle(500);
     CPlotWidget* plot = nullptr;
-    for (CPlotWidget* candidate : main->findChildren<CPlotWidget*>("plotGraph1")) {
+    const QList<CPlotWidget*>& plots = main->findChildren<CPlotWidget*>("plotGraph1");
+    for (CPlotWidget* candidate : plots) {
       if (candidate->isVisible() && NOFLOAT != candidate->xAt(center(candidate).x())) {
         plot = candidate;
         break;
@@ -5215,7 +5228,8 @@ void checkTrackDetails(CHarness& h) {
     resetMap();
     trk->edit();
     QWidget* overview = nullptr;
-    for (QWidget* candidate : main->findChildren<QWidget*>("plotTrack")) {
+    const QList<QWidget*>& widgets = main->findChildren<QWidget*>("plotTrack");
+    for (QWidget* candidate : widgets) {
       overview = candidate->isVisible() ? candidate : overview;
     }
     const auto hasCopy = [&overview]() { return nullptr != overview && nullptr != overview->findChild<CCanvas*>(); };
@@ -5246,7 +5260,8 @@ void checkTrackDetails(CHarness& h) {
     trk->edit();
     settle(500);
     QPointer<QWidget> details;
-    for (CPlotWidget* plot : main->findChildren<CPlotWidget*>("plotGraph1")) {
+    const QList<CPlotWidget*>& plots = main->findChildren<CPlotWidget*>("plotGraph1");
+    for (CPlotWidget* plot : plots) {
       for (QWidget* w = plot; nullptr != w && details.isNull(); w = w->parentWidget()) {
         details = w->inherits("CDetailsTrk") ? w : nullptr;
       }
@@ -5287,7 +5302,8 @@ void checkTrackDetails(CHarness& h) {
     trk->edit();
     settle(500);
     CPlotWidget* plot = nullptr;
-    for (CPlotWidget* candidate : main->findChildren<CPlotWidget*>("plotGraph1")) {
+    const QList<CPlotWidget*>& plots = main->findChildren<CPlotWidget*>("plotGraph1");
+    for (CPlotWidget* candidate : plots) {
       if (candidate->isVisible() && NOFLOAT != candidate->xAt(center(candidate).x())) {
         plot = candidate;
         break;

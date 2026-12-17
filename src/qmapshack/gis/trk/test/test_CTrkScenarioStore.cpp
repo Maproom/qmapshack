@@ -282,7 +282,8 @@ void test_CTrkScenarioStore::copiedFileIsIgnored() {
   CTrkScenarioStore scenarios;
   const QString& id = scenarios.saveAs("Mine", CTrkScenario());
   // one is read before the original, the other one after it
-  for (const QString& name : QStringList{"Mine - Copy.json", "Nine.json"}) {
+  const QStringList copies = {"Mine - Copy.json", "Nine.json"};
+  for (const QString& name : copies) {
     QVERIFY(QFile::copy(dir->filePath("Scenarios/Mine.json"), dir->filePath("Scenarios/" + name)));
     QTest::ignoreMessage(QtWarningMsg, QRegularExpression("copy of another scenario.*" + name));
   }

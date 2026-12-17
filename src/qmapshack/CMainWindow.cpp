@@ -1234,7 +1234,8 @@ void CMainWindow::slotSetupMapFont() {
   if (ok) {
     mapFont = f;
     // a plot outside the track details, e.g. the map's profile, takes the font with its data
-    for (CPlotController* controller : findChildren<CPlotController*>()) {
+    const QList<CPlotController*>& controllers = findChildren<CPlotController*>();
+    for (CPlotController* controller : controllers) {
       controller->updateData();
     }
     slotUpdateTabWidgets();

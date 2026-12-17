@@ -560,14 +560,7 @@ QString CGisItemTrk::getInfoSummary() const {
     IUnit::self().meter2elevation(totalDescent, val2, unit2);
     climb = QString("%1%2%3, %4%5%6").arg(QChar(0x2197)).arg(val1, unit1).arg(QChar(0x2198)).arg(val2, unit2);
   }
-  // a single activity has no table in the activities part: its icon leads the summary
-  QString icon;
-  const QList<trkact_t>& acts = activities.getAllActivities().values();
-  if ((acts.size() == 1) && (acts.first() != CTrackData::trkpt_t::eAct20None)) {
-    const CActivityTrk::desc_t& desc = activities.getDescriptor(acts.first());
-    icon = QString("<img width=16 height=16 src='%1'/>&nbsp;").arg(CSvgtIcon::htmlImageSrc(desc.iconSvg));
-  }
-  row(icon % tr("Length"), length, climb);
+  row(tr("Length"), length, climb);
 
   const auto timeAndSpeed = [&](const QString& head, quint32 seconds) {
     if (timeIsValid && (seconds != NOTIME) && (seconds != 0)) {
@@ -584,13 +577,13 @@ QString CGisItemTrk::getInfoSummary() const {
   const bool hasStart = timeIsValid && timeStart.isValid();
   const bool hasEnd = timeIsValid && timeEnd.isValid();
   const QPointF& center = boundingRect.center();
-  row(tr("Start"), hasStart ? IUnit::datetime2string(timeStart, IUnit::eTimeFormatLong, center) : "-");
+  row(tr("Start"), hasStart ? IUnit::datetime2string(timeStart, IUnit::eTimeFormatShortPlusSecs, center) : "-");
   QString end = "-";
   if (hasEnd) {
     // the same day as the start: the time is enough
     const bool sameDay = hasStart && IUnit::datetime2string(timeStart, IUnit::eTimeFormatIso, center).left(10) ==
                                          IUnit::datetime2string(timeEnd, IUnit::eTimeFormatIso, center).left(10);
-    end = IUnit::datetime2string(timeEnd, sameDay ? IUnit::eTimeFormatTime : IUnit::eTimeFormatLong, center);
+    end = IUnit::datetime2string(timeEnd, sameDay ? IUnit::eTimeFormatTime : IUnit::eTimeFormatShortPlusSecs, center);
   }
   row(tr("End"), end);
   row(tr("Points"), tr("%1 of %2").arg(cntVisiblePoints).arg(cntTotalPoints));

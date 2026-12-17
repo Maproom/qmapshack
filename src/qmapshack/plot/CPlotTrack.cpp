@@ -52,7 +52,8 @@ CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent), snapshot(QSize(), thi
   });
 
   toolAround = new QToolButton(this);
-  toolAround->setIcon(QIcon("://icons/Zoom.svgt"));
+  // on the map, not themed
+  toolAround->setIcon(QIcon("://icons/Zoom.svg"));
   toolAround->setCheckable(true);
   toolAround->setAutoRaise(true);
   toolAround->setToolTip(tr("Show the surroundings of the point in focus"));

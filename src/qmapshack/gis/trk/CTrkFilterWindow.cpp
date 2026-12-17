@@ -102,9 +102,6 @@ CTrkFilterWindow::CTrkFilterWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(
   addFilter<CFilterLoopsCut>(comboFilter, layoutFilter, trk, tr("Cut Loops"), "://icons/FilterLoopsCut.svgt");
   addFilter<CFilterSplitTrack>(comboFilter, layoutFilter, trk, tr("Split Track"), "://icons/FilterSplitTrack.svgt");
 
-  // wide enough for every filter, so that only the height changes with the selection
-  resize(sizeHint().width(), 0);
-
   connect(comboFilter, &QComboBox::currentIndexChanged, this, &CTrkFilterWindow::slotFilterSelected);
   // Entry 0 is the first group's header.
   comboFilter->setCurrentIndex(1);
@@ -118,23 +115,10 @@ void CTrkFilterWindow::updateData() {
   filterChangeStartPoint->updateUi();
 }
 
-bool CTrkFilterWindow::event(QEvent* e) {
-  const bool isHandled = QWidget::event(e);
-  // another filter, or the selected one shows more or less
-  if (e->type() == QEvent::LayoutRequest) {
-    fitHeight();
-  }
-  return isHandled;
-}
-
 void CTrkFilterWindow::slotFilterSelected(int index) {
   const int page = comboFilter->itemData(index).toInt();
   // Not a QStackedWidget: its height for a width is the largest of all pages. A layout skips hidden widgets.
   for (int i = 0; i < layoutFilter->count(); i++) {
     layoutFilter->itemAt(i)->widget()->setVisible(i == page);
   }
-}
-
-void CTrkFilterWindow::fitHeight() {
-  resize(width(), layout()->hasHeightForWidth() ? layout()->totalHeightForWidth(width()) : sizeHint().height());
 }

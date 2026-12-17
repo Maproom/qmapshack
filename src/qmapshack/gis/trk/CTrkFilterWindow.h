@@ -39,16 +39,10 @@ class CTrkFilterWindow : public QWidget, private Ui::ITrkFilterWindow {
 
   void updateData();
 
- protected:
-  bool event(QEvent* e) override;
-
  private slots:
   void slotFilterSelected(int index);
 
  private:
-  /** @brief Make the window as high as the selected filter needs */
-  void fitHeight();
-
   CGisItemTrk& trk;
 
   // the filters that show data of the track

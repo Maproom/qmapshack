@@ -23,6 +23,8 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QList>
+#include <QMenu>
+#include <QToolButton>
 
 #include "plot/CPlotSetup.h"
 #include "ui_IPlotSetupDialog.h"
@@ -57,11 +59,15 @@ class CPlotSetupDialog : public QDialog, private Ui::IPlotSetupDialog {
     QCheckBox* check;
     QComboBox* comboSide;
     QRadioButton* radioFilled;
-    QLabel* labelColor;
+    QToolButton* buttonColor;
     QLabel* labelUnit;
   };
 
   void addRow(const CPlotSetup::choice_t& choice);
+  /** @return a swatch of series colour @p colorIdx, see CPlotRenderer::seriesColor() */
+  QIcon colorSwatch(qint32 colorIdx) const;
+  /** @return the menu to choose the colour of the value @p key */
+  QMenu* colorMenu(const QString& key);
   /** @brief Show the changed setup and report it */
   void applyChange();
   void updateUi();

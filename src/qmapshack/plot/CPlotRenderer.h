@@ -92,6 +92,8 @@ class CPlotRenderer {
 
   /** @return the colour of series @p idx for a light or dark @p palette; repeats past the end of the list */
   static QColor seriesColor(qsizetype idx, const QPalette& palette);
+  /** @return the fill of @p color: mixed into the background, so colours of one hue stay apart */
+  static QColor fillColor(const QColor& color, const QPalette& palette);
 
   /**
      @brief The parts of a series inside [x1, x2], cut at the view's ends and at gaps
@@ -118,6 +120,8 @@ class CPlotRenderer {
   void drawActivityFill(QPainter& p, const QPalette& palette, const CPlotData::series_t& item,
                         const CPlotAxis& axisYItem, qreal base) const;
   void drawSelection(QPainter& p, const QPalette& palette) const;
+  /** @return the colour of series @p idx: the one chosen for it, else by @p idx */
+  QColor colorOf(qsizetype idx, const QPalette& palette) const;
   /** @brief The activities as a line on the x axis, each with its icon where it fits */
   void drawActivityLine(QPainter& p, const QPalette& palette) const;
   void drawMarkers(QPainter& p, const QPalette& palette, const QRect& rect) const;

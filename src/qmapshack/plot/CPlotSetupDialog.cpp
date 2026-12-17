@@ -18,6 +18,7 @@
 
 #include "plot/CPlotSetupDialog.h"
 
+#include <QPixmap>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <algorithm>
@@ -107,9 +108,13 @@ void CPlotSetupDialog::addRow(const CPlotSetup::choice_t& choice) {
   row.radioFilled->setToolTip(tr("The filled value is drawn behind the others, which are lines."));
   // updateUi() keeps one checked, or none without a value
   row.radioFilled->setAutoExclusive(false);
-  row.labelColor = new QLabel(this);
-  row.labelColor->setFixedSize(kLineSize);
-  row.labelColor->setAutoFillBackground(true);
+  row.buttonColor = new QToolButton(this);
+  row.buttonColor->setObjectName("buttonColor_" + choice.key);
+  row.buttonColor->setAutoRaise(true);
+  row.buttonColor->setIconSize(kLineSize);
+  row.buttonColor->setPopupMode(QToolButton::InstantPopup);
+  row.buttonColor->setToolTip(tr("The colour of the line"));
+  row.buttonColor->setMenu(colorMenu(choice.key));
   row.labelUnit = new QLabel(choice.unit, this);
 
   const QString& key = choice.key;
@@ -136,9 +141,41 @@ void CPlotSetupDialog::addRow(const CPlotSetup::choice_t& choice) {
   layoutValues->addWidget(row.check, n, 0);
   layoutValues->addWidget(row.comboSide, n, 1);
   layoutValues->addWidget(row.radioFilled, n, 2, Qt::AlignCenter);
-  layoutValues->addWidget(row.labelColor, n, 3);
+  layoutValues->addWidget(row.buttonColor, n, 3);
   layoutValues->addWidget(row.labelUnit, n, 4);
   rows << row;
+}
+
+QIcon CPlotSetupDialog::colorSwatch(qint32 colorIdx) const {
+  QPixmap pixmap(kLineSize);
+  pixmap.fill(CPlotRenderer::seriesColor(colorIdx, palette()));
+  return QIcon(pixmap);
+}
+
+QMenu* CPlotSetupDialog::colorMenu(const QString& key) {
+  // in the order of the series colours
+  const QStringList names = {tr("Blue"),   tr("Red"),  tr("Yellow"), tr("Green"),
+                             tr("Purple"), tr("Cyan"), tr("Orange"), tr("Grey")};
+  Q_ASSERT(names.size() == CPlotData::kColorCount);
+  QMenu* menu = new QMenu(this);
+  menu->addAction(tr("By its place in the graph"))->setData(-1);
+  menu->addSeparator();
+  for (qint32 colorIdx = 0; colorIdx < names.size(); colorIdx++) {
+    menu->addAction(names[colorIdx])->setData(colorIdx);
+  }
+  // the swatches follow the colour scheme
+  connect(menu, &QMenu::aboutToShow, this, [this, menu]() {
+    for (QAction* action : menu->actions()) {
+      if (const qint32 colorIdx = action->data().toInt(); action->data().isValid() && colorIdx >= 0) {
+        action->setIcon(colorSwatch(colorIdx));
+      }
+    }
+  });
+  connect(menu, &QMenu::triggered, this, [this, key](QAction* action) {
+    setup.setColorIdx(key, action->data().toInt());
+    applyChange();
+  });
+  return menu;
 }
 
 void CPlotSetupDialog::applyChange() {
@@ -184,10 +221,9 @@ void CPlotSetupDialog::updateUi() {
     row.radioFilled->setEnabled(idxLine >= 0);
     row.radioFilled->setChecked(setup.isFilled && (idxLine == 0));
 
-    QPalette paletteLine;
-    paletteLine.setColor(QPalette::Window,
-                         idxLine >= 0 ? CPlotRenderer::seriesColor(idxLine, palette()) : QColor(Qt::transparent));
-    row.labelColor->setPalette(paletteLine);
+    const qint32 colorIdx = isShown ? it->colorIdx : -1;
+    row.buttonColor->setEnabled(idxLine >= 0);
+    row.buttonColor->setIcon(idxLine >= 0 ? colorSwatch(colorIdx >= 0 ? colorIdx : idxLine) : QIcon());
     row.labelUnit->setEnabled(isShown);
   }
 

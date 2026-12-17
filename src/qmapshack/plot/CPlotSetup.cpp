@@ -115,6 +115,14 @@ void CPlotSetup::setSide(const QString& key, YSide side, const QList<choice_t>& 
   }
 }
 
+void CPlotSetup::setColorIdx(const QString& key, qint32 colorIdx) {
+  for (value_t& value : values) {
+    if (value.key == key) {
+      value.colorIdx = colorIdx;
+    }
+  }
+}
+
 void CPlotSetup::setXKind(CPlotAxis::Kind kind, const QList<choice_t>& choices) {
   xKind = kind;
   if (kind == CPlotAxis::Kind::eTime) {
@@ -141,7 +149,8 @@ QStringList CPlotSetup::toStringList() const {
     list << kNoFill;
   }
   for (const value_t& value : values) {
-    list << (value.side == YSide::eLeft ? kLeft : kRight) + value.key;
+    const QString& colorIdx = value.colorIdx >= 0 ? QString::number(value.colorIdx) : QString();
+    list << colorIdx + (value.side == YSide::eLeft ? kLeft : kRight) + value.key;
   }
   return list;
 }
@@ -157,14 +166,19 @@ std::optional<CPlotSetup> CPlotSetup::fromStringList(const QStringList& list) {
   setup.activities = list[1] == kActivityFill   ? Activities::eFill
                      : list[1] == kActivityLine ? Activities::eLine
                                                 : Activities::eNone;
-  // optional, a value starts with its side
+  // optional, a value starts with its side, after its colour if it has one
   setup.isFilled = (list.size() < 3) || (list[2] != kNoFill);
-  for (const QString& text : list.mid(setup.isFilled ? 2 : 3)) {
+  for (const QString& entry : list.mid(setup.isFilled ? 2 : 3)) {
+    // one digit; a colour the list lacks is dropped
+    const qint32 digit = entry.isEmpty() ? -1 : entry[0].unicode() - u'0';
+    const bool hasColor = digit >= 0 && digit <= 9;
+    const QString& text = hasColor ? entry.mid(1) : entry;
     const QString& key = text.mid(1);
     if (key.isEmpty() || setup.hasValue(key) || ((text[0] != kLeft) && (text[0] != kRight))) {
       return {};
     }
-    setup.values << value_t{key, text[0] == kLeft ? YSide::eLeft : YSide::eRight};
+    setup.values << value_t{key, text[0] == kLeft ? YSide::eLeft : YSide::eRight,
+                            hasColor && digit < CPlotData::kColorCount ? digit : -1};
   }
   return setup;
 }

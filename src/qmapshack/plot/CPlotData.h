@@ -37,6 +37,8 @@
 class CPlotData {
  public:
   enum class YSide { eLeft, eRight };
+  /** The number of series colours, see CPlotRenderer::seriesColor() */
+  static constexpr qint32 kColorCount = 8;
 
   struct axis_t {
     QString label;     /**< e.g. "Elevation" */
@@ -56,11 +58,11 @@ class CPlotData {
 
     QString label;
     YSide side = YSide::eLeft;
-    QPolygonF points;  /**< y NOFLOAT is a gap */
-    QColor color;      /**< invalid: the renderer's colour by index */
-    QString limitKey;  /**< the value whose limits apply */
-    QList<qint32> ids; /**< ascending id of each point, e.g. its index in the track; empty: no values at the focus */
-    qint32 digits = 1; /**< decimals of a single value in the shown unit */
+    QPolygonF points;     /**< y NOFLOAT is a gap */
+    QString limitKey;     /**< the value whose limits apply */
+    QList<qint32> ids;    /**< ascending id of each point, e.g. its index in the track; empty: no values at the focus */
+    qint32 digits = 1;    /**< decimals of a single value in the shown unit */
+    qint32 colorIdx = -1; /**< see CPlotRenderer::seriesColor(); -1: the series' index */
   };
 
   struct marker_t {

@@ -196,6 +196,25 @@ void test_CPlotSetup::textForm() {
   QVERIFY(readNoFill.has_value());
   QVERIFY(*readNoFill == setup);
 
+  // a chosen colour goes before the side
+  setup.values[0].colorIdx = 7;
+  setup.values[1].colorIdx = 0;
+  // a key may start with a digit too
+  setup.values << CPlotSetup::value_t{"5ns", YSide::eRight, 2};
+  QVERIFY(setup.toStringList().contains("7Lele"));
+  QVERIFY(setup.toStringList().contains("0Rspeed"));
+  QVERIFY(setup.toStringList().contains("2R5ns"));
+  QVERIFY(!setup.toStringList().contains("R5ns"));
+  QCOMPARE(CPlotSetup::fromStringList(setup.toStringList()), setup);
+  setup.setColorIdx(setup.values[0].key, -1);
+  QCOMPARE(CPlotSetup::fromStringList(setup.toStringList())->values[0].colorIdx, -1);
+
+  // a colour the list lacks is dropped, the value stays
+  const std::optional<CPlotSetup>& readBeyond = CPlotSetup::fromStringList({"time", "activities", "9Lele"});
+  QVERIFY(readBeyond.has_value());
+  QCOMPARE(readBeyond->values.first().key, "ele");
+  QCOMPARE(readBeyond->values.first().colorIdx, -1);
+
   // a setup stored without the fill entry is filled
   const std::optional<CPlotSetup>& readOld = CPlotSetup::fromStringList({"time", "activities", "Lele"});
   QVERIFY(readOld.has_value());
@@ -211,6 +230,8 @@ void test_CPlotSetup::textForm() {
 void test_CPlotSetup::textFormInvalid_data() {
   QTest::addColumn<QStringList>("list");
   QTest::newRow("empty") << QStringList{};
+  QTest::newRow("colour without side") << QStringList{"time", "activities", "3ele"};
+  QTest::newRow("colour only") << QStringList{"time", "activities", "3"};
   QTest::newRow("x axis only") << QStringList{"time"};
   QTest::newRow("x axis") << QStringList{"foo", "activities", "Lele"};
   QTest::newRow("activities") << QStringList{"time", "foo", "Lele"};

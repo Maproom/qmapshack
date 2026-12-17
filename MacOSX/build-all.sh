@@ -24,6 +24,7 @@ read -n 1 -s
 
 ########################################################################
 # clean up
+
 if [ "$1" = "clean" ]; then
     unset INCLUDED
     source $QMS_OSX_DIR/clean.sh
@@ -31,10 +32,12 @@ fi
 
 ########################################################################
 # Create local environment
+
 source $QMS_OSX_DIR/create_local_env.sh
 
 ########################################################################
 # install homebrew (if needed) and packages / macports
+
 cd $QMSDEVDIR
 source  $QMS_OSX_DIR/install-packages.sh
 cd $QMSDEVDIR
@@ -48,6 +51,7 @@ cd $QMSDEVDIR
 
 ########################################################################
 # build PROJ
+
 if [ -z "$MACPORTS_BUILD" ]; then
    if [ "$BUILD_PROJ" = "x" ]; then
         cd $QMSDEVDIR
@@ -58,6 +62,7 @@ fi
 
 ########################################################################
 # build GDAL
+
 if [ -z "$MACPORTS_BUILD" ]; then
    if [ "$BUILD_GDAL" = "x" ]; then
         cd $QMSDEVDIR
@@ -68,11 +73,14 @@ fi
 
 ########################################################################
 # build Routino
+
 cd $QMSDEVDIR
 source $QMS_OSX_DIR/build-routino.sh
 cd $QMSDEVDIR
 
+########################################################################
 # build QMapShack
+
 cd $QMSDEVDIR
 sh $QMS_OSX_DIR/build-QMS.sh
 rc=$?
@@ -81,6 +89,8 @@ if [ $rc -ne 0 ]; then
      exit $rc
 fi
 
+########################################################################
 # Bundling QMapShack and QMapTool
+
 source $QMS_OSX_DIR/bundle-all.sh
 cd $QMSDEVDIR

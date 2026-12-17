@@ -28,24 +28,15 @@ function copyAdditionalLibraries {
             # copy only if built as standalone package (QMS not as a brew pkg)
             echo "---build needs brew at runtime---"
 
-            if [ "$BUILD_GDAL" = "x" ]; then
-                ( cd $GDAL_DEV_PATH/lib; find libgdal*.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
-                for pkg in openjpeg libkml minizip uriparser geos sqlite brotli dbus
-                do
-                    ( cd $(brew --prefix $pkg)/lib; find *.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
-                done
-            else
+            if [ -z "$BUILD_GDAL" ]; then
                 for pkg in gdal openexr geos jpeg-xl dbus
                 do
                     ( cd $(brew --prefix $pkg)/lib; find *.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
                 done
+                $LOCAL_DEV_PATH/bin/otoolrecursive -u $BUILD_BUNDLE_FRW_DIR/libgdal.dylib | xargs -I{} cp -v {} $BUILD_BUNDLE_FRW_DIR
             fi
 
-            $LOCAL_DEV_PATH/bin/otoolrecursive -u $BUILD_BUNDLE_FRW_DIR/libgdal.dylib | xargs -I{} cp -v {} $BUILD_BUNDLE_FRW_DIR
-
-            if [ "$BUILD_PROJ" = "x" ]; then
-                ( cd $PROJ_DEV_PATH/lib; find libproj*.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
-            else
+            if [ -z "$BUILD_PROJ" ]; then
                 ( cd $(brew --prefix proj)/lib; find *.dylib | cpio -dpv $BUILD_BUNDLE_FRW_DIR )
             fi
 
@@ -122,6 +113,7 @@ function copyExtTools {
     # only used by QMapTool
     cp -v $BUILD_BIN_DIR/qmt_rgb2pct            $BUILD_BUNDLE_RES_BIN_DIR
     cp -v $BUILD_BIN_DIR/qmt_map2jnx            $BUILD_BUNDLE_RES_BIN_DIR
+    # also in QMapShack's bundle
     cp -v $BUILD_BIN_DIR/qmt_map2img            $BUILD_BUNDLE_RES_BIN_DIR
 }
 
@@ -178,7 +170,6 @@ echo "${INFO}Signing app bundles${NC}"
 # 1. remove all empty directories, otherwise verification of signing will fail
 find $BUILD_BUNDLE_CONTENTS_DIR -type d -empty -delete
 
-# 2. codesign --force --deep --sign - $BUILD_RELEASE_DIR/QMapTool.app
-# codesign -s <Apple Dev Account> --force --deep --sign - $BUILD_RELEASE_DIR/QMapTool.app
-codesign -s manfred.kern@gmail.com --force --deep --sign - $BUILD_RELEASE_DIR/QMapTool.app
-# codesign --force --deep --sign - $BUILD_RELEASE_DIR/QMapTool.app
+# 2. sign the complete app bundle
+# codesign --sign <Apple Dev Account> --force --deep $BUILD_RELEASE_DIR/QMapTool.app
+codesign --sign - --force --deep $BUILD_RELEASE_DIR/QMapTool.app

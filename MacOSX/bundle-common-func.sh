@@ -8,11 +8,15 @@ BUILD_BIN_DIR=$QMSDEVDIR/build/$BUILD_TYPE/bin
 
 # vars for bundling
 set -a
-declare APP_LANG=("ca" "cs" "de" "en" "es" "fr" "nl" "ru" "hr" "it")
-APP_NAME_LOWER="$(tr [A-Z] [a-z] <<< "$APP_NAME")"
+APP_NAME_LOWER="$(tr '[:upper:]' '[:lower:]' <<< "$APP_NAME")"
 APP_BUNDLE=$APP_NAME.app
 
-APP_BUNDLE_QMAPTOOL=QMapTool.app
+cd $QMS_SRC_DIR/src/$APP_NAME_LOWER/locale
+declare APP_LANG=("en")
+for item in ${APP_NAME_LOWER}_*.ts; do
+   APP_LANG+=($(sed -e "s/${APP_NAME_LOWER}_\(.*\).ts/\1/" <<< $item))
+done
+cd $QMSDEVDIR
 
 BUILD_BUNDLE_DIR=$BUILD_RELEASE_DIR/$APP_BUNDLE
 BUILD_BUNDLE_CONTENTS_DIR=$BUILD_BUNDLE_DIR/Contents
@@ -85,7 +89,7 @@ function buildAppStructure {
     mkdir $BUILD_BUNDLE_RES_QM_DIR
     mkdir $BUILD_BUNDLE_FRW_DIR
     mkdir $BUILD_BUNDLE_PLUGIN_DIR
-    if [ "$BREW_PACKAGE_BUILD" = "" ] ; then
+    if [ -z "$BREW_PACKAGE_BUILD" ]; then
         mkdir $BUILD_BUNDLE_EXTLIB_DIR
     fi
 
@@ -123,7 +127,6 @@ function copyQtTranslations {
     QT_TRANSLATIONS_DIR=$(find -L $QT_DEV_PATH -type d -name translations | head -n1)
     for i in "${APP_LANG[@]}"
     do
-        #for MOD in qtbase qtmultimedia qtquickcontrols2 qtdeclarative
         for MOD in qtbase
         do
             FILE="$QT_TRANSLATIONS_DIR/${MOD}_${i}.qm"
@@ -140,7 +143,7 @@ function qtDeploy {
     echo "MACdeployQT  $QT_DEV_PATH/ and  $BUILD_BUNDLE_DIR/"
     DEPLOY_PARAMS="-always-overwrite -verbose=2"
     if [ $BUILD_TYPE != "Release" ]; then
-      DEPLOY_PARAMS="$DEPLOY_PARAMS -no-strip"
+      DEPLOY_PARAMS+=" -no-strip"
     fi
     $QT_DEV_PATH/bin/macdeployqt $BUILD_BUNDLE_DIR $DEPLOY_PARAMS
 }
@@ -438,7 +441,7 @@ function readRevisionHash {
     BUILD_HASH_KEY=$(git rev-parse HEAD)
     COMMIT_STATUS=$(git status -s -uno)
 
-    if [[ "$COMMIT_STATUS" != "" ]]; then
+    if [ -n "$COMMIT_STATUS" ]; then
     read -p "BEWARE - There are uncommited changes..."
     fi
 }

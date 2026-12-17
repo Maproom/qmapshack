@@ -104,6 +104,8 @@
 #include "gis/trk/CTrkReadout.h"
 #include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/surface/CSurface.h"
+#include "help/CHelp.h"
+#include "help/CHelpBrowser.h"
 #include "helpers/CLimit.h"
 #include "helpers/CSettings.h"
 #include "helpers/CWptIconManager.h"
@@ -4606,6 +4608,38 @@ void checkDetailsHeader(CHarness& h) {
   }
 }
 
+/** The help button of the track details opens their page in the help. */
+void checkDetailsHelp(CHarness& h) {
+  h.trk->edit();
+  settle(500);
+  QPointer<CDetailsTrk> details;
+  for (CDetailsTrk* candidate : h.main->findChildren<CDetailsTrk*>()) {
+    details = candidate->isVisible() ? candidate : details.data();
+  }
+  QToolButton* button = details.isNull() ? nullptr : details->findChild<QToolButton*>("toolHelp");
+  if (nullptr == button) {
+    verdict("the help button of the track details opens their page", false, "no track details or no button");
+    closeDetails(h.canvas);
+    return;
+  }
+  button->click();
+  settle(500);
+  QString shown;
+  bool isVisible = false;
+  for (CHelp* help : h.main->findChildren<CHelp*>()) {
+    const CHelpBrowser* browser = help->findChild<CHelpBrowser*>();
+    if (nullptr != browser) {
+      shown = browser->url().toLocalFile();
+      isVisible = help->isVisible();
+      help->close();
+    }
+  }
+  closeDetails(h.canvas);
+  verdict("the help button of the track details opens their page",
+          isVisible && shown.endsWith("/pages/track-details.html"),
+          QString("visible %1, %2").arg(isVisible).arg(shown));
+}
+
 /** The overview of a track draws to any size: the maps all over it, the outline of the track whole. */
 void checkOverviewSize(CHarness& h) {
   const QList<QSize> sizes = {QSize(500, 150), QSize(150, 400)};
@@ -5167,6 +5201,7 @@ void checkTrackDetails(CHarness& h) {
 
   checkReadoutTracks(h);
   checkOverviewSize(h);
+  checkDetailsHelp(h);
   checkOverviewZoom(h);
   checkTrackInfo(h);
   checkDetailsHeader(h);

@@ -362,6 +362,23 @@
        </property>
       </widget>
      </item>
+     <item>
+      <widget class="QToolButton" name="toolHelp">
+       <property name="toolTip">
+        <string>Open the help page of the track details</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../../resources.qrc">
+         <normaloff>:/icons/Help.svgt</normaloff>:/icons/Help.svgt</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>22</width>
+         <height>22</height>
+        </size>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>

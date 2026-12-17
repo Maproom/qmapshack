@@ -6317,6 +6317,27 @@ Structure inconnue.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="62"/>
+        <source>All values are lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="64"/>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="85"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="86"/>
+        <source>Line on the x axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="87"/>
+        <source>Fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotSetupDialog.cpp" line="74"/>
         <source>%1 (no data)</source>
         <translation type="unfinished"></translation>
@@ -6337,6 +6358,56 @@ Structure inconnue.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="122"/>
+        <source>The colour of the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Blue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Yellow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Green</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Purple</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Cyan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Orange</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Grey</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="165"/>
+        <source>By its place in the graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotSetupDialog.cpp" line="154"/>
         <source>This value works over time only.</source>
         <translation type="unfinished"></translation>
@@ -6345,8 +6416,8 @@ Structure inconnue.</translation>
 <context>
     <name>CPlotTrack</name>
     <message>
-        <location filename="../plot/CPlotTrack.cpp" line="56"/>
-        <source>Show the surroundings of the point in focus</source>
+        <location filename="../plot/CPlotTrack.cpp" line="60"/>
+        <source>Show the whole track. The mouse wheel zooms in around the point in focus.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18080,8 +18151,8 @@ Any modifications done will be discarded.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plot/IPlotSetupDialog.ui" line="101"/>
-        <source>Show activities</source>
+        <location filename="../plot/IPlotSetupDialog.ui" line="103"/>
+        <source>Activities</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

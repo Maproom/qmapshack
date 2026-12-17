@@ -6517,6 +6517,27 @@ struttura sconosciuta.</translation>
         <translation>Riempito</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="62"/>
+        <source>All values are lines.</source>
+        <translation>Tutti i valori sono linee.</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="64"/>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="85"/>
+        <source>None</source>
+        <translation>Nessuno</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="86"/>
+        <source>Line on the x axis</source>
+        <translation>Linea sull&apos;asse x</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="87"/>
+        <source>Fill</source>
+        <translation>Riempimento</translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotSetupDialog.cpp" line="74"/>
         <source>%1 (no data)</source>
         <translation>%1 (nessun dato)</translation>
@@ -6537,6 +6558,56 @@ struttura sconosciuta.</translation>
         <translation>Il valore riempito è disegnato dietro agli altri, che sono linee.</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="122"/>
+        <source>The colour of the line</source>
+        <translation>Il colore della linea</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Blue</source>
+        <translation>Blu</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Red</source>
+        <translation>Rosso</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Yellow</source>
+        <translation>Giallo</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Purple</source>
+        <translation>Viola</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Cyan</source>
+        <translation>Ciano</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Orange</source>
+        <translation>Arancione</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Grey</source>
+        <translation>Grigio</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="165"/>
+        <source>By its place in the graph</source>
+        <translation>In base alla sua posizione nel grafico</translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotSetupDialog.cpp" line="154"/>
         <source>This value works over time only.</source>
         <translation>Questo valore è possibile solo in funzione del tempo.</translation>
@@ -6545,9 +6616,13 @@ struttura sconosciuta.</translation>
 <context>
     <name>CPlotTrack</name>
     <message>
-        <location filename="../plot/CPlotTrack.cpp" line="56"/>
+        <location filename="../plot/CPlotTrack.cpp" line="60"/>
+        <source>Show the whole track. The mouse wheel zooms in around the point in focus.</source>
+        <translation>Mostra la traccia intera. La rotella del mouse ingrandisce attorno al punto selezionato.</translation>
+    </message>
+    <message>
         <source>Show the surroundings of the point in focus</source>
-        <translation>Mostra i dintorni del punto selezionato</translation>
+        <translation type="vanished">Mostra i dintorni del punto selezionato</translation>
     </message>
 </context>
 <context>
@@ -18636,9 +18711,13 @@ Tutte le modifiche fatte andranno perse.</translation>
         <translation>Al massimo due unità: una per asse.</translation>
     </message>
     <message>
-        <location filename="../plot/IPlotSetupDialog.ui" line="101"/>
+        <location filename="../plot/IPlotSetupDialog.ui" line="103"/>
+        <source>Activities</source>
+        <translation>Attività</translation>
+    </message>
+    <message>
         <source>Show activities</source>
-        <translation>Mostra attività</translation>
+        <translation type="vanished">Mostra attività</translation>
     </message>
 </context>
 <context>

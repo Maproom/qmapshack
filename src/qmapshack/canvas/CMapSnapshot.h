@@ -53,10 +53,13 @@ class CMapSnapshot : public QObject {
   void setSize(const QSize& size);
   /**
      @brief Draw the maps of an area, in place of a draw not finished
-     @param area   [rad]
-     @param shape  [rad], returned in the pixels of the image
+     @param area    [rad]
+     @param shape   [rad], returned in the pixels of the image
+     @param zoomIn  zoom steps of the map view, past the one that shows the area, around its centre
    */
-  void draw(const QRectF& area, const QPolygonF& shape);
+  void draw(const QRectF& area, const QPolygonF& shape, qint32 zoomIn = 0);
+  /** @return the zoom steps the last draw took past the area, fewer than asked at the finest scale */
+  qint32 getZoomedIn() const { return zoomedIn; }
   /** @return a draw is waiting or running */
   bool isBusy() const;
   /** @brief Draw nothing more, keep the copy of the map view */
@@ -87,6 +90,8 @@ class CMapSnapshot : public QObject {
   QRectF area;
   // [rad]
   QPolygonF shape;
+  qint32 zoomIn = 0;
+  qint32 zoomedIn = 0;
   // an area waits for the copy of the map view
   bool isPending = false;
   QImage image;

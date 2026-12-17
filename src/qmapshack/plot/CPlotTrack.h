@@ -77,8 +77,6 @@ class CPlotTrack : public QWidget {
 
   /** @return [rad], the area the map should show, null if none */
   QRectF areaWanted() const;
-  /** @return [rad], half the extent of a square around @p area, the whole track */
-  static qreal halfExtentOf(const QRectF& area);
   void setZoom(qint32 steps);
   void drawMap();
   void slotDrawn(const QImage& image, const QPolygonF& shapePx);
@@ -102,7 +100,7 @@ class CPlotTrack : public QWidget {
   // the resize events of a layout come in bursts
   QTimer timerDraw;
   QToolButton* toolWhole;
-  qint32 zoomSteps = 0;  /**< each halves the extent of the whole track, 0: the whole track */
+  qint32 zoomSteps = 0;  /**< zoom steps of the map view past the whole track */
   qint32 wheelDelta = 0; /**< of a wheel turn not yet a step */
   // [rad], visible points, continuous across 180°
   QPolygonF lineRad;

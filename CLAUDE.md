@@ -253,6 +253,11 @@ smallest the main window can be. Each of these reads a *preferred* width as a *r
   wrapped label in an item widget is clipped as the tree narrows; recompute the item size hints from
   `heightForWidth()` on resize.
 - **A combo box beside a field frame adds both widths**; stack it above instead.
+- **A window's size comes from its layout and size policies in the `.ui`**, never from `resize()` in code or an event
+  handler. A window that fits its contents gets `sizeConstraint` `SetFixedSize`; with the default constraint it can open
+  shorter than its contents.
+- **`QComboBox` is `Fixed` vertically by default** (`QToolButton` both ways): beside buttons set to `Preferred` it
+  stays lower unless it gets `Preferred` too.
 
 ---
 

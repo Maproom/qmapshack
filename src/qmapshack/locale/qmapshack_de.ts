@@ -27,104 +27,107 @@
 <context>
     <name>CActivityTrk</name>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="43"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="48"/>
         <source>Foot</source>
         <translation>Fußgänger</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="44"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="49"/>
         <source>Bicycle</source>
         <translation>Fahrrad</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="45"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="50"/>
         <source>Motor Bike</source>
         <translation>Motorrad</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="46"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="51"/>
         <source>Car</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="47"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="52"/>
         <source>Cable Car</source>
         <translation>Seilbahn</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="48"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="53"/>
         <source>Swim</source>
         <translation>Schwimmen</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="49"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="54"/>
         <source>Ship</source>
         <translation>Schiff</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="50"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="55"/>
         <source>Aeronautic</source>
         <translation>Luftfahrt</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="51"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="56"/>
         <source>Ski/Winter</source>
         <translation>Ski/Winter</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="88"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="93"/>
         <source>No Activity</source>
         <translation>keine Aktivität</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="240"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="221"/>
         <source>Total</source>
         <translation>Total</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="267"/>
         <source>Ascent:</source>
-        <translation>Anstieg:</translation>
+        <translation type="vanished">Anstieg:</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="288"/>
         <source>Descent:</source>
-        <translation>Abstieg:</translation>
+        <translation type="vanished">Abstieg:</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="52"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="219"/>
+        <source>Distance</source>
+        <translation>Distanz</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="220"/>
+        <source>Moving</source>
+        <translation>In Bew.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="57"/>
         <source>Public Transport</source>
         <translation>Öffentl. Verkehrsmittel</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="84"/>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="89"/>
         <source>Set Track Activity</source>
         <translation>Trackaktivität festlegen</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="246"/>
         <source>Distance:</source>
-        <translation>Entfernung:</translation>
+        <translation type="vanished">Entfernung:</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="309"/>
         <source>Speed Moving:</source>
-        <translation>Geschwindigkeit in Bewegung:</translation>
+        <translation type="vanished">Geschwindigkeit in Bewegung:</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="330"/>
         <source>Speed Total:</source>
-        <translation>Geschwindigkeit insgesamt:</translation>
+        <translation type="vanished">Geschwindigkeit insgesamt:</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="351"/>
         <source>Time Moving:</source>
-        <translation>Zeit in Bewegung:</translation>
+        <translation type="vanished">Zeit in Bewegung:</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CActivityTrk.cpp" line="372"/>
         <source>Time Total:</source>
-        <translation>Zeit insgesamt:</translation>
+        <translation type="vanished">Zeit insgesamt:</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3025,36 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <location filename="../gis/trk/CGisItemTrk.cpp" line="507"/>
         <source>Invalid slopes!</source>
         <translation>Ungültige Steigungen!</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="581"/>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="592"/>
+        <source>Time</source>
+        <translation>Zeit</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="593"/>
+        <source>Moving</source>
+        <translation>In Bewegung</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="607"/>
+        <source>Points</source>
+        <translation>Punkte</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="607"/>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>
+        <source>Energy</source>
+        <translation>Energie</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="640"/>
@@ -10921,9 +10954,28 @@ Zeile %2, Spalte %3:
         <translation>Karte</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="172"/>
         <source>Track info</source>
-        <translation>Track-Info</translation>
+        <translation type="vanished">Track-Info</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="184"/>
+        <source>Summary</source>
+        <translation>Zusammenfassung</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="186"/>
+        <source>Activities</source>
+        <translation>Aktivitäten</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="188"/>
+        <source>Comment</source>
+        <translation>Kommentar</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="190"/>
+        <source>Surface</source>
+        <translation>Belag</translation>
     </message>
     <message>
         <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="174"/>
@@ -11087,6 +11139,34 @@ Zeile %2, Spalte %3:
         <location filename="../gis/trk/CTrkFilterWindow.cpp" line="114"/>
         <source>Filter: %1</source>
         <translation>Filter: %1</translation>
+    </message>
+</context>
+<context>
+    <name>CTrkInfoPanel</name>
+    <message>
+        <location filename="../gis/trk/CTrkInfoPanel.cpp" line="100"/>
+        <source>Activities are listed when the track has more than one.</source>
+        <translation>Aktivitäten werden aufgelistet, wenn der Track mehr als eine hat.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkInfoPanel.cpp" line="118"/>
+        <source>Edit: %1 · %2 · %3</source>
+        <translation>Bearbeiten: %1 · %2 · %3</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkInfoPanel.cpp" line="119"/>
+        <source>description</source>
+        <translation>Beschreibung</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkInfoPanel.cpp" line="120"/>
+        <source>comment</source>
+        <translation>Kommentar</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTrkInfoPanel.cpp" line="121"/>
+        <source>links</source>
+        <translation>Links</translation>
     </message>
 </context>
 <context>
@@ -22128,24 +22208,20 @@ einfach ein.</translation>
 <context>
     <name>ITrkInfoPanel</name>
     <message>
-        <location filename="../gis/trk/ITrkInfoPanel.ui" line="49"/>
         <source>Summary</source>
-        <translation>Zusammenfassung</translation>
+        <translation type="vanished">Zusammenfassung</translation>
     </message>
     <message>
-        <location filename="../gis/trk/ITrkInfoPanel.ui" line="99"/>
         <source>Activities</source>
-        <translation>Aktivitäten</translation>
+        <translation type="vanished">Aktivitäten</translation>
     </message>
     <message>
-        <location filename="../gis/trk/ITrkInfoPanel.ui" line="128"/>
         <source>Comment, description and links</source>
-        <translation>Kommentar, Beschreibung und Links</translation>
+        <translation type="vanished">Kommentar, Beschreibung und Links</translation>
     </message>
     <message>
-        <location filename="../gis/trk/ITrkInfoPanel.ui" line="160"/>
         <source>Surfaces and way types</source>
-        <translation>Straßenbeläge und Wegtypen</translation>
+        <translation type="vanished">Straßenbeläge und Wegtypen</translation>
     </message>
 </context>
 <context>

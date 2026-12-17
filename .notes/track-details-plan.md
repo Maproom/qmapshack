@@ -2,7 +2,7 @@
 
 Branch `QMS-1459`, the feature branch of the parent ticket QMS-1459.
 
-## State (2026-12-16)
+## State (2026-12-17)
 
 Tickets 1 to 8 are on `dev`, the rest is planned. Decided: inventory, plot review and work list, plot rework, main
 widget, arrange mode, limits, readout, overview map, track point info list, point table, filter window, track info,
@@ -16,7 +16,7 @@ Parent ticket of the feature branch: QMS-1459, development tickets QMS-1460 to Q
 a4 (PR #1474), a5 (PR #1475). b split into b1 to b3 (Tickets, "Feature branch"). b1 (QMS-1461) merged
 (PR #1478), b2 (QMS-1476) merged (PR #1479). b3 (QMS-1477) merged
 (PR #1480). c (QMS-1462) merged (PR #1483). d (QMS-1463) merged (PR #1485).
-e (QMS-1464): done on its branch, section "e (QMS-1464)"; next: PR to `QMS-1459`.
+e (QMS-1464) merged (PR #1487). f (QMS-1465): four parts, a new Standard; done on branch `QMS-1465`, PR next.
 
 ## Goals
 
@@ -107,7 +107,7 @@ d. QMS-1463: Arrange dialog. The scenario as an object in memory with layout and
    every opened tab starts with the default; `CGisItemTrk::getGraphSetup()` and its storage go.
 e. QMS-1464: Scenarios stored and selected in the header, "*" and the question before changes are lost, graph limits per
    scenario, the track stores its scenario, the built-in scenarios; settings migration.
-f. QMS-1465: Track info part with its block dialog.
+f. QMS-1465: Track info as four parts: summary, comment, activities, surfaces.
 
 Documentation: each development ticket checks the pages and images that show what it changes. No page shows the track
 details dialog yet; a's map profile is in `quickstart-load-file.md` (summary box and profile on the map) and its image.
@@ -139,7 +139,7 @@ settings in `TrackDetails`, not per track.
 | H1 | Name | `lineName` | Edit the name; tab title follows while typing | K |
 | H2 | NoGo marker | `labelNogo` | Icon if the track is a NoGo line | K |
 | H3 | Read-only toggle | `toolReadOnly` | Lock/unlock; disabled on device | K |
-| H4 | Summary | `labelInfo` ← `getInfo(eFeatureNone)` | Length, ascent/descent, time+speed, moving time+speed, start, end, point count, energy use cycling, invalid data warnings | K: block of the Track info part |
+| H4 | Summary | `labelInfo` ← `getInfo(eFeatureNone)` | Length, ascent/descent, time+speed, moving time+speed, start, end, point count, energy use cycling, invalid data warnings | K: Summary part (Track info) |
 | H5 | Energy use cycling | `toolSetEnergyCycling` → `CEnergyCyclingDialog` | Physical model (weights, wind, rolling resistance, cadence, …) giving kcal; enabled only with time, elevation, slope | K: header button (Main widget) |
 
 ### Tab Info
@@ -147,7 +147,7 @@ settings in `TrackDetails`, not per track.
 | # | Function | Where | What it does | Decision |
 |---|---|---|---|---|
 | I1 | Overview map | `CPlotTrack plotTrack` | Track outline with hover marker | C: Overview map |
-| I2 | Comment, description, links | `textCmtDesc` | Shows them; links `comment`/`description`/`links` open editors | K: block of the Track info part |
+| I2 | Comment, description, links | `textCmtDesc` | Shows them; links `comment`/`description`/`links` open editors | K: Comment part (Track info) |
 | I3 | Track point info list | `CTableTrkInfo treeTrackPointInfo` | Numbered point descriptions; edit, delete, hover sync. Help block instead when empty. Hidden with the main window's "show track info points" | C: Track point info list |
 
 ### Tab Style
@@ -188,13 +188,13 @@ settings in `TrackDetails`, not per track.
 | # | Function | Where | What it does | Decision |
 |---|---|---|---|---|
 | A1 | Set activity | `pushSetActivities` → `CActivityTrk::getMenu` | Whole track (range: via P2) | K: header button (Main widget) |
-| A2 | Activity summary | `labelActivityInfo` ← `printSummary` | Per activity: distance, ascent, descent, time/speed total and moving | K: block of the Track info part |
+| A2 | Activity summary | `labelActivityInfo` ← `printSummary` | Per activity: distance, ascent, descent, time/speed total and moving | K: Activities part (Track info) |
 
 ### Tab Surface
 
 | # | Function | Where | What it does | Decision |
 |---|---|---|---|---|
-| U1 | Surface/way type bars | `CSurfaceWidget` | Share bars per class, "Surfaces in detail"; hints when no database, too short, not in a project | K: block of the Track info part |
+| U1 | Surface/way type bars | `CSurfaceWidget` | Share bars per class, "Surfaces in detail"; hints when no database, too short, not in a project | K: Surfaces part (Track info) |
 
 ### Tab Points
 
@@ -231,8 +231,8 @@ settings in `TrackDetails`, not per track.
 
 Everything the dialog shows becomes a part:
 
-- **Information** (read, hover sync): graphs (any number), readout (L2), overview map (I1), track info (H4, I2, A2,
-  U1), track point info list (I3), point table (T1). Other parts than graphs once each.
+- **Information** (read, hover sync): graphs (any number), readout (L2), overview map (I1), summary (H4), comment (I2),
+  activities (A2), surfaces (U1), track point info list (I3), point table (T1). Other parts than graphs once each.
 - **Tools** (change the track): style and colour (S1–S7), set activity (A1), filters (F1–F4), energy use (H5), history
   (Y1).
 - **Always there** (header): name (H1), NoGo marker (H2), read-only (H3), scenario selector (goal 2).
@@ -276,9 +276,9 @@ As project details setups (`CDetailsPrj.cpp:41-43`, `458-474`, `CDetailsPrj.h:77
   a scenario by "Save as". Values the track lacks: "No data for this track" or missing lines (user).
 - Where a setting belongs:
   - Scenario: the grid (parts, cells, spans, proportions); per graph its values, sides, x axis and activities; graph
-    limits per value; blocks of the track info; point table columns; "Show Labels"; readout shown.
+    limits per value; point table columns; "Show Labels"; readout shown.
   - Track: scenario id, its own graph limits, colour and gradient, its own line width and arrows, energy parameters.
-  - All tracks: default line width and arrows, "All tracks" limits of the gradient, open blocks of the track info,
+  - All tracks: default line width and arrows, "All tracks" limits of the gradient,
     surface details (`TrackDetails/surfaceDetails`), filter parameters, activity colours.
   - Not stored: filter window, point table row filter, overview zoom toggle. Graph colours come from the theme.
 - Graph limits: part of the scenario, without modes (user). An empty field is automatic, a number applies to all tracks
@@ -929,6 +929,33 @@ One ticket, not split (user). Steps, each stopped for a build, test and review b
 8. [x] Old settings: nothing to do, they stay (user).
 9. [x] `selftest` cases; translations; independent review; Clang-Tidy and Clazy; plan State.
 
+### f (QMS-1465): track info parts
+
+Decided: "Track info" section. Interfaces (proposed):
+
+- `CTrkScenario::Part`: `eInfo` replaced by `eSummary`, `eActivities`, `eComment`, `eSurface`; in the files `"summary"`,
+  `"activities"`, `"comment"`, `"surface"`. `unusedParts()` lists them where `eInfo` was. No user has `"info"`: the
+  scenario files exist only on the feature branch.
+- `CTrkInfoPanel` keeps its name and its jobs (update, links, edit dialogs) but is no widget: a `QObject` child of
+  `CDetailsTrk` that makes the four part widgets, `widget(Part)` returns one. `ITrkInfoPanel.ui` goes; four widgets
+  without a form are less code than one.
+- Summary, activities, surface: a `QScrollArea` around the label or `CSurfaceWidget`, scroll bars as needed; the
+  details give every part the size policy `Ignored` (`CDetailsTrk.cpp:675`), so the content needs the scroll area.
+  Activities: the label without `wordWrap`, the note in place of the table. Comment: the `QTextBrowser` itself, it
+  scrolls; `slotFitComment()` goes.
+- `CGisItemTrk::getInfoSummary()`: the summary table; `getInfo()` and it share `getInfoWarnings()`.
+- The comment's text built in `CTrkInfoPanel`; `IGisItem::createText()` unchanged.
+- `CActivityTrk::printTable()`: the activities table, also in the tooltip; `printSummary()` removed.
+- `CTrkArrangeDialog::partName()`: the four names.
+
+Steps, each stopped for a build, test and review before the next:
+
+1. [x] Parts: `Part` values, file names, `standard.json`, `partName()`; `CTrkInfoPanel` makes four widgets; unit
+   tests; the `selftest` cases that use `eInfo` or the blocks.
+2. [x] Activities note; the summary table; the compact comment; the
+   activities table; `selftest` cases.
+3. [x] Translations; independent review; Clang-Tidy and Clazy; plan State.
+
 ## Limits
 
 ### How they worked before ticket 2
@@ -968,18 +995,33 @@ From e on graphs have "Scenario" in place of "All tracks", see "Scenarios".
 
 ## Track info (H4, I2, A2, U1)
 
-- One part, "Track info": its blocks (summary H4, comment / description / links I2, activity summary A2, surfaces U1)
-  stacked in one cell; the scenario says which blocks are shown. One configurable cell takes less space than four
-  cells.
-- Blocks chosen and ordered in a "Track info" dialog (checkable list), opened from the arrange dialog ("Edit track
-  info…") and from the part's context menu in normal view; a change marks the scenario (*). As the graph dialog.
-- Summary (H4): the `getInfo()` text as today, shared with tooltips and map hover.
-- Comment / description / links (I2), activity summary (A2), surfaces (U1): as today (`CDetailsTrk.cpp:142-145`,
-  `446-457`), moved into the part.
-- Blocks collapse to their title line; the part scrolls vertically as a whole when the open blocks do not fit. Which
-  ones are open is kept for all tracks (user): `TrackDetails/Info/summaryOpen` and `activitiesOpen`, `commentOpen`, `surfacesOpen`.
-- The activities block is hidden for a track with one activity (user): it repeats the summary.
-- Open (user): the part needs a lot of vertical space.
+- Four parts (user): Summary (H4), Comment (I2, with description and links), Activities (A2), Surfaces (U1); placed
+  and sized in the arrange dialog as any other part. Rejected: one part with blocks chosen in a dialog, as it shares
+  one cell among four blocks.
+- No collapsing (user): `setupBlock()`, the tool buttons and `TrackDetails/Info/*Open` go, with the `selftest` case of
+  them.
+- Each part scrolls vertically on its own when its content does not fit (user). Activities also horizontally, when
+  its table is wider than the cell (user). Scroll bars only when needed (user).
+- No title line (user), as the other parts.
+- Names in the arrange dialog (user): "Summary", "Activities", "Comment", "Surface".
+- Standard (user): 12 columns, 11 rows; the three graphs on the left, nine columns wide, below them the point table
+  `[0, 9, 5, 2]` and activities `[5, 9, 4, 2]`; on the right the map, summary `[9, 4, 3, 2]`, comment `[9, 6, 3, 3]` and
+  the point info list; surfaces are not in it. The `track-details` selftest cases set their own layout (`CTrkScenarioStore::setBuiltInStandard()`).
+- Summary (user): a table, a label column and one row each for length with ascent and descent, time and speed,
+  moving time and speed, start, end (only the time on the same day), points ("1234 of 1300"), energy; the warnings
+  below it as today; a single activity's icon in front of "Length". The first and the last point are never hidden (`CActivityTrk::updateFlags()`), so
+  a track always has values. Its own function:
+  `getInfo()` stays as it is for map hover (`CCanvas.cpp:1051`) and `CScrOptTrk.cpp:33`.
+- Comment (user): one line "Edit: description · comment · links" on top (not on a read-only track), then the
+  description, the comment and the links on one line, without labels; nothing for an empty one. Its own function:
+  `IGisItem::createText()` stays as it is for the waypoint, route and area details.
+- Activities (user): a table with a row per activity and a total row (Σ); columns distance, ascent, descent, moving
+  (time, speed) and total (time, speed). `CActivityTrk::printTable()` also serves the
+  track's tooltip (`getInfo()`); `printSummary()` is gone.
+- Surfaces: as today.
+- Activities: for a track with no activity or one a short note in place of the summary, which it would repeat
+  (user: the only part that can be empty): "Activities are listed when the track has more than one." (user). Rejected
+  (user): the empty part giving its space to another, too complex.
 
 ## Style window (S1–S7)
 
@@ -1182,9 +1224,9 @@ best-effort curve) wait for user feedback. The concepts must not block them; che
 |---|---|---|
 | Rider profile (max/rest HR, threshold power, weight) | Settings, not scenario. A default rider weight exists already (`personalWeight`, `CEnergyCycling.cpp:65`, `88`) | — |
 | Laps / climbs as ranges | Range state in the controller, range values in readout and bubble | `CPlotData` x ranges generic (any labelled range with colour), not only activities and selection |
-| Laps / climbs / zones as parts | Parts list | Zones for several values in one part (as Track info); "other parts than graphs once each" stays |
+| Laps / climbs / zones as parts | Parts list | Zones for several values in one part; "other parts than graphs once each" stays |
 | Zones as horizontal bands in graphs | — | `CPlotData`: y bands per y axis, beside x ranges |
-| Key values for track and range | Track info block; readout line; range bubble | One range statistics function used by summary, readout, bubble and a lap table |
+| Key values for track and range | Summary part; readout line; range bubble | One range statistics function used by summary, readout, bubble and a lap table |
 | Lap storage | — | No GPX element for laps; `.qms` appends after `trk.segs` (Limits decision 6). Decide with the feature |
 | Best-effort curve (x = duration) | Graph dialog | x dimension type open for an axis with no track mapping (no hover sync, no range) |
 | Indoor activity (no positions) | — | Out of scope: a track needs positions |

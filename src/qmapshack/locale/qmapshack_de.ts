@@ -6670,6 +6670,27 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <translation>Gefüllt</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="62"/>
+        <source>All values are lines.</source>
+        <translation type="unfinished">Alle Werte sind Linien.</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="64"/>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="85"/>
+        <source>None</source>
+        <translation type="unfinished">Keiner</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="86"/>
+        <source>Line on the x axis</source>
+        <translation type="unfinished">Linie auf der x-Achse</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="87"/>
+        <source>Fill</source>
+        <translation type="unfinished">Füllung</translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotSetupDialog.cpp" line="74"/>
         <source>%1 (no data)</source>
         <translation>%1 (keine Daten)</translation>
@@ -6690,6 +6711,56 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
         <translation>Der gefüllte Wert wird hinter den anderen gezeichnet, die Linien sind.</translation>
     </message>
     <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="122"/>
+        <source>The colour of the line</source>
+        <translation type="unfinished">Die Farbe der Linie</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Blue</source>
+        <translation type="unfinished">Blau</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Red</source>
+        <translation type="unfinished">Rot</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Yellow</source>
+        <translation type="unfinished">Gelb</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="162"/>
+        <source>Green</source>
+        <translation type="unfinished">Grün</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Purple</source>
+        <translation type="unfinished">Lila</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Cyan</source>
+        <translation type="unfinished">Cyan</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Orange</source>
+        <translation type="unfinished">Orange</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="163"/>
+        <source>Grey</source>
+        <translation type="unfinished">Grau</translation>
+    </message>
+    <message>
+        <location filename="../plot/CPlotSetupDialog.cpp" line="165"/>
+        <source>By its place in the graph</source>
+        <translation type="unfinished">Nach ihrem Platz im Graphen</translation>
+    </message>
+    <message>
         <location filename="../plot/CPlotSetupDialog.cpp" line="154"/>
         <source>This value works over time only.</source>
         <translation>Dieser Wert ist nur über die Zeit möglich.</translation>
@@ -6698,9 +6769,13 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
 <context>
     <name>CPlotTrack</name>
     <message>
-        <location filename="../plot/CPlotTrack.cpp" line="56"/>
+        <location filename="../plot/CPlotTrack.cpp" line="60"/>
+        <source>Show the whole track. The mouse wheel zooms in around the point in focus.</source>
+        <translation type="unfinished">Den ganzen Track zeigen. Das Mausrad zoomt um den Punkt im Fokus hinein.</translation>
+    </message>
+    <message>
         <source>Show the surroundings of the point in focus</source>
-        <translation>Die Umgebung des Punkts im Fokus zeigen</translation>
+        <translation type="vanished">Die Umgebung des Punkts im Fokus zeigen</translation>
     </message>
 </context>
 <context>
@@ -18830,9 +18905,13 @@ Alle Änderungen werden verloren gehen.</translation>
         <translation>Höchstens zwei Einheiten: eine pro Achse.</translation>
     </message>
     <message>
-        <location filename="../plot/IPlotSetupDialog.ui" line="101"/>
+        <location filename="../plot/IPlotSetupDialog.ui" line="103"/>
+        <source>Activities</source>
+        <translation type="unfinished">Aktivitäten</translation>
+    </message>
+    <message>
         <source>Show activities</source>
-        <translation>Aktivitäten anzeigen</translation>
+        <translation type="vanished">Aktivitäten anzeigen</translation>
     </message>
 </context>
 <context>

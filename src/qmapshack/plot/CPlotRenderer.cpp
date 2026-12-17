@@ -65,6 +65,7 @@ constexpr qreal kActivityIconSize = 16;  /**< [px] */
 constexpr qreal kActivityChipPad = 2;    /**< [px] around the icon */
 constexpr qreal kActivityChipOpacity = 0.85;
 constexpr qreal kNoActivityFill = 0.14; /**< opacity of the fill in a part without activity */
+constexpr qreal kGridShare = 0.28;      /**< share of the text colour in the grid, the rest background */
 constexpr color_pair_t kSelectionFill = {0xff006400, 0xff2e8b57};
 constexpr color_pair_t kSelectionLine = {0xff00ff00, 0xff7cfc00};
 constexpr color_pair_t kFocus = {0xffff0000, 0xffff5050};
@@ -636,7 +637,8 @@ void CPlotRenderer::drawMarkerLabels(QPainter& p, const QPalette& palette) const
 
 void CPlotRenderer::drawGrid(QPainter& p, const QPalette& palette) const {
   p.save();
-  p.setPen(QPen(palette.color(QPalette::Mid), 1, Qt::DotLine));
+  // QPalette::Mid is a bevel shade, as dark as the background in a dark palette
+  p.setPen(QPen(mixed(palette.color(QPalette::Base), palette.color(QPalette::Text), kGridShare), 1, Qt::DotLine));
 
   const QList<CPlotAxis::tic_t>& ticsX = axes.x.tics();
   for (const CPlotAxis::tic_t& tic : ticsX) {

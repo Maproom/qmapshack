@@ -46,7 +46,8 @@ QPalette darkPalette() {
   QPalette palette;
   palette.setColor(QPalette::Base, QColor(0x20, 0x20, 0x20));
   palette.setColor(QPalette::Text, Qt::white);
-  palette.setColor(QPalette::Mid, Qt::darkGray);
+  // as dark as the background, like Fusion's dark palette
+  palette.setColor(QPalette::Mid, QColor(0x22, 0x22, 0x22));
   palette.setColor(QPalette::Highlight, Qt::cyan);
   return palette;
 }
@@ -108,6 +109,7 @@ class test_CPlotRenderer : public QObject {
   void rightAxisOnly();
   void ticMarks_data();
   void ticMarks();
+  void gridVisible();
   void markerSide();
   void scaleKeepsTics();
   void scaleWithoutOverlap_data();
@@ -389,6 +391,26 @@ void test_CPlotRenderer::ticMarks() {
   };
   QCOMPARE(marksAt(area.left() + 3), marksLeft);
   QCOMPARE(marksAt(area.right() - 3), marksRight);
+}
+
+// the grid stands out from the background in either scheme
+void test_CPlotRenderer::gridVisible() {
+  for (const QPalette& palette : {lightPalette(), darkPalette()}) {
+    CPlotRenderer renderer(lineData({{0, 1}, {100, 1}}), CPlotStyle::normal(QFont()));
+    renderer.setYView(YSide::eLeft, 0, 20);
+    const QImage image = render(renderer, palette);
+    const QRectF area = renderer.layout(kRect);
+
+    // the upper half holds only the grid, away from the tic marks at the edges
+    const qint32 base = palette.color(QPalette::Base).lightness();
+    qint32 contrast = 0;
+    for (qint32 y = qRound(area.top()) + 6; y < qRound(area.center().y()); y++) {
+      for (qint32 x = qRound(area.left()) + 6; x < qRound(area.right()) - 6; x++) {
+        contrast = qMax(contrast, qAbs(QColor(image.pixel(x, y)).lightness() - base));
+      }
+    }
+    QVERIFY2(contrast > 40, qPrintable(QString::number(contrast)));
+  }
 }
 
 // a marker's stem ends at its y on the marker's own axis, whatever the axis of the first series

@@ -19,35 +19,49 @@
 #ifndef CTRKINFOPANEL_H
 #define CTRKINFOPANEL_H
 
-#include <QWidget>
+#include <QObject>
 #include <functional>
 
-#include "ui_ITrkInfoPanel.h"
+#include "gis/trk/CTrkScenario.h"
 
 class CGisItemTrk;
+class CSurfaceWidget;
+class QLabel;
+class QTextBrowser;
+class QUrl;
+class QWidget;
 
-/** @brief Summary, activities, comment and surfaces of a track in blocks that fold to their title */
-class CTrkInfoPanel : public QWidget, private Ui::ITrkInfoPanel {
+/** @brief The parts summary, activities, comment and surface of a track, each scrolling on its own */
+class CTrkInfoPanel : public QObject {
   Q_OBJECT
  public:
-  /** @param parent  the track details, deleted by the track */
+  /** @param parent  the track details, deleted by the track; the parts are its children */
   CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent);
   virtual ~CTrkInfoPanel() = default;
+
+  /** @return the widget of @p part, nullptr for a part that is no track info */
+  QWidget* widget(CTrkScenario::Part part) const;
 
   void updateData();
 
  private slots:
   void slotLinkActivated(const QUrl& url);
-  /** @brief Make the comment as high as its text: the part scrolls as a whole */
-  void slotFitComment(const QSizeF& size);
 
  private:
-  /** @brief Let @p title fold and unfold @p content; @p name is the setting, for all tracks */
-  void setupBlock(QToolButton* title, QWidget* content, const QString& name);
   /** @brief Let the user edit @p html; @p set gets the new text, unless cancelled */
   void editText(const QString& html, const std::function<void(const QString&)>& set);
 
   CGisItemTrk& trk;
+  QWidget* parentWidget;
+
+  QLabel* labelSummary;
+  QLabel* labelActivities;
+  QTextBrowser* textComment;
+  CSurfaceWidget* widgetSurface;
+
+  QWidget* partSummary;
+  QWidget* partActivities;
+  QWidget* partSurface;
 };
 
 #endif  // CTRKINFOPANEL_H

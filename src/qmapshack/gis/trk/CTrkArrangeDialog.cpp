@@ -180,8 +180,14 @@ QString CTrkArrangeDialog::partName(Part part) {
   switch (part) {
     case Part::eMap:
       return tr("Map");
-    case Part::eInfo:
-      return tr("Track info");
+    case Part::eSummary:
+      return tr("Summary");
+    case Part::eActivities:
+      return tr("Activities");
+    case Part::eComment:
+      return tr("Comment");
+    case Part::eSurface:
+      return tr("Surface");
     case Part::ePointInfo:
       return tr("Track point information");
     case Part::ePoints:

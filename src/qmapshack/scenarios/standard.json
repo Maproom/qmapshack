@@ -9,7 +9,8 @@
       {"type": "graph", "cells": [0, 4, 7, 2], "id": 3, "setup": ["time", "activities", "Lql:progress"]},
       {"type": "points", "cells": [0, 6, 7, 2]},
       {"type": "map", "cells": [7, 0, 3, 4]},
-      {"type": "info", "cells": [7, 4, 3, 2]},
+      {"type": "summary", "cells": [7, 4, 3, 1]},
+      {"type": "comment", "cells": [7, 5, 3, 1]},
       {"type": "point info", "cells": [7, 6, 3, 2]}
     ]
   }

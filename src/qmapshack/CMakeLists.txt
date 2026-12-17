@@ -937,7 +937,6 @@ set( UIS
     gis/trk/ISelectActivityColor.ui
     gis/trk/ITrkArrangeDialog.ui
     gis/trk/ITrkFilterWindow.ui
-    gis/trk/ITrkInfoPanel.ui
     gis/trk/ITrkStyleWindow.ui
     gis/trk/ITrkToAreaDialog.ui
     gis/trk/ITrkToRteDialog.ui

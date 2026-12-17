@@ -114,6 +114,27 @@ QString firstSentence(const QString& tip) {
   return text.trimmed();
 }
 
+/** @return the root a mark on @p top's widgets starts from: the main window, a floating docker, or a window */
+QString rootOf(QWidget* top, QWidget* main) {
+  if (top == main) {
+    return "main";
+  }
+  if (nullptr != qobject_cast<const QDockWidget*>(top)) {
+    return "dock:" + CShotAddress::addressOf(main, top).value_or(QString());
+  }
+  return "window";
+}
+
+/** @return whether @p kind is a frame, in any color */
+bool isFrame(const QString& kind) { return "frame" == kind || kind.startsWith("frame-"); }
+
+/** A drag shorter than this is a click [px]. */
+constexpr qint32 kDragMin = 6;
+/** The width of the rectangle's edge while a frame is dragged [px]. */
+constexpr qint32 kBandEdge = 2;
+/** The edge of a frame's drag, in the blue of the candidate's outline. */
+const QColor kOutline(0, 120, 215);
+
 QString nameOf(const QWidget* w) {
   const QString& name = CShotDocMode::onScreenName(w);
   if (!name.isEmpty()) {
@@ -222,6 +243,7 @@ CShotMarker::~CShotMarker() {
     qApp->removeEventFilter(this);
   }
   delete overlay.data();
+  delete band.data();
 }
 
 void CShotMarker::setMarker(const QString& kind) {
@@ -257,7 +279,10 @@ void CShotMarker::setHidden(bool on) {
 
 QJsonObject CShotMarker::shaped(const QJsonObject& mark) const {
   QJsonObject out = mark;
-  if ("frame" == marker || "disc" == marker || "arrow" == marker) {
+  if (marker.startsWith("frame-")) {
+    out["shape"] = "frame";
+    out["color"] = marker.section('-', 1);
+  } else if ("frame" == marker || "disc" == marker || "arrow" == marker) {
     out["shape"] = marker;
   } else {
     out["shape"] = "cursor";
@@ -325,16 +350,14 @@ void CShotMarker::markAtPointer(const QString& row) {
   candidates = found;
   current = 0;
   qApp->installEventFilter(this);
-  if (1 == candidates.size()) {
+  if (1 == candidates.size() && !isFrame(marker)) {
     accept();
     return;
   }
   mode = eChoosing;
   send("marking 1");
   refresh();
-  report(QString("Mark %1 (1 of %2)? Ctrl+Shift+F10 for the next, a click or Return takes it, Escape cancels.")
-             .arg(candidates.first().name)
-             .arg(candidates.size()));
+  reportChoice();
 }
 
 void CShotMarker::step() {
@@ -343,10 +366,15 @@ void CShotMarker::step() {
   }
   current = (current + 1) % candidates.size();
   refresh();
-  report(QString("Mark %1 (%2 of %3)? Ctrl+Shift+F10 for the next, a click or Return takes it, Escape cancels.")
+  reportChoice();
+}
+
+void CShotMarker::reportChoice() {
+  report(QString("Mark %1 (%2 of %3)? Ctrl+Shift+F10 for the next, a click or Return takes it,%4 Escape cancels.")
              .arg(candidates.at(current).name)
              .arg(current + 1)
-             .arg(candidates.size()));
+             .arg(candidates.size())
+             .arg(isFrame(marker) ? " or drag around several widgets;" : ""));
 }
 
 void CShotMarker::accept() {
@@ -363,6 +391,68 @@ void CShotMarker::accept() {
     report(QString("Click where the arrow to %1 starts. Escape cancels.").arg(chosen.name));
     return;
   }
+  finish(mark);
+}
+
+void CShotMarker::frameGroup(const QRect& area) {
+  QWidget* main = mainWindow();
+  QWidget* top = (nullptr == pointedWindow) ? main : pointedWindow.data();
+  if (nullptr == top || nullptr == main) {
+    cancel("The window is gone; no mark was placed.");
+    return;
+  }
+  // The outermost visible widgets with an address that lie completely inside, top to bottom, left to right; a
+  // widget scrolled or cut off by a parent does not count.
+  const auto shownWhole = [](const QWidget* w, const QRect& r) {
+    for (const QWidget* p = w->parentWidget(); nullptr != p; p = p->parentWidget()) {
+      if (!QRect(p->mapToGlobal(QPoint(0, 0)), p->size()).contains(r)) {
+        return false;
+      }
+      if (p->isWindow()) {
+        break;
+      }
+    }
+    return true;
+  };
+  QList<QWidget*> inside;
+  const QList<QWidget*>& widgets = top->findChildren<QWidget*>();
+  for (QWidget* w : widgets) {
+    const QRect r(w->mapToGlobal(QPoint(0, 0)), w->size());
+    if (w->window() == top && w->isVisible() && !r.isEmpty() && area.contains(r) && shownWhole(w, r) &&
+        CShotAddress::addressOf(top, w).has_value()) {
+      inside << w;
+    }
+  }
+  inside.erase(std::remove_if(inside.begin(), inside.end(),
+                              [&inside](const QWidget* w) {
+                                for (const QWidget* p = w->parentWidget(); nullptr != p; p = p->parentWidget()) {
+                                  if (inside.contains(p)) {
+                                    return true;
+                                  }
+                                }
+                                return false;
+                              }),
+               inside.end());
+  if (inside.isEmpty()) {
+    refuse("No widget lies completely inside the rectangle; drag around the widgets to frame. Escape cancels.");
+    return;
+  }
+  std::sort(inside.begin(), inside.end(), [](const QWidget* a, const QWidget* b) {
+    const QPoint& pa = a->mapToGlobal(QPoint(0, 0));
+    const QPoint& pb = b->mapToGlobal(QPoint(0, 0));
+    return (pa.y() != pb.y()) ? pa.y() < pb.y() : pa.x() < pb.x();
+  });
+  QJsonObject mark{{"root", rootOf(top, main)}, {"widget", CShotAddress::addressOf(top, inside.first()).value()}};
+  QJsonArray group;
+  for (qsizetype i = 1; i < inside.size(); i++) {
+    group << CShotAddress::addressOf(top, inside.at(i)).value();
+  }
+  if (!group.isEmpty()) {
+    mark["group"] = group;
+  }
+  mark = shaped(mark);
+  mark["name"] = (1 == inside.size()) ? nameOf(inside.first())
+                                      : QString("%1 to %2").arg(nameOf(inside.first()), nameOf(inside.last()));
   finish(mark);
 }
 
@@ -411,6 +501,8 @@ void CShotMarker::leaveMode() {
   mode = eIdle;
   candidates.clear();
   head = QJsonObject();
+  pressedAt.reset();
+  delete band;
   pointedWindow = nullptr;
   refresh();
 }
@@ -439,12 +531,48 @@ bool CShotMarker::eventFilter(QObject* watched, QEvent* event) {
       // The rest would act on an open menu, or on what the pointer is on.
       return true;
     }
-    case QEvent::KeyRelease:
     case QEvent::MouseButtonPress:
+      if (eChoosing == mode && isFrame(marker)) {
+        pressedAt = static_cast<QMouseEvent*>(event)->globalPosition().toPoint();
+      }
+      return true;
+    case QEvent::MouseMove: {
+      // A frame dragged around several widgets: the rectangle follows the pointer.
+      if (!pressedAt) {
+        return QObject::eventFilter(watched, event);
+      }
+      const QPoint at = static_cast<QMouseEvent*>(event)->globalPosition().toPoint();
+      if (nullptr == band && (at - *pressedAt).manhattanLength() >= kDragMin) {
+        // Only its edge shows: a mask needs no compositor, unlike a see-through window.
+        band = new QWidget(nullptr, Qt::ToolTip | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint |
+                                        Qt::WindowTransparentForInput);
+        band->setAttribute(Qt::WA_TransparentForMouseEvents);
+        band->setAttribute(Qt::WA_ShowWithoutActivating);
+        QPalette palette = band->palette();
+        palette.setColor(QPalette::Window, kOutline);
+        band->setPalette(palette);
+        band->setAutoFillBackground(true);
+      }
+      if (nullptr != band) {
+        const QRect area = QRect(*pressedAt, at).normalized();
+        band->setGeometry(area);
+        band->setMask(QRegion(0, 0, area.width(), area.height()) -
+                      QRegion(kBandEdge, kBandEdge, area.width() - 2 * kBandEdge, area.height() - 2 * kBandEdge));
+        band->show();
+      }
+      return true;
+    }
+    case QEvent::KeyRelease:
     case QEvent::MouseButtonDblClick:
       return true;
     case QEvent::MouseButtonRelease: {
-      if (eChoosing == mode) {
+      if (nullptr != band) {
+        const QRect area = band->geometry();
+        delete band;
+        pressedAt.reset();
+        frameGroup(area);
+      } else if (eChoosing == mode) {
+        pressedAt.reset();
         accept();
       } else if (eTail == mode) {
         // Placed as an arrow with any tail, for its target's centre.
@@ -529,14 +657,7 @@ QList<CShotMarker::candidate_t> CShotMarker::candidatesAt(const QPoint& global) 
   }
   // The root the address starts from: the main window, a floating docker, or the window of its own.
   QWidget* top = w->window();
-  QString root = "main";
-  if (top != main) {
-    if (const QDockWidget* dock = qobject_cast<const QDockWidget*>(top); nullptr != dock) {
-      root = "dock:" + CShotAddress::addressOf(main, top).value_or(QString());
-    } else {
-      root = "window";
-    }
-  }
+  const QString& root = rootOf(top, main);
   const auto address = [top](const QWidget* x) { return CShotAddress::addressOf(top, x).value_or(QString()); };
 
   // A QSplitter's handle: between the widgets on either side.

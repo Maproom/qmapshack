@@ -10,6 +10,7 @@ V1.XX.X
 [QMS-1455] Track details: overview map with the map behind the track and a view around the point
 [QMS-1457] Track details: one filter parameter area under the list of filters
 [QMS-1489] macOS build scripts maintenance: Build with latest stable PROJ/GDAL/Routino releases
+[QMS-1491] Documentation images: frames in yellow and blue, around several widgets
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

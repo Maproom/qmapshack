@@ -54,9 +54,8 @@ src/
   linking and `#if defined(Q_OS_WIN32)`.
 - **Read `README_CODING.md` before writing code.**
 - **Before a PR: Clang-Tidy and Clazy**: `ninja -C build -t compdb > <scratch>/compile_commands.json`, then
-  `$B/clang-tidy -p <scratch> <files>` and `$B/clazy-standalone -p <scratch>/compile_commands.json <files>`, with
-  `B=/opt/Qt/Tools/QtCreator/libexec/qtcreator/clang/bin` (not in `/usr/bin`). No `.clang-tidy`: default checks.
-  `#pragma pack` from `CGarminImg.h` is known.
+  `clang-tidy -p <scratch> <files>` and `clazy-standalone -p <scratch>/compile_commands.json <files>`. No
+  `.clang-tidy`: default checks. `#pragma pack` from `CGarminImg.h` is known.
 - **Never commit or push** without being asked for that specific change.
 - **Folding fixes into a branch**: one `--fixup` per group of whole files, into the last commit touching them (files using each
   other's new API together); `rebase -i --autosquash --exec '<build>'`; `git diff <before> HEAD` must be empty.

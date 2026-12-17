@@ -27,6 +27,7 @@
 #include <QPointer>
 #include <QStringList>
 #include <functional>
+#include <optional>
 
 #include "shoot/CShotMarks.h"
 
@@ -36,9 +37,10 @@ class QWidget;
 /**
    @brief Placing marks by pointing, in the state process, and showing the selected image's marks on screen.
 
-   Ctrl+Shift+F10 puts the picked marker on what the pointer is on. When that is unclear, the key steps through the
-   candidates and a click or Return takes one; an arrow then takes a second click for its tail. Escape cancels. Every
-   key and click of that is swallowed, so an open menu stays open and nothing under the pointer is triggered.
+   Ctrl+Shift+F10 puts the picked marker on what the pointer is on. When that is unclear, or a frame is picked, the key
+   steps through the candidates and a click or Return takes one; a frame dragged around several widgets goes around them
+   all; an arrow then takes a second click for its tail. Escape cancels. Every key and click of that is swallowed, so an
+   open menu stays open and nothing under the pointer is triggered.
  */
 class CShotMarker : public QObject {
   Q_OBJECT
@@ -102,7 +104,11 @@ class CShotMarker : public QObject {
   /** @return @p mark with the picked marker's shape */
   QJsonObject shaped(const QJsonObject& mark) const;
   void step();
+  /** @brief Ask in the status line whether to mark the current candidate. */
+  void reportChoice();
   void accept();
+  /** @brief Frame the widgets that lie completely inside @p area, global coordinates, in one frame. */
+  void frameGroup(const QRect& area);
   void finish(const QJsonObject& mark);
   void leaveMode();
   /**
@@ -131,6 +137,11 @@ class CShotMarker : public QObject {
   QList<candidate_t> candidates;
   qint32 current = 0;
   QJsonObject head;
+
+  /** Where a frame's drag started, global; none when no button is down. */
+  std::optional<QPoint> pressedAt;
+  /** The rectangle a frame is dragged around, while dragging. */
+  QPointer<QWidget> band;
 
   QPointer<QWidget> overlay;
   /** The window Ctrl+Shift+F10 was pressed over, while a mark is placed; cleared when it is done. */

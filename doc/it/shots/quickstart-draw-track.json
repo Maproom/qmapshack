@@ -508,14 +508,12 @@
             "id": "quickstart-draw-track/quickstart-draw-track-edit-bar",
             "mark": [
                 {
+                    "group": [
+                        "tabWidget/QStackedWidget#0/CCanvas#0/IScrOptEditLine/pushAbort"
+                    ],
                     "root": "main",
                     "shape": "frame",
                     "widget": "tabWidget/QStackedWidget#0/CCanvas#0/IScrOptEditLine/pushSaveNew"
-                },
-                {
-                    "root": "main",
-                    "shape": "frame",
-                    "widget": "tabWidget/QStackedWidget#0/CCanvas#0/IScrOptEditLine/pushAbort"
                 }
             ],
             "rect": [

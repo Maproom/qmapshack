@@ -15495,6 +15495,11 @@ Light comes from the northwest.</source>
         <translation>Disponi le parti e i grafici mostrati sotto e salvali con i limiti e le colonne della tabella</translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="368"/>
+        <source>Open the help page of the track details</source>
+        <translation>Apri la pagina della guida dei dettagli della traccia</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="339"/>
         <source>Scenario</source>
         <translation>Scenario</translation>

@@ -15022,6 +15022,11 @@ Light comes from the northwest.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="368"/>
+        <source>Open the help page of the track details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="339"/>
         <source>Scenario</source>
         <translation type="unfinished"></translation>

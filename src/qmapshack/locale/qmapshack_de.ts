@@ -15660,6 +15660,11 @@ nach der Höhe.</translation>
         <translation>Teile und Graphen unten anordnen und zusammen mit Grenzen und Tabellenspalten speichern</translation>
     </message>
     <message>
+        <location filename="../gis/trk/IDetailsTrk.ui" line="368"/>
+        <source>Open the help page of the track details</source>
+        <translation type="unfinished">Die Hilfeseite der Trackdetails öffnen</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/IDetailsTrk.ui" line="339"/>
         <source>Scenario</source>
         <translation>Szenario</translation>

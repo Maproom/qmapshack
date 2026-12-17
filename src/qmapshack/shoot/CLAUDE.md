@@ -42,6 +42,8 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
 - **A map is complete when `CCanvas::isDrawComplete()` says so**: no redraw outstanding,
   `drawContextViewportIsCurrent()`, no context running, and only then
   `CMapDraw::pendingTiles()` — `drawt()` holds `CMapItem::mutexActiveMaps` for its whole run.
+- **A track details map counts as a map of the image** (`trackMapsIn()`): `CPlotTrack::isDrawComplete()` waits for
+  its draw timer and `CMapSnapshot`; the details tab hides the canvas, so without it nothing waits.
 - **`settleStable()` asks `isDrawComplete()` before it renders, never after**, or a draw finishing
   mid-render passes with the load indicator in it. It skips a canvas not `isVisibleTo(w)` and
   refuses one that is but not `isVisible()` (a hidden canvas never clears `needsRedraw`). It also
@@ -192,7 +194,8 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
 - **`CShotFixture::load()`** loads the project the configuration names as `Shoot/fixtureProject`
   (`compose` writes the page fixture's first `*.qms` or `*.gpx`), waits for
   `CGisListWks::isWorkspaceLoaded()` (the restore does not check duplicates) and `IGisProject::isLoading()`, refuses a workspace already holding the project,
-  and hands the first trk/wpt/rte/area to `CShotContext`. Before the project it adds the folder
+  and hands the first trk/wpt/rte/area to `CShotContext`; a page's replay is refused when its project has no
+  route, even for images that show none. Before the project it adds the folder
   `Shoot/fixtureDevice` names as a `CDeviceGarmin` and waits for `CDeviceGarmin::isLoading()`; an archive
   loads only when expanded. Linux logs a failed UDisks mount for it, as the folder is no UDisks object.
 - **`shots.py compose`** adds to the base the absolute `mapPath`,

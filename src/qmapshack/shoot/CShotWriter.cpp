@@ -33,6 +33,7 @@
 #include <algorithm>
 
 #include "canvas/CCanvas.h"
+#include "plot/CPlotTrack.h"
 #include "shoot/CShotFiles.h"
 #include "shoot/CShotPrivacy.h"
 #include "shoot/CShotWait.h"
@@ -56,12 +57,28 @@ QList<CCanvas*> canvasesIn(QWidget* w) {
   return canvases;
 }
 
-bool holdsCanvas(QWidget* w) { return !canvasesIn(w).isEmpty(); }
+/** @return the track maps in the image of @p w, as canvasesIn() */
+QList<CPlotTrack*> trackMapsIn(QWidget* w) {
+  QList<CPlotTrack*> maps;
+  // CPlotTrack has no Q_OBJECT for findChildren() to cast by.
+  const QList<QWidget*>& children = w->findChildren<QWidget*>();
+  for (QWidget* child : children) {
+    if (CPlotTrack* map = dynamic_cast<CPlotTrack*>(child); nullptr != map && map->isVisibleTo(w)) {
+      maps << map;
+    }
+  }
+  return maps;
+}
+
+bool holdsMap(QWidget* w) { return !canvasesIn(w).isEmpty() || !trackMapsIn(w).isEmpty(); }
 
 /** @return true when no map in the image of @p w is drawing */
 bool drawComplete(QWidget* w) {
   const QList<CCanvas*>& canvases = canvasesIn(w);
-  return std::all_of(canvases.begin(), canvases.end(), [](const CCanvas* canvas) { return canvas->isDrawComplete(); });
+  const QList<CPlotTrack*>& maps = trackMapsIn(w);
+  return std::all_of(canvases.begin(), canvases.end(),
+                     [](const CCanvas* canvas) { return canvas->isDrawComplete(); }) &&
+         std::all_of(maps.begin(), maps.end(), [](const CPlotTrack* map) { return map->isDrawComplete(); });
 }
 
 /** @return false when a worker thread of @p w's dialog is still running after kTimeoutMs */
@@ -125,10 +142,7 @@ bool CShotWriter::settleStable(QWidget* w) {
     CShotWait::wait(kPollMs);
 
     // Before rendering: a draw finishing mid-render swaps the buffer after it was read.
-    bool complete = true;
-    for (const CCanvas* canvas : std::as_const(canvases)) {
-      complete = complete && canvas->isDrawComplete();
-    }
+    const bool complete = drawComplete(w);
 
     // Rendering paints the canvas, which starts an outstanding redraw.
     const QImage& image = renderAtDpr1(w, false);
@@ -164,7 +178,7 @@ QImage CShotWriter::render(QWidget* w, const QSize& size) {
   }
   // A finished worker's last signals are queued: settle once more to show them.
   settle(w);
-  if (holdsCanvas(w) && !settleStable(w)) {
+  if (holdsMap(w) && !settleStable(w)) {
     return QImage();
   }
   return renderAtDpr1(w, true);
@@ -181,7 +195,7 @@ QHash<const QWidget*, QImage> CShotWriter::renderAll(const QList<QWidget*>& part
       continue;
     }
     settle(w);
-    if (holdsCanvas(w)) {
+    if (holdsMap(w)) {
       QWidget* window = w->window();
       if (!mapsComplete.contains(window)) {
         mapsComplete.insert(window, settleStable(window));

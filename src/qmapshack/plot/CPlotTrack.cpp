@@ -197,6 +197,8 @@ void CPlotTrack::setZoom(qint32 steps) {
   timerDraw.start();
 }
 
+bool CPlotTrack::isDrawComplete() const { return !timerDraw.isActive() && !snapshot.isBusy(); }
+
 void CPlotTrack::drawMap() {
   if (trk == nullptr || lineRad.isEmpty() || !isVisible()) {
     return;

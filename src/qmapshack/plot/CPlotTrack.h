@@ -54,6 +54,8 @@ class CPlotTrack : public QWidget {
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2);
 
   QSize sizeHint() const override;
+  /** @return true when no map is due or drawing */
+  bool isDrawComplete() const;
 
  protected:
   void changeEvent(QEvent* e) override;

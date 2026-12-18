@@ -25,8 +25,12 @@ every clone of one item has the same data.
 - The page shows the parts whose ids `CDiaryView::setParts()` gets; a setup is a named list of them. Own and
   changed built-in setups are in the settings, the project stores the setup's id in the field of the old roadbook mode
   (`IGisProject::detailsSetup`): QMapShack up to V1.22 reads it, so 0 stays Diary and 1 Roadbook.
-- **The page reports by console message** (`expanded:<0|1|2>`): a script's `qms:` navigation does not reach
-  `acceptNavigationRequest()`.
+- The profile's activities are the parts `tracks.profile.none` and `tracks.profile.line`; neither is Fill, which setups
+  saved by V1.23 keep.
+- **The page reports by console message** (`expanded:<0|1|2>`, `margins:<left>,<right>`): a script's `qms:` navigation
+  does not reach `acceptNavigationRequest()`.
+- **Paper is the class `.paper`**, set by `setPrinting()`, not `@media print`: `layoutPageless()` measures the paper
+  layout on screen for the PDF without page breaks.
 - **Before anything waits for a draw thread** (`delete` of a canvas), `CMapItem::mutexActiveMaps` must be free.
 
 ---

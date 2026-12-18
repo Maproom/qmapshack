@@ -18,7 +18,7 @@
 
 #include "CHelp.h"
 
-#include <QMainWindow>
+#include <QVBoxLayout>
 #include <QtGui>
 #include <QtHelp>
 
@@ -43,8 +43,8 @@ static bool isFileNewer(const QString& originalPath, const QString& copyPath) {
   return originalInfo.lastModified() > copyInfo.lastModified();
 }
 
-CHelp::CHelp(const QString& sourceQhc, const QString& homepage, QWidget* parent) : QDockWidget(tr("Help"), parent) {
-  setWindowFlag(Qt::Tool, true);
+CHelp::CHelp(const QString& sourceQhc, const QString& homepage, QWidget* parent) : QWidget(parent, Qt::Window) {
+  setWindowTitle(tr("Help"));
   setAttribute(Qt::WA_DeleteOnClose, true);
 
   splitter = new QSplitter(Qt::Horizontal, this);
@@ -91,24 +91,28 @@ CHelp::CHelp(const QString& sourceQhc, const QString& homepage, QWidget* parent)
   browser->setSource(QUrl(homepage));
   splitter->insertWidget(1, browser);
 
-  setWidget(splitter);
+  QVBoxLayout* layout = new QVBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(splitter);
   restoreSplitter();
 }
 
-CHelp::CHelp(const QString& homepage, QWidget* parent) : QDockWidget(tr("Help"), parent) {
-  setWindowFlag(Qt::Tool, true);
+CHelp::CHelp(const QString& homepage, QWidget* parent) : QWidget(parent, Qt::Window) {
+  setWindowTitle(tr("Help"));
   setAttribute(Qt::WA_DeleteOnClose, true);
 
   browser = new CHelpBrowser(nullptr, this);
   browser->setSource(QUrl::fromLocalFile(homepage));
-  setWidget(browser);
+  QVBoxLayout* layout = new QVBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(browser);
 }
 
 CHelp::~CHelp() {
   SETTINGS;
   cfg.beginGroup("Help");
   cfg.setValue("geometry", saveGeometry());
-  cfg.setValue("floating", isFloating());
+  cfg.remove("floating");
   if (splitter != nullptr) {
     cfg.setValue("splitter", splitter->saveState());
   }
@@ -122,21 +126,17 @@ void CHelp::restoreSplitter() {
   }
 }
 
-void CHelp::place(QMainWindow* main) {
+void CHelp::place(QWidget* main) {
   SETTINGS;
   cfg.beginGroup("Help");
-  const bool floating = cfg.value("floating", true).toBool();
+  // A geometry stored while the help was docked is the dock's, not a window's.
+  const bool wasDocked = !cfg.value("floating", true).toBool();
   const QByteArray& geometry = cfg.value("geometry").toByteArray();
   cfg.endGroup();
 
-  setFloating(floating);
-  if (!floating) {
+  if (!wasDocked && !geometry.isEmpty() && restoreGeometry(geometry)) {
     return;
   }
-  if (!geometry.isEmpty() && restoreGeometry(geometry)) {
-    return;
-  }
-  // Docked, it would take the width of the dock column; the pages need room.
   resize(kDefaultSize.boundedTo(main->size()));
   move(main->geometry().center() - rect().center());
 }

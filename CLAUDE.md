@@ -55,7 +55,8 @@ src/
 - **Read `README_CODING.md` before writing code.**
 - **Before a PR: Clang-Tidy and Clazy**: `ninja -C build -t compdb > <scratch>/compile_commands.json`, then
   `clang-tidy -p <scratch> <files>` and `clazy-standalone -p <scratch>/compile_commands.json <files>`. No
-  `.clang-tidy`: default checks. `#pragma pack` from `CGarminImg.h` is known.
+  `.clang-tidy`: default checks. `#pragma pack` from `CGarminImg.h` is known. Neither is in `PATH`:
+  `/opt/Qt/Tools/QtCreator/libexec/qtcreator/clang/bin/`.
 - **Dead code goes in the change that makes it dead**, never left for a later ticket.
 - **Never commit or push** without being asked for that specific change.
 - **Folding fixes into a branch**: one `--fixup` per group of whole files, into the last commit touching them (files using each

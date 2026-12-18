@@ -16,9 +16,10 @@ let contents = [];
 // the keys of the items in the lists being drawn, also of those not shown yet
 let listed = [];
 // the margins of the page in CSS pixels from the edges of the window, see setMargins()
-const margins = { left: 20, right: 20 };
+const kDefaultMargin = 20;
+const margins = { left: kDefaultMargin, right: kDefaultMargin };
 const kMarginStep = 10;
-// the text keeps this width while a margin is dragged; a narrower window shows smaller margins
+// the text keeps this width while a margin is dragged
 const kMinTextWidth = 200;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -565,27 +566,26 @@ document.addEventListener('scroll', () => {
   }
 });
 
-/** The margins as set, smaller if the window is too narrow for them */
-function shownMargins() {
-  const room = Math.max(0, document.documentElement.clientWidth - kMinTextWidth);
-  const scale = Math.min(1, room / Math.max(1, margins.left + margins.right));
-  return { left: Math.floor(margins.left * scale), right: Math.floor(margins.right * scale) };
-}
-
+/** Shows the margins as set; resets them if they leave no room for the text, as a stop would be outside the window or
+    behind the other one */
 function applyMargins() {
-  const shown = shownMargins();
+  const width = document.documentElement.clientWidth;
+  // a hidden page may not have its width yet
+  if (document.visibilityState === 'visible' && width > 0 && margins.left + margins.right >= width) {
+    margins.left = kDefaultMargin;
+    margins.right = kDefaultMargin;
+    reportMargins();
+  }
   for (const side of ['left', 'right']) {
-    document.documentElement.style.setProperty(`--margin-${side}`, `${shown[side]}px`);
-    ruler.querySelector(`[data-margin=${side}]`).setAttribute('aria-valuenow', shown[side]);
+    document.documentElement.style.setProperty(`--margin-${side}`, `${margins[side]}px`);
+    ruler.querySelector(`[data-margin=${side}]`).setAttribute('aria-valuenow', margins[side]);
   }
 }
 
-/** Moves a margin stop to a value in CSS pixels, in steps; the other margin stays as shown */
+/** Moves a margin stop to a value in CSS pixels, in steps */
 function moveMargin(side, value) {
   const other = side === 'left' ? 'right' : 'left';
-  const shown = shownMargins();
-  const max = Math.max(0, document.documentElement.clientWidth - kMinTextWidth - shown[other]);
-  margins[other] = shown[other];
+  const max = Math.max(0, document.documentElement.clientWidth - kMinTextWidth - margins[other]);
   margins[side] = Math.min(max, Math.max(0, Math.round(value / kMarginStep) * kMarginStep));
   applyMargins();
 }
@@ -626,12 +626,13 @@ ruler.addEventListener('keydown', (event) => {
   const side = event.target.dataset.margin;
   const step = { ArrowLeft: -kMarginStep, ArrowRight: kMarginStep }[event.key];
   if (side && step) {
-    moveMargin(side, shownMargins()[side] + (side === 'left' ? step : -step));
+    moveMargin(side, margins[side] + (side === 'left' ? step : -step));
     reportMargins();
     event.preventDefault();
   }
 });
 window.addEventListener('resize', applyMargins);
+document.addEventListener('visibilitychange', applyMargins);
 applyMargins();
 
 /** Called by CDiaryView */

@@ -1,7 +1,8 @@
 /* The colours (--window, --base, ...) are set by diary.js from the application's palette. */
 * { box-sizing: border-box; }
-html { background: var(--base); }
-body { margin: 0; padding: 18px 20px; color: var(--text); line-height: 1.45;
+/* scroll-padding-top: what gets focus scrolls below the ruler */
+html { background: var(--base); scroll-padding-top: 17px; }
+body { margin: 0; padding: 0 var(--margin-right) 18px var(--margin-left); color: var(--text); line-height: 1.45;
        container-type: inline-size; --arrow: 21px; }
 a:any-link { color: var(--link); }
 button { font: inherit; color: inherit; }
@@ -10,6 +11,22 @@ body > h1 { font-size: 1.9em; line-height: 1.2; margin: 0 0 8px; overflow-wrap: 
 section > h2 { font-size: 1.25em; margin: 0; }
 .facts h3, .text > h3 { font-size: .92em; font-weight: 400; color: var(--dim); margin: 0; }
 p.sub { margin: 0 0 10px; overflow-wrap: anywhere; }
+
+/* the margins: a ruler as wide as the window, with a stop for each; it stays at the top, the page scrolls below it */
+.ruler { position: sticky; top: 0; z-index: 10; height: 16px; margin: 0 calc(-1 * var(--margin-right)) 14px calc(-1 * var(--margin-left));
+         border-bottom: 1px solid var(--line); user-select: none; touch-action: none;
+         background: linear-gradient(to right, var(--dim) 1px, transparent 1px) 0 100% / 100px 9px repeat-x,
+                     linear-gradient(to right, var(--dim) 1px, transparent 1px) 0 100% / 50px 6px repeat-x,
+                     linear-gradient(to right, var(--line) 1px, transparent 1px) 0 100% / 10px 3px repeat-x, var(--base); }
+.ruler::before, .ruler::after { content: ""; position: absolute; top: 0; bottom: 0; background: var(--line); opacity: .4; }
+.ruler::before { left: 0; width: var(--margin-left); }
+.ruler::after { right: 0; width: var(--margin-right); }
+.marginStop { position: absolute; z-index: 1; top: 0; width: 14px; height: 16px; cursor: ew-resize; }
+.marginStop[data-margin=left] { left: var(--margin-left); transform: translateX(-50%); }
+.marginStop[data-margin=right] { right: var(--margin-right); transform: translateX(50%); }
+.marginStop::after { content: ""; position: absolute; left: 0; top: 0; border: solid transparent; border-width: 10px 7px 0;
+                     border-top-color: var(--dim); }
+.marginStop:hover::after, .marginStop:focus-visible::after { border-top-color: var(--link); }
 
 /* links to edit */
 .edit { display: inline-block; padding: 2px 4px; line-height: 1; opacity: .6; vertical-align: middle; }
@@ -40,7 +57,7 @@ a.add:hover { border-color: var(--link); color: var(--link); }
 
 /* list of items */
 section { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
-section:first-child { border: 0; margin: 0; padding: 0; }
+.ruler + section { border: 0; margin: 0; padding: 0; }
 .list { margin-top: 6px; }
 .item + .item { border-top: 1px solid var(--line); }
 .head { display: flex; align-items: center; }
@@ -161,7 +178,7 @@ section:first-child { border: 0; margin: 0; padding: 0; }
           --errorBack: #fff !important; color-scheme: light !important; font-size: 9.5pt !important; }
   * { -webkit-print-color-adjust: exact; }
   body { padding: 0; min-height: 0 !important; --arrow: 0px; }
-  .row::before, .edit, .missing, .more, .groups:has([aria-pressed=true]) [aria-pressed=false] { display: none; }
+  .ruler, .row::before, .edit, .missing, .more, .groups:has([aria-pressed=true]) [aria-pressed=false] { display: none; }
   .dark .tile .map { filter: none; }
   .scroll { overflow: visible; }
   .sums > div { padding: 0 9px; }

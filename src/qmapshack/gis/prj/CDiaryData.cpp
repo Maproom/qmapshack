@@ -288,6 +288,7 @@ QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly) {
                           {"legs", QJsonArray{tr("From Start"), tr("To Next"), tr("To End")}},
                           {"showAll", tr("Show all %1")},
                           {"noKeywords", tr("no keywords")},
+                          {"margins", QJsonObject{{"left", tr("Left margin")}, {"right", tr("Right margin")}}},
                           {"editName", tr("Edit name")},
                           {"editKeywords", tr("Edit keywords")},
                           {"editDescription", tr("Edit description")},

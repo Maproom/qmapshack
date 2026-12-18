@@ -78,6 +78,8 @@ class CDiaryView : public QWebEngineView {
 
  private:
   void sendData();
+  /** @brief Hand the margins of the settings to the page */
+  void sendMargins();
   void finishPrinting(bool ok);
   /** @brief Call a function of diary/diary.js */
   void call(const QString& function, const QJsonArray& args);

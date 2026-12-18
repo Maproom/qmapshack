@@ -170,25 +170,55 @@ function profileY(eles, height) {
   return (ele) => height - 2 - (ele - min) / range * (height - 5);
 }
 
-/** @param ranges  the parts of the area with the color of an activity */
-function profile(trk, height, mark, ranges = []) {
+// [px] the line of the activities on the x axis, kActivityLineHeight in CPlotRenderer.cpp
+const kActivityLine = 6;
+
+/** The colour of an activity on screen or on paper */
+const activityStyle = (property, screen, paper) => ` style="${property}:${esc(isPrinting ? paper : screen)}"`;
+
+/** @param ranges  the activities along the track, see CDiaryData::activityRanges()
+    @param isLine  the activities as a line on the x axis, else each fills its part of the area */
+function profile(trk, height, mark, ranges = [], isLine = false) {
   const eles = trk.profile;
   const last = eles.length - 1;
   const y = profileY(eles, height);
   const x = (i) => (i / last * 100).toFixed(1);
+  // between two elevations
+  const eleAt = (i) => eles[Math.floor(i)] + (i % 1) * (eles[Math.ceil(i)] - eles[Math.floor(i)]);
   const point = (i, ele) => `${x(i)} ${y(ele).toFixed(1)}`;
   const line = eles.map((ele, i) => point(i, ele));
-  // between two elevations
-  const at = (i) => point(i, eles[Math.floor(i)] + (i % 1) * (eles[Math.ceil(i)] - eles[Math.floor(i)]));
-  const areas = (ranges.length ? ranges : [[0, 1, '', '']]).map(([from, to, color, name]) => {
-    const [a, b] = [from, to].map((part) => Math.min(Math.max(part, 0), 1) * last);
-    const top = [at(a), ...line.slice(Math.floor(a) + 1, Math.ceil(b)), at(b)];
-    return `<path class="area${color ? ' act' : ''}"${color ? ` style="fill:${esc(color)}"` : ''} d="M${x(a)} ${height}L${
-      top.join('L')}L${x(b)} ${height}Z">${name ? `<title>${esc(name)}</title>` : ''}</path>`;
+  const span = ({ from, to }) => [from, to].map((part) => Math.min(Math.max(part, 0), 1) * last);
+  const area = (a, b, kind = '', style = '', name = '') => {
+    const top = [point(a, eleAt(a)), ...line.slice(Math.floor(a) + 1, Math.ceil(b)), point(b, eleAt(b))];
+    return `<path class="area${kind}"${style} d="M${x(a)} ${height}L${top.join('L')}L${x(b)} ${height}Z">${
+      name ? `<title>${esc(name)}</title>` : ''}</path>`;
+  };
+  const areas = isLine || !ranges.length ? [area(0, last)] : ranges.map((range) => {
+    const [a, b] = span(range);
+    return range.fill ? area(a, b, '', activityStyle('fill', range.fill, range.paperFill), range.name)
+      : area(a, b, ' noActivity', '', range.name);
+  });
+  // a band along the x axis and, where an activity starts, a line up to the profile
+  const lines = !isLine ? [] : ranges.filter((range) => range.line).map((range) => {
+    const [a, b] = span(range);
+    const start = a > 0 ? `<path class="start"${activityStyle('stroke', range.line, range.paperLine)} d="M${x(a)} ${height}V${y(eleAt(a)).toFixed(1)}"/>` : '';
+    return `<rect${activityStyle('fill', range.line, range.paperLine)} x="${x(a)}" y="${height - kActivityLine}" width="${(x(b) - x(a)).toFixed(1)}" height="${
+      kActivityLine}"><title>${esc(range.name)}</title></rect>${start}`;
   });
   return `<svg class="profile" viewBox="0 0 100 ${height}" preserveAspectRatio="none" style="height:${height}px">` +
-    `${areas.join('')}<path class="line" d="M${line.join('L')}"/>` +
+    `${areas.join('')}<path class="line" d="M${line.join('L')}"/>${lines.join('')}` +
     (mark === undefined ? '</svg>' : `<path class="mark" d="M${mark * 100} 0V${height}"/></svg>`);
+}
+
+/** The icons of the activities above their line, each in the middle of its part; diary.css hides one too wide for it
+    @param top  [px] of the profile */
+function activityIcons(ranges, top, height) {
+  return ranges.filter((range) => range.icon).map((range) => {
+    const left = Math.min(Math.max(range.from, 0), 1) * 100;
+    const width = Math.min(Math.max(range.to, 0), 1) * 100 - left;
+    return `<div class="actIcon" style="left:${left}%;width:${width}%;top:${top + height - kActivityLine - 1}px">` +
+      `${icon(range.icon, range.name)}</div>`;
+  }).join('');
 }
 
 /** A waypoint at the track has its own entry, a described track point has not */
@@ -231,7 +261,11 @@ function stopProfile(trk) {
       html += `<div title="${name}" style="left:${x}%;top:${stop.wpt ? row * rowHeight : symbolTop}px">${stopLabel(stop)}</div>`;
     }
   }
-  return `<div class="stops" style="padding-top:${top}px">${profile(trk, height, undefined, trk.ranges)}${html}</div>`;
+  const isNone = parts.has('tracks.profile.none');
+  const isLine = !isNone && parts.has('tracks.profile.line');
+  const ranges = isNone ? [] : trk.ranges;
+  return `<div class="stops" style="padding-top:${top}px">${profile(trk, height, undefined, ranges, isLine)}${
+    isLine ? activityIcons(ranges, top, height) : ''}${html}</div>`;
 }
 
 /** Changes with the line or the stops of an item */

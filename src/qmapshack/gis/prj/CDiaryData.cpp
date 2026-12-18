@@ -28,6 +28,7 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "helpers/CWptIconManager.h"
+#include "plot/CPlotRenderer.h"
 #include "svgticon/CSvgtIcon.h"
 #include "units/IUnit.h"
 
@@ -235,7 +236,7 @@ QList<CDiaryData::stop_point_t> CDiaryData::stopPoints(const CGisItemTrk& trk, c
   return points;
 }
 
-QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly) {
+QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly, const QPalette& palette) {
   QJsonObject icons;
   QJsonArray tracks, waypoints, routes, areas;
   summaries_t summaries;
@@ -245,7 +246,7 @@ QJsonObject CDiaryData::build(const IGisProject& prj, bool isReadOnly) {
       continue;
     }
     if (CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(item)) {
-      tracks << track(*trk, prj, icons);
+      tracks << track(*trk, prj, palette, icons);
       trk->getActivities().sumUp(summaries);
     } else if (const CGisItemWpt* wpt = dynamic_cast<const CGisItemWpt*>(item)) {
       waypoints << waypoint(*wpt, icons);
@@ -349,7 +350,7 @@ QJsonObject CDiaryData::item(const IGisItem& item, const QString& icon, QJsonArr
           {"links", links(item.getLinks())}};
 }
 
-QJsonObject CDiaryData::track(CGisItemTrk& trk, const IGisProject& prj, QJsonObject& icons) {
+QJsonObject CDiaryData::track(CGisItemTrk& trk, const IGisProject& prj, const QPalette& palette, QJsonObject& icons) {
   const bool timeIsValid = trk.isTrkTimeValid();
   const bool eleIsValid = !trk.isTrkElevationInvalid();
   const qreal length = trk.getTotalDistance();
@@ -438,7 +439,7 @@ QJsonObject CDiaryData::track(CGisItemTrk& trk, const IGisProject& prj, QJsonObj
   obj["acts"] = acts;
   obj["sums"] = sums;
   obj["profile"] = eles;
-  obj["ranges"] = activityRanges(trk);
+  obj["ranges"] = activityRanges(trk, palette, icons);
   obj["axis"] = axis;
   obj["shape"] = shapeOf(trk, prj);
   obj["stops"] = stops(trk, prj);
@@ -651,19 +652,32 @@ QJsonValue CDiaryData::activities(const summaries_t& summaries, QJsonObject& ico
   return rows;
 }
 
-QJsonArray CDiaryData::activityRanges(const CGisItemTrk& trk) {
+QJsonArray CDiaryData::activityRanges(const CGisItemTrk& trk, const QPalette& palette, QJsonObject& icons) {
   const qreal length = trk.getTotalDistance();
   if (length <= 0) {
     return {};
   }
 
+  // printed in the colours of the light theme
+  QPalette paper;
+  paper.setColor(QPalette::Base, Qt::white);
+
   QJsonArray ranges;
   const CTrackData::trkpt_t* start = nullptr;
-  auto finish = [&ranges, &start, length](qreal end) {
+  auto finish = [&](qreal end) {
     const CActivityTrk::desc_t& desc = CActivityTrk::getDescriptor(start->getAct());
-    const bool isNone = desc.activity == CTrackData::trkpt_t::eAct20None;
-    ranges << QJsonArray{start->distance / length, end / length, isNone ? QString() : desc.color.name(),
-                         isNone ? tr("No activity") : desc.name};
+    QJsonObject range{{"from", start->distance / length}, {"to", end / length}};
+    if (desc.activity == CTrackData::trkpt_t::eAct20None) {
+      range["name"] = tr("No activity");
+    } else {
+      range["name"] = desc.name;
+      range["icon"] = addIcon(desc.iconSvg, icons);
+      range["fill"] = CPlotRenderer::fillColor(desc.color, palette).name();
+      range["line"] = CPlotRenderer::activityLineColor(desc.color, palette).name();
+      range["paperFill"] = CPlotRenderer::fillColor(desc.color, paper).name();
+      range["paperLine"] = CPlotRenderer::activityLineColor(desc.color, paper).name();
+    }
+    ranges << range;
   };
   for (const CTrackData::trkpt_t& pt : trk.getTrackData()) {
     if (pt.isHidden() || (start != nullptr && pt.getAct() == start->getAct())) {

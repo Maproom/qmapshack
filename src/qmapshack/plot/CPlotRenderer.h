@@ -94,6 +94,8 @@ class CPlotRenderer {
   static QColor seriesColor(qsizetype idx, const QPalette& palette);
   /** @return the fill of @p color: mixed into the background, so colours of one hue stay apart */
   static QColor fillColor(const QColor& color, const QPalette& palette);
+  /** @return the colour of an activity's line: its own, lifted on a dark background */
+  static QColor activityLineColor(const QColor& color, const QPalette& palette);
 
   /**
      @brief The parts of a series inside [x1, x2], cut at the view's ends and at gaps

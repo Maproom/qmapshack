@@ -76,11 +76,6 @@ QColor pick(const color_pair_t& pair, const QPalette& palette) {
   return QColor::fromRgba(isDark(palette) ? pair.dark : pair.light);
 }
 
-/** @return the colour of an activity's line: its own, lifted on a dark background */
-QColor activityLineColor(const QColor& color, const QPalette& palette) {
-  return isDark(palette) ? mixed(color, Qt::white, kLiftDark) : color;
-}
-
 /** @return the y of @p points at @p x, linear between two points; NOFLOAT in a gap or outside */
 qreal yAt(const QPolygonF& points, qreal x) {
   const auto it = std::lower_bound(points.cbegin(), points.cend(), x,
@@ -305,6 +300,10 @@ qreal CPlotRenderer::pxOf(qreal x) const {
 QColor CPlotRenderer::colorOf(qsizetype idx, const QPalette& palette) const {
   const qint32 colorIdx = data.series()[idx].colorIdx;
   return seriesColor(colorIdx >= 0 ? colorIdx : idx, palette);
+}
+
+QColor CPlotRenderer::activityLineColor(const QColor& color, const QPalette& palette) {
+  return isDark(palette) ? mixed(color, Qt::white, kLiftDark) : color;
 }
 
 QColor CPlotRenderer::fillColor(const QColor& color, const QPalette& palette) {

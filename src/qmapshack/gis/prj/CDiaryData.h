@@ -33,6 +33,7 @@ class CGisItemTrk;
 class CGisItemWpt;
 class IGisItem;
 class IGisProject;
+class QPalette;
 
 /** @brief Collects what the project details show, as JSON for diary/diary.js
 
@@ -41,8 +42,9 @@ class IGisProject;
 class CDiaryData {
   Q_DECLARE_TR_FUNCTIONS(CDiaryData)
  public:
-  /** @param isReadOnly  nothing can be edited */
-  static QJsonObject build(const IGisProject& prj, bool isReadOnly);
+  /** @param isReadOnly  nothing can be edited
+      @param palette     the colours of the page, for the activities as the graphs of a track draw them */
+  static QJsonObject build(const IGisProject& prj, bool isReadOnly, const QPalette& palette);
 
   /** @brief The line of a track, route or area and the positions of the stops along a track
 
@@ -62,7 +64,7 @@ class CDiaryData {
   /** @brief What all types of items have in common
       @param facts  label, value and optionally true for a wide value; rating and keywords are added */
   static QJsonObject item(const IGisItem& item, const QString& icon, QJsonArray facts);
-  static QJsonObject track(CGisItemTrk& trk, const IGisProject& prj, QJsonObject& icons);
+  static QJsonObject track(CGisItemTrk& trk, const IGisProject& prj, const QPalette& palette, QJsonObject& icons);
   static QJsonObject waypoint(const CGisItemWpt& wpt, QJsonObject& icons);
   static QJsonObject route(const CGisItemRte& rte, const IGisProject& prj, QJsonObject& icons);
   static QJsonObject area(const CGisItemOvlArea& area, const IGisProject& prj, QJsonObject& icons);
@@ -80,8 +82,9 @@ class CDiaryData {
   static CActivityTrk::summary_t total(const summaries_t& summaries);
   /** @brief The elevations [m] at equal distances along the track */
   static QJsonArray profile(const CGisItemTrk& trk);
-  /** @brief The parts of the track by activity: start and end [0..1], color, name; no color without activity */
-  static QJsonArray activityRanges(const CGisItemTrk& trk);
+  /** @brief The parts of the track by activity: start and end [0..1], name, icon and the colours of fill and line on
+             screen and paper; no icon and colours without activity */
+  static QJsonArray activityRanges(const CGisItemTrk& trk, const QPalette& palette, QJsonObject& icons);
 };
 
 #endif  // CDIARYDATA_H

@@ -676,6 +676,21 @@ To solve this conflict you can create and save a clone, force your version or dr
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>Line on the x axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>Fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="212"/>
         <source>Enter new project name.</source>
         <translation type="unfinished"></translation>
@@ -695,6 +710,16 @@ To solve this conflict you can create and save a clone, force your version or dr
         <location filename="../gis/prj/CDetailsPrj.cpp" line="277"/>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="313"/>
         <source>Print Diary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="352"/>
+        <source>Save as PDF...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="352"/>
+        <source>PDF file (*.pdf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1249,6 +1274,16 @@ To solve this conflict you can create and save a clone, force your version or dr
     <message>
         <location filename="../gis/prj/CDiaryData.cpp" line="257"/>
         <source>no keywords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <source>Left margin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <source>Right margin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14336,6 +14371,16 @@ Light comes from the northwest.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="341"/>
+        <source>Activities in the profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="351"/>
+        <source>How the profile of an opened track shows its activities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="92"/>
         <source>Keep order of project</source>
         <translation type="unfinished"></translation>
@@ -14370,6 +14415,11 @@ Light comes from the northwest.</source>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="139"/>
         <source>Print diary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="177"/>
+        <source>Save as PDF file of one page, without page breaks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

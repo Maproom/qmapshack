@@ -26,6 +26,7 @@
 #include <QtWidgets>
 
 #include "helpers/CSettings.h"
+#include "plot/CPlotRenderer.h"
 #include "svgticon/CSvgtIconEngine.h"
 #include "theme/CUiTheme.h"
 
@@ -136,6 +137,11 @@ void CDiaryView::setData(QJsonObject data) {
   const QPalette& pal = palette();
   const QColor& text = pal.color(QPalette::Text);
   const QColor& base = pal.color(QPalette::Base);
+  // the profile of a track as the first series of its graphs, on paper as in the light theme
+  QPalette paper;
+  paper.setColor(QPalette::Base, Qt::white);
+  const QColor& graph = CPlotRenderer::seriesColor(0, pal);
+  const QColor& paperGraph = CPlotRenderer::seriesColor(0, paper);
 
   data["dark"] = CUiTheme::isDark();
   data["fontSize"] = QFontInfo(font()).pixelSize();
@@ -148,7 +154,11 @@ void CDiaryView::setData(QJsonObject data) {
                                {"highlight", pal.color(QPalette::Highlight).name()},
                                {"ink", CSvgtIconEngine::roleColor(CSvgtIconEngine::Role::Ink).name()},
                                {"error", CUiTheme::foreground(CUiTheme::Role::eError).name()},
-                               {"errorBack", CUiTheme::background(CUiTheme::Role::eError).name()}};
+                               {"errorBack", CUiTheme::background(CUiTheme::Role::eError).name()},
+                               {"graph", graph.name()},
+                               {"graphFill", CPlotRenderer::fillColor(graph, pal).name()},
+                               {"paperGraph", paperGraph.name()},
+                               {"paperGraphFill", CPlotRenderer::fillColor(paperGraph, paper).name()}};
   page()->setBackgroundColor(base);
 
   script = "setData(" + QString::fromUtf8(QJsonDocument(data).toJson(QJsonDocument::Compact)) + ");";

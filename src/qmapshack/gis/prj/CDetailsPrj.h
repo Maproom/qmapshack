@@ -22,6 +22,7 @@
 #include <QWidget>
 
 #include "gis/trk/CGisItemTrk.h"
+#include "plot/CPlotSetup.h"
 #include "ui_IDetailsPrj.h"
 
 class CDetailsPrj;
@@ -106,6 +107,8 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   QString askSetupName(const QString& title);
   QString selectedParts() const;
   void selectParts(const QString& ids);
+  /** @return how the profile of a track shows the activities with the parts @p ids; Fill without an id */
+  static CPlotSetup::Activities profileActivities(const QStringList& ids);
   /** @brief Waypoints are only found along the tracks with the correlation */
   void askForCorrelation();
 

@@ -316,6 +316,23 @@
           </widget>
          </item>
          <item>
+          <widget class="QLabel" name="labelTrkProfile">
+           <property name="text">
+            <string>Activities in the profile</string>
+           </property>
+           <property name="buddy">
+            <cstring>comboTrkProfile</cstring>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboTrkProfile">
+           <property name="toolTip">
+            <string>How the profile of an opened track shows its activities</string>
+           </property>
+          </widget>
+         </item>
+         <item>
           <spacer name="spacerTrk">
            <property name="orientation">
             <enum>Qt::Vertical</enum>

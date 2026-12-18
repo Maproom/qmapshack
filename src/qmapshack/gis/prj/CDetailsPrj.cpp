@@ -80,6 +80,7 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
     slotSetupGui();
   });
   connect(toolPrint, &QToolButton::clicked, this, &CDetailsPrj::slotPrint);
+  connect(toolPdf, &QToolButton::clicked, this, &CDetailsPrj::slotSavePdf);
   connect(toolReadOnly, &QToolButton::clicked, this, &CDetailsPrj::slotReadOnly);
 
   lineFilter->addAction(actionClearFilter, QLineEdit::TrailingPosition);
@@ -341,8 +342,35 @@ void CDetailsPrj::slotPrint() {
   if (dialog.exec() != QDialog::Accepted) {
     return;
   }
+  print(printer, false);
+}
 
+void CDetailsPrj::slotSavePdf() {
+  SETTINGS;
+  const QString& path = cfg.value("Paths/lastPdfPath", QDir::homePath()).toString();
+  // the dialog adds the suffix before it asks to overwrite
+  QFileDialog dialog(this, tr("Save as PDF..."), QDir(path).filePath(prj.getName() + ".pdf"), tr("PDF file (*.pdf)"));
+  dialog.setAcceptMode(QFileDialog::AcceptSave);
+  dialog.setDefaultSuffix("pdf");
+  if (dialog.exec() != QDialog::Accepted) {
+    return;
+  }
+  const QString& filename = dialog.selectedFiles().value(0);
+  cfg.setValue("Paths/lastPdfPath", QFileInfo(filename).absolutePath());
+
+  // the width of the page and the margins; the height follows the page
+  auto printer = QSharedPointer<QPrinter>::create();
+  printer->setPageSize(QPageSize(QPageSize::A4));
+  printer->setPageMargins(QMarginsF(kPrintMarginMm, kPrintMarginMm, kPrintMarginMm, kPrintMarginMm),
+                          QPageLayout::Millimeter);
+  printer->setOutputFormat(QPrinter::PdfFormat);
+  printer->setOutputFileName(filename);
+  print(printer, true);
+}
+
+void CDetailsPrj::print(const QSharedPointer<QPrinter>& printer, bool isPageless) {
   toolPrint->setEnabled(false);
+  toolPdf->setEnabled(false);
 
   // modal, the page must not change until it is printed
   QProgressDialog* progress = new QProgressDialog(tr("Drawing maps..."), tr("Cancel"), 0, 0, this);
@@ -355,27 +383,29 @@ void CDetailsPrj::slotPrint() {
   connect(progress, &QObject::destroyed, diary, [this]() {
     diary->stopPrinting();
     toolPrint->setEnabled(true);
+    toolPdf->setEnabled(true);
   });
   connect(
       tiles, &CDiaryTiles::sigTile, progress, [progress]() { progress->setValue(progress->value() + 1); },
       Qt::QueuedConnection);
 
-  connect(diary, &CDiaryView::sigPrintTilesNeeded, progress, [this, progress, printer](const QStringList& keys) {
-    progress->setMaximum(keys.size());
-    progress->setValue(0);
-    connect(
-        tiles, &CDiaryTiles::sigFinished, progress,
-        [this, progress, printer]() {
-          progress->setLabelText(tr("Printing..."));
-          // closing the dialog only hides it from here on
-          disconnect(progress, &QProgressDialog::canceled, nullptr, nullptr);
-          progress->setCancelButton(nullptr);
-          progress->setRange(0, 0);
-          diary->printPage(printer);
-        },
-        Qt::SingleShotConnection);
-    tiles->slotDraw(keys);
-  });
+  connect(diary, &CDiaryView::sigPrintTilesNeeded, progress,
+          [this, progress, printer, isPageless](const QStringList& keys) {
+            progress->setMaximum(keys.size());
+            progress->setValue(0);
+            connect(
+                tiles, &CDiaryTiles::sigFinished, progress,
+                [this, progress, printer, isPageless]() {
+                  progress->setLabelText(tr("Printing..."));
+                  // closing the dialog only hides it from here on
+                  disconnect(progress, &QProgressDialog::canceled, nullptr, nullptr);
+                  progress->setCancelButton(nullptr);
+                  progress->setRange(0, 0);
+                  diary->printPage(printer, isPageless);
+                },
+                Qt::SingleShotConnection);
+            tiles->slotDraw(keys);
+          });
   // queued, as the message must not run inside a call of the page
   connect(
       diary, &CDiaryView::sigPrinted, progress,

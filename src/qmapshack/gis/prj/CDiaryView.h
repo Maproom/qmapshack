@@ -53,8 +53,9 @@ class CDiaryView : public QWebEngineView {
   /** @brief Show the page as before startPrinting() */
   void stopPrinting();
   bool getIsPrinting() const { return isPrinting; }
-  /** @brief Print the page, or write it to a PDF file if the printer does so; sigPrinted() follows */
-  void printPage(const QSharedPointer<QPrinter>& printer);
+  /** @brief Print the page, or write it to a PDF file if the printer does so; sigPrinted() follows
+      @param isPageless  a PDF file of one page as wide as the printer's and as high as the page */
+  void printPage(const QSharedPointer<QPrinter>& printer, bool isPageless);
 
  public slots:
   /** @param tile  see CDiaryTiles::sigTile() */
@@ -80,6 +81,8 @@ class CDiaryView : public QWebEngineView {
   void sendData();
   /** @brief Hand the margins of the settings to the page */
   void sendMargins();
+  /** @brief Write the page to the printer's PDF file as one page, see printPage() */
+  void printPageless(const QSharedPointer<QPrinter>& printer);
   void finishPrinting(bool ok);
   /** @brief Call a function of diary/diary.js */
   void call(const QString& function, const QJsonArray& args);

@@ -329,13 +329,24 @@ function refreshTiles() {
   tiles.fresh.clear();
 }
 
-/** Called by CDiaryView: shows complete lists and the icons for paper, see also @media print in diary.css */
+/** Called by CDiaryView: shows complete lists, the icons and the layout for paper, see .paper in diary.css */
 function setPrinting(on) {
   isPrinting = on;
+  document.documentElement.classList.toggle('paper', on);
+  document.documentElement.classList.remove('pageless');
+  document.body.style.width = '';
   if (data) {
     data.icons = on ? { ...data.screenIcons, ...data.paperIcons } : data.screenIcons;
     draw();
   }
+}
+
+/** Called by CDiaryView while printing: the height of the page laid out @p width CSS pixels wide, for a PDF without
+    page breaks */
+function layoutPageless(width) {
+  document.documentElement.classList.add('pageless');
+  document.body.style.width = `${width}px`;
+  return Math.ceil(document.body.getBoundingClientRect().height);
 }
 
 /** What only a geocache has */

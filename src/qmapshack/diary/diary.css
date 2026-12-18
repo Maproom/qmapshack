@@ -179,24 +179,26 @@ section { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px
   .body { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
 }
 
-/* paper is white, whatever the theme of the application */
 @page { @bottom-right { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #555; } }
-@media print {
-  :root { --window: #fff !important; --base: #fff !important; --text: #000 !important; --dim: #555 !important;
-          --line: #bbb !important; --link: #0000c0 !important; --ink: #000080 !important; --error: #b00000 !important;
-          --errorBack: #fff !important; --graph: var(--paperGraph) !important; --graphFill: var(--paperGraphFill) !important;
-          color-scheme: light !important; font-size: 9.5pt !important; }
-  * { -webkit-print-color-adjust: exact; }
-  body { padding: 0; min-height: 0 !important; --arrow: 0px; }
-  .ruler, .row::before, .edit, .missing, .more, .groups:has([aria-pressed=true]) [aria-pressed=false] { display: none; }
-  .dark .tile .map { filter: none; }
-  .scroll { overflow: visible; }
-  .sums > div { padding: 0 9px; }
-  .sums b { font-size: 1.4em; }
-  .roadbook, .along { padding-left: 10px; }
-  .roadbook > table > * > tr > * { padding-right: 10px; }
-  .where .profile { width: 90px; }
-  .row.waypoints .sub { white-space: normal; }
-  .head:not(:last-child), h2, .text > h3 { break-after: avoid; }
-  .head, .body, .sums, .along .stop, tr, .roadbook > table > tbody { break-inside: avoid; }
-}
+/* a PDF without page breaks has no page number */
+@page pageless { @bottom-right { content: none; } }
+.pageless body { page: pageless; }
+/* paper, set by setPrinting(): white whatever the theme of the application; also measured for a PDF without pages */
+:root.paper { --window: #fff !important; --base: #fff !important; --text: #000 !important; --dim: #555 !important;
+              --line: #bbb !important; --link: #0000c0 !important; --ink: #000080 !important; --error: #b00000 !important;
+              --errorBack: #fff !important; --graph: var(--paperGraph) !important;
+              --graphFill: var(--paperGraphFill) !important; color-scheme: light !important; font-size: 9.5pt !important; }
+.paper * { -webkit-print-color-adjust: exact; }
+.paper body { padding: 0; min-height: 0 !important; --arrow: 0px; }
+.paper :is(.ruler, .edit, .missing, .more, .groups:has([aria-pressed=true]) [aria-pressed=false]),
+.paper .row::before { display: none; }
+.paper.dark .tile .map { filter: none; }
+.paper .scroll { overflow: visible; }
+.paper .sums > div { padding: 0 9px; }
+.paper .sums b { font-size: 1.4em; }
+.paper :is(.roadbook, .along) { padding-left: 10px; }
+.paper .roadbook > table > * > tr > * { padding-right: 10px; }
+.paper .where .profile { width: 90px; }
+.paper .row.waypoints .sub { white-space: normal; }
+.paper :is(.head:not(:last-child), h2, .text > h3) { break-after: avoid; }
+.paper :is(.head, .body, .sums, .along .stop, tr, .roadbook > table > tbody) { break-inside: avoid; }

@@ -25,6 +25,7 @@
 #include <QWebEngineSettings>
 #include <QtWidgets>
 
+#include "helpers/CSettings.h"
 #include "svgticon/CSvgtIconEngine.h"
 #include "theme/CUiTheme.h"
 
@@ -35,6 +36,9 @@ constexpr qint32 kImagesDelayMs = 50;
 constexpr char kPage[] = "qrc:/diary/diary.html";
 // starts the console message with the state of the items, see draw() in diary.js
 constexpr char kExpanded[] = "expanded:";
+// starts the console message with the margins moved by the user: "<left>,<right>" in CSS pixels
+constexpr char kMargins[] = "margins:";
+constexpr char kKeyMargins[] = "ProjectDetails/margins";
 
 /** @brief Loads nothing but the diary and hands over every clicked link */
 class CDiaryPage : public QWebEnginePage {
@@ -55,6 +59,9 @@ class CDiaryPage : public QWebEnginePage {
                                 const QString& source) override {
     if (message.startsWith(kExpanded)) {
       emit view->sigExpanded(Qt::CheckState(QStringView(message).mid(qstrlen(kExpanded)).toInt()));
+    } else if (message.startsWith(kMargins)) {
+      SETTINGS;
+      cfg.setValue(kKeyMargins, message.mid(qstrlen(kMargins)));
     } else {
       QWebEnginePage::javaScriptConsoleMessage(level, message, line, source);
     }
@@ -76,6 +83,7 @@ CDiaryView::CDiaryView(QWidget* parent) : QWebEngineView(parent), profile(new QW
     // false after each clicked link, as the page does not follow it
     if (ok) {
       isLoaded = true;
+      sendMargins();
       setParts(parts);
       sendData();
       slotSetFilter(filter);
@@ -157,6 +165,19 @@ void CDiaryView::sendData() {
   }
 }
 
+void CDiaryView::sendMargins() {
+  SETTINGS;
+  const QStringList& values = cfg.value(kKeyMargins).toString().split(',');
+  bool okLeft = false;
+  bool okRight = false;
+  const qint32 left = values.value(0).toInt(&okLeft);
+  const qint32 right = values.value(1).toInt(&okRight);
+  // else the page keeps its default
+  if (okLeft && okRight) {
+    call("setMargins", {left, right});
+  }
+}
+
 void CDiaryView::call(const QString& function, const QJsonArray& args) {
   if (isLoaded) {
     page()->runJavaScript(function + "(..." + QString::fromUtf8(QJsonDocument(args).toJson(QJsonDocument::Compact)) +
@@ -229,7 +250,8 @@ void CDiaryView::slotSetTile(const QString& key, const QJsonObject& tile) { call
 
 void CDiaryView::showEvent(QShowEvent* event) {
   QWebEngineView::showEvent(event);
-  // the maps may have changed meanwhile
+  // the maps and the margins may have changed meanwhile
+  sendMargins();
   refreshTiles();
 }
 

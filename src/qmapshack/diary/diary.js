@@ -15,6 +15,11 @@ const tiles = { maps: new Map(), fresh: new Map() };
 let contents = [];
 // the keys of the items in the lists being drawn, also of those not shown yet
 let listed = [];
+// the margins of the page in CSS pixels from the edges of the window, see setMargins()
+const margins = { left: 20, right: 20 };
+const kMarginStep = 10;
+// the text keeps this width while a margin is dragged; a narrower window shows smaller margins
+const kMinTextWidth = 200;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -451,7 +456,7 @@ function draw() {
   }
   const y = window.scrollY;
   const active = document.activeElement;
-  const focused = ['data-key', 'data-group', 'href'].filter((name) => active?.hasAttribute(name))
+  const focused = ['data-key', 'data-group', 'data-margin', 'href'].filter((name) => active?.hasAttribute(name))
     .map((name) => `[${name}="${CSS.escape(active.getAttribute(name))}"]`)[0];
   // a waypoint can be in the tables of several tracks
   const index = focused ? [...document.querySelectorAll(focused)].indexOf(active) : 0;
@@ -465,6 +470,11 @@ function draw() {
     texts(data, true)}${sums}${acts}`;
   const lists = ['tracks', 'waypoints', 'routes', 'areas'].map(section).join('');
   document.body.innerHTML = head + (lists || (ui.filter ? `<p>${esc(data.tr.noMatch)}</p>` : ''));
+  document.body.prepend(ruler);
+  for (const stop of ruler.children) {
+    stop.title = data.tr.margins[stop.dataset.margin];
+    stop.setAttribute('aria-label', stop.title);
+  }
   for (const element of document.querySelectorAll('[data-content]')) {
     element.replaceWith(contents[element.dataset.content]);
   }
@@ -509,6 +519,82 @@ document.addEventListener('scroll', () => {
     style.minHeight = `${Math.min(parseFloat(style.minHeight), window.scrollY + window.innerHeight)}px`;
   }
 });
+
+/** The margins as set, smaller if the window is too narrow for them */
+function shownMargins() {
+  const room = Math.max(0, document.documentElement.clientWidth - kMinTextWidth);
+  const scale = Math.min(1, room / Math.max(1, margins.left + margins.right));
+  return { left: Math.floor(margins.left * scale), right: Math.floor(margins.right * scale) };
+}
+
+function applyMargins() {
+  const shown = shownMargins();
+  for (const side of ['left', 'right']) {
+    document.documentElement.style.setProperty(`--margin-${side}`, `${shown[side]}px`);
+    ruler.querySelector(`[data-margin=${side}]`).setAttribute('aria-valuenow', shown[side]);
+  }
+}
+
+/** Moves a margin stop to a value in CSS pixels, in steps; the other margin stays as shown */
+function moveMargin(side, value) {
+  const other = side === 'left' ? 'right' : 'left';
+  const shown = shownMargins();
+  const max = Math.max(0, document.documentElement.clientWidth - kMinTextWidth - shown[other]);
+  margins[other] = shown[other];
+  margins[side] = Math.min(max, Math.max(0, Math.round(value / kMarginStep) * kMarginStep));
+  applyMargins();
+}
+
+// CDiaryView stores the margins
+const reportMargins = () => console.info(`margins:${margins.left},${margins.right}`);
+
+/** The ruler above the page, with a stop for each margin like a typewriter */
+const ruler = document.createElement('div');
+ruler.className = 'ruler';
+for (const side of ['left', 'right']) {
+  const stop = document.createElement('div');
+  stop.className = 'marginStop';
+  stop.dataset.margin = side;
+  stop.tabIndex = 0;
+  stop.setAttribute('role', 'slider');
+  stop.setAttribute('aria-valuemin', 0);
+  ruler.append(stop);
+}
+// the position of a stop from the edge of the window
+const fromEdge = (side, x) => (side === 'left' ? x : ruler.clientWidth - x);
+ruler.addEventListener('pointerdown', (event) => {
+  const stop = event.target.closest('[data-margin]');
+  if (stop && event.button === 0) {
+    stop.setPointerCapture(event.pointerId);
+    stop.focus();
+    event.preventDefault();
+  }
+});
+ruler.addEventListener('pointermove', (event) => {
+  const stop = event.target.closest('[data-margin]');
+  if (stop?.hasPointerCapture(event.pointerId)) {
+    moveMargin(stop.dataset.margin, fromEdge(stop.dataset.margin, event.clientX));
+  }
+});
+ruler.addEventListener('lostpointercapture', reportMargins);
+ruler.addEventListener('keydown', (event) => {
+  const side = event.target.dataset.margin;
+  const step = { ArrowLeft: -kMarginStep, ArrowRight: kMarginStep }[event.key];
+  if (side && step) {
+    moveMargin(side, shownMargins()[side] + (side === 'left' ? step : -step));
+    reportMargins();
+    event.preventDefault();
+  }
+});
+window.addEventListener('resize', applyMargins);
+applyMargins();
+
+/** Called by CDiaryView */
+function setMargins(left, right) {
+  margins.left = left;
+  margins.right = right;
+  applyMargins();
+}
 
 /** Called by CDiaryView */
 function setFilter(text) {

@@ -800,6 +800,21 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
         <translation type="vanished">Rute</translation>
     </message>
     <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>Line on the x axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>Fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="212"/>
         <source>Edit name...</source>
         <translation>Uredi ime...</translation>
@@ -825,6 +840,16 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
         <location filename="../gis/prj/CDetailsPrj.cpp" line="313"/>
         <source>Print Diary</source>
         <translation>Ispis Dnevnika</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="352"/>
+        <source>Save as PDF...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="352"/>
+        <source>PDF file (*.pdf)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="276"/>
@@ -1382,6 +1407,16 @@ Da bi riješio ovaj sukob, možeš stvoriti i spremiti klon, nametnuti svoju ver
     <message>
         <location filename="../gis/prj/CDiaryData.cpp" line="257"/>
         <source>no keywords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <source>Left margin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <source>Right margin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14760,6 +14795,16 @@ na temelju elevacije.</translation>
         <translation type="unfinished">Detalji</translation>
     </message>
     <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="341"/>
+        <source>Activities in the profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="351"/>
+        <source>How the profile of an opened track shows its activities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="92"/>
         <source>Keep order of project</source>
         <translation>Održavaj redoslijed projekta</translation>
@@ -14795,6 +14840,11 @@ na temelju elevacije.</translation>
         <location filename="../gis/prj/IDetailsPrj.ui" line="139"/>
         <source>Print diary</source>
         <translation>Ispis dnevnika</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="177"/>
+        <source>Save as PDF file of one page, without page breaks</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="159"/>

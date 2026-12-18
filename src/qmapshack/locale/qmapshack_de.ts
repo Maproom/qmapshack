@@ -846,6 +846,16 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <translation>Stichwörter eingeben.</translation>
     </message>
     <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="352"/>
+        <source>Save as PDF...</source>
+        <translation>Als PDF speichern...</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="352"/>
+        <source>PDF file (*.pdf)</source>
+        <translation>PDF-Datei (*.pdf)</translation>
+    </message>
+    <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="425"/>
         <source>Diary</source>
         <translation>Tagebuch</translation>
@@ -889,6 +899,21 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <location filename="../gis/prj/CDetailsPrj.cpp" line="542"/>
         <source>&quot;%1&quot; exists already. Please enter another name.</source>
         <translation>Die Vorlage &quot;%1&quot; gibt es bereits. Bitte einen anderen Namen eingeben.</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>None</source>
+        <translation>Keiner</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>Line on the x axis</source>
+        <translation>Linie auf der x-Achse</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDetailsPrj.cpp" line="124"/>
+        <source>Fill</source>
+        <translation>Füllung</translation>
     </message>
     <message>
         <location filename="../gis/prj/CDetailsPrj.cpp" line="558"/>
@@ -1341,6 +1366,16 @@ Um den Konflikt zu lösen, erstellen und speichern Sie einen Klon, erzwingen Ihr
         <location filename="../gis/prj/CDiaryData.cpp" line="248"/>
         <source>%1 Waypoints</source>
         <translation>%1 Wegpunkte</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <source>Left margin</source>
+        <translation>Linker Rand</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/CDiaryData.cpp" line="292"/>
+        <source>Right margin</source>
+        <translation>Rechter Rand</translation>
     </message>
     <message>
         <location filename="../gis/prj/CDiaryData.cpp" line="394"/>
@@ -15291,6 +15326,11 @@ nach der Höhe.</translation>
         <translation>Inhalt</translation>
     </message>
     <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="177"/>
+        <source>Save as PDF file of one page, without page breaks</source>
+        <translation>Als PDF-Datei mit einer Seite speichern, ohne Seitenumbrüche</translation>
+    </message>
+    <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="211"/>
         <source>Summary</source>
         <translation>Zusammenfassung</translation>
@@ -15372,6 +15412,16 @@ nach der Höhe.</translation>
         <location filename="../gis/prj/IDetailsPrj.ui" line="318"/>
         <source>Waypoints</source>
         <translation>Wegpunkte</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="341"/>
+        <source>Activities in the profile</source>
+        <translation>Aktivitäten im Profil</translation>
+    </message>
+    <message>
+        <location filename="../gis/prj/IDetailsPrj.ui" line="351"/>
+        <source>How the profile of an opened track shows its activities</source>
+        <translation>Wie das Profil eines geöffneten Tracks seine Aktivitäten zeigt</translation>
     </message>
     <message>
         <location filename="../gis/prj/IDetailsPrj.ui" line="347"/>

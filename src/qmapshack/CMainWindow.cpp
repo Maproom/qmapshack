@@ -1823,13 +1823,15 @@ void CMainWindow::showHelp(const QString& page) {
 
   if (help.isNull()) {
     help = new CHelp(file, this);
-    addDockWidget(Qt::LeftDockWidgetArea, help);
     help->place(this);
   } else {
     help->setPage(file);
   }
 
   help->setVisible(true);
+  help->setWindowState(help->windowState() & ~Qt::WindowMinimized);
+  help->raise();
+  help->activateWindow();
 }
 
 void CMainWindow::slotMapMoveAndZoom(int idx, const QPointF& focus) {

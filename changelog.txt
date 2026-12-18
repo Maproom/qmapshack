@@ -12,6 +12,7 @@ V1.XX.X
 [QMS-1459] Track details: graphs and information arranged freely and saved as scenarios
 [QMS-1489] macOS build scripts maintenance: Build with latest stable PROJ/GDAL/Routino releases
 [QMS-1491] Documentation images: frames in yellow and blue, around several widgets
+[QMS-1494] Help in a window of its own instead of a dock widget
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

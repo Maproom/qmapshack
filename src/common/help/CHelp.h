@@ -19,16 +19,15 @@
 #ifndef CHELP_H
 #define CHELP_H
 
-#include <QDockWidget>
+#include <QWidget>
 class CHelpBrowser;
 class QHelpEngine;
-class QMainWindow;
 class QSplitter;
 class QTabWidget;
 class CHelpIndex;
 class CHelpSearch;
 
-class CHelp : public QDockWidget {
+class CHelp : public QWidget {
   Q_OBJECT
  public:
   /** @brief Help from a compressed Qt help collection, with content, index and search panes. */
@@ -37,12 +36,8 @@ class CHelp : public QDockWidget {
   CHelp(const QString& homepage, QWidget* parent);
   virtual ~CHelp();
 
-  /**
-     @brief Show it where it was when last closed, docked or floating; the first time floating, centred over @p main.
-
-     Call after QMainWindow::addDockWidget(): docked, the help takes the width of its dock column.
-   */
-  void place(QMainWindow* main);
+  /** @brief Show it where it was when last closed; the first time centred over @p main. */
+  void place(QWidget* main);
 
   /** @brief Show the generated HTML page @p file. */
   void setPage(const QString& file);

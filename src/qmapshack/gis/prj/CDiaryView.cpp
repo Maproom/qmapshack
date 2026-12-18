@@ -33,6 +33,9 @@
 namespace {
 constexpr qint32 kTilesDelayMs = 100;
 constexpr qint32 kImagesDelayMs = 50;
+constexpr qreal kCssPixelsPerMm = 96 / 25.4;
+// [mm] below the page without page breaks: rounding must not start a second page
+constexpr qreal kPagelessSlackMm = 2;
 
 constexpr char kPage[] = "qrc:/diary/diary.html";
 // starts the console message with the state of the items, see draw() in diary.js
@@ -232,15 +235,17 @@ void CDiaryView::stopPrinting() {
   timerTiles.start();
 }
 
-void CDiaryView::printPage(const QSharedPointer<QPrinter>& printer) {
-  auto onImages = [this, printer](const QVariant& ready) {
+void CDiaryView::printPage(const QSharedPointer<QPrinter>& printer, bool isPageless) {
+  auto onImages = [this, printer, isPageless](const QVariant& ready) {
     if (!isPrinting) {
       return;
     }
     if (!ready.isValid()) {
       finishPrinting(false);
     } else if (!ready.toBool()) {
-      QTimer::singleShot(kImagesDelayMs, this, [this, printer]() { printPage(printer); });
+      QTimer::singleShot(kImagesDelayMs, this, [this, printer, isPageless]() { printPage(printer, isPageless); });
+    } else if (isPageless) {
+      printPageless(printer);
     } else if (printer->outputFormat() == QPrinter::PdfFormat) {
       page()->printToPdf(printer->outputFileName(), printer->pageLayout(), printer->pageRanges());
     } else {
@@ -249,6 +254,27 @@ void CDiaryView::printPage(const QSharedPointer<QPrinter>& printer) {
     }
   };
   page()->runJavaScript("[...document.images].every((image) => image.complete);", onImages);
+}
+
+void CDiaryView::printPageless(const QSharedPointer<QPrinter>& printer) {
+  const QPageLayout& printerLayout = printer->pageLayout();
+  const QMarginsF& margins = printerLayout.margins(QPageLayout::Millimeter);
+  const qreal widthMm = printerLayout.paintRect(QPageLayout::Millimeter).width();
+  const QString& script = QString("layoutPageless(%1);").arg(widthMm * kCssPixelsPerMm, 0, 'f', 3);
+  page()->runJavaScript(script, [this, printer, margins, widthMm](const QVariant& height) {
+    if (!isPrinting) {
+      return;
+    }
+    if (!height.isValid()) {
+      finishPrinting(false);
+      return;
+    }
+    const QSizeF size(widthMm + margins.left() + margins.right(),
+                      height.toDouble() / kCssPixelsPerMm + margins.top() + margins.bottom() + kPagelessSlackMm);
+    const QPageLayout layout(QPageSize(size, QPageSize::Millimeter, QString(), QPageSize::ExactMatch),
+                             QPageLayout::Portrait, margins, QPageLayout::Millimeter);
+    page()->printToPdf(printer->outputFileName(), layout);
+  });
 }
 
 void CDiaryView::finishPrinting(bool ok) {

@@ -51,6 +51,7 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
  private slots:
   void slotLinkActivated(const QUrl& url);
   void slotPrint();
+  void slotSavePdf();
   void slotReadOnly(bool on);
   void slotPartsChanged();
   void slotSelectSetup(int idx);
@@ -62,6 +63,8 @@ class CDetailsPrj : public QWidget, public INotifyTrk, private Ui::IDetailsPrj {
   void slotSetupGui();
 
  private:
+  /** @brief Draw the maps for paper and print the page, see CDiaryView::printPage() */
+  void print(const QSharedPointer<QPrinter>& printer, bool isPageless);
   /** @param what  the path of the link: name, keywords, description or links */
   void editProject(const QString& what);
   /** @param what  the path of the link: description, comment, links or edit for all details */

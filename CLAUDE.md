@@ -44,6 +44,8 @@ src/
   - GUI steps: run the app on `Xephyr :7` (`-screen 1600x1000+60+30`, user's built-in screen) with its own `HOME`/`XDG_*`;
     drive with `xdotool`, read `import -display :7 -window root`; stop both by PID. `-c <conf>` replaces only the settings; the
     workspace database stays in `userDataPath()`; a run stopped by `timeout` saves its state back into `<conf>`.
+    Start it as `bash -c 'cd … && exec qmapshack …' &`: without `exec`, `$!` is a subshell, `kill` misses the app and the
+    next start hands over to it.
   - QMapTool finds `qmt_*` and GDAL only through `PATH` on Linux: put `build/bin` first. A second start hands over to a
     running instance and exits: start through `bash -c '… exec qmaptool …'` to stop it by PID.
   - A map is keyed by the MD5 of its first 4096 bytes: a swapped file needs its config key renamed; an entry with only
@@ -55,8 +57,8 @@ src/
 - **Read `README_CODING.md` before writing code.**
 - **Before a PR: Clang-Tidy and Clazy**: `ninja -C build -t compdb > <scratch>/compile_commands.json`, then
   `clang-tidy -p <scratch> <files>` and `clazy-standalone -p <scratch>/compile_commands.json <files>`. No
-  `.clang-tidy`: default checks. `#pragma pack` from `CGarminImg.h` is known. Neither is in `PATH`:
-  `/opt/Qt/Tools/QtCreator/libexec/qtcreator/clang/bin/`.
+  `.clang-tidy`: default checks. `#pragma pack` from `CGarminImg.h` is known. Where they live differs per machine:
+  `which clang-tidy clazy-standalone`, else Qt Creator's `libexec/qtcreator/clang/bin`.
 - **Dead code goes in the change that makes it dead**, never left for a later ticket.
 - **Never commit or push** without being asked for that specific change.
 - **Folding fixes into a branch**: one `--fixup` per group of whole files, into the last commit touching them (files using each

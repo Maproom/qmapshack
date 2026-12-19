@@ -100,6 +100,7 @@ With **Rename...** and **Delete...** you manage your own scenarios. You can chan
 | Map | A small map of the track, drawn with the maps of your map view | [Not kept]{.qms-tag .qms-none} |
 | Summary | Length, ascent and descent, times, speeds, start and end | Computed from the track |
 | Comment | The description, comment and links of the track | [Track]{.qms-tag .qms-track} |
+| Summary and comment | Summary and comment in one part | Computed from the track, [Track]{.qms-tag .qms-track} |
 | Activities | One row per activity, once the track has more than one | [Track]{.qms-tag .qms-track}, the colors in [Settings]{.qms-tag .qms-settings} |
 | Surface | The surface along the track, from surface databases | [Settings]{.qms-tag .qms-settings} |
 | Point info | Waypoints and other information along the track | [Track]{.qms-tag .qms-track} |

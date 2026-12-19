@@ -4749,6 +4749,54 @@ Zeile %2, Spalte %3:
         <translation>Geschwindigkeit ü. Zeit*</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="206"/>
+        <source>Ascent/h</source>
+        <comment>extShortName</comment>
+        <translation>Anstieg/h</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="206"/>
+        <source>Ascent per Hour*</source>
+        <comment>extLongName</comment>
+        <translation>Anstieg pro Stunde*</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="211"/>
+        <source>Descent/h</source>
+        <comment>extShortName</comment>
+        <translation>Abstieg/h</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="211"/>
+        <source>Descent per Hour*</source>
+        <comment>extLongName</comment>
+        <translation>Abstieg pro Stunde*</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="216"/>
+        <source>Ascent/h (sect.)</source>
+        <comment>extShortName</comment>
+        <translation>Anstieg/h (Abschn.)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="216"/>
+        <source>Ascent per Hour, Sections*</source>
+        <comment>extLongName</comment>
+        <translation>Anstieg pro Stunde, Abschnitte*</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="221"/>
+        <source>Descent/h (sect.)</source>
+        <comment>extShortName</comment>
+        <translation>Abstieg/h (Abschn.)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="221"/>
+        <source>Descent per Hour, Sections*</source>
+        <comment>extLongName</comment>
+        <translation>Abstieg pro Stunde, Abschnitte*</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CKnownExtension.cpp" line="197"/>
         <source>Elevation*</source>
         <comment>extLongName</comment>

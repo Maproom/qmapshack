@@ -4750,6 +4750,54 @@ linea %2, colonna %3:
         <translation>Velocità su tempo*</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="206"/>
+        <source>Ascent/h</source>
+        <comment>extShortName</comment>
+        <translation>Salita/h</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="206"/>
+        <source>Ascent per Hour*</source>
+        <comment>extLongName</comment>
+        <translation>Salita all&apos;ora*</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="211"/>
+        <source>Descent/h</source>
+        <comment>extShortName</comment>
+        <translation>Discesa/h</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="211"/>
+        <source>Descent per Hour*</source>
+        <comment>extLongName</comment>
+        <translation>Discesa all&apos;ora*</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="216"/>
+        <source>Ascent/h (sect.)</source>
+        <comment>extShortName</comment>
+        <translation>Salita/h (sez.)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="216"/>
+        <source>Ascent per Hour, Sections*</source>
+        <comment>extLongName</comment>
+        <translation>Salita all&apos;ora, sezioni*</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="221"/>
+        <source>Descent/h (sect.)</source>
+        <comment>extShortName</comment>
+        <translation>Discesa/h (sez.)</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CKnownExtension.cpp" line="221"/>
+        <source>Descent per Hour, Sections*</source>
+        <comment>extLongName</comment>
+        <translation>Discesa all&apos;ora, sezioni*</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CKnownExtension.cpp" line="197"/>
         <source>Elevation*</source>
         <comment>extLongName</comment>

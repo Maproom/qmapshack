@@ -773,6 +773,10 @@ void CGisItemTrk::updateExtremaAndExtensions() {
   limits_t extremaSlope;
   limits_t extremaEle;
   limits_t extremaProgress;
+  limits_t extremaAscentRate;
+  limits_t extremaDescentRate;
+  limits_t extremaSectionAscentRate;
+  limits_t extremaSectionDescentRate;
 
   existingExtensions = QSet<QString>();
   QSet<QString> nonRealExtensions;
@@ -804,6 +808,30 @@ void CGisItemTrk::updateExtremaAndExtensions() {
     updateExtrema(extremaEle, (pt.ele == NOINT) ? NOFLOAT : pt.ele, pos);
     updateExtrema(extremaSlope, pt.slope1, pos);
     updateExtrema(extremaProgress, pt.distance, pos);
+    updateExtrema(extremaAscentRate, pt.ascentRate, pos);
+    updateExtrema(extremaDescentRate, pt.descentRate, pos);
+    updateExtrema(extremaSectionAscentRate, pt.sectionAscentRate, pos);
+    updateExtrema(extremaSectionDescentRate, pt.sectionDescentRate, pos);
+  }
+
+  if (extremaAscentRate.min < extremaAscentRate.max) {
+    existingExtensions << CKnownExtension::internalAscentRate;
+    extrema[CKnownExtension::internalAscentRate] = extremaAscentRate;
+  }
+
+  if (extremaDescentRate.min < extremaDescentRate.max) {
+    existingExtensions << CKnownExtension::internalDescentRate;
+    extrema[CKnownExtension::internalDescentRate] = extremaDescentRate;
+  }
+
+  if (extremaSectionAscentRate.min < extremaSectionAscentRate.max) {
+    existingExtensions << CKnownExtension::internalSectionAscentRate;
+    extrema[CKnownExtension::internalSectionAscentRate] = extremaSectionAscentRate;
+  }
+
+  if (extremaSectionDescentRate.min < extremaSectionDescentRate.max) {
+    existingExtensions << CKnownExtension::internalSectionDescentRate;
+    extrema[CKnownExtension::internalSectionDescentRate] = extremaSectionDescentRate;
   }
 
   if (extremaEle.min < extremaEle.max) {
@@ -909,6 +937,144 @@ void CGisItemTrk::consolidatePoints() {
         pt.unsetFlag(CTrackData::trkpt_t::eFlagHidden);
       }
     }
+  }
+}
+
+/**
+   @brief Set the ascent and descent per time at each point: the least-squares slope of the elevation over time
+          within ±5 min
+
+   @param lintrk  the visible track points
+ */
+static void deriveWindowRates(const QVector<CTrackData::trkpt_t*>& lintrk) {
+  constexpr qreal kHalfWindow = 300;  // [s]
+
+  // the points with time and elevation: their time [s] and running sums, one more than points
+  QVector<qreal> times;
+  QVector<qreal> sumT = {0};
+  QVector<qreal> sumE = {0};
+  QVector<qreal> sumTT = {0};
+  QVector<qreal> sumTE = {0};
+  QDateTime start;
+  for (CTrackData::trkpt_t* pt : lintrk) {
+    pt->ascentRate = NOFLOAT;
+    pt->descentRate = NOFLOAT;
+    if (!pt->time.isValid() || (pt->ele == NOINT)) {
+      continue;
+    }
+    if (!start.isValid()) {
+      start = pt->time;
+    }
+    const qreal t = start.msecsTo(pt->time) / 1000.0;
+    times << t;
+    sumT << sumT.last() + t;
+    sumE << sumE.last() + pt->ele;
+    sumTT << sumTT.last() + t * t;
+    sumTE << sumTE.last() + t * pt->ele;
+  }
+  if (times.isEmpty()) {
+    return;
+  }
+
+  // the window [first, last) moves along with the points, in the order of their time
+  qint32 first = 0;
+  qint32 last = 0;
+  for (CTrackData::trkpt_t* pt : lintrk) {
+    if (!pt->time.isValid()) {
+      continue;
+    }
+    const qreal t = start.msecsTo(pt->time) / 1000.0;
+    while ((first < times.size()) && (times[first] < t - kHalfWindow)) {
+      first++;
+    }
+    while ((last < times.size()) && (times[last] <= t + kHalfWindow)) {
+      last++;
+    }
+    const qreal n = last - first;
+    const qreal st = sumT[last] - sumT[first];
+    const qreal se = sumE[last] - sumE[first];
+    const qreal stt = sumTT[last] - sumTT[first];
+    const qreal ste = sumTE[last] - sumTE[first];
+    const qreal denom = n * stt - st * st;
+    if ((n >= 3) && (denom > 0)) {
+      const qreal rate = (n * ste - st * se) / denom;
+      pt->ascentRate = qMax(rate, 0.0);
+      pt->descentRate = qMax(-rate, 0.0);
+    }
+  }
+}
+
+/**
+   @brief Set the ascent and descent per time of sections with an even climb
+
+   Elevation over time is simplified to straight pieces (Douglas-Peucker). Each point gets the rate of its piece,
+   breaks included.
+
+   @param lintrk  the visible track points
+ */
+static void deriveSectionRates(const QVector<CTrackData::trkpt_t*>& lintrk) {
+  // the largest deviation [m] of the elevation from a section's straight climb
+  constexpr qreal kMaxEleDeviation = 30;
+
+  // the points with time and elevation: their index into lintrk, time [s] and elevation [m]
+  QVector<qint32> idx;
+  QVector<qreal> times;
+  QVector<qreal> eles;
+  QDateTime start;
+  for (qint32 i = 0; i < lintrk.size(); i++) {
+    lintrk[i]->sectionAscentRate = NOFLOAT;
+    lintrk[i]->sectionDescentRate = NOFLOAT;
+    if (!lintrk[i]->time.isValid() || (lintrk[i]->ele == NOINT)) {
+      continue;
+    }
+    if (!start.isValid()) {
+      start = lintrk[i]->time;
+    }
+    idx << i;
+    times << start.msecsTo(lintrk[i]->time) / 1000.0;
+    eles << lintrk[i]->ele;
+  }
+  if (idx.size() < 2) {
+    return;
+  }
+
+  QVector<bool> isSectionEnd(idx.size(), false);
+  isSectionEnd.first() = true;
+  isSectionEnd.last() = true;
+  QVector<QPair<qint32, qint32>> stack = {{0, qint32(idx.size()) - 1}};
+  while (!stack.isEmpty()) {
+    const auto [first, last] = stack.takeLast();
+    const qreal dt = times[last] - times[first];
+    qreal maxDev = 0;
+    qint32 maxK = -1;
+    for (qint32 k = first + 1; k < last; k++) {
+      const qreal f = dt > 0 ? (times[k] - times[first]) / dt : 0;
+      const qreal dev = qAbs(eles[k] - (eles[first] + f * (eles[last] - eles[first])));
+      if (dev > maxDev) {
+        maxDev = dev;
+        maxK = k;
+      }
+    }
+    if (maxDev > kMaxEleDeviation) {
+      isSectionEnd[maxK] = true;
+      stack << QPair<qint32, qint32>(first, maxK) << QPair<qint32, qint32>(maxK, last);
+    }
+  }
+
+  qint32 first = 0;
+  for (qint32 k = 1; k < idx.size(); k++) {
+    if (!isSectionEnd[k]) {
+      continue;
+    }
+    const qreal dt = times[k] - times[first];
+    if (dt > 0) {
+      const qreal rate = (eles[k] - eles[first]) / dt;
+      for (qint32 i = idx[first]; i <= idx[k]; i++) {
+        lintrk[i]->sectionAscentRate = qMax(rate, 0.0);
+        lintrk[i]->sectionDescentRate = qMax(-rate, 0.0);
+      }
+    }
+    first = k;
   }
 }
 
@@ -1069,6 +1235,8 @@ void CGisItemTrk::deriveSecondaryData() {
     }
   }
 
+  deriveWindowRates(lintrk);
+  deriveSectionRates(lintrk);
   if (nullptr != lastTrkpt) {
     timeEnd = lastTrkpt->time;
     totalDistance = lastTrkpt->distance;

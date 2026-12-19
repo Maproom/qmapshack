@@ -45,14 +45,18 @@ class CKnownExtension {
 
   static void initGarminFit(const IUnit& units, const QString& ns);
 
-  static const QString internalSlope;         //< name of internally derived slope
-  static const QString internalSpeedDist;     //< name of internally derived speed over distance
-  static const QString internalSpeedTime;     //< name of internally derived speed over time
-  static const QString internalEle;           //< name of internally derived elevation
-  static const QString internalProgress;      //< name of internally derived progress
-  static const QString internalTerrainSlope;  //< name of internally derived terrain slope
-  static const QString internalSurface;       /**< name of the surface class from a surface database */
-  static const QString internalWayType;       /**< name of the way type from a surface database */
+  static const QString internalSlope;              //< name of internally derived slope
+  static const QString internalSpeedDist;          //< name of internally derived speed over distance
+  static const QString internalSpeedTime;          //< name of internally derived speed over time
+  static const QString internalEle;                //< name of internally derived elevation
+  static const QString internalProgress;           //< name of internally derived progress
+  static const QString internalTerrainSlope;       //< name of internally derived terrain slope
+  static const QString internalAscentRate;         /**< name of internally derived ascent per time */
+  static const QString internalDescentRate;        /**< name of internally derived descent per time */
+  static const QString internalSectionAscentRate;  /**< name of ascent per time of sections with an even climb */
+  static const QString internalSectionDescentRate; /**< name of descent per time of sections with an even climb */
+  static const QString internalSurface;            /**< name of the surface class from a surface database */
+  static const QString internalWayType;            /**< name of the way type from a surface database */
 
   /** @brief one value of a categorical source, see categories */
   struct category_t {

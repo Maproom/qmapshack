@@ -26,6 +26,10 @@ class CTrackData {
       slope1 = NOFLOAT;
       slope2 = NOFLOAT;
       speed = NOFLOAT;
+      ascentRate = NOFLOAT;
+      descentRate = NOFLOAT;
+      sectionAscentRate = NOFLOAT;
+      sectionDescentRate = NOFLOAT;
       idxVisible = NOIDX;
       valid = 0;
     }
@@ -151,21 +155,25 @@ class CTrackData {
 
     act20_e activity = eAct20None;
     quint32 valid = 0;
-    qint32 idxTotal = NOIDX;              //< index within the complete track
-    qint32 idxVisible;                    //< offset into lineSimple
-    qreal deltaDistance;                  //< the distance to the last point
-    qreal distance;                       //< the distance from the start of the track
-    qreal ascent;                         //< the ascent from the start of the track
-    qreal descent;                        //< the descent from the start of the track
-    qreal slope1;                         //< the slope [°] over several points close by
-    qreal slope2;                         //< the slope [%] over several points close by
-    qreal speed;                          //< the speed over several points close by
-    qint8 surfaceClass = -1;              /**< surface class (CSurface::class_e) from a surface database, -1: none */
-    qint8 surfaceWay = -1;                /**< way type (CSurface::waytype_e), -1: none */
-    qint8 surfaceLabel = -1;              /**< detailed surface (CSurface::label_e), -1: none */
-    qreal elapsedSeconds;                 //< the seconds since the start of the track
-    qreal elapsedSecondsMoving;           //< the seconds since the start of the track with moving speed
-    IGisItem::key_t keyWpt;               //< the key of an attached waypoint
+    qint32 idxTotal = NOIDX;     //< index within the complete track
+    qint32 idxVisible;           //< offset into lineSimple
+    qreal deltaDistance;         //< the distance to the last point
+    qreal distance;              //< the distance from the start of the track
+    qreal ascent;                //< the ascent from the start of the track
+    qreal descent;               //< the descent from the start of the track
+    qreal slope1;                //< the slope [°] over several points close by
+    qreal slope2;                //< the slope [%] over several points close by
+    qreal speed;                 //< the speed over several points close by
+    qreal ascentRate;            /**< the rising vertical speed [m/s] within +-5 min, 0 while falling */
+    qreal descentRate;           /**< the falling vertical speed [m/s] within +-5 min, 0 while rising */
+    qreal sectionAscentRate;     /**< the rising vertical speed [m/s] of the point's section, 0 while falling */
+    qreal sectionDescentRate;    /**< the falling vertical speed [m/s] of the point's section, 0 while rising */
+    qint8 surfaceClass = -1;     /**< surface class (CSurface::class_e) from a surface database, -1: none */
+    qint8 surfaceWay = -1;       /**< way type (CSurface::waytype_e), -1: none */
+    qint8 surfaceLabel = -1;     /**< detailed surface (CSurface::label_e), -1: none */
+    qreal elapsedSeconds;        //< the seconds since the start of the track
+    qreal elapsedSecondsMoving;  //< the seconds since the start of the track with moving speed
+    IGisItem::key_t keyWpt;      //< the key of an attached waypoint
     QHash<QString, QVariant> extensions;  //< track point extensions
 
     static const QMap<act10_e, act20_e> act1to2;

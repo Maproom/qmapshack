@@ -29,6 +29,10 @@ const QString CKnownExtension::internalSpeedTime = "ql:speedtime";
 const QString CKnownExtension::internalEle = "ql:ele";
 const QString CKnownExtension::internalProgress = "ql:progress";
 const QString CKnownExtension::internalTerrainSlope = "ql:terrainslope";
+const QString CKnownExtension::internalAscentRate = "ql:ascentrate";
+const QString CKnownExtension::internalDescentRate = "ql:descentrate";
+const QString CKnownExtension::internalSectionAscentRate = "ql:sectionascentrate";
+const QString CKnownExtension::internalSectionDescentRate = "ql:sectiondescentrate";
 const QString CKnownExtension::internalSurface = "ql:surface";
 const QString CKnownExtension::internalWayType = "ql:waytype";
 
@@ -198,6 +202,26 @@ void CKnownExtension::init(const IUnit& units) {
         units.elevationUnit, "://icons/CSrcElevation.svgt", true, true,
         [](const CTrackData::trkpt_t& p) { return (NOINT == p.ele) ? NOFLOAT : p.ele; }}},
 
+      {internalAscentRate,
+       {tr("Ascent/h", "extShortName"), tr("Ascent per Hour*", "extLongName"), -1, 0., NOFLOAT,
+        units.elevationFactor * 3600, units.elevationUnit + "/h", "://icons/CSrcAscent.svgt", true, true,
+        [](const CTrackData::trkpt_t& p) { return p.ascentRate; }}},
+
+      {internalDescentRate,
+       {tr("Descent/h", "extShortName"), tr("Descent per Hour*", "extLongName"), -1, 0., NOFLOAT,
+        units.elevationFactor * 3600, units.elevationUnit + "/h", "://icons/CSrcAscent.svgt", true, true,
+        [](const CTrackData::trkpt_t& p) { return p.descentRate; }}},
+
+      {internalSectionAscentRate,
+       {tr("Ascent/h (sect.)", "extShortName"), tr("Ascent per Hour, Sections*", "extLongName"), -1, 0., NOFLOAT,
+        units.elevationFactor * 3600, units.elevationUnit + "/h", "://icons/CSrcAscent.svgt", true, true,
+        [](const CTrackData::trkpt_t& p) { return p.sectionAscentRate; }}},
+
+      {internalSectionDescentRate,
+       {tr("Descent/h (sect.)", "extShortName"), tr("Descent per Hour, Sections*", "extLongName"), -1, 0., NOFLOAT,
+        units.elevationFactor * 3600, units.elevationUnit + "/h", "://icons/CSrcAscent.svgt", true, true,
+        [](const CTrackData::trkpt_t& p) { return p.sectionDescentRate; }}},
+
       {internalProgress,
        {tr("Progress", "extShortName"), tr("Progress*", "extLongName"), -1, 0., NOFLOAT, units.baseFactor,
         units.baseUnit, "://icons/Progress.svgt", true, true, [](const CTrackData::trkpt_t& p) { return p.distance; }}},
@@ -261,6 +285,10 @@ QString CKnownExtension::toString(qreal value, bool withName, const QString& key
     QString v, u;
     IUnit::self().slope2string(value, v, u);
     str = v + u;
+  } else if ((key == CKnownExtension::internalAscentRate) || (key == CKnownExtension::internalDescentRate) ||
+             (key == CKnownExtension::internalSectionAscentRate) ||
+             (key == CKnownExtension::internalSectionDescentRate)) {
+    str = QString::number(value * factor, 'f', 0) + unit;
   } else {
     str = QString("%1%2").arg(value * factor).arg(unit);
   }

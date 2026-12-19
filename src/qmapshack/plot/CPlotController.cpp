@@ -128,6 +128,15 @@ QList<CPlotData::xrange_t> activityRanges(const CGisItemTrk& trk, CPlotAxis::Kin
   return ranges;
 }
 
+/** @return the keys of the values a track offers, in the order of the graph setup dialog */
+QStringList choiceKeys(const CGisItemTrk& trk) {
+  // the elevation of a flat track is no source, but can be shown
+  QStringList keys = {CKnownExtension::internalEle, CPlotSetup::kDem};
+  keys << trk.getExistingDataSources();
+  keys.removeDuplicates();
+  return keys;
+}
+
 /** @return the key of the limits for the value @p key: the DEM has those of the elevation */
 QString limitKey(const QString& key) { return key == CPlotSetup::kDem ? CKnownExtension::internalEle : key; }
 
@@ -368,13 +377,10 @@ QString CPlotController::valueName(const QString& key) {
 }
 
 QList<CPlotSetup::choice_t> CPlotController::choices(const CGisItemTrk& trk) {
-  // the elevation of a flat track is no source, but can be shown
-  QStringList keys = {CKnownExtension::internalEle, CPlotSetup::kDem};
-  keys << trk.getExistingDataSources();
-  keys.removeDuplicates();
+  const QStringList& keys = choiceKeys(trk);
 
   QList<CPlotSetup::choice_t> list;
-  for (const QString& key : std::as_const(keys)) {
+  for (const QString& key : keys) {
     const CKnownExtension& ext = CKnownExtension::get(key);
     // the same values as internalSpeedDist
     if (ext.isCategorical() || (key == CKnownExtension::internalSpeedTime)) {
@@ -411,6 +417,8 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
   // a name of its own beside the other elevations
   const bool hasOtherEle = trk.isInterpolationEnabled() || setup.hasValue(CPlotSetup::kDem);
   std::optional<CPlotData::YSide> sideEle;
+  // the legend and the focus values list the values as the graph setup dialog does
+  const QStringList& keysInDialog = choiceKeys(trk);
   for (const CPlotSetup::value_t& value : setup.values) {
     const value_info_t& info = valueInfo(trk, value.key);
     CPlotData::axis_t& axis = (value.side == CPlotData::YSide::eLeft) ? data.yAxisLeft : data.yAxisRight;
@@ -435,7 +443,8 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       label = hasOtherEle ? tr("GPS") : label;
     }
     data.addSeries({label, value.side, line.points, limitKey(value.key), line.ids,
-                    digitsOf(value.key, line.points, info.factor), value.colorIdx});
+                    digitsOf(value.key, line.points, info.factor), value.colorIdx,
+                    qint32(keysInDialog.indexOf(value.key))});
   }
 
   if (sideEle.has_value()) {
@@ -443,7 +452,8 @@ CPlotData CPlotController::plotData(CGisItemTrk& trk, const CPlotSetup& setup) {
       const line_t& line = linePoints(trk, setup.xKind, [&trk](const CTrackData::trkpt_t& pt) {
         return (pt.ele == NOINT) ? NOFLOAT : trk.getElevationInterpolated(pt.distance);
       });
-      data.addSeries({tr("Interp."), *sideEle, line.points, CKnownExtension::internalEle, line.ids, 0});
+      data.addSeries({tr("Interp."), *sideEle, line.points, CKnownExtension::internalEle, line.ids, 0, -1,
+                      qint32(keysInDialog.indexOf(CKnownExtension::internalEle))});
     }
     data.markers = elevationMarkers(trk, setup.xKind, *sideEle);
   }

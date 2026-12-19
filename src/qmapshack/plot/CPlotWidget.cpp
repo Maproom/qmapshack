@@ -140,6 +140,11 @@ void CPlotWidget::setHighlight(bool yes) {
   update();
 }
 
+void CPlotWidget::setValueBoxShown(bool yes) {
+  renderer.setValueBoxShown(yes);
+  update();
+}
+
 void CPlotWidget::setOverlay(const std::function<void(QPainter&)>& paint) {
   overlay = paint;
   update();

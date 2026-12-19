@@ -36,7 +36,9 @@ void CPropertyTrk::setupData() {
 
     property_t property{key, nameShortText, ext.unit, ext.factor, ext.valueFunc};
 
-    if ((key == CKnownExtension::internalProgress) || (key == CKnownExtension::internalSpeedDist)) {
+    if ((key == CKnownExtension::internalProgress) || (key == CKnownExtension::internalSpeedDist) ||
+        (key == CKnownExtension::internalAscentRate) || (key == CKnownExtension::internalDescentRate) ||
+        (key == CKnownExtension::internalSectionAscentRate) || (key == CKnownExtension::internalSectionDescentRate)) {
       property.min = 0;
     }
 

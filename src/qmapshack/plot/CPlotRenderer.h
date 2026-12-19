@@ -50,6 +50,8 @@ class CPlotRenderer {
     data.focusX = x;
     data.focusId = id;
   }
+  /** @brief Show the box with the values at the focus, or only their dots; no new layout */
+  void setValueBoxShown(bool yes) { isValueBoxShown = yes; }
   /** @brief Select x from @p x1 to @p x2, NOFLOAT for none; no new layout */
   void setSelection(qreal x1, qreal x2) {
     data.selectionX1 = x1;
@@ -141,6 +143,8 @@ class CPlotRenderer {
   void drawAxisLabels(QPainter& p, const QPalette& palette, const QRect& outer, const QFontMetrics& fm) const;
   /** @return each activity of the legend once, in order of appearance */
   QList<const CPlotData::xrange_t*> legendActivities() const;
+  /** @return the indices of the series in the order of the legend and the focus values */
+  QList<qsizetype> seriesInListOrder() const;
   /** @return true if the legend row shows */
   bool hasLegend() const;
   void drawLegend(QPainter& p, const QPalette& palette, const QRect& rect, const QFontMetrics& fm) const;
@@ -152,6 +156,7 @@ class CPlotRenderer {
 
   CPlotData data;
   CPlotStyle style;
+  bool isValueBoxShown = true; /**< false: the values at the focus have their dots, no box */
 
   CPlotData::extent_t viewX;
   CPlotData::extent_t viewYLeft;

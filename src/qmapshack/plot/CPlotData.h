@@ -63,6 +63,7 @@ class CPlotData {
     QList<qint32> ids;    /**< ascending id of each point, e.g. its index in the track; empty: no values at the focus */
     qint32 digits = 1;    /**< decimals of a single value in the shown unit */
     qint32 colorIdx = -1; /**< see CPlotRenderer::seriesColor(); -1: the series' index */
+    qint32 listPos = 0; /**< place in the legend and the focus values, ascending; equal places keep the series' order */
   };
 
   struct marker_t {

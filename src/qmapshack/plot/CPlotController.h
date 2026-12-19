@@ -150,6 +150,8 @@ class CPlotController : public QObject, public INotifyTrk {
   QPointer<CScrOptRangeTrk> bubble;
   /** x where the context menu opened, NOFLOAT outside the graph */
   qreal menuX = NOFLOAT;
+  /** the widget's cursor is on the override stack; enter and leave of the widget do not always come in pairs */
+  bool isCursorSet = false;
 
   QAction* actionStopRange = nullptr;
   QAction* actionSave = nullptr;

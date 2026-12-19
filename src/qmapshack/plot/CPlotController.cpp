@@ -19,6 +19,7 @@
 #include "plot/CPlotController.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QFileDialog>
 #include <QMenu>
 #include <QPainter>
@@ -271,6 +272,7 @@ CPlotController::CPlotController(CGisItemTrk& trk, CPlotWidget* widget, const QS
   connect(widget, &CPlotWidget::sigMenuAboutToShow, this, &CPlotController::slotMenuAboutToShow);
   // the bubble points at a place a pan or zoom moves
   connect(widget, &CPlotWidget::sigViewChanged, this, &CPlotController::closeBubble);
+  widget->setCursor(QCursor(QPixmap(":/cursors/cursorArrow.png"), 0, 0));
 }
 
 CPlotController::~CPlotController() {
@@ -282,6 +284,10 @@ CPlotController::~CPlotController() {
   trk.unregisterVisual(this);
   if (rangeState != RangeState::eIdle) {
     trk.setMode(CGisItemTrk::eModeNormal, ownerTag);
+  }
+  // the widget may go while the mouse is inside, without a leave
+  if (isCursorSet) {
+    CCanvas::restoreOverrideCursor(kCursorSource);
   }
 }
 
@@ -506,8 +512,13 @@ void CPlotController::slotMouseInside(bool inside) {
   if (inside) {
     // read on each entry: the setting can change while the plot is open
     widget->setFlipWheel(CMainWindow::self().flipMouseWheel());
-    CCanvas::setOverrideCursor(QCursor(QPixmap(":/cursors/cursorArrow.png"), 0, 0), kCursorSource);
-  } else {
+  }
+  // the widget's own cursor, unless another override (the map's) hides it
+  if (inside && !isCursorSet && (QApplication::overrideCursor() != nullptr)) {
+    isCursorSet = true;
+    CCanvas::setOverrideCursor(widget->cursor(), kCursorSource);
+  } else if (!inside && isCursorSet) {
+    isCursorSet = false;
     CCanvas::restoreOverrideCursor(kCursorSource);
   }
 }

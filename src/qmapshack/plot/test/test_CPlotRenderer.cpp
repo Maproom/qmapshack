@@ -119,13 +119,13 @@ class test_CPlotRenderer : public QObject {
   void extentNumbersNeedRoom();
   void tooSmall();
   void highResolution();
-  void linesOverSelection_data();
-  void linesOverSelection();
+  void linesThroughSelection_data();
+  void linesThroughSelection();
   void crossingFill();
   void markerWithoutValue();
   void markerIconPosition();
   void focusLabel();
-  void focusOverGraph();
+  void selectionAndFocusOverGraph();
   void focusValues_data();
   void focusValues();
   void focusValuesStyle();
@@ -604,11 +604,13 @@ void test_CPlotRenderer::markerIconPosition() {
   QVERIFY(last < area.top() - gap(QFont()));
 }
 
-// the graph without focus plus renderFocus() gives the whole graph
-void test_CPlotRenderer::focusOverGraph() {
+// the graph without selection and focus plus renderSelectionAndFocus() gives the whole graph
+void test_CPlotRenderer::selectionAndFocusOverGraph() {
   CPlotData data = lineData({{0, 0}, {100, 10}});
   data.markers = {{52, 5, QIcon(), "B"}};
   data.focusX = 52;
+  data.selectionX1 = 20;
+  data.selectionX2 = 40;
   CPlotRenderer renderer(data, CPlotStyle::normal(QFont()));
   const QImage whole = render(renderer);
 
@@ -616,11 +618,11 @@ void test_CPlotRenderer::focusOverGraph() {
   parts.fill(Qt::transparent);
   QPainter p(&parts);
   renderer.render(p, kRect, lightPalette(), false, false);
-  const QImage withoutFocus = parts.copy();
-  renderer.renderFocus(p, kRect, lightPalette());
+  const QImage withoutSelectionAndFocus = parts.copy();
+  renderer.renderSelectionAndFocus(p, kRect, lightPalette());
   p.end();
 
-  QVERIFY(withoutFocus != whole);
+  QVERIFY(withoutSelectionAndFocus != whole);
   QCOMPARE(parts, whole);
 }
 
@@ -857,14 +859,14 @@ void test_CPlotRenderer::highResolution() {
   QCOMPARE(framed.requiredMargins(kRect, &image), framed.requiredMargins(kRect));
 }
 
-void test_CPlotRenderer::linesOverSelection_data() {
+void test_CPlotRenderer::linesThroughSelection_data() {
   QTest::addColumn<qint32>("side");
   QTest::newRow("left axis") << qint32(YSide::eLeft);
   QTest::newRow("right axis") << qint32(YSide::eRight);
 }
 
-// the selection covers the first series and its fill; a second line inside it stays visible
-void test_CPlotRenderer::linesOverSelection() {
+// the selection is drawn over the graph, half transparent: a second line inside it shows through
+void test_CPlotRenderer::linesThroughSelection() {
   QFETCH(qint32, side);
 
   CPlotData data = lineData({{0, 10}, {100, 10}});
@@ -884,7 +886,7 @@ void test_CPlotRenderer::linesOverSelection() {
   bool found = false;
   for (qint32 y = py - 2; y <= py + 2; y++) {
     const QColor color(image.pixel(px, y));
-    found |= color.red() > 150 && color.green() < 100 && color.blue() < 100;
+    found |= color.red() > color.green() + 30 && color.red() > color.blue() + 30;
   }
   QVERIFY(found);
 }

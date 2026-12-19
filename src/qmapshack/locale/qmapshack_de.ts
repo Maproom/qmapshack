@@ -11083,6 +11083,11 @@ Zeile %2, Spalte %3:
         <translation>Kommentar</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="185"/>
+        <source>Summary and comment</source>
+        <translation>Zusammenfassung und Kommentar</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="190"/>
         <source>Surface</source>
         <translation>Belag</translation>

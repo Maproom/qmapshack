@@ -10657,6 +10657,11 @@ line %2, column %3:
         <translation type="unfinished">Комментарий</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="185"/>
+        <source>Summary and comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="190"/>
         <source>Surface</source>
         <translation type="unfinished"></translation>

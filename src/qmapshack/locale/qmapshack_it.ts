@@ -10944,6 +10944,11 @@ linea %2, colonna %3:
         <translation>Commento</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="185"/>
+        <source>Summary and comment</source>
+        <translation>Riepilogo e commento</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="190"/>
         <source>Surface</source>
         <translation>Superficie</translation>

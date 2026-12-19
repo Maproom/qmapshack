@@ -102,6 +102,7 @@ Mit **Umbenennen...** und **Löschen...** verwalten Sie Ihre eigenen Szenarien. 
 | Karte | Eine kleine Karte des Tracks, gezeichnet mit den Karten Ihrer Kartenansicht | [Nicht gespeichert]{.qms-tag .qms-none} |
 | Zusammenfassung | Länge, Auf- und Abstieg, Zeiten, Geschwindigkeiten, Start und Ziel | Aus dem Track berechnet |
 | Kommentar | Beschreibung, Kommentar und Links des Tracks | [Track]{.qms-tag .qms-track} |
+| Zusammenfassung und Kommentar | Zusammenfassung und Kommentar in einem Teil | Aus dem Track berechnet, [Track]{.qms-tag .qms-track} |
 | Aktivitäten | Eine Zeile pro Aktivität, sobald der Track mehr als eine hat | [Track]{.qms-tag .qms-track}, die Farben in [Einstellungen]{.qms-tag .qms-settings} |
 | Belag | Der Belag entlang des Tracks, aus Belagsdatenbanken | [Einstellungen]{.qms-tag .qms-settings} |
 | Trackpunktinformationen | Wegpunkte und andere Informationen entlang des Tracks | [Track]{.qms-tag .qms-track} |

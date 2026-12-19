@@ -102,6 +102,7 @@ Con **Renombrar...** y **Borrar...** gestionas tus propios escenarios. También 
 | Mapa | Un mapa pequeño del track, dibujado con los mapas de tu vista de mapa | [No se guarda]{.qms-tag .qms-none} |
 | Resumen | Longitud, subida y bajada, tiempos, velocidades, inicio y fin | Calculado a partir del track |
 | Comentario | La descripción, el comentario y los enlaces del track | [Track]{.qms-tag .qms-track} |
+| Resumen y comentario | Resumen y comentario en una sola parte | Calculado a partir del track, [Track]{.qms-tag .qms-track} |
 | Actividades | Una fila por actividad, en cuanto el track tiene más de una | [Track]{.qms-tag .qms-track}, los colores en [Ajustes]{.qms-tag .qms-settings} |
 | Superficie | La superficie a lo largo del track, de bases de datos de superficie | [Ajustes]{.qms-tag .qms-settings} |
 | Información de puntos del track | Waypoints y otra información a lo largo del track | [Track]{.qms-tag .qms-track} |

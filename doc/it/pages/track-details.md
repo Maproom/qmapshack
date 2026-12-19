@@ -101,6 +101,7 @@ Con **Rinomina...** ed **Elimina...** gestisci i tuoi scenari. Puoi cambiare anc
 | Mappa | Una piccola mappa della traccia, disegnata con le mappe della tua vista mappa | [Non conservato]{.qms-tag .qms-none} |
 | Riepilogo | Lunghezza, salita e discesa, tempi, velocità, partenza e arrivo | Calcolato dalla traccia |
 | Commento | La descrizione, il commento e i link della traccia | [Traccia]{.qms-tag .qms-track} |
+| Riepilogo e commento | Riepilogo e commento in una sola parte | Calcolato dalla traccia, [Traccia]{.qms-tag .qms-track} |
 | Attività | Una riga per attività, appena la traccia ne ha più di una | [Traccia]{.qms-tag .qms-track}, i colori in [Impostazioni]{.qms-tag .qms-settings} |
 | Superficie | La superficie lungo la traccia, dai database delle superfici | [Impostazioni]{.qms-tag .qms-settings} |
 | Informazioni punti traccia | Waypoint e altre informazioni lungo la traccia | [Traccia]{.qms-tag .qms-track} |

@@ -60,6 +60,8 @@ class CPlotWidget : public QWidget {
 
   /** @brief Draw the rounded frame as highlighted, as it is while the mouse is over the widget */
   void setHighlight(bool yes);
+  /** @brief Show the box with the values at the focus, or only their dots */
+  void setValueBoxShown(bool yes);
 
   /** @brief Paint @p paint over the graph in widget coordinates, e.g. the pointer of a bubble; empty for none */
   void setOverlay(const std::function<void(QPainter&)>& paint);

@@ -23,8 +23,10 @@
 #include <QPaintDevice>
 #include <QPainter>
 #include <QPalette>
+#include <algorithm>
 #include <iterator>
 #include <limits>
+#include <numeric>
 
 #include "theme/CUiTheme.h"
 
@@ -854,6 +856,15 @@ QList<const CPlotData::xrange_t*> CPlotRenderer::legendActivities() const {
   return activities;
 }
 
+QList<qsizetype> CPlotRenderer::seriesInListOrder() const {
+  const QList<CPlotData::series_t>& series = data.series();
+  QList<qsizetype> order(series.size());
+  std::iota(order.begin(), order.end(), 0);
+  std::stable_sort(order.begin(), order.end(),
+                   [&series](qsizetype i1, qsizetype i2) { return series[i1].listPos < series[i2].listPos; });
+  return order;
+}
+
 bool CPlotRenderer::hasLegend() const {
   return style.showLegend && (data.series().size() >= 2 || !legendActivities().isEmpty());
 }
@@ -877,7 +888,9 @@ void CPlotRenderer::drawLegend(QPainter& p, const QPalette& palette, const QRect
     p.drawText(QPointF(x + (kSwatchWidth + 4), y), text);
     x += (kSwatchWidth + 4) + fm.horizontalAdvance(text) + 2 * fm.horizontalAdvance('X');
   };
-  for (qsizetype idx = 0; idx < seriesCount; idx++) {
+  const QList<qsizetype>& order = seriesInListOrder();
+  for (qsizetype n = 0; n < seriesCount; n++) {
+    const qsizetype idx = order[n];
     const CPlotData::series_t& item = series[idx];
     p.setPen(QPen(colorOf(idx, palette), style.lineWidth));
     p.drawLine(QPointF(x, y - h / 2), QPointF(x + kSwatchWidth, y - h / 2));
@@ -923,7 +936,8 @@ void CPlotRenderer::drawFocusValues(QPainter& p, const QPalette& palette, const 
   p.setBrush(pick(kFocus, palette));
   QLocale plain;
   plain.setNumberOptions(QLocale::OmitGroupSeparator);
-  for (qsizetype idx = 0; idx < data.series().size(); idx++) {
+  const QList<qsizetype>& order = seriesInListOrder();
+  for (const qsizetype idx : order) {
     const CPlotData::series_t& item = data.series()[idx];
     const qreal y = data.focusValue(idx);
     if (y == NOFLOAT) {
@@ -939,7 +953,7 @@ void CPlotRenderer::drawFocusValues(QPainter& p, const QPalette& palette, const 
       p.drawEllipse(QPointF(px, py), kFocusDotRadius, kFocusDotRadius);
     }
   }
-  if (lines.isEmpty()) {
+  if (lines.isEmpty() || !isValueBoxShown) {
     p.restore();
     return;
   }

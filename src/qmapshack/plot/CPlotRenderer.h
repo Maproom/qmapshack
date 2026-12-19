@@ -50,6 +50,11 @@ class CPlotRenderer {
     data.focusX = x;
     data.focusId = id;
   }
+  /** @brief Select x from @p x1 to @p x2, NOFLOAT for none; no new layout */
+  void setSelection(qreal x1, qreal x2) {
+    data.selectionX1 = x1;
+    data.selectionX2 = x2;
+  }
   /** @brief Show y of @p side from @p min to @p max, stored unit */
   void setYView(CPlotData::YSide side, qreal min, qreal max);
   /** @brief Back to the extent of the data */
@@ -79,11 +84,12 @@ class CPlotRenderer {
      @brief Lay out and paint the whole graph into @p rect
 
      @param highlight  draw the frame of Frame::eRounded as hovered or selected
-     @param withFocus  false: leave the focus to renderFocus()
+     @param withSelectionAndFocus  false: leave them to renderSelectionAndFocus()
    */
-  void render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false, bool withFocus = true);
-  /** @brief The focus line, its label and values for the last layout(), over a graph drawn without them */
-  void renderFocus(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false) const;
+  void render(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false,
+              bool withSelectionAndFocus = true);
+  /** @brief Selection, then the focus line, its label and values, for the last layout(), over the graph */
+  void renderSelectionAndFocus(QPainter& p, const QRect& rect, const QPalette& palette, bool highlight = false) const;
 
   /** @return x of a horizontal pixel position, NOFLOAT outside the graph area */
   qreal xAt(qreal px) const;
@@ -116,8 +122,8 @@ class CPlotRenderer {
   qreal pyOf(CPlotData::YSide side, qreal y) const;
   qint32 markerBarHeight(const QRect& rect) const;
 
-  /** @brief The first series with its fill if @p primary, else the lines of all others */
-  void drawSeries(QPainter& p, const QPalette& palette, bool primary) const;
+  /** @brief All series in their order, the first with its fill */
+  void drawSeries(QPainter& p, const QPalette& palette) const;
   /** @brief The area below @p item down to @p base, per x range in its colour */
   void drawActivityFill(QPainter& p, const QPalette& palette, const CPlotData::series_t& item,
                         const CPlotAxis& axisYItem, qreal base) const;

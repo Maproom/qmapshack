@@ -10543,6 +10543,11 @@ lijn %2, kolom %3:
         <translation type="unfinished">Notitie</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="185"/>
+        <source>Summary and comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CTrkArrangeDialog.cpp" line="190"/>
         <source>Surface</source>
         <translation type="unfinished"></translation>

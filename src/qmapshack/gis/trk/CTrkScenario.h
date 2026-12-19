@@ -37,7 +37,7 @@
  */
 class CTrkScenario {
  public:
-  enum class Part { eGraph, eMap, eSummary, eActivities, eComment, eSurface, ePointInfo, ePoints };
+  enum class Part { eGraph, eMap, eSummary, eActivities, eComment, eSummaryComment, eSurface, ePointInfo, ePoints };
 
   struct part_t {
     Part type = Part::eGraph;

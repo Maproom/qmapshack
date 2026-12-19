@@ -58,11 +58,8 @@ CTrkInfoPanel::CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent) : QObject(parent
   labelActivities = makeLabel(false);
   partActivities = makeScrolled(labelActivities, parent);
 
-  textComment = new QTextBrowser(parent);
-  textComment->setOpenLinks(false);
-  textComment->viewport()->setAutoFillBackground(false);
-  // queued: a dialog of the slot can outlive the browser, which still works on its click
-  connect(textComment, &QTextBrowser::anchorClicked, this, &CTrkInfoPanel::slotLinkActivated, Qt::QueuedConnection);
+  textComment = makeBrowser(parent);
+  textSummaryComment = makeBrowser(parent);
 
   widgetSurface = new CSurfaceWidget();
   partSurface = makeScrolled(widgetSurface, parent);
@@ -71,7 +68,26 @@ CTrkInfoPanel::CTrkInfoPanel(CGisItemTrk& trk, QWidget* parent) : QObject(parent
   partSummary->setObjectName("partSummary");
   partActivities->setObjectName("partActivities");
   textComment->setObjectName("partComment");
+  textSummaryComment->setObjectName("partSummaryComment");
   partSurface->setObjectName("partSurface");
+}
+
+QTextBrowser* CTrkInfoPanel::makeBrowser(QWidget* parent) {
+  QTextBrowser* browser = new QTextBrowser(parent);
+  browser->setOpenLinks(false);
+  browser->viewport()->setAutoFillBackground(false);
+  // queued: a dialog of the slot can outlive the browser, which still works on its click
+  connect(
+      browser, &QTextBrowser::anchorClicked, this, [this, browser](const QUrl& url) { openLink(browser, url); },
+      Qt::QueuedConnection);
+  return browser;
+}
+
+void CTrkInfoPanel::setBrowserText(QTextBrowser* browser, const QString& html) {
+  // setHtml() scrolls to the top: an update keeps the place
+  const qint32 position = browser->verticalScrollBar()->value();
+  browser->setHtml(html);
+  browser->verticalScrollBar()->setValue(position);
 }
 
 QWidget* CTrkInfoPanel::widget(Part part) const {
@@ -82,6 +98,8 @@ QWidget* CTrkInfoPanel::widget(Part part) const {
       return partActivities;
     case Part::eComment:
       return textComment;
+    case Part::eSummaryComment:
+      return textSummaryComment;
     case Part::eSurface:
       return partSurface;
     case Part::eGraph:
@@ -94,7 +112,8 @@ QWidget* CTrkInfoPanel::widget(Part part) const {
 }
 
 void CTrkInfoPanel::updateData() {
-  labelSummary->setText(trk.getInfoSummary());
+  const QString& summary = trk.getInfoSummary();
+  labelSummary->setText(summary);
 
   // a single one has the values of the summary
   QString str = tr("Activities are listed when the track has more than one.");
@@ -104,10 +123,9 @@ void CTrkInfoPanel::updateData() {
   }
   labelActivities->setText(str);
 
-  // setHtml() scrolls to the top: an update keeps the place
-  const qint32 position = textComment->verticalScrollBar()->value();
-  textComment->setHtml(commentText());
-  textComment->verticalScrollBar()->setValue(position);
+  const QString& comment = commentText();
+  setBrowserText(textComment, comment);
+  setBrowserText(textSummaryComment, summary % comment);
   widgetSurface->setData(trk.getSurface());
 }
 
@@ -137,8 +155,9 @@ QString CTrkInfoPanel::commentText() const {
   return str;
 }
 
-void CTrkInfoPanel::editText(const QString& html, const std::function<void(const QString&)>& set) {
-  const QPointer<CTextEditWidget> dlg = new CTextEditWidget(html, textComment);
+void CTrkInfoPanel::editText(QTextBrowser* browser, const QString& html,
+                             const std::function<void(const QString&)>& set) {
+  const QPointer<CTextEditWidget> dlg = new CTextEditWidget(html, browser);
   const bool isAccepted = dlg->exec() == QDialog::Accepted;
   if (dlg.isNull()) {
     // the track went away meanwhile, and this with it
@@ -151,14 +170,14 @@ void CTrkInfoPanel::editText(const QString& html, const std::function<void(const
   }
 }
 
-void CTrkInfoPanel::slotLinkActivated(const QUrl& url) {
+void CTrkInfoPanel::openLink(QTextBrowser* browser, const QUrl& url) {
   if (url.toString() == "comment") {
-    editText(trk.getComment(), [this](const QString& html) { trk.setComment(html); });
+    editText(browser, trk.getComment(), [this](const QString& html) { trk.setComment(html); });
   } else if (url.toString() == "description") {
-    editText(trk.getDescription(), [this](const QString& html) { trk.setDescription(html); });
+    editText(browser, trk.getDescription(), [this](const QString& html) { trk.setDescription(html); });
   } else if (url.toString() == "links") {
     QList<IGisItem::link_t> links = trk.getLinks();
-    const QPointer<CLinksDialog> dlg = new CLinksDialog(links, textComment);
+    const QPointer<CLinksDialog> dlg = new CLinksDialog(links, browser);
     const bool isAccepted = dlg->exec() == QDialog::Accepted;
     if (dlg.isNull()) {
       // the track went away meanwhile, and this with it

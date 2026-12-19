@@ -2961,7 +2961,7 @@ void checkArrangeDialog(CPlotWidget* plot1) {
 
       select(dialog, {8, 1, 1, 1});
       expect(press(dialog, "pushTakeOut") && nullptr == at(0, 7), "map taken out");
-      expect(dialog.findChild<QListWidget*>("listUnused")->count() == 3, "map in the list");
+      expect(dialog.findChild<QListWidget*>("listUnused")->count() == 4, "map in the list");
 
       QTableWidget* table = dialog.findChild<QTableWidget*>("tableGrid");
       const auto rectOf = [table](const QRect& cells) {
@@ -4270,6 +4270,35 @@ void checkTrackInfo(CHarness& h) {
     const QLabel* summary = qobject_cast<QLabel*>(details->findChild<QScrollArea*>("partSummary")->widget());
     const QString& text = summary->text();
     verdict("the summary is a table", text.startsWith("<table>") && text.contains(">Points</td>"), text.left(80));
+  }
+
+  {
+    const CTrkScenario current = details->getScenario();
+    CTrkScenario scenario = current;
+    const auto takeOut = [&scenario](Part type) {
+      for (const CTrkScenario::part_t& part : scenario.parts()) {
+        if (part.type == type) {
+          const QRect cells = part.cells;
+          scenario.remove(scenario.indexAt(cells.y(), cells.x()));
+          return cells;
+        }
+      }
+      return QRect();
+    };
+    const QRect cells = takeOut(Part::eSummary);
+    takeOut(Part::eComment);
+    const bool isPlaced = scenario.place(Part::eSummaryComment, cells);
+    details->setScenario(scenario);
+    settle(100);
+    const QTextBrowser* both = details->findChild<QTextBrowser*>("partSummaryComment");
+    const QString& text = both->toPlainText();
+    const qsizetype points = text.indexOf("Points");
+    const qsizetype edit = text.indexOf("Edit: description \u00b7 comment \u00b7 links");
+    verdict("the summary and comment part shows the summary, then the comment",
+            isPlaced && both->isVisible() && 0 <= points && points < edit && edit < text.indexOf("Paragraph 59"),
+            QString("placed %1, visible %2: '%3'").arg(isPlaced).arg(both->isVisible()).arg(text.left(60)));
+    details->setScenario(current);
+    settle(100);
   }
 
   QLabel* activities = qobject_cast<QLabel*>(details->findChild<QScrollArea*>("partActivities")->widget());

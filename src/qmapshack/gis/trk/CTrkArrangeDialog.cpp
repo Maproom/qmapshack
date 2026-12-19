@@ -181,6 +181,8 @@ QString CTrkArrangeDialog::partName(Part part) {
       return tr("Activities");
     case Part::eComment:
       return tr("Comment");
+    case Part::eSummaryComment:
+      return tr("Summary and comment");
     case Part::eSurface:
       return tr("Surface");
     case Part::ePointInfo:

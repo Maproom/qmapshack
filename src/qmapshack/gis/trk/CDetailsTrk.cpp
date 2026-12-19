@@ -572,6 +572,7 @@ QWidget* CDetailsTrk::widgetOf(CTrkScenario::Part part) const {
     case CTrkScenario::Part::eSummary:
     case CTrkScenario::Part::eActivities:
     case CTrkScenario::Part::eComment:
+    case CTrkScenario::Part::eSummaryComment:
     case CTrkScenario::Part::eSurface:
       return infoPanel->widget(part);
     case CTrkScenario::Part::ePointInfo:

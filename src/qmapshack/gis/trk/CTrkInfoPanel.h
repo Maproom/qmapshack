@@ -31,7 +31,7 @@ class QTextBrowser;
 class QUrl;
 class QWidget;
 
-/** @brief The parts summary, activities, comment and surface of a track, each scrolling on its own */
+/** @brief The parts of a track that show its info, each scrolling on its own */
 class CTrkInfoPanel : public QObject {
   Q_OBJECT
  public:
@@ -44,20 +44,24 @@ class CTrkInfoPanel : public QObject {
 
   void updateData();
 
- private slots:
-  void slotLinkActivated(const QUrl& url);
-
  private:
+  /** @return a browser for rich text with the edit links, a child of @p parent; its links go to openLink() */
+  QTextBrowser* makeBrowser(QWidget* parent);
+  /** @brief Show @p html in @p browser, keeping the place it is scrolled to */
+  static void setBrowserText(QTextBrowser* browser, const QString& html);
+  /** @brief Open a link of @p browser, or the editor for the text it names */
+  void openLink(QTextBrowser* browser, const QUrl& url);
   /** @return the edit links unless read-only, then description, comment and links, each only if there is one */
   QString commentText() const;
-  /** @brief Let the user edit @p html; @p set gets the new text, unless cancelled */
-  void editText(const QString& html, const std::function<void(const QString&)>& set);
+  /** @brief Let the user edit @p html in a dialog over @p browser; @p set gets the new text, unless cancelled */
+  void editText(QTextBrowser* browser, const QString& html, const std::function<void(const QString&)>& set);
 
   CGisItemTrk& trk;
 
   QLabel* labelSummary;
   QLabel* labelActivities;
   QTextBrowser* textComment;
+  QTextBrowser* textSummaryComment;
   CSurfaceWidget* widgetSurface;
 
   QWidget* partSummary;

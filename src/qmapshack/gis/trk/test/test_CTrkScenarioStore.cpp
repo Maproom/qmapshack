@@ -118,7 +118,7 @@ void test_CTrkScenarioStore::standardIsBuiltIn() {
   QCOMPARE(standard.rows(), 11);
   QCOMPARE(standard.columns(), 12);
   QVERIFY(standard.isReadoutShown());
-  QCOMPARE(standard.unusedParts(), QList<Part>({Part::eSurface}));
+  QCOMPARE(standard.unusedParts(), QList<Part>({Part::eSummaryComment, Part::eSurface}));
   QCOMPARE(standard.parts().size(), 9);
   // no gap: every cell is covered
   for (qint32 row = 0; row < standard.rows(); row++) {

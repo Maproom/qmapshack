@@ -40,15 +40,29 @@
 #include "gis/trk/filter/CFilterSubPt2Pt.h"
 #include "gis/trk/filter/CFilterTerrainSlope.h"
 #include "gis/trk/filter/CFilterZeroSpeedDriftCleaner.h"
+#include "theme/CUiTheme.h"
 
 /** @brief Add a group header to the filter selection: it names the group and cannot be selected. */
-static void addFilterGroup(QComboBox* combo, const QString& text, const QString& icon) {
-  combo->addItem(QIcon(icon), text);
+static void addFilterGroup(QComboBox* combo, const QString& text) {
+  combo->addItem(text);
   QStandardItem* item = qobject_cast<QStandardItemModel*>(combo->model())->item(combo->count() - 1);
   item->setFlags(Qt::NoItemFlags);
   QFont font = item->font();
   font.setBold(true);
   item->setFont(font);
+}
+
+/** @brief Draw the group headers in the text colour, not greyed out like a filter that cannot be used. */
+static void colorFilterGroups(QComboBox* combo) {
+  // The popup draws with the menu palette; the combo's own palette may not have followed a scheme switch yet.
+  const QBrush text = QApplication::palette("QMenu").brush(QPalette::Active, QPalette::WindowText);
+  QStandardItemModel* model = qobject_cast<QStandardItemModel*>(combo->model());
+  for (qint32 i = 0; i < model->rowCount(); i++) {
+    QStandardItem* item = model->item(i);
+    if (item->flags() == Qt::NoItemFlags) {
+      item->setForeground(text);
+    }
+  }
 }
 
 /** @brief Add a filter to the selection; the entry stores the index of the filter's page in the layout. */
@@ -64,7 +78,7 @@ static filter* addFilter(QComboBox* combo, QLayout* layout, CGisItemTrk& trk, co
 CTrkFilterWindow::CTrkFilterWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(parent, Qt::Tool), trk(trk) {
   setupUi(this);
 
-  addFilterGroup(comboFilter, tr("Reduce visible track points"), "://icons/PointHide.svgt");
+  addFilterGroup(comboFilter, tr("Reduce visible track points"));
   addFilter<CFilterDouglasPeuker>(comboFilter, layoutFilter, trk, tr("Hide Points (Douglas Peuker)"),
                                   "://icons/PointHide.svgt");
   addFilter<CFilterZeroSpeedDriftCleaner>(comboFilter, layoutFilter, trk, tr("Hide Zero Speed Drift"),
@@ -73,7 +87,7 @@ CTrkFilterWindow::CTrkFilterWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(
   addFilter<CFilterReset>(comboFilter, layoutFilter, trk, tr("Reset Hidden Track Points"), "://icons/PointHide.svgt");
   addFilter<CFilterDelete>(comboFilter, layoutFilter, trk, tr("Remove Track Points"), "://icons/PointHide.svgt");
 
-  addFilterGroup(comboFilter, tr("Change elevation of track points"), "://icons/SetEle.svgt");
+  addFilterGroup(comboFilter, tr("Change elevation of track points"));
   addFilter<CFilterMedian>(comboFilter, layoutFilter, trk, tr("Smooth Profile (Median Method)"),
                            "://icons/SetEle.svgt");
   addFilter<CFilterInterpolateElevation>(comboFilter, layoutFilter, trk, tr("Interpolate Elevation Data"),
@@ -82,12 +96,12 @@ CTrkFilterWindow::CTrkFilterWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(
                                                               tr("Replace Elevation Data"), "://icons/SetEle.svgt");
   addFilter<CFilterOffsetElevation>(comboFilter, layoutFilter, trk, tr("Offset Elevation"), "://icons/SetEle.svgt");
 
-  addFilterGroup(comboFilter, tr("Change timestamp of track points"), "://icons/Time.svgt");
+  addFilterGroup(comboFilter, tr("Change timestamp of track points"));
   addFilter<CFilterNewDate>(comboFilter, layoutFilter, trk, tr("Change Time"), "://icons/Time.svgt");
   addFilter<CFilterObscureDate>(comboFilter, layoutFilter, trk, tr("Obscure Timestamps"), "://icons/Time.svgt");
   filterSpeed = addFilter<CFilterSpeed>(comboFilter, layoutFilter, trk, tr("Change Speed"), "://icons/Time.svgt");
 
-  addFilterGroup(comboFilter, tr("Miscellaneous"), "://icons/CSrcUnknown.svgt");
+  addFilterGroup(comboFilter, tr("Miscellaneous"));
   filterDeleteExtension =
       addFilter<CFilterDeleteExtension>(comboFilter, layoutFilter, trk, tr("Remove Extension from all Track Points"),
                                         "://icons/FilterModifyExtension.svgt");
@@ -102,9 +116,18 @@ CTrkFilterWindow::CTrkFilterWindow(CGisItemTrk& trk, QWidget* parent) : QWidget(
   addFilter<CFilterLoopsCut>(comboFilter, layoutFilter, trk, tr("Cut Loops"), "://icons/FilterLoopsCut.svgt");
   addFilter<CFilterSplitTrack>(comboFilter, layoutFilter, trk, tr("Split Track"), "://icons/FilterSplitTrack.svgt");
 
+  colorFilterGroups(comboFilter);
+
   connect(comboFilter, &QComboBox::currentIndexChanged, this, &CTrkFilterWindow::slotFilterSelected);
   // Entry 0 is the first group's header.
   comboFilter->setCurrentIndex(1);
+}
+
+void CTrkFilterWindow::changeEvent(QEvent* e) {
+  QWidget::changeEvent(e);
+  if (CUiTheme::isPaletteChange(e)) {
+    colorFilterGroups(comboFilter);
+  }
 }
 
 void CTrkFilterWindow::updateData() {

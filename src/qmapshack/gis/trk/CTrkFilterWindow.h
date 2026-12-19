@@ -39,6 +39,9 @@ class CTrkFilterWindow : public QWidget, private Ui::ITrkFilterWindow {
 
   void updateData();
 
+ protected:
+  void changeEvent(QEvent* e) override;
+
  private slots:
   void slotFilterSelected(int index);
 

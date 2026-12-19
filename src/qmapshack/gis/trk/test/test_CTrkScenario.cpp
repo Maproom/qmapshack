@@ -160,8 +160,9 @@ void test_CTrkScenario::placeNeedsEmptyCells() {
 void test_CTrkScenario::partOnlyOnce() {
   CTrkScenario scenario = mapInTheMiddle();
   QVERIFY(!scenario.place(Part::eMap, {0, 0, 1, 1}));
-  QCOMPARE(scenario.unusedParts(), QList<Part>({Part::eSummary, Part::eActivities, Part::eComment, Part::eSurface,
-                                                Part::ePointInfo, Part::ePoints}));
+  QCOMPARE(scenario.unusedParts(),
+           QList<Part>({Part::eSummary, Part::eActivities, Part::eComment, Part::eSummaryComment, Part::eSurface,
+                        Part::ePointInfo, Part::ePoints}));
   QVERIFY(scenario.place(Part::eGraph, {0, 0, 1, 1}));
   QVERIFY(scenario.place(Part::eGraph, {1, 0, 1, 1}));
 }
@@ -179,7 +180,7 @@ void test_CTrkScenario::removeGraph() {
   scenario.remove(scenario.indexAt(1, 6));
   QVERIFY(scenario.partAt(0, 0) == nullptr);
   QCOMPARE(scenario.parts().size(), 9);
-  QVERIFY(scenario.unusedParts().isEmpty());
+  QCOMPARE(scenario.unusedParts(), QList<Part>({Part::eSummaryComment}));
   // the id of a graph in the grid is not given again
   QVERIFY(scenario.place(Part::eGraph, {0, 0, 7, 2}));
   QCOMPARE(scenario.partAt(0, 0)->graphId, 4);

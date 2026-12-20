@@ -241,16 +241,6 @@ CGisListWks::CGisListWks(QWidget* parent) : QTreeWidget(parent) {
   connect(this, &CGisListWks::customContextMenuRequested, this, &CGisListWks::slotContextMenu);
   connect(this, &CGisListWks::itemDoubleClicked, this, &CGisListWks::slotItemDoubleClicked);
   connect(this, &CGisListWks::itemChanged, this, &CGisListWks::slotItemChanged);
-  timerActionState = new QTimer(this);
-  timerActionState->setSingleShot(true);
-  timerActionState->setInterval(0);
-  connect(timerActionState, &QTimer::timeout, this, &CGisListWks::updateActionState);
-
-  connect(this, &CGisListWks::itemSelectionChanged, this, &CGisListWks::scheduleActionStateUpdate);
-  connect(model(), &QAbstractItemModel::rowsInserted, this, &CGisListWks::scheduleActionStateUpdate);
-  connect(model(), &QAbstractItemModel::rowsRemoved, this, &CGisListWks::scheduleActionStateUpdate);
-
-  updateActionState();
 
   SETTINGS;
   saveOnExit = cfg.value("Database/saveOnExit", saveOnExit).toBool();
@@ -1479,8 +1469,6 @@ void CGisListWks::updateCheckedStates(const action_context_t& c) {
   actionUserFocusPrj->setIcon(hasUserFocus ? QIcon("://icons/Focus.svgt") : QIcon("://icons/UnFocus.svgt"));
 }
 
-void CGisListWks::scheduleActionStateUpdate() { timerActionState->start(); }
-
 void CGisListWks::slotContextMenu(const QPoint& point) {
   const QPoint p = mapToGlobal(point);
 
@@ -1488,10 +1476,7 @@ void CGisListWks::slotContextMenu(const QPoint& point) {
   if (currentItem() != nullptr) {
     menuScope = dynamic_cast<IGisProject*>(currentItem()) != nullptr ? eMenuScopeProjects : eMenuScopeItems;
   }
-  const auto restoreScope = qScopeGuard([this]() {
-    menuScope = eMenuScopeAll;
-    scheduleActionStateUpdate();
-  });
+  const auto restoreScope = qScopeGuard([this]() { menuScope = eMenuScopeAll; });
 
   switch (updateActionState()) {
     case eMenuNone:
@@ -1739,9 +1724,6 @@ void CGisListWks::slotItemDoubleClicked(QTreeWidgetItem* item, int) {
 }
 
 void CGisListWks::slotItemChanged(QTreeWidgetItem* item, int /*column*/) {
-  // a change to an unselected item matters too: hiding the project of a selected track enables "Show on Map"
-  scheduleActionStateUpdate();
-
   // Check if the project or the item's project is flagged for no update.
   // First try to derive the pointer to the project
   IGisProject* itemPrj = dynamic_cast<IGisProject*>(item);
@@ -2239,6 +2221,11 @@ void CGisListWks::syncPrjToDevices(IGisProject* project, const QSet<QString>& ke
 }
 
 bool CGisListWks::event(QEvent* e) {
+  if (e->type() == QEvent::ShortcutOverride) {
+    // the shortcut map checks QAction::isEnabled() right after this event
+    updateActionState();
+  }
+
   if (e->type() > QEvent::User) {
     const bool doWaitCursor = (eEvtA2WCutTrk != event_types_e(e->type()));
     CGisListWksEditLock lock(doWaitCursor, IGisItem::mutexItems);

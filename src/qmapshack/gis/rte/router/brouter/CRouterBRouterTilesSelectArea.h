@@ -72,6 +72,7 @@ class CRouterBRouterTilesSelectArea : public QWidget {
   void drawTiles(const QPen& pen, const QBrush& brush, const QVector<QPoint>& tiles);
   QPoint tileUnderMouse(const QPointF& mousePos) const;
   QPolygonF gridPolygon(const QPoint& tile) const;
+  QPolygonF toPx(QPolygonF polygon) const;
   QPolygonF tilePolygon(const QPoint& tile) const;
 
   CCanvas* canvas;

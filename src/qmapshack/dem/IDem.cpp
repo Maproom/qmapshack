@@ -171,10 +171,11 @@ void IDem::setSlopeStepTable(int idx) {
 void IDem::initElevationShadeTable() {
   elevationShadeTable.resize(256);
 
-  elevationShadeTable[0] = qRgba(75, 75, 75, 255);
-  for (int i = 0; i < 254; i++) {
-    const QColor color = QColor::fromHsv(240. * (253 - i) / 253, 255, 255);
-    elevationShadeTable[i + 1] = color.rgb();
+  elevationShadeTable[0] = qRgba(0, 0, 0, 0);  // noData
+  elevationShadeTable[1] = qRgba(75, 75, 75, 255);
+  for (int i = 0; i < 253; i++) {
+    const QColor color = QColor::fromHsv(240. * (252 - i) / 252, 255, 255);
+    elevationShadeTable[i + 2] = color.rgb();
   }
   elevationShadeTable[255] = qRgba(180, 180, 180, 255);
 }
@@ -286,6 +287,16 @@ void IDem::computeShading(const QVector<float>& data, const shading_buffers_t& b
       for (unsigned int n = 0; n < w; n++) {
         float win[eWinsize3x3];
         fillWindow(data, n + x + 1, m + y + 1, stride + 2, win);
+        // noData stays transparent, as in the other layers
+        if (hasNoData && win[4] == noData) {
+          if (wantElevationLimit) {
+            limitScan[n] = 0;
+          }
+          if (wantElevationShade) {
+            shadeScan[n] = 0;
+          }
+          continue;
+        }
         const qreal elevation = maxElevationInWindow(win);
 
         if (wantElevationLimit) {
@@ -384,7 +395,7 @@ quint8 IDem::slopeColorByte(qreal slope, const qreal* slopeStepTable) const {
 }
 
 qreal IDem::maxElevationInWindow(const float* win) const {
-  qreal meters = -12000.0; // lowest point on earth
+  qreal meters = -12000.0;  // lowest point on earth
   for (unsigned int i = 0; i < eWinsize3x3; i++) {
     if ((!hasNoData || win[i] != noData) && win[i] > meters) {
       meters = win[i];
@@ -403,10 +414,10 @@ quint8 IDem::elevationLimitByte(qreal elevation) const { return (elevation >= ge
 
 quint8 IDem::elevationShadeByte(qreal elevation, int limitLow, int limitHi) const {
   if (elevation <= limitLow + 0.01) {
-    return 0;
+    return 1;
   } else if (elevation < limitHi) {
     const qreal relLimit = (elevation - limitLow) / (limitHi - limitLow);
-    return 1 + qRound(relLimit * 253);
+    return 2 + qRound(relLimit * 252);
   } else {
     return 255;
   }

@@ -18,6 +18,7 @@ V1.XX.X
 [QMS-1498] Track details: smaller fixes and improvements
 [QMS-1501] Tracks: ascent and descent per hour as derived values
 [QMS-1502] Fix: BRouter tile selection: tiles have incorrect pattern
+[QMS-1506] DEM: draw only the first DEM in the list where DEMs overlap
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

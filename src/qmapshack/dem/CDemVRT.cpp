@@ -284,6 +284,7 @@ qreal CDemVRT::getSlopeAt(const QPointF& pos, bool checkScale) {
 }
 
 void CDemVRT::draw(IDrawContext::buffer_t& buf) {
+  legendDue = false;
   if (dem->needsRedraw()) {
     return;
   }
@@ -500,6 +501,21 @@ void CDemVRT::draw(IDrawContext::buffer_t& buf) {
     dem->convertRad2PxShape(corners);
     QRectF dest(corners[0], corners[1]);
 
+    // erase what DEMs lower in the list drew where this one has data: the centre of each 3x3 window,
+    // the sample computeShading() tests
+    dataMaskBuf.resize(w_used * h_used);
+    for (quint32 m = 0; m < h_used; m++) {
+      const float* row = data.constData() + (m + 1) * w_buf + 1;
+      quint8* scan = dataMaskBuf.data() + m * w_used;
+      for (quint32 n = 0; n < w_used; n++) {
+        scan[n] = (hasNoData && row[n] == noData) ? 0 : 255;
+      }
+    }
+    p.setOpacity(1.0);
+    p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+    p.drawImage(dest, QImage(dataMaskBuf.constData(), w_used, h_used, w_used, QImage::Format_Alpha8));
+    p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+
     // paint one already-computed layer into dest at the given opacity; colorTable may be
     // null (e.g. for the alpha-only slope shading layer)
     auto paintLayer = [&](const QVector<quint8>& layerBuf, QImage::Format format, const QVector<QRgb>* colorTable,
@@ -530,9 +546,19 @@ void CDemVRT::draw(IDrawContext::buffer_t& buf) {
     drawn = true;
   }
 
-  if (drawn) {
-    drawElevationShadeScale(p);
+  legendDue = drawn;
+}
+
+void CDemVRT::drawLegend(IDrawContext::buffer_t& buf) {
+  if (!legendDue) {
+    return;
   }
+  QPointF pp = buf.ref1;
+  dem->convertRad2Px(pp);
+  QPainter p(&buf.image);
+  USE_ANTI_ALIASING(p, true);
+  p.translate(-pp);
+  drawElevationShadeScale(p);
 }
 
 void CDemVRT::drawElevationShadeScale(QPainter& p) const {

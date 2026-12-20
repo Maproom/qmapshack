@@ -96,6 +96,7 @@ class CDemVRT : public IDem {
                 coordinates and zoom/scale factors
    */
   void draw(IDrawContext::buffer_t& buf) override;
+  void drawLegend(IDrawContext::buffer_t& buf) override;
 
   /**
      @brief Look up the bilinearly-interpolated elevation at a single point.
@@ -196,6 +197,10 @@ class CDemVRT : public IDem {
   QVector<quint8> slopeColorBuf;
   QVector<quint8> elevationLimitBuf;
   QVector<quint8> elevationShadeBuf;
+  /// draw()'s data mask: 255 where the DEM has data, 0 at noData
+  QVector<quint8> dataMaskBuf;
+  /// set by draw() when it drew something, for drawLegend()
+  bool legendDue = false;
 };
 
 #endif  // CDEMVRT_H

@@ -123,47 +123,24 @@ QPoint CRouterBRouterTilesSelectArea::tileUnderMouse(const QPointF& mousePos) co
 }
 
 QPolygonF CRouterBRouterTilesSelectArea::tilePolygon(const QPoint& tile) const {
-  QPointF p0(tile.x(), tile.y());
-  QPointF p1(tile.x() + CRouterBRouterTilesSelect::tileSize, tile.y());
-  QPointF p2(tile.x() + CRouterBRouterTilesSelect::tileSize, tile.y() + CRouterBRouterTilesSelect::tileSize);
-  QPointF p3(tile.x(), tile.y() + CRouterBRouterTilesSelect::tileSize);
-
-  p0 *= DEG_TO_RAD;
-  p1 *= DEG_TO_RAD;
-  p2 *= DEG_TO_RAD;
-  p3 *= DEG_TO_RAD;
-
-  canvas->convertRad2Px(p0);
-  canvas->convertRad2Px(p1);
-  canvas->convertRad2Px(p2);
-  canvas->convertRad2Px(p3);
-
-  QPolygonF polygon;
-  polygon << p0;
-  polygon << p1;
-  polygon << p2;
-  polygon << p3;
-
-  return polygon;
+  const qreal size = CRouterBRouterTilesSelect::tileSize;
+  QPolygonF polygon({QPointF(tile.x(), tile.y()), QPointF(tile.x() + size, tile.y()),
+                     QPointF(tile.x() + size, tile.y() + size), QPointF(tile.x(), tile.y() + size)});
+  return toPx(polygon);
 }
 
 QPolygonF CRouterBRouterTilesSelectArea::gridPolygon(const QPoint& tile) const {
-  QPointF p0(tile.x(), tile.y());
-  QPointF p1(tile.x() + CRouterBRouterTilesSelect::tileSize, tile.y());
-  QPointF p2(tile.x() + CRouterBRouterTilesSelect::tileSize, tile.y() + CRouterBRouterTilesSelect::tileSize);
+  const qreal size = CRouterBRouterTilesSelect::tileSize;
+  QPolygonF polygon(
+      {QPointF(tile.x(), tile.y()), QPointF(tile.x() + size, tile.y()), QPointF(tile.x() + size, tile.y() + size)});
+  return toPx(polygon);
+}
 
-  p0 *= DEG_TO_RAD;
-  p1 *= DEG_TO_RAD;
-  p2 *= DEG_TO_RAD;
-
-  canvas->convertRad2Px(p0);
-  canvas->convertRad2Px(p1);
-  canvas->convertRad2Px(p2);
-
-  QPolygonF polygon;
-  polygon << p0;
-  polygon << p1;
-  polygon << p2;
-
+QPolygonF CRouterBRouterTilesSelectArea::toPx(QPolygonF polygon) const {
+  for (QPointF& pt : polygon) {
+    pt *= DEG_TO_RAD;
+  }
+  // a tile is one shape: its corners stay together, also next to 180°
+  canvas->convertRad2PxShape(polygon);
   return polygon;
 }

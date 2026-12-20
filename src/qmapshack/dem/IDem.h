@@ -92,6 +92,13 @@ class IDem : public IDrawObject {
   virtual void draw(IDrawContext::buffer_t& buf) = 0;
 
   /**
+     @brief Draw the elevation shade legend into buf, if the last draw() drew this DEM with one.
+
+     Called after all DEMs are drawn, as a DEM higher in the list erases what is below its data.
+   */
+  virtual void drawLegend(IDrawContext::buffer_t& buf) = 0;
+
+  /**
      @brief Look up the elevation at a single point.
      @param pos        position in WGS84 [rad]
      @param checkScale if true, return NOFLOAT when the object is out of its configured
@@ -398,9 +405,9 @@ class IDem : public IDrawObject {
   /// maxElevationInWindow()) >= getElevationLimit(), else 0; see computeShading().
   quint8 elevationLimitByte(qreal elevation) const;
 
-  /// out = index 0..255 into elevationShadeTable: elevation (in the user's configured
-  /// unit, see maxElevationInWindow()) mapped linearly between limitLow (0) and limitHi
-  /// (255); see computeShading().
+  /// out = index 1..255 into elevationShadeTable: elevation (in the user's configured
+  /// unit, see maxElevationInWindow()) mapped linearly between limitLow (1) and limitHi
+  /// (255); index 0 is noData, set by computeShading().
   quint8 elevationShadeByte(qreal elevation, int limitLow, int limitHi) const;
 
   bool bHillshading = false;

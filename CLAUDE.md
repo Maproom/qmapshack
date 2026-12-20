@@ -46,6 +46,8 @@ src/
     workspace database stays in `userDataPath()`; a run stopped by `timeout` saves its state back into `<conf>`.
     Start it as `bash -c 'cd … && exec qmapshack …' &`: without `exec`, `$!` is a subshell, `kill` misses the app and the
     next start hands over to it.
+  - Canvas tests: the welcome help covers the canvas until a map is active. The DEM folder scan lists only `*.vrt`/`*.wcs`
+    (`CDemDraw::supportedFormats`); DEM keys are content hashes, so let one run write them before editing a `-c` config.
   - QMapTool finds `qmt_*` and GDAL only through `PATH` on Linux: put `build/bin` first. A second start hands over to a
     running instance and exits: start through `bash -c '… exec qmaptool …'` to stop it by PID.
   - A map is keyed by the MD5 of its first 4096 bytes: a swapped file needs its config key renamed; an entry with only

@@ -59,6 +59,8 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
      @return false if the changes have to stay: cancelled, not saved, or the track went away meanwhile, and this with it
    */
   bool askUnsavedScenario();
+  /** @brief Show the stored scenario with this id, and store the id with the track */
+  void selectScenario(const QString& id);
 
  public slots:
   void updateData() override;
@@ -118,8 +120,6 @@ class CDetailsTrk : public QWidget, public INotifyTrk, private Ui::IDetailsTrk {
   void setupScenarioMenu();
   /** @brief Show the stored scenario with this id, "Standard" if there is none */
   void loadScenario(const QString& id);
-  /** @brief Show the stored scenario with this id, and store the id with the track */
-  void selectScenario(const QString& id);
   /** @return true if the scenario has unsaved changes */
   bool hasUnsavedChanges() const { return scenario != scenarioStored; }
   /** @brief List the scenarios in the header and mark the selected one if it has unsaved changes */

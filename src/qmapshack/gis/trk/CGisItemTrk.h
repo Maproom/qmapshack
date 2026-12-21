@@ -285,8 +285,11 @@ class CGisItemTrk : public IGisItem, public IGisLine {
 
   /** @return the id of the selected scenario, empty if none was selected; the scenario's file can be missing */
   const QString& getScenarioId() const { return scenarioId; }
-  /** @brief Select a scenario. Adds no history entry; not saved for a track on a device */
+  /** @brief Only store the id, open details do not follow. Adds no history entry; not saved for a track on a device */
   void setScenarioId(const QString& id);
+  /** @brief Select a scenario and show it; open details keep theirs while a range is marked, and ask about unsaved
+             changes */
+  void selectScenario(const QString& id);
 
   /** @return the scenario with its unsaved changes if the details are open, else the stored one; GUI thread only */
   const CTrkScenario& getScenario() const;

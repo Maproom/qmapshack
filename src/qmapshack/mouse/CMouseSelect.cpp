@@ -19,6 +19,7 @@
 #include "mouse/CMouseSelect.h"
 
 #include <QtWidgets>
+#include <memory>
 
 #include "CMainWindow.h"
 #include "gis/CGisDraw.h"
@@ -51,6 +52,7 @@ CMouseSelect::CMouseSelect(CGisDraw* gis, CCanvas* canvas, CMouseAdapter* mouse)
   connect(scrOptSelect->toolCombineTrk, &QToolButton::clicked, this, &CMouseSelect::slotCombineTrk);
   connect(scrOptSelect->toolActivityTrk, &QToolButton::clicked, this, &CMouseSelect::slotActivityTrk);
   connect(scrOptSelect->toolColorTrk, &QToolButton::clicked, this, &CMouseSelect::slotColorTrk);
+  connect(scrOptSelect->toolScenarioTrk, &QToolButton::clicked, this, &CMouseSelect::slotScenarioTrk);
   connect(scrOptSelect->toolDelete, &QToolButton::clicked, this, &CMouseSelect::slotDelete);
 }
 
@@ -146,6 +148,7 @@ void CMouseSelect::findItems(QList<IGisItem*>& items) {
   scrOptSelect->toolCombineTrk->setEnabled(cntTrk > 1);
   scrOptSelect->toolActivityTrk->setEnabled(cntTrk > 0 && !hasItemOnDevice);
   scrOptSelect->toolColorTrk->setEnabled(cntTrk > 0 && !hasItemOnDevice);
+  scrOptSelect->toolScenarioTrk->setEnabled(cntTrk > 0 && !hasItemOnDevice);
   scrOptSelect->toolEleWptTrk->setEnabled(((cntWpt > 0) | (cntTrk > 0)) && !hasItemOnDevice);
 }
 
@@ -223,6 +226,14 @@ void CMouseSelect::slotActivityTrk() const {
 void CMouseSelect::slotColorTrk() const {
   QMutexLocker lock(&mutex);
   CGisWorkspace::self().colorTrkByKey(itemKeys);
+  canvas->resetMouse();
+}
+
+void CMouseSelect::slotScenarioTrk() const {
+  QMutexLocker lock(&mutex);
+  QWidget* parent = CMainWindow::self().getBestWidgetForParent();
+  const std::unique_ptr<QMenu> menu(CGisWorkspace::self().getScenarioMenu(itemKeys, parent));
+  menu->exec(QCursor::pos());
   canvas->resetMouse();
 }
 

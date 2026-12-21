@@ -154,6 +154,20 @@
        </widget>
       </item>
       <item>
+       <widget class="QToolButton" name="toolScenarioTrk">
+        <property name="toolTip">
+         <string>Set the scenario of the track details for all selected tracks.</string>
+        </property>
+        <property name="text">
+         <string>...</string>
+        </property>
+        <property name="icon">
+         <iconset resource="../resources.qrc">
+          <normaloff>:/icons/Scenario.svgt</normaloff>:/icons/Scenario.svgt</iconset>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QToolButton" name="toolDelete">
         <property name="toolTip">
          <string>Delete all selected items.</string>

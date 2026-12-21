@@ -2863,9 +2863,27 @@ void CGisItemTrk::setScenarioId(const QString& id) {
   }
   scenarioId = id;
   if (!isOnDevice()) {
+    // the project sorts its items again while the map can be drawing them
+    QMutexLocker lock(&mutexItems);
     // a scenario change is no history change: save it without a new history entry
     IGisItem::updateHistory();
   }
+}
+
+void CGisItemTrk::selectScenario(const QString& id) {
+  if (CTrkScenarioStore::self().get(scenarioId).id == id) {
+    return;
+  }
+  if (!dlgDetails.isNull()) {
+    // a marked range would be lost with the graph it was started in
+    if (getMode() == eModeNormal && dlgDetails->askUnsavedScenario()) {
+      dlgDetails->selectScenario(id);
+    }
+    return;
+  }
+  setScenarioId(id);
+  // the profile on the map has the limits of the scenario
+  updateGraphs();
 }
 
 const CTrkScenario& CGisItemTrk::getScenario() const {

@@ -615,6 +615,7 @@ CDetailsTrk::graph_t& CDetailsTrk::findOrCreateGraph(qint32 id) {
   graph.controller = new CPlotController(trk, graph.widget, "CDetailsTrk_" + name, graph.widget);
   graph.controller->setClickMode(CPlotController::ClickMode::eRange);
   graph.controller->addTrackActions(true);
+  graph.controller->setLockedByReadOnly(true);
   connect(graph.controller, &CPlotController::sigShowLabels, this, [this](bool on) {
     if (scenario.areLabelsShown() == on) {
       return;

@@ -335,6 +335,7 @@ void CPlotController::updateData() {
   }
   // the range and the focus stay over a change of the track
   applySelection();
+  updateBubble();
   const CTrackData::trkpt_t* pt = trk.getTrackData().getTrkPtByTotalIndex(idxFocus);
   widget->setFocus((pt == nullptr) ? NOFLOAT : xOf(*pt, setup.xKind), idxFocus);
 }
@@ -551,6 +552,8 @@ bool CPlotController::setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode) {
   return trk.setMouseFocusByDistance(x, mode, ownerTag);
 }
 
+bool CPlotController::canChange() const { return lockedByReadOnly ? !trk.isReadOnly() : !trk.isOnDevice(); }
+
 void CPlotController::applySelection() {
   const CTrackData& trkData = trk.getTrackData();
   if ((idxSel1 == NOIDX) || (idxSel2 == NOIDX)) {
@@ -588,6 +591,7 @@ bool CPlotController::clickRange(qreal x, const QPoint& pos) {
 void CPlotController::openBubble(const QPoint& pos) {
   closeBubble();
   bubble = new CScrOptRangeTrk(pos, &trk, nullptr, widget);
+  updateBubble();
 
   // each option ends the range
   const auto option = [this](QToolButton* button, const std::function<void()>& action) {
@@ -611,6 +615,16 @@ void CPlotController::openBubble(const QPoint& pos) {
       bubble->draw(p);
     }
   });
+}
+
+void CPlotController::updateBubble() {
+  if (bubble.isNull()) {
+    return;
+  }
+  const bool enabled = canChange();
+  bubble->toolHidePoints->setEnabled(enabled);
+  bubble->toolShowPoints->setEnabled(enabled);
+  bubble->toolActivity->setEnabled(enabled && trk.isRangeSelected());
 }
 
 void CPlotController::closeBubble() {
@@ -668,12 +682,13 @@ void CPlotController::slotMenuAboutToShow(qreal x) {
   }
 
   const bool hasRange = (rangeState != RangeState::eIdle) && (idxSel1 != NOIDX) && (idxSel2 != NOIDX);
-  const bool isOnDevice = trk.isOnDevice();
+  // the track takes no clicked point while a range is selected, here or elsewhere
+  const bool canChangePoint = (x != NOFLOAT) && canChange() && (trk.getMode() == CGisItemTrk::eModeNormal);
   actionStopRange->setEnabled(hasRange);
   actionSave->setEnabled(rangeState != RangeState::e2nd);
   actionAddWpt->setEnabled(x != NOFLOAT);
-  actionAddTrkPtInfo->setEnabled((x != NOFLOAT) && !isOnDevice);
-  actionCutTrk->setEnabled((x != NOFLOAT) && !hasRange && !isOnDevice);
+  actionAddTrkPtInfo->setEnabled(canChangePoint);
+  actionCutTrk->setEnabled(canChangePoint);
   if (actionShowLabels != nullptr) {
     // the markers come with the elevation
     actionShowLabels->setEnabled(setup.hasValue(CKnownExtension::internalEle));

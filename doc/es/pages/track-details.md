@@ -93,6 +93,8 @@ Un escenario es una disposición guardada, no parte del track. Una caminata, una
 
 Con **Renombrar...** y **Borrar...** gestionas tus propios escenarios. También puedes cambiar el escenario incluido **Estándar**; **Restablecer...** recupera su disposición original.
 
+Para establecer un escenario para varios tracks, selecciónalos en el panel **Espacio de trabajo**. Después haz clic con el botón derecho en la selección y elige el escenario en **Establecer escenario**.
+
 ## Las partes
 
 | Parte | Qué muestra | Se guarda en |

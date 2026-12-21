@@ -92,6 +92,8 @@ Uno scenario è una disposizione salvata, non parte della traccia. Un'escursione
 
 Con **Rinomina...** ed **Elimina...** gestisci i tuoi scenari. Puoi cambiare anche lo scenario incluso **Standard**; **Ripristina...** riporta la sua disposizione originale.
 
+Per impostare uno scenario per più tracce, selezionale nel riquadro **Spazio di lavoro**. Poi fai clic con il tasto destro sulla selezione e scegli lo scenario in **Imposta lo scenario**.
+
 ## Le parti
 
 | Parte | Cosa mostra | Conservata in |

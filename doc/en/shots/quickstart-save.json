@@ -63,7 +63,7 @@
                 "widget": "dockWorkspace/treeWks"
             },
             {
-                "action": "actionCopyPrj",
+                "action": "actionCopyItem",
                 "do": "trigger"
             },
             {
@@ -123,7 +123,7 @@
                 "widget": "dockWorkspace/treeWks"
             },
             {
-                "action": "actionCopyPrj",
+                "action": "actionCopyItem",
                 "do": "trigger"
             },
             {
@@ -193,7 +193,7 @@
                 "widget": "dockWorkspace/treeWks"
             },
             {
-                "action": "actionCopyPrj",
+                "action": "actionCopyItem",
                 "do": "trigger"
             },
             {
@@ -228,7 +228,7 @@
                 "widget": "dockWorkspace/treeWks"
             },
             {
-                "action": "actionCopyPrj",
+                "action": "actionCopyItem",
                 "do": "trigger"
             },
             {
@@ -297,7 +297,7 @@
             "widget": ""
         },
         {
-            "active": "actionCopyPrj",
+            "active": "actionCopyItem",
             "id": "quickstart-save/quickstart-save-copy-menu",
             "open": {
                 "at": [

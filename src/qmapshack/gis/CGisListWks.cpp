@@ -49,6 +49,7 @@
 #include "gis/fit2/CFit2Project.h"
 #include "gis/gpx/CGpxProject.h"
 #include "gis/ovl/CGisItemOvlArea.h"
+#include "gis/prj/CDetailsPrj.h"
 #include "gis/prj/IGisProject.h"
 #include "gis/qlb/CQlbProject.h"
 #include "gis/qms/CQmsProject.h"
@@ -1033,25 +1034,53 @@ void CGisListWks::showMenuProjectWks(const QPoint& p) {
   menu.addAction(actionCopyItem);
   menu.addAction(actionShowOnMap);
   menu.addAction(actionHideFrMap);
-  menu.addSeparator();
+  menu.addSection(tr("Sort & Filter"));
   menu.addAction(actionSortByTime);
   menu.addAction(actionSortByName);
   menu.addAction(actionSortByRating);
   menu.addAction(actionFilterProject);
-  menu.addSeparator();
+  menu.addSection(tr("Project"));
+  menu.addMenu(getDetailsSetupMenu(&menu));
+  menu.addSection(tr("Save"));
   menu.addAction(actionAutoSave);
-  menu.addAction(actionUserFocusPrj);
-  menu.addSeparator();
   menu.addAction(actionSave);
   menu.addAction(actionSaveAs);
   menu.addAction(actionSaveAsStrict);
-  menu.addSeparator();
+  menu.addSection(tr("Synchronize"));
   menu.addAction(actionSyncWksDev);
   menu.addAction(actionAutoSyncToDev);
   menu.addAction(actionSyncDB);
   menu.addSeparator();
+  menu.addAction(actionUserFocusPrj);
   menu.addAction(actionCloseProj);
   menu.exec(p);
+}
+
+QMenu* CGisListWks::getDetailsSetupMenu(QWidget* parent) {
+  QList<IGisProject*> projects = targetProjects();
+  projects.removeIf([](const IGisProject* project) {
+    return project->isOnDevice() || project->getType() == IGisProject::eTypeLostFound;
+  });
+  QSet<qint32> usedIds;
+  for (const IGisProject* project : std::as_const(projects)) {
+    usedIds << CDetailsPrj::setupIdOf(*project);
+  }
+
+  QMenu* menu = new QMenu(tr("Details Setup"), parent);
+  menu->setIcon(QIcon("://icons/Apply.svgt"));
+  const QList<CDetailsPrj::setup_t>& setups = CDetailsPrj::allSetups();
+  for (const CDetailsPrj::setup_t& setup : setups) {
+    // a single & marks a shortcut key
+    QAction* action = menu->addAction(QString(setup.name).replace("&", "&&"), this, [projects, id = setup.id]() {
+      for (IGisProject* project : projects) {
+        project->selectDetailsSetup(id);
+      }
+    });
+    action->setObjectName(QString("actionSetup_%1").arg(setup.id));
+    action->setCheckable(true);
+    action->setChecked(usedIds == QSet<qint32>{setup.id});
+  }
+  return menu;
 }
 
 void CGisListWks::showMenuProjectDev(const QPoint& p) {

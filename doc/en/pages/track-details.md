@@ -91,6 +91,8 @@ A scenario is a saved layout, not part of the track. A hike, a bike ride and a s
 
 With **Rename...** and **Delete...** you manage your own scenarios. You can change the built-in **Standard** scenario too; **Reset...** brings back its original layout.
 
+To set one scenario for several tracks, select them in the **Workspace** panel. Then right-click the selection and choose the scenario under **Set Scenario**.
+
 ## The parts
 
 | Part | What it shows | Kept in |

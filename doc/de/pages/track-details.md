@@ -93,6 +93,8 @@ Ein Szenario ist eine gespeicherte Anordnung, kein Teil des Tracks. Eine Wanderu
 
 Mit **Umbenennen...** und **Löschen...** verwalten Sie Ihre eigenen Szenarien. Auch das eingebaute Szenario **Standard** können Sie ändern; **Zurücksetzen...** bringt seine ursprüngliche Anordnung zurück.
 
+Um ein Szenario für mehrere Tracks festzulegen, wählen Sie die Tracks im Bereich **Arbeitsplatz** aus. Klicken Sie dann mit der rechten Maustaste auf die Auswahl und wählen Sie das Szenario unter **Szenario festlegen**.
+
 ## Die Teile
 
 | Teil | Was er zeigt | Gespeichert in |

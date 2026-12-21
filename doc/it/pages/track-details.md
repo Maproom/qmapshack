@@ -123,7 +123,7 @@ I pulsanti cambiano la traccia, non la disposizione.
 | **Storico** | Elenca ogni modifica; selezionane una per tornarci | [Traccia]{.qms-tag .qms-track} |
 | **Filtri** | Cambia i punti: smussare, ridurre, aggiungere quote, dividere e altro | [Traccia]{.qms-tag .qms-track}, i tuoi valori inseriti in [Impostazioni]{.qms-tag .qms-settings} |
 
-Su una traccia di sola lettura, **Stile**, **Attività**, **Energia** e **Filtri** sono disattivati. Lo scenario puoi comunque cambiarlo.
+Su una traccia di sola lettura, **Stile**, **Attività**, **Energia** e **Filtri** sono disattivati. Lo scenario puoi comunque cambiarlo. Nei menu dei grafici e della tabella dei punti è disattivato anche tutto ciò che cambia la traccia.
 
 ## Note e insidie
 

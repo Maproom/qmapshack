@@ -124,7 +124,7 @@ Die Knöpfe ändern den Track, nicht die Anordnung.
 | **Historie** | Listet jede Änderung auf; wählen Sie eine aus, um zu ihr zurückzukehren | [Track]{.qms-tag .qms-track} |
 | **Filter** | Ändert die Punkte: glätten, ausdünnen, Höhen ergänzen, teilen und mehr | [Track]{.qms-tag .qms-track}, Ihre eingegebenen Werte in [Einstellungen]{.qms-tag .qms-settings} |
 
-Bei einem schreibgeschützten Track sind **Stil**, **Aktivität**, **Energie** und **Filter** deaktiviert. Das Szenario können Sie trotzdem ändern.
+Bei einem schreibgeschützten Track sind **Stil**, **Aktivität**, **Energie** und **Filter** deaktiviert. Das Szenario können Sie trotzdem ändern. In den Menüs der Graphen und der Tabelle der Trackpunkte ist ebenfalls alles deaktiviert, was den Track ändert.
 
 ## Hinweise und Fallstricke
 

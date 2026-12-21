@@ -122,7 +122,7 @@ The buttons change the track, not the layout.
 | **History** | Lists every change; select one to go back to it | [Track]{.qms-tag .qms-track} |
 | **Filter** | Changes the points: smooth, reduce, add elevation, split and more | [Track]{.qms-tag .qms-track}, your entered values in [Settings]{.qms-tag .qms-settings} |
 
-On a read-only track, **Style**, **Activity**, **Energy** and **Filter** are switched off. You can still change the scenario.
+On a read-only track, **Style**, **Activity**, **Energy** and **Filter** are switched off. You can still change the scenario. In the menus of the graphs and the point table, everything that changes the track is switched off, too.
 
 ## Notes and pitfalls
 

@@ -38,6 +38,9 @@ class CTableTrk : public QTreeView, public INotifyTrk {
    */
   void enableColumnSelection();
 
+  /** @brief Offer the actions of the track for the selected point in a context menu */
+  void enableContextMenu();
+
   /** @brief Show the columns with these keys in this order, see CTrkScenario::pointColumns() */
   void setColumns(const QStringList& keys);
 
@@ -90,6 +93,7 @@ class CTableTrk : public QTreeView, public INotifyTrk {
   void slotSelectionChanged();
   void slotDoubleClicked(const QModelIndex& index);
   void slotHeaderMenu(const QPoint& pos);
+  void slotContextMenu(const QPoint& pos);
 
  private:
   struct column_t {

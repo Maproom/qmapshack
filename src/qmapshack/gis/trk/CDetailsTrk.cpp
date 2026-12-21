@@ -139,6 +139,7 @@ CDetailsTrk::CDetailsTrk(CGisItemTrk& trk) : INotifyTrk(CGisItemTrk::eVisualDeta
 
   connect(treeTrackPointInfo, &CTableTrkInfo::sigHasTrkPtInfo, this, &CDetailsTrk::slotHasTrkPtInfo);
   treeTrackPoint->enableColumnSelection();
+  treeTrackPoint->enableContextMenu();
   treeTrackPoint->setTrack(&trk);
   connect(treeTrackPoint, &CTableTrk::sigColumnsChanged, this, [this](const QStringList& keys) {
     scenario.setPointColumns(keys);

@@ -67,6 +67,8 @@ class CPlotController : public QObject, public INotifyTrk {
      @param withLabels  also "Show Labels" of the markers, off at first
    */
   void addTrackActions(bool withLabels);
+  /** @brief Disable the actions that change the track while it is read-only */
+  void setLockedByReadOnly(bool on) { lockedByReadOnly = on; }
   /** @brief Switch "Show Labels", if there is one */
   void setShowLabels(bool on);
 
@@ -131,9 +133,13 @@ class CPlotController : public QObject, public INotifyTrk {
   bool clickRange(qreal x, const QPoint& pos);
   /** @brief The bubble with the range's options at @p pos, kept inside the widget */
   void openBubble(const QPoint& pos);
+  /** @brief Enable the bubble's options that change the track, if the track can be changed */
+  void updateBubble();
   void closeBubble();
   /** @brief Set the track's focus at @p x; @return false if the track refused */
   bool setTrackFocus(qreal x, CGisItemTrk::focusmode_e mode);
+  /** @return true if the actions that change the track are offered */
+  bool canChange() const;
   /** @brief The widget's selection from the stored range ends */
   void applySelection();
 
@@ -147,6 +153,8 @@ class CPlotController : public QObject, public INotifyTrk {
   QList<QMetaObject::Connection> connectionsLimit;
   ClickMode clickMode = ClickMode::eFocus;
   RangeState rangeState = RangeState::eIdle;
+  /** no changes of a read-only track */
+  bool lockedByReadOnly = false;
   QPointer<CScrOptRangeTrk> bubble;
   /** x where the context menu opened, NOFLOAT outside the graph */
   qreal menuX = NOFLOAT;

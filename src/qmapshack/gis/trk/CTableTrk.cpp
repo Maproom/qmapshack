@@ -21,6 +21,8 @@
 #include <QtWidgets>
 #include <array>
 
+#include "canvas/CCanvas.h"
+#include "gis/CGisWorkspace.h"
 #include "gis/proj_x.h"
 #include "gis/trk/CKnownExtension.h"
 #include "gis/trk/CTrkScenario.h"
@@ -381,6 +383,11 @@ void CTableTrk::enableColumnSelection() {
   });
 }
 
+void CTableTrk::enableContextMenu() {
+  setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(this, &CTableTrk::customContextMenuRequested, this, &CTableTrk::slotContextMenu);
+}
+
 void CTableTrk::setColumns(const QStringList& keys) {
   // hidden columns keep their place then
   if (keys == visibleColumns()) {
@@ -671,6 +678,42 @@ void CTableTrk::slotHeaderMenu(const QPoint& pos) {
   }
 
   menu.exec(header()->viewport()->mapToGlobal(pos));
+}
+
+void CTableTrk::slotContextMenu(const QPoint& pos) {
+  if (trk == nullptr || !indexAt(pos).isValid() || selectionModel()->selectedRows().size() != 1) {
+    return;
+  }
+  const qint32 idx = selectedPoint();
+  const CTrackData::trkpt_t* trkpt = trk->getTrackData().getTrkPtByTotalIndex(idx);
+  if (trkpt == nullptr) {
+    return;
+  }
+  const QPointF& coord = {trkpt->lon, trkpt->lat};
+  // in range mode the track refuses a point clicked elsewhere
+  const bool canChangePoint = !trk->isReadOnly() && trk->getMode() == CGisItemTrk::eModeNormal;
+
+  QMenu menu(this);
+  menu.addAction(QIcon("://icons/AddWpt.svgt"), tr("Add Waypoint"), this, [coord]() {
+    CGisWorkspace::self().addWptByPos(coord);
+    CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
+  });
+  QAction* actionInfo =
+      menu.addAction(QIcon("://icons/AddPointInfo.svgt"), tr("Add Trackpoint Info"), this, [this, idx]() {
+        trk->setMouseFocusByTotalIndex(idx, CGisItemTrk::eFocusMouseClick, kRangeOwner);
+        CGisWorkspace::self().addTrkInfoByKey(trk->getKey());
+        CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
+      });
+  // the track refuses an info for a hidden point
+  actionInfo->setEnabled(canChangePoint && !trkpt->isHidden());
+  QAction* actionCut = menu.addAction(QIcon("://icons/TrkCut.svgt"), tr("Cut Track..."), this, [this, idx]() {
+    trk->setMouseFocusByTotalIndex(idx, CGisItemTrk::eFocusMouseClick, kRangeOwner);
+    // by event: the cut may delete the track, and this table with it
+    CGisWorkspace::self().postEventForWks(new CEvtA2WCutTrk(trk->getKey()));
+  });
+  actionCut->setEnabled(canChangePoint);
+
+  menu.exec(viewport()->mapToGlobal(pos));
 }
 
 void CTableTrk::slotSelectionChanged() {

@@ -393,7 +393,7 @@
       <widget class="CPlotTrack" name="plotTrack" native="true"/>
      </item>
      <item row="3" column="0">
-      <widget class="QWidget" name="widgetTrackPoints">
+      <widget class="QWidget" name="widgetTrackPoints" native="true">
        <layout class="QVBoxLayout" name="verticalLayout_4">
         <property name="spacing">
          <number>0</number>

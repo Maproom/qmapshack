@@ -27,7 +27,7 @@
           <string>...</string>
          </property>
          <property name="icon">
-          <iconset resource="../../../resources.qrc">
+          <iconset resource="../../../../resources.qrc">
            <normaloff>:/icons/Add.svgt</normaloff>:/icons/Add.svgt</iconset>
          </property>
          <property name="iconSize">
@@ -47,7 +47,7 @@
           <string>...</string>
          </property>
          <property name="icon">
-          <iconset resource="../../../resources.qrc">
+          <iconset resource="../../../../resources.qrc">
            <normaloff>:/icons/DeleteMultiple.svgt</normaloff>:/icons/DeleteMultiple.svgt</iconset>
          </property>
          <property name="iconSize">

@@ -124,7 +124,7 @@ CDetailsPrj::CDetailsPrj(IGisProject& prj, QWidget* parent)
   comboTrkProfile->addItems({tr("None"), tr("Line on the x axis"), tr("Fill")});
   connect(comboTrkProfile, &QComboBox::activated, this, &CDetailsPrj::slotPartsChanged);
 
-  listSetups(projectSetup());
+  fillSetupCombo(setupIdOf(prj));
   selectParts(currentSetup().parts);
   markSetup();
   for (const part_t& part : std::as_const(parts)) {
@@ -188,7 +188,7 @@ void CDetailsPrj::showEvent(QShowEvent* e) {
   QWidget::showEvent(e);
   // another page may have changed the setups
   const bool wasChanged = isSetupChanged();
-  listSetups(currentSetup().id);
+  fillSetupCombo(currentSetup().id);
   if (!wasChanged && isSetupChanged()) {
     selectParts(currentSetup().parts);
     markSetup();
@@ -485,11 +485,11 @@ bool CDetailsPrj::isSetupChanged() const {
 }
 
 // 2 and 3 are old modes of the roadbook
-qint32 CDetailsPrj::projectSetup() const { return qMin(prj.getDetailsSetup(), kRoadbook); }
+qint32 CDetailsPrj::setupIdOf(const IGisProject& prj) { return qMin(prj.getDetailsSetup(), kRoadbook); }
 
 void CDetailsPrj::storeSetup() {
   // an old mode of the roadbook is not a change
-  if (currentSetup().id != projectSetup()) {
+  if (currentSetup().id != setupIdOf(prj)) {
     prj.setDetailsSetup(currentSetup().id);
   }
 }
@@ -535,13 +535,17 @@ void CDetailsPrj::saveUserSetups(const QList<setup_t>& setups) {
   cfg.endArray();
 }
 
-void CDetailsPrj::listSetups(qint32 id) {
-  setups = fixedSetups();
+QList<CDetailsPrj::setup_t> CDetailsPrj::allSetups() {
+  QList<setup_t> setups = fixedSetups();
   SETTINGS;
   for (setup_t& setup : setups) {
     setup.parts = cfg.value(QString(kKeyFixedSetup).arg(setup.id), setup.parts).toString();
   }
-  setups += loadUserSetups();
+  return setups + loadUserSetups();
+}
+
+void CDetailsPrj::fillSetupCombo(qint32 id) {
+  setups = allSetups();
   comboSetup->clear();
   for (const setup_t& setup : std::as_const(setups)) {
     comboSetup->addItem(setup.name, setup.id);
@@ -562,6 +566,11 @@ void CDetailsPrj::markSetup() {
   pushResetSetup->setVisible(!isUserSetup());
   SETTINGS;
   pushResetSetup->setEnabled(isSetupChanged() || cfg.contains(QString(kKeyFixedSetup).arg(currentSetup().id)));
+}
+
+void CDetailsPrj::selectSetup(qint32 id) {
+  fillSetupCombo(id);
+  slotSelectSetup(comboSetup->currentIndex());
 }
 
 void CDetailsPrj::slotSelectSetup(int idx) {
@@ -602,7 +611,7 @@ void CDetailsPrj::saveSetup(const setup_t& setup) {
     SETTINGS;
     cfg.setValue(QString(kKeyFixedSetup).arg(setup.id), setup.parts);
   }
-  listSetups(setup.id);
+  fillSetupCombo(setup.id);
   storeSetup();
 }
 
@@ -644,7 +653,7 @@ void CDetailsPrj::slotRenameSetup() {
   }
   saveUserSetups(userSetups);
   // a new name is a new id: other projects with this setup show the first one
-  listSetups(userSetup(name, {}).id);
+  fillSetupCombo(userSetup(name, {}).id);
   storeSetup();
 }
 
@@ -657,8 +666,7 @@ void CDetailsPrj::slotDeleteSetup() {
   QList<setup_t> userSetups = loadUserSetups();
   userSetups.removeIf([id](const setup_t& setup) { return setup.id == id; });
   saveUserSetups(userSetups);
-  listSetups(kDiary);
-  slotSelectSetup(comboSetup->currentIndex());
+  selectSetup(kDiary);
 }
 
 void CDetailsPrj::slotResetSetup() {
@@ -670,8 +678,7 @@ void CDetailsPrj::slotResetSetup() {
   }
   SETTINGS;
   cfg.remove(QString(kKeyFixedSetup).arg(id));
-  listSetups(id);
-  slotSelectSetup(comboSetup->currentIndex());
+  selectSetup(id);
 }
 
 void CDetailsPrj::askForCorrelation() {
@@ -681,8 +688,17 @@ void CDetailsPrj::askForCorrelation() {
   const QString& msg =
       tr("The roadbook needs the correlation of tracks and waypoints, which is switched off for this project. Do you "
          "want to switch it on again?");
-  if (QMessageBox::question(this, tr("Correlation..."), msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) ==
-      QMessageBox::Yes) {
+  // a reload of the project deletes this and the dialog with it: no dialog on the stack
+  const QPointer<QMessageBox> dlg = new QMessageBox(QMessageBox::Question, tr("Correlation..."),
+                                                    QString("<h3>%1</h3>").arg(prj.getName().toHtmlEscaped()) + msg,
+                                                    QMessageBox::Yes | QMessageBox::No, this);
+  dlg->setDefaultButton(QMessageBox::Yes);
+  const bool isYes = dlg->exec() == QMessageBox::Yes;
+  if (dlg.isNull()) {
+    return;
+  }
+  delete dlg;
+  if (isYes) {
     prj.switchOnCorrelation();
     prj.setChanged();
     slotSetupGui();

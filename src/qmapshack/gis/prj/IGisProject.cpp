@@ -274,8 +274,21 @@ void IGisProject::setDetailsSetup(qint32 id) {
   }
   detailsSetup = id;
   if (!isOnDevice()) {
+    // the items are sorted again while the map can be drawing them
+    QMutexLocker lock(&IGisItem::mutexItems);
     setChanged();
   }
+}
+
+void IGisProject::selectDetailsSetup(qint32 id) {
+  if (CDetailsPrj::setupIdOf(*this) == id) {
+    return;
+  }
+  if (!dlgDetails.isNull()) {
+    dlgDetails->selectSetup(id);
+    return;
+  }
+  setDetailsSetup(id);
 }
 
 void IGisProject::setSortingFolder(sorting_folder_e s) {

@@ -265,6 +265,8 @@ class CGisListWks : public QTreeWidget {
   void tagCategory(QAction* action, category_e category);
 
   void showMenuProjectWks(const QPoint& p);
+  /** @return a menu of all setups for the details of the target projects; the setup is checked if all have the same */
+  QMenu* getDetailsSetupMenu(QWidget* parent);
   void showMenuProjectDev(const QPoint& p);
   void showMenuProjectTrash(const QPoint& p);
   void showMenuItemTrk(const QPoint& p, const IGisItem::key_t& key, bool isOnDevice);

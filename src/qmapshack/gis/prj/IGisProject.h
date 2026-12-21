@@ -192,7 +192,10 @@ class IGisProject : public IWksItem {
 
   /// id of the setup for the project details, see CDetailsPrj; in files the field of the old roadbook mode
   qint32 getDetailsSetup() const { return detailsSetup; }
+  /** @brief Only store the id, open project details do not follow */
   void setDetailsSetup(qint32 id);
+  /** @brief Select a setup for the project details and show it if they are open */
+  void selectDetailsSetup(qint32 id);
 
   sorting_folder_e getSortingFolder() const { return sortingFolder; }
 

@@ -3869,6 +3869,26 @@ You can modify both parameters to customize the behavior of the filter. For the 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/CGisListWks.cpp" line="1037"/>
+        <source>Sort &amp; Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1042"/>
+        <source>Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1049"/>
+        <source>Synchronize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1069"/>
+        <source>Details Setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/CGisListWks.cpp" line="1073"/>
         <location filename="../gis/CGisListWks.cpp" line="1162"/>
         <source>Set Track Color</source>
@@ -4153,6 +4173,11 @@ If you choose &apos;No&apos; the respective last used waypoint icon is applied.<
     <message>
         <location filename="../gis/CGisWorkspace.cpp" line="1075"/>
         <source>Is no-go area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisWorkspace.cpp" line="979"/>
+        <source>Set Scenario</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -20049,6 +20074,11 @@ This is known as solving the Traveling Salesman Problem, however start and end a
         <location filename="../mouse/IScrOptSelect.ui" line="280"/>
         <source>Add areas to selection.</source>
         <translation>Přidat oblasti do výběru.</translation>
+    </message>
+    <message>
+        <location filename="../mouse/IScrOptSelect.ui" line="159"/>
+        <source>Set the scenario of the track details for all selected tracks.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

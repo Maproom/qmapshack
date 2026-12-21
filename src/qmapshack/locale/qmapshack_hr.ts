@@ -4019,6 +4019,26 @@ Možeš izmijeniti oba parametra kako biste prilagodili ponašanje filtera. Za u
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/CGisListWks.cpp" line="1037"/>
+        <source>Sort &amp; Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1042"/>
+        <source>Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1049"/>
+        <source>Synchronize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1069"/>
+        <source>Details Setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../gis/CGisListWks.cpp" line="1073"/>
         <location filename="../gis/CGisListWks.cpp" line="1162"/>
         <source>Set Track Color</source>
@@ -4200,6 +4220,11 @@ Ako odabereš &apos;Ne&apos;, primjenjuje se odgovarajuća ikona zadnje korište
         <location filename="../gis/CGisWorkspace.cpp" line="1075"/>
         <source>Is no-go area</source>
         <translation>Je li područje zabranjeno za korištenje</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisWorkspace.cpp" line="979"/>
+        <source>Set Scenario</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -20141,6 +20166,11 @@ To se naziva rješavanjem problema trgovačkog putnika, no početak i kraj ovdje
         <location filename="../mouse/IScrOptSelect.ui" line="280"/>
         <source>Add areas to selection.</source>
         <translation>Dodajte područja odabiru.</translation>
+    </message>
+    <message>
+        <location filename="../mouse/IScrOptSelect.ui" line="159"/>
+        <source>Set the scenario of the track details for all selected tracks.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

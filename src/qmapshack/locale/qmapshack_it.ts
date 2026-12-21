@@ -4186,6 +4186,26 @@ Questo filtro è progettato per rilevare e nascondere i nodi che soddisfano ques
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../gis/CGisListWks.cpp" line="1037"/>
+        <source>Sort &amp; Filter</source>
+        <translation>Ordina e filtra</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1042"/>
+        <source>Project</source>
+        <translation>Progetto</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1049"/>
+        <source>Synchronize</source>
+        <translation>Sincronizza</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1069"/>
+        <source>Details Setup</source>
+        <translation>Configurazione dei dettagli</translation>
+    </message>
+    <message>
         <location filename="../gis/CGisListWks.cpp" line="1073"/>
         <location filename="../gis/CGisListWks.cpp" line="1162"/>
         <source>Set Track Color</source>
@@ -4327,6 +4347,11 @@ Se scegli &apos;No&apos; verrà applicata l&apos;ultima icona waypoint usata.</t
         <location filename="../gis/CGisWorkspace.cpp" line="1075"/>
         <source>Is no-go area</source>
         <translation>È un&apos;area no-go</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisWorkspace.cpp" line="979"/>
+        <source>Set Scenario</source>
+        <translation>Imposta lo scenario</translation>
     </message>
 </context>
 <context>
@@ -20686,6 +20711,11 @@ This is known as solving the Traveling Salesman Problem, however start and end a
         <location filename="../mouse/IScrOptSelect.ui" line="280"/>
         <source>Add areas to selection.</source>
         <translation>Aggiungi le aree alla selezione.</translation>
+    </message>
+    <message>
+        <location filename="../mouse/IScrOptSelect.ui" line="159"/>
+        <source>Set the scenario of the track details for all selected tracks.</source>
+        <translation>Imposta lo scenario dei dettagli della traccia per tutte le tracce selezionate.</translation>
     </message>
 </context>
 <context>

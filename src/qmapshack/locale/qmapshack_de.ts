@@ -4107,6 +4107,26 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <translation>Arbeitsplatz: Gebiet</translation>
     </message>
     <message>
+        <location filename="../gis/CGisListWks.cpp" line="1037"/>
+        <source>Sort &amp; Filter</source>
+        <translation>Sortieren &amp; Filtern</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1042"/>
+        <source>Project</source>
+        <translation>Projekt</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1049"/>
+        <source>Synchronize</source>
+        <translation>Synchronisieren</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisListWks.cpp" line="1069"/>
+        <source>Details Setup</source>
+        <translation>Vorlage für Details</translation>
+    </message>
+    <message>
         <location filename="../gis/CGisListWks.cpp" line="704"/>
         <source>Drop items...</source>
         <translation>Elemente verwerfen...</translation>
@@ -4326,6 +4346,11 @@ Wenn Sie &apos;Nein&apos; wählen, wird das zuletzt verwendete Symbol genommen.<
         <location filename="../gis/CGisWorkspace.cpp" line="1075"/>
         <source>Is no-go area</source>
         <translation>Gebietsvermeidung</translation>
+    </message>
+    <message>
+        <location filename="../gis/CGisWorkspace.cpp" line="979"/>
+        <source>Set Scenario</source>
+        <translation>Szenario festlegen</translation>
     </message>
 </context>
 <context>
@@ -20878,6 +20903,11 @@ Das ist auch bekannt als &quot;Handlungsreisendenproblem&quot;. Allerdings werde
         <location filename="../mouse/IScrOptSelect.ui" line="280"/>
         <source>Add areas to selection.</source>
         <translation>Fügt Gebiete zur Auswahl hinzu.</translation>
+    </message>
+    <message>
+        <location filename="../mouse/IScrOptSelect.ui" line="159"/>
+        <source>Set the scenario of the track details for all selected tracks.</source>
+        <translation>Das Szenario der Trackdetails für alle ausgewählten Tracks festlegen.</translation>
     </message>
 </context>
 <context>

@@ -4939,6 +4939,58 @@ void checkUnsavedScenario(CHarness& h) {
   }
 
   {
+    CGisWorkspace& workspace = CGisWorkspace::self();
+    const QList<IGisItem::key_t> keys{h.trk->getKey()};
+    const auto checkedScenario = [&]() {
+      const std::unique_ptr<QMenu> menu(workspace.getScenarioMenu(keys, nullptr));
+      QStringList names;
+      const QList<QAction*>& actions = menu->actions();
+      for (const QAction* action : actions) {
+        if (action->isChecked()) {
+          names << action->text();
+        }
+      }
+      return names.join(' ');
+    };
+    const qsizetype sizeHistory = h.trk->getHistory().events.size();
+    const QPointer<CDetailsTrk> details = open();
+    QComboBox* combo = details->findChild<QComboBox*>("comboScenario");
+    change(details, 10);
+    const bool isAsked =
+        answer(QMessageBox::Cancel, [&]() { workspace.setScenarioTrkByKey(keys, CTrkScenarioStore::kStandard); });
+    const bool isKept = combo->currentText() == "Mine *" && checkedScenario() == "Mine";
+    const bool isAskedAgain =
+        answer(QMessageBox::Discard, [&]() { workspace.setScenarioTrkByKey(keys, CTrkScenarioStore::kStandard); });
+    const bool isShown = combo->currentText() == "Standard" && checkedScenario() == "Standard";
+
+    change(details, 11);
+    tabs->setCurrentIndex(0);
+    settle(500);
+    const QImage& before = h.canvas->grab().toImage();
+    QTimer::singleShot(50, h.main, []() { CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis); });
+    const bool isAskedOnMap = answer(QMessageBox::Cancel, [&]() { workspace.setScenarioTrkByKey(keys, id); });
+    settle(500);
+    const QImage& after = h.canvas->grab().toImage();
+    verdict("the map shows the project again after a question about the scenario", isAskedOnMap && after == before,
+            QString("asked %1").arg(isAskedOnMap));
+
+    h.trk->setMode(CGisItemTrk::eModeRange, "selftest");
+    const bool isAskedInRange = answer(QMessageBox::Cancel, [&]() { workspace.setScenarioTrkByKey(keys, id); });
+    h.trk->setMode(CGisItemTrk::eModeNormal, "selftest");
+    verdict("the workspace leaves the scenario of open details alone while a range is marked",
+            !isAskedInRange && checkedScenario() == "Standard", checkedScenario());
+    details->setScenario(standard);
+
+    closeDetails(h.canvas);
+    workspace.setScenarioTrkByKey(keys, id);
+    const bool isStored = h.trk->getScenarioId() == id && checkedScenario() == "Mine";
+    verdict(
+        "the workspace sets the scenario of a track with open and with closed details",
+        isAsked && isKept && isAskedAgain && isShown && isStored && h.trk->getHistory().events.size() == sizeHistory,
+        QString("kept %1 shown %2 stored %3").arg(isKept).arg(isShown).arg(isStored));
+  }
+
+  {
     const QPointer<CDetailsTrk> details = open();
     change(details, 12);
     bool wasOpen = false;

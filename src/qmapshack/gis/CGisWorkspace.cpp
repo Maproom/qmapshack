@@ -43,6 +43,7 @@
 #include "gis/search/CSearch.h"
 #include "gis/trk/CCombineTrk.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "gis/trk/CTrkScenarioStore.h"
 #include "gis/wpt/CGisItemWpt.h"
 #include "gis/wpt/CProjWpt.h"
 #include "helpers/CInputDialog.h"
@@ -963,6 +964,49 @@ void CGisWorkspace::colorTrkByKey(const QList<IGisItem::key_t>& keys) {
       project->blockUpdateItems(false);
     }
   }
+}
+
+QMenu* CGisWorkspace::getScenarioMenu(const QList<IGisItem::key_t>& keys, QWidget* parent) {
+  const CTrkScenarioStore& scenarios = CTrkScenarioStore::self();
+  QSet<QString> usedIds;
+  for (const IGisItem::key_t& key : keys) {
+    const CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemByKey(key));
+    if (trk != nullptr) {
+      usedIds << scenarios.get(trk->getScenarioId()).id;
+    }
+  }
+
+  QMenu* menu = new QMenu(tr("Set Scenario"), parent);
+  menu->setIcon(QIcon("://icons/Scenario.svgt"));
+  for (const CTrkScenarioStore::entry_t& entry : scenarios.list()) {
+    // a single & marks a shortcut key
+    QAction* action = menu->addAction(QString(entry.name).replace("&", "&&"), this,
+                                      [this, keys, id = entry.id]() { setScenarioTrkByKey(keys, id); });
+    action->setObjectName("actionScenario_" + entry.id);
+    action->setCheckable(true);
+    action->setChecked(usedIds == QSet<QString>{entry.id});
+  }
+  return menu;
+}
+
+void CGisWorkspace::setScenarioTrkByKey(const QList<IGisItem::key_t>& keys, const QString& id) {
+  // the projects sort their items once, not for each track
+  QSet<IGisProject*> projects;
+  for (const IGisItem::key_t& key : keys) {
+    CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(getItemToChangeByKey(key));
+    if (trk != nullptr) {
+      projects << trk->getParentProject();
+      trk->getParentProject()->blockUpdateItems(true);
+      trk->selectScenario(id);
+    }
+  }
+
+  QMutexLocker lock(&IGisItem::mutexItems);
+  for (IGisProject* project : std::as_const(projects)) {
+    project->blockUpdateItems(false);
+  }
+  // the map leaves out blocked projects, it can have been drawn during a question
+  CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
 }
 
 void CGisWorkspace::editTrkByKey(const IGisItem::key_t& key) {

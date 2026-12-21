@@ -1091,6 +1091,7 @@ void CGisListWks::showMenuItemTrk(const QPoint& p, const IGisItem::key_t& key, b
   menu.addMenu(CActivityTrk::getMenu(key, &menu))->setDisabled(isOnDevice);
   menu.addMenu(IGisItem::getColorMenu(tr("Set Track Color"), this, SLOT(slotColorTrk()), &menu))
       ->setDisabled(isOnDevice);
+  menu.addMenu(CGisWorkspace::self().getScenarioMenu({key}, &menu))->setDisabled(isOnDevice);
   menu.addAction(actionEleWptTrk);
   menu.addAction(actionCopyTrkWithWpt);
   menu.addAction(actionToRoute);
@@ -1179,6 +1180,8 @@ void CGisListWks::showMenuItem(const QPoint& p, const QList<IGisItem::key_t>& ke
   action = menu.addMenu(CActivityTrk::getMenu(keysTrks, &menu));
   action->setEnabled(!keysTrks.isEmpty() && !hasItemOnDevice);
   action = menu.addMenu(IGisItem::getColorMenu(tr("Set Track Color"), this, SLOT(slotColorTrk()), &menu));
+  action->setEnabled(!keysTrks.isEmpty() && !hasItemOnDevice);
+  action = menu.addMenu(CGisWorkspace::self().getScenarioMenu(keysTrks, &menu));
   action->setEnabled(!keysTrks.isEmpty() && !hasItemOnDevice);
   menu.addSeparator();
   menu.addAction(actionDelete);

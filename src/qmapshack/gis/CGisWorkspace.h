@@ -353,6 +353,12 @@ class CGisWorkspace : public QWidget, private Ui::IGisWorkspace {
 
   void colorTrkByKey(const QList<IGisItem::key_t>& keys);
 
+  /** @return a menu of all scenarios for these tracks; the scenario is checked if all have the same */
+  QMenu* getScenarioMenu(const QList<IGisItem::key_t>& keys, QWidget* parent);
+
+  /** @brief Select the scenario for these tracks, see CGisItemTrk::selectScenario() */
+  void setScenarioTrkByKey(const QList<IGisItem::key_t>& keys, const QString& id);
+
   void rangeTrkByKey(const IGisItem::key_t& key);
 
   void copyTrkWithWptByKey(const IGisItem::key_t& key);

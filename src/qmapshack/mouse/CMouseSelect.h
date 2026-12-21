@@ -45,6 +45,7 @@ class CMouseSelect : public IMouseSelect {
   void slotCombineTrk() const;
   void slotActivityTrk() const;
   void slotColorTrk() const;
+  void slotScenarioTrk() const;
   void slotDelete() const;
 
  private:

@@ -10873,6 +10873,48 @@ von %2, erstellt %3</translation>
         <source>%1%2</source>
         <translation></translation>
     </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="702"/>
+        <source>Add Waypoint</source>
+        <translation>Wegpunkt hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="707"/>
+        <source>Add Trackpoint Info</source>
+        <translation>Trackpunktinformation hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="714"/>
+        <source>Cut Track...</source>
+        <translation>Track teilen...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="731"/>
+        <location filename="../gis/trk/CTableTrk.cpp" line="748"/>
+        <source>Hide Points</source>
+        <translation>Punkte verbergen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="737"/>
+        <location filename="../gis/trk/CTableTrk.cpp" line="753"/>
+        <source>Show Points</source>
+        <translation>Punkte anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="759"/>
+        <source>Set Activity</source>
+        <translation>Aktivität festlegen</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="762"/>
+        <source>Copy as New Track...</source>
+        <translation>Als neuen Track kopieren...</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CTableTrk.cpp" line="766"/>
+        <source>Reset Range</source>
+        <translation>Bereich zurücksetzen</translation>
+    </message>
 </context>
 <context>
     <name>CTableTrkInfo</name>

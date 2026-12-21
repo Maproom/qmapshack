@@ -43,7 +43,7 @@
         <string>...</string>
        </property>
        <property name="icon">
-        <iconset resource="../resources.qrc">
+        <iconset resource="../../resources.qrc">
          <normaloff>:/icons/PointHide.svgt</normaloff>:/icons/PointHide.svgt</iconset>
        </property>
       </widget>
@@ -57,7 +57,7 @@
         <string>...</string>
        </property>
        <property name="icon">
-        <iconset resource="../resources.qrc">
+        <iconset resource="../../resources.qrc">
          <normaloff>:/icons/PointShow.svgt</normaloff>:/icons/PointShow.svgt</iconset>
        </property>
       </widget>
@@ -71,7 +71,7 @@
         <string>...</string>
        </property>
        <property name="icon">
-        <iconset resource="../resources.qrc">
+        <iconset resource="../../resources.qrc">
          <normaloff>:/icons/Activity.svgt</normaloff>:/icons/Activity.svgt</iconset>
        </property>
       </widget>
@@ -85,7 +85,7 @@
         <string>...</string>
        </property>
        <property name="icon">
-        <iconset resource="../resources.qrc">
+        <iconset resource="../../resources.qrc">
          <normaloff>:/icons/Copy.svgt</normaloff>:/icons/Copy.svgt</iconset>
        </property>
       </widget>
@@ -124,7 +124,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="../resources.qrc"/>
+  <include location="../../resources.qrc"/>
  </resources>
  <connections/>
 </ui>

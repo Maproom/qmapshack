@@ -86,7 +86,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widgetActivity">
+    <widget class="QWidget" name="widgetActivity" native="true">
      <layout class="QVBoxLayout" name="layoutActivity">
       <property name="spacing">
        <number>0</number>

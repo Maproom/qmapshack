@@ -20,6 +20,7 @@ V1.XX.X
 [QMS-1502] Fix: BRouter tile selection: tiles have incorrect pattern
 [QMS-1506] DEM: draw only the first DEM in the list where DEMs overlap
 [QMS-1508] Set the scenario of several tracks and the setup of several projects at once
+[QMS-1510] Fix: Forms lose widgets when saved in Qt Designer
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

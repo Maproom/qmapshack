@@ -25,7 +25,7 @@
     <widget class="QComboBox" name="comboFilter"/>
    </item>
    <item>
-    <widget class="QWidget" name="widgetFilter">
+    <widget class="QWidget" name="widgetFilter" native="true">
      <layout class="QVBoxLayout" name="layoutFilter">
       <property name="spacing">
        <number>0</number>

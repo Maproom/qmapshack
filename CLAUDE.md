@@ -158,6 +158,8 @@ libc++, ASan).
 - **`CMAKE_AUTOUIC` is OFF** — the `.ui` files are listed explicitly and go through `qt_wrap_ui`.
   `qt_standard_project_setup()` follows the `find_package(Qt6 ...)` calls because it flips
   AUTOMOC/AUTOUIC and appends to `CMAKE_INSTALL_RPATH`.
+- **A plain `QWidget` holding only a layout needs `native="true"` in a hand-written `.ui`**: without it Designer drops the
+  widget on load and save; `uic` does not notice.
 - **`Qt6::Core5Compat` is required, not legacy.** `QTextCodec` decodes the Garmin codepages
   (`CGarminTyp.cpp`, `IGarminStrTbl.cpp`; also `CMapJNX.cpp`) that `QStringDecoder` cannot.
 - **`CMAKE_CXX_EXTENSIONS` is left ON** — the UNIX warning set passes `-fms-extensions`.

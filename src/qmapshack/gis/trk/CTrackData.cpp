@@ -110,8 +110,10 @@ void CTrackData::getPolyline(SGisLine& l) const {
     if (!pt.isHidden()) {
       if (pt.hasFlag(trkpt_t::eFlagSubpt)) {
         l.last().subpts << IGisLine::subpt_t(pt.radPoint());
+        l.last().subpts.last().ele = pt.ele;
       } else {
         l << IGisLine::point_t(pt.radPoint());
+        l.last().ele = pt.ele;
       }
     }
   }

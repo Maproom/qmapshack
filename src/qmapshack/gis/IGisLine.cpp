@@ -37,16 +37,19 @@ SGisLine::SGisLine(const QPolygonF& line) {
   CMainWindow::self().getElevationAt(*this);
 }
 
-void SGisLine::updateElevation(CDemDraw* dem) {
-  for (int i = 0; i < size(); i++) {
-    IGisLine::point_t& pt = (*this)[i];
-    qreal ele = dem->getElevationAt(pt.coord, false);
-    pt.ele = (ele == NOFLOAT) ? NOINT : qRound(ele);
+void SGisLine::fillMissingElevation(CDemDraw* dem) {
+  // a point keeps an elevation it already has, e.g. from the router
+  auto fill = [dem](IGisLine::subpt_t& pt) {
+    if (pt.ele == NOINT) {
+      const qreal ele = dem->getElevationAt(pt.coord, false);
+      pt.ele = (ele == NOFLOAT) ? NOINT : qRound(ele);
+    }
+  };
 
-    for (int n = 0; n < pt.subpts.size(); n++) {
-      IGisLine::subpt_t& sub = pt.subpts[n];
-      qreal ele = dem->getElevationAt(sub.coord, false);
-      sub.ele = (ele == NOFLOAT) ? NOINT : qRound(ele);
+  for (IGisLine::point_t& pt : *this) {
+    fill(pt);
+    for (IGisLine::subpt_t& sub : pt.subpts) {
+      fill(sub);
     }
   }
 }

@@ -448,7 +448,8 @@ void CRouterRoutino::calcRoute(const IGisItem::key_t& key) {
   CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
 }
 
-int CRouterRoutino::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs = nullptr) {
+int CRouterRoutino::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs,
+                              QVector<qint32>* eles) {
   if (!mutex.tryLock()) {
     return -1;
   }

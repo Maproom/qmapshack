@@ -76,10 +76,11 @@ void CRouterSetup::calcRoute(const IGisItem::key_t& key) {
   }
 }
 
-int CRouterSetup::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs) {
+int CRouterSetup::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs,
+                            QVector<qint32>* eles) {
   IRouter* router = dynamic_cast<IRouter*>(stackedWidget->currentWidget());
   if (router) {
-    return router->calcRoute(p1, p2, coords, costs);
+    return router->calcRoute(p1, p2, coords, costs, eles);
   }
 
   return false;

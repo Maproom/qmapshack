@@ -30,7 +30,9 @@ class IRouter : public QWidget {
   virtual ~IRouter();
 
   virtual void calcRoute(const IGisItem::key_t& key) = 0;
-  virtual int calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs = nullptr) = 0;
+  /** @brief Route from p1 to p2; eles, if given, gets one elevation per coordinate or stays empty */
+  virtual int calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs = nullptr,
+                        QVector<qint32>* eles = nullptr) = 0;
   virtual bool hasFastRouting() { return fastRouting; }
 
   virtual QString getOptions() = 0;

@@ -54,6 +54,7 @@ void CLineOpMovePoint::leftClick(const QPoint& pos) {
 
     IGisLine::point_t& pt = points[idxFocus];
     pt.coord = coord;
+    pt.ele = NOINT;
     pt.subpts.clear();
     if (idxFocus != 0) {
       points[idxFocus - 1].subpts.clear();
@@ -97,6 +98,7 @@ void CLineOpMovePoint::mouseMove(const QPoint& pos) {
 
     IGisLine::point_t& pt = points[idxFocus];
     pt.coord = coord;
+    pt.ele = NOINT;
     pt.subpts.clear();
     if (idxFocus > 0) {
       points[idxFocus - 1].subpts.clear();

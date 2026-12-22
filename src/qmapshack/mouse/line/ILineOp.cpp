@@ -309,17 +309,22 @@ void ILineOp::tryRouting(qint32 idx) const {
   QPointF coord1 = points[idx].coord;
   QPointF coord2 = points[idx + 1].coord;
   QPolygonF subs;
+  QVector<qint32> eles;
 
   try {
-    if (CRouterSetup::self().calcRoute(coord1, coord2, subs) >= 0) {
+    if (CRouterSetup::self().calcRoute(coord1, coord2, subs, nullptr, &eles) >= 0) {
       // Re-check after calcRoute's event loop: abort (right-click) may have
       // called restoreFromHistory(), shrinking points or changing what idx refers to.
       if (idx + 1 >= points.size() || idxFocus == NOIDX) {
         return;
       }
+      const bool hasEle = eles.size() == subs.size();
       points[idx].subpts.clear();
-      for (const QPointF& sub : std::as_const(subs)) {
-        points[idx].subpts << IGisLine::subpt_t(sub);
+      for (qsizetype i = 0; i < subs.size(); i++) {
+        points[idx].subpts << IGisLine::subpt_t(subs[i]);
+        if (hasEle) {
+          points[idx].subpts.last().ele = eles[i];
+        }
       }
     }
     showRoutingErrorMessage(QString());
@@ -376,6 +381,7 @@ void ILineOp::finalizeOperation(qint32 idx) {
 
 bool ILineOp::runRoutingAndPin(const QPointF& coord) {
   points[idxFocus].coord = coord;
+  points[idxFocus].ele = NOINT;
   slotTimeoutRouting();
   return idxFocus != NOIDX && idxFocus < points.size();
 }

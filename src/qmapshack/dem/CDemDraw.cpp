@@ -410,7 +410,7 @@ void CDemDraw::getSlopeAt(const QPolygonF& pos, QPolygonF& slope) {
 
 void CDemDraw::getElevationAt(SGisLine& line) {
   QMutexLocker lock(&CDemItem::mutexActiveDems);
-  line.updateElevation(this);
+  line.fillMissingElevation(this);
 }
 
 void CDemDraw::drawt(buffer_t& currentBuffer) {

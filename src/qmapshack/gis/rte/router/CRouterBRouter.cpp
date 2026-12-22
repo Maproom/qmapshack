@@ -279,7 +279,8 @@ QNetworkRequest CRouterBRouter::getRequest(const QVector<QPointF>& routePoints, 
   return QNetworkRequest(url);
 }
 
-int CRouterBRouter::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs) {
+int CRouterBRouter::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& coords, qreal* costs,
+                              QVector<qint32>* eles) {
   if (!hasFastRouting()) {
     return -1;
   }
@@ -290,7 +291,7 @@ int CRouterBRouter::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& c
   CGisWorkspace::self().getNogoAreas(nogos);
 
   try {
-    return synchronousRequest(points, nogos, coords, costs);
+    return synchronousRequest(points, nogos, coords, costs, eles);
   } catch (const QString& msg) {
     slotDisplayError(tr("Calculate route failed."), msg);
     return -1;
@@ -298,7 +299,7 @@ int CRouterBRouter::calcRoute(const QPointF& p1, const QPointF& p2, QPolygonF& c
 }
 
 int CRouterBRouter::synchronousRequest(const QVector<QPointF>& points, const QList<IGisItem*>& nogos, QPolygonF& coords,
-                                       qreal* costs) {
+                                       qreal* costs, QVector<qint32>* eles) {
   if (!mutex.tryLock()) {
     // skip further on-the-fly-requests as long a previous request is still running
     return -1;
@@ -310,6 +311,9 @@ int CRouterBRouter::synchronousRequest(const QVector<QPointF>& points, const QLi
 
   try {
     coords.clear();
+    if (eles != nullptr) {
+      eles->clear();
+    }
     QNetworkReply* reply = networkAccessManager->get(getRequest(points, nogos));
 
     auto guard = qScopeGuard([this, reply]() {
@@ -365,6 +369,10 @@ int CRouterBRouter::synchronousRequest(const QVector<QPointF>& points, const QLi
       QPointF& point = coords.last();
       point.setX(elem.attribute("lon").toDouble() * DEG_TO_RAD);
       point.setY(elem.attribute("lat").toDouble() * DEG_TO_RAD);
+      if (eles != nullptr) {
+        const QDomElement& xmlEle = elem.firstChildElement("ele");
+        *eles << (xmlEle.isNull() ? NOINT : qRound(xmlEle.text().toDouble()));
+      }
     }
 
     // find costs of route (copied and adapted from CGisItemRte::setResultFromBrouter)
@@ -387,6 +395,9 @@ int CRouterBRouter::synchronousRequest(const QVector<QPointF>& points, const QLi
     }
   } catch (const QString& msg) {
     coords.clear();
+    if (eles != nullptr) {
+      eles->clear();
+    }
     if (!msg.isEmpty()) {
       throw tr("Bad response from server: %1").arg(msg);
     }
@@ -444,8 +455,7 @@ void CRouterBRouter::calcRoute(const IGisItem::key_t& key) {
     const QNetworkReply::NetworkError& netErr = reply->error();
     if (netErr == QNetworkReply::OperationCanceledError) {
       return;  // user cancelled via progress dialog — not an error
-    } else if (netErr == QNetworkReply::RemoteHostClosedError && nogos.size() > 1 &&
-               !isMinimumVersion(1, 4, 10)) {
+    } else if (netErr == QNetworkReply::RemoteHostClosedError && nogos.size() > 1 && !isMinimumVersion(1, 4, 10)) {
       throw tr("this version of BRouter does not support more than 1 nogo-area");
     } else if (netErr != QNetworkReply::NoError) {
       throw reply->errorString();

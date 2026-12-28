@@ -105,7 +105,7 @@ class CMapIMG : public IMap {
   void collectText(const CGarminPolygon& item, const QPolygonF& line, const QFont& font, const QColor& color,
                    bool shortName);
 
-  /** One object under the cursor: its type's name and its texts. */
+  /** One object under the cursor: its type's name if it has no label, and its texts. */
   struct info_t {
     QString heading;
     QStringList lines;

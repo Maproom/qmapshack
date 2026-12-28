@@ -24,6 +24,7 @@ V1.XX.X
 [QMS-1510] Fix: Forms lose widgets when saved in Qt Designer
 [QMS-1512] Track details: context menu for selected points and ranges in the table of track points
 [QMS-1516] Fix: Garmin waypoint files (Locations.fit) load as an empty project
+[QMS-1520] Fix: Garmin maps: the map tooltip shows the TYP name although the object has a label
 [QMS-1523] Fix: Crash when a new map or DEM file appears in a watched folder while the map is drawn
 
 V1.23.0

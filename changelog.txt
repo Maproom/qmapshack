@@ -23,6 +23,7 @@ V1.XX.X
 [QMS-1508] Set the scenario of several tracks and the setup of several projects at once
 [QMS-1510] Fix: Forms lose widgets when saved in Qt Designer
 [QMS-1512] Track details: context menu for selected points and ranges in the table of track points
+[QMS-1516] Fix: Garmin waypoint files (Locations.fit) load as an empty project
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

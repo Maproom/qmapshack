@@ -1977,10 +1977,10 @@ void CMapIMG::getInfoPoints(const pointtype_t& points, const QPoint& pt, QList<i
   for (const CGarminPoint& point : points) {
     QPoint x = pt - QPoint(point.pos.x(), point.pos.y());
     if (x.manhattanLength() < 10) {
-      // the type's name above the label and marine data
+      // the type's name stands in for a missing label, as in BaseCamp
       QString heading;
       const auto& pointProperties = styleOf(point.family).pointProperties;
-      if (pointProperties.contains(point.type)) {
+      if (point.getLabelText().isEmpty() && pointProperties.contains(point.type)) {
         const CGarminTyp::point_property& property = pointProperties[point.type];
         heading = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
       }
@@ -2062,8 +2062,10 @@ void CMapIMG::getInfoPolylines(const QPoint& pt, QList<info_t>& infos) const {
   }
 
   const CGarminTyp::polyline_property& property = styleOf(family).polylineProperties[type];
-  infos << info_t{CGarminTyp::name(property.strings, property.firstLanguage, typLanguage),
-                  value.join("\n").split('\n')};
+  // the type's name stands in for a missing label, as in BaseCamp
+  const QString heading =
+      shown.isEmpty() ? CGarminTyp::name(property.strings, property.firstLanguage, typLanguage) : QString();
+  infos << info_t{heading, value.join("\n").split('\n')};
 
   //    pt = resPt.toPoint();
 }
@@ -2099,10 +2101,14 @@ void CMapIMG::getInfoPolygons(const QPoint& pt, QList<info_t>& infos) const {
 
       if (c) {
         const CGarminTyp::polygon_property& property = styleOf(line.family).polygonProperties[line.type];
-        const QString typName = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
+        // the type's name stands in for a missing label, as in BaseCamp
+        QString heading;
         QStringList lines;
-        if (line.labels.size()) {
-          lines << IGarminStrTbl::displayText(line.labels).simplified();
+        const QString label = IGarminStrTbl::displayText(line.labels).simplified();
+        if (label.isEmpty()) {
+          heading = CGarminTyp::name(property.strings, property.firstLanguage, typLanguage);
+        } else {
+          lines << label;
         }
         const QString marine = line.getMarineText(false);
         if (!marine.isEmpty()) {
@@ -2111,7 +2117,7 @@ void CMapIMG::getInfoPolygons(const QPoint& pt, QList<info_t>& infos) const {
         // the draw order drawPolygons() uses; a type outside it is not drawn
         const qsizetype rank = base.polygonDrawOrder.indexOf(line.type);
         if (rank >= 0) {
-          hits << hit_t{{typName, lines}, line.type, rank};
+          hits << hit_t{{heading, lines}, line.type, rank};
         }
       }
     }

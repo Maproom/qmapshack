@@ -67,6 +67,21 @@ class CFit2Project : public fit::FileIdMesgListener,
   void loadFitFromFile(const QString& filename, bool showErrorMsg);
   void decodeFile(const QString& filename);
 
+  /**
+     @brief Read the locations of a waypoint file and add a waypoint for each of them
+
+     The SDK drops all fields of messages missing in its profile. So the file has to be read without the SDK.
+
+     @param filename  a file the SDK has decoded without an error
+   */
+  void readLocations(const QString& filename);
+
+  /**
+     @brief Add a waypoint for a single location message
+     @param mesg  the valid fields of the message by field number
+   */
+  void readLocation(const QHash<quint8, QVariant>& mesg);
+
   void OnMesg(fit::FileIdMesg& mesg) override;
   void OnMesg(fit::DeviceInfoMesg& mesg) override;
   void OnMesg(fit::Mesg& mesg) override;
@@ -90,6 +105,7 @@ class CFit2Project : public fit::FileIdMesgListener,
 
   CTrackData track;
   CTrackData::trkseg_t segment;
+  bool isLocationsFile = false; /**< the file contains waypoints, not a track or course */
 };
 
 #endif  // CFIT2PROJECT_H

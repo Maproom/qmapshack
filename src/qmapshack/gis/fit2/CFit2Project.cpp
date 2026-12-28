@@ -30,6 +30,22 @@ const QSet<std::string> CFit2Project::knownMessages = {"file_id",  "session",   
                                                        "activity", "record",      "device_info", "file_creator",
                                                        "course",   "course_point"};
 
+// Garmin devices store waypoints ("locations") in Garmin/Locations/*.fit. File type and message are not part of the
+// public FIT profile. The numbers are reverse engineered. They are taken from the FIT reader QMapShack had up to
+// V1.17.1 (gis/fit/defs/fit_enums.h), and so is the scale of the altitude (gis/fit/defs/CFitProfileLookup.cpp).
+// ExifTool has the same file type and message number (Garmin.pm).
+static constexpr FIT_FILE kFileTypeLocations = 8;
+static constexpr FIT_MESG_NUM kMesgNumLocation = 29;
+
+enum location_field_e {
+  eLocationFieldName = 0,
+  eLocationFieldLat = 1,
+  eLocationFieldLon = 2,
+  eLocationFieldAltitude = 4,
+  eLocationFieldComment = 6,
+  eLocationFieldTimestamp = 253
+};
+
 CFit2Project::CFit2Project(QFile& file, const QString& filename, IDevice* parent)
     : IGisProject(eTypeFit, filename, parent) {
   if (file.isOpen()) {
@@ -114,6 +130,10 @@ void CFit2Project::decodeFile(const QString& filename) {
     throw std::runtime_error((QStringLiteral("Exception decoding file: ") + e.what()).toStdString());
   }
 
+  if (isLocationsFile) {
+    readLocations(filename);
+  }
+
   if (!segment.isEmpty()) {
     track.segs.append(segment);
     segment.pts.clear();
@@ -140,6 +160,135 @@ void CFit2Project::decodeFile(const QString& filename) {
   track = CTrackData();
 }
 
+template <typename T>
+static QVariant readFitValue(QDataStream& in, T invalid) {
+  T value = invalid;
+  in >> value;
+  return value == invalid ? QVariant() : QVariant::fromValue(value);
+}
+
+// The structure of the records is defined by the public FIT protocol (https://developer.garmin.com/fit/protocol/).
+// fit::Decode in the SDK (fit_decode.cpp) reads the same structure. Only the content of the location message is not
+// public, see kMesgNumLocation.
+void CFit2Project::readLocations(const QString& filename) {
+  struct field_t {
+    quint8 num = 0;
+    quint8 size = 0;
+    quint8 type = 0;
+  };
+  struct definition_t {
+    quint16 mesgNum = 0;
+    QDataStream::ByteOrder byteOrder = QDataStream::LittleEndian;
+    QList<field_t> fields;
+  };
+
+  QFile file(filename);
+  if (!file.open(QIODevice::ReadOnly)) {
+    throw std::runtime_error(("Error opening file " + filename).toStdString());
+  }
+  QDataStream in(&file);
+  in.setByteOrder(QDataStream::LittleEndian);
+
+  // file header: its size, 3 bytes with versions, size of all records
+  quint8 headerSize = 0;
+  quint32 dataSize = 0;
+  in >> headerSize;
+  in.skipRawData(3);
+  in >> dataSize;
+  file.seek(headerSize);
+
+  // A definition is valid for all following data messages with the same local number, until it is replaced.
+  QHash<quint8, definition_t> definitions;
+  const qint64 end = qint64(headerSize) + dataSize;
+  while (file.pos() < end && in.status() == QDataStream::Ok) {
+    quint8 header = 0;
+    in >> header;
+    const bool hasTimeOffset = header & FIT_HDR_TIME_REC_BIT;  // compressed header, for data messages only
+    definition_t& def = definitions[hasTimeOffset ? (header & FIT_HDR_TIME_TYPE_MASK) >> FIT_HDR_TIME_TYPE_SHIFT
+                                                  : header & FIT_HDR_TYPE_MASK];
+
+    if (!hasTimeOffset && (header & FIT_HDR_TYPE_DEF_BIT)) {
+      quint8 arch = 0;
+      in.skipRawData(1);
+      in >> arch;
+      def.byteOrder = arch == FIT_ARCH_ENDIAN_BIG ? QDataStream::BigEndian : QDataStream::LittleEndian;
+      in.setByteOrder(def.byteOrder);
+      in >> def.mesgNum;
+
+      def.fields.clear();
+      for (const bool isDevField : {false, true}) {
+        quint8 numFields = 0;
+        if (!isDevField || (header & FIT_HDR_DEV_FIELD_BIT)) {
+          in >> numFields;
+        }
+        for (qint32 i = 0; i < numFields; i++) {
+          field_t field;
+          in >> field.num >> field.size >> field.type;
+          if (isDevField) {
+            field.type = FIT_BASE_TYPE_BYTE;  // the third value is an index, not a type
+          }
+          def.fields << field;
+        }
+      }
+      continue;
+    }
+
+    in.setByteOrder(def.byteOrder);
+    QHash<quint8, QVariant> mesg;
+    for (const field_t& field : std::as_const(def.fields)) {
+      const qint64 next = file.pos() + field.size;
+      QVariant value;
+      switch (field.type) {
+        case FIT_BASE_TYPE_STRING:
+          value = QString::fromUtf8(file.read(field.size).constData());
+          break;
+        case FIT_BASE_TYPE_SINT32:
+          value = readFitValue<qint32>(in, FIT_SINT32_INVALID);
+          break;
+        case FIT_BASE_TYPE_UINT32:
+          value = readFitValue<quint32>(in, FIT_UINT32_INVALID);
+          break;
+        case FIT_BASE_TYPE_UINT16:
+          value = readFitValue<quint16>(in, FIT_UINT16_INVALID);
+          break;
+        default:
+          break;
+      }
+      if (value.isValid()) {
+        mesg[field.num] = value;
+      }
+      file.seek(next);
+    }
+
+    if (def.mesgNum == kMesgNumLocation) {
+      readLocation(mesg);
+    }
+  }
+}
+
+void CFit2Project::readLocation(const QHash<quint8, QVariant>& mesg) {
+  if (!mesg.contains(eLocationFieldLat) || !mesg.contains(eLocationFieldLon)) {
+    return;
+  }
+
+  CGisItemWpt::wpt_t wpt;
+  wpt.lat = semicircleToDegree(mesg[eLocationFieldLat].toInt());
+  wpt.lon = semicircleToDegree(mesg[eLocationFieldLon].toInt());
+  if (qAbs(wpt.lat) > 90) {
+    return;  // corrupt data, the longitude can't exceed 180 degrees in semicircles
+  }
+  wpt.name = mesg[eLocationFieldName].toString();
+  wpt.desc = mesg[eLocationFieldComment].toString();
+  wpt.sym = "Default";
+  if (mesg.contains(eLocationFieldTimestamp)) {
+    wpt.time = dateTimeFromFitToQt(mesg[eLocationFieldTimestamp].toUInt());
+  }
+  if (mesg.contains(eLocationFieldAltitude)) {
+    wpt.ele = qRound(mesg[eLocationFieldAltitude].toUInt() / 5.0 - 500);  // altitudes in FIT have scale 5, offset 500
+  }
+  new CGisItemWpt(wpt, this);
+}
+
 void CFit2Project::OnMesg(fit::Mesg& mesg) {
   // Currently not supported, can be used for debugging
 
@@ -154,7 +303,7 @@ void CFit2Project::OnMesg(fit::Mesg& mesg) {
 }
 
 void CFit2Project::OnMesg(fit::FileIdMesg& mesg) {
-  // Currently not supported
+  isLocationsFile = mesg.IsTypeValid() && mesg.GetType() == kFileTypeLocations;
 }
 
 void CFit2Project::OnMesg(fit::DeviceInfoMesg& mesg) {

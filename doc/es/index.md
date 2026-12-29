@@ -18,6 +18,7 @@ error, avísanos en [GitHub][ISSUES].
 
 pages/quickstart
 pages/user-interface
+pages/workspace
 pages/track-details
 genindex
 ```
@@ -26,6 +27,8 @@ genindex
     Las páginas siguen el orden en el que configuras QMapShack.
 - [Todo empieza con un clic](pages/user-interface.md): la idea que hay detrás de la interfaz de usuario, en una sola
     página.
+- [El espacio de trabajo es tu escritorio](pages/workspace.md): cómo funcionan juntos el espacio de trabajo, los
+    archivos y las bases de datos.
 - [Detalles del track](pages/track-details.md): qué muestra cada parte de los detalles de un track y dónde se
     guarda cada ajuste.
 - [Índice](genindex): busca un tema por palabra clave.

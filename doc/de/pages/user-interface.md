@@ -74,7 +74,7 @@ Sie Dateien, blenden Listen ein und aus und ändern Einstellungen.
 ## Probieren Sie es aus
 
 Sie brauchen eine eingeschaltete Karte und einen geladenen Track. Siehe [Karten einschalten](quickstart-maps.md) und
-[Eine GPX Datei laden](quickstart-load-file.md).
+[Eine GPX-Datei laden](quickstart-load-file.md).
 
 1. Klicken Sie auf der Karte auf einen Track und dann auf die erste Schaltfläche der kleinen Werkzeugleiste. Die
     Trackdetails öffnen sich in einem neuen Reiter neben der Karte.

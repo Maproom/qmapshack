@@ -1,4 +1,4 @@
-# Eine GPX Datei laden
+# Eine GPX-Datei laden
 
 Diese Seite beschreibt, wie Sie eine .gpx Datei in QMapShack laden, ihre Tracks und Wegpunkte ansehen und sie auf der Karte
 finden.

@@ -253,7 +253,7 @@ words: spelling and the Words and Names tables. A German page follows its Englis
 | Write a label exactly as the German QMapShack shows it (`src/qmapshack/locale/qmapshack_de.ts`). | review |
 | Write a key as Qt names it in German: **Strg**, **Umschalt**, **Hoch**, **Herunter**, **Links**, **Rechts**. | review |
 | Use the words of the German user interface: *Bereich* for a panel, *Gebiet* for an area item, *Wegpunkt*, *Track*, *Route*. | review |
-| Call a button *Knopf*, not *Schaltfläche*. | review |
+| Call a button *Schaltfläche*, not *Knopf*. | review |
 
 ## Before the pull request
 

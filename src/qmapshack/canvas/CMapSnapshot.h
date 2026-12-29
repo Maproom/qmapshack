@@ -62,13 +62,18 @@ class CMapSnapshot : public QObject {
   qint32 getZoomedIn() const { return zoomedIn; }
   /** @return a draw is waiting or running */
   bool isBusy() const;
+  /** @return an image is out by sigProgress() and the draw waits for more tiles: a new draw() may take its place */
+  bool isLoading() const;
   /** @brief Draw nothing more, keep the copy of the map view */
   void cancel();
   /** @brief Draw nothing more and forget the copy of the map view */
   void stop();
 
  signals:
+  /** @brief An image with tiles still missing, a better one follows; the parameters are those of sigDrawn() */
+  void sigProgress(const QImage& image, const QPolygonF& shapePx);
   /**
+     @brief The draw is finished
      @param image    null without a map at this place
      @param shapePx  the shape of draw() in the pixels of the image
    */
@@ -82,6 +87,7 @@ class CMapSnapshot : public QObject {
   void run();
   void poll();
   void drawMaps(bool redraw);
+  void publish(bool isComplete);
 
   QSize size;
   QWidget* parent;
@@ -95,8 +101,14 @@ class CMapSnapshot : public QObject {
   // an area waits for the copy of the map view
   bool isPending = false;
   QImage image;
-  QElapsedTimer duration;
-  bool isWaitingForTiles = false;
+  // the maps are being drawn, their image is not out yet
+  bool isDrawing = false;
+  // since the last image of sigProgress()
+  QElapsedTimer timeProgress;
+  // new tiles are there since the last draw
+  bool isOutdated = false;
+  // in a row, without an image in between
+  qint32 redraws = 0;
   QTimer timerPoll;
   // waits for the map view to be at rest, and for the maps of its copy to be active
   QTimer timerStart;

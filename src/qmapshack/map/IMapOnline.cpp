@@ -125,6 +125,9 @@ void IMapOnline::slotRequestFinished(QNetworkReply* reply) {
     diskCache->store(url, img);
 
     urlPending.removeAll(url);
+    // a redraw may have queued it again
+    urlQueue.removeAll(url);
+    lastRequest = urlQueue.isEmpty();
   }
 
   // debug output any error

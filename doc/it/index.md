@@ -17,22 +17,14 @@ segnalacelo su [GitHub][ISSUES].
 :hidden:
 
 pages/quickstart
-pages/user-interface
-pages/workspace
-pages/map-stack
-pages/elevation-data
+pages/concepts
 pages/track-details
 genindex
 ```
 
 - [Guida rapida](pages/quickstart.md): i tuoi primi passi, dal primo avvio fino a una traccia sul tuo dispositivo.
     Le pagine seguono l'ordine in cui configuri QMapShack.
-- [Tutto comincia con un clic](pages/user-interface.md): l'idea alla base dell'interfaccia utente, in una sola pagina.
-- [Lo spazio di lavoro è la tua scrivania](pages/workspace.md): come funzionano insieme lo spazio di lavoro, i file e i
-    database.
-- [La mappa è una pila di fogli](pages/map-stack.md): quale delle tue mappe vedi e come combinarle.
-- [I dati altimetrici sono numeri, non un'immagine](pages/elevation-data.md): cosa fa QMapShack con i dati altimetrici e
-    perché conta l'ordine quando ci sono più DEM.
+- [Concetti](pages/concepts.md): le idee di base di QMapShack, ognuna in una breve pagina.
 - [Dettagli della traccia](pages/track-details.md): cosa mostra ogni parte dei dettagli di una traccia e dove
     viene conservata ogni impostazione.
 - [Indice](genindex): trova un argomento per parola chiave.

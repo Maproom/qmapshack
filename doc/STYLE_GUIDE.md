@@ -76,7 +76,7 @@ A page uses the parts it needs, in this order:
 
 | Rule | Check |
 |---|---|
-| A new page is listed in `doc/en/index.md`. | Sphinx |
+| A new page is listed in `doc/en/index.md` or in its overview page (`quickstart.md`, `concepts.md`). | Sphinx |
 | A page has exactly one title (`#`). | build |
 | The file name is lower case letters, digits and hyphens: `track-filters.md`. | build |
 | The file is UTF-8 and contains no tab characters. | build |
@@ -188,7 +188,7 @@ When a table needs a caption, use `{table}`:
 ## Links
 
 Link to another page by its file name: `[Concepts](concepts.md)`. Link to a heading of a page with
-`#` and the heading text in lower case, words joined by hyphens: `[Projects](concepts.md#projects)`.
+`#` and the heading text in lower case, words joined by hyphens: `[Stacking maps](quickstart-maps.md#stacking-maps)`.
 Only headings of levels 1–3 can be linked.
 
 Write external links as references and list them at the end of the page:

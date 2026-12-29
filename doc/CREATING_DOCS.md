@@ -15,7 +15,7 @@ install `python3-venv`. On Windows install Python from python.org, which brings 
 ## Changing a page
 
 1. Edit the page in `doc/en/pages/` and its translations in `doc/<lang>/pages/`. A new page also goes into
-   the list in each language's `index.md`.
+   the list in each language's `index.md` or in its overview page (`quickstart.md`, `concepts.md`).
 2. Generate the pages. Run this in the top folder of your QMapShack checkout.
 
    Linux and macOS:

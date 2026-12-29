@@ -522,6 +522,9 @@ class IGisProject : public IWksItem {
   QPointer<CThread> threadLoadPoject;
 
  private:
+  /// Post the automatic save and the automatic sync to the devices, if switched on
+  void postAutoActions();
+
   /**
    * @brief Delete the project as soon as no thread is using it anymore.
    *

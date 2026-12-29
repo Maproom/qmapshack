@@ -925,7 +925,8 @@ QDataStream& IGisProject::operator<<(QDataStream& stream) {
     qint8 tmp;
     stream >> tmp;
     noCorrelation = (tmp & eFlagNoCorrelation) != 0;
-    setAutoSave((tmp & eFlagAutoSave) != 0);
+    // only the flag: IGisProject::setAutoSave() would save the project before its items are loaded
+    IWksItem::setAutoSave((tmp & eFlagAutoSave) != 0);
     invalidDataOk = (tmp & eFlagInvalidDataOk) != 0;
     setAutoSyncToDev((tmp & eFlagAutoSyncToDev) != 0);
     updateDecoration();
@@ -1035,6 +1036,9 @@ QDataStream& IGisProject::operator<<(QDataStream& stream) {
             return;
           }
           blockUpdateItems(false);
+          if (isChanged()) {
+            postAutoActions();
+          }
         },
         Qt::BlockingQueuedConnection);
     if (threadLoadPoject == nullptr || threadLoadPoject->isInterruptionRequested()) {
@@ -1147,7 +1151,8 @@ QDataStream& CDBProject::operator<<(QDataStream& stream) {
     qint8 tmp;
     stream >> tmp;
     noCorrelation = (tmp & eFlagNoCorrelation) != 0;
-    setAutoSave((tmp & eFlagAutoSave) != 0);
+    // only the flag: IGisProject::setAutoSave() would save the project before its items are loaded
+    IWksItem::setAutoSave((tmp & eFlagAutoSave) != 0);
     invalidDataOk = (tmp & eFlagInvalidDataOk) != 0;
     setAutoSyncToDev((tmp & eFlagAutoSyncToDev) != 0);
     updateDecoration();

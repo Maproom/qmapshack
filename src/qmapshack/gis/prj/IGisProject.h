@@ -103,7 +103,7 @@ class IGisProject : public IWksItem {
 
      If the project is closed, the user is asked if the project should be saved and saved on user request.
 
-     @return True if the operation is aborted. False on "save" and "no".
+     @return True if the project must stay open: the user aborted, or saving failed or was canceled
    */
   bool askBeforClose();
 

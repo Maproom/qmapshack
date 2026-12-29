@@ -13,6 +13,7 @@ Das macht QMapShack zum perfekten Werkzeug, um die Welt zu erkunden.
 
 pages/quickstart
 pages/user-interface
+pages/workspace
 pages/track-details
 genindex
 ```
@@ -20,6 +21,7 @@ genindex
 - [Schnellstart](pages/quickstart.md): Ihre ersten Schritte, vom ersten Start bis zum Track auf Ihrem Gerät.
     Die Seiten folgen der Reihenfolge, in der Sie QMapShack einrichten.
 - [Alles beginnt mit einem Klick](pages/user-interface.md): die eine Idee hinter der Bedienoberfläche, auf einer Seite.
+- [Der Arbeitsplatz ist Ihr Schreibtisch](pages/workspace.md): wie Arbeitsplatz, Dateien und Datenbanken zusammenspielen.
 - [Trackdetails](pages/track-details.md): was jeder Teil der Trackdetails zeigt und wo jede Einstellung
     gespeichert wird.
 - [Stichwortverzeichnis](genindex): ein Thema über ein Stichwort finden.

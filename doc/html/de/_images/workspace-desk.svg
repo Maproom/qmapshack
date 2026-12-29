@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="760" height="290" fill="#fff"/>
+  <!-- desk -->
+  <text x="190" y="32" font-size="19" font-weight="bold">Ihr Schreibtisch: der Arbeitsplatz</text>
+  <text x="190" y="54" fill="#555">Hier sehen und bearbeiten Sie Ihre Daten</text>
+  <g stroke="#333" stroke-width="1.5">
+    <rect x="75" y="100" width="105" height="80" rx="4" fill="#fff"/>
+    <rect x="200" y="100" width="105" height="80" rx="4" fill="#fff"/>
+    <rect x="30" y="180" width="320" height="16" rx="3" fill="#ffe600"/>
+    <rect x="50" y="196" width="14" height="64" fill="#ffe600"/>
+    <rect x="316" y="196" width="14" height="64" fill="#ffe600"/>
+  </g>
+  <g fill="none" stroke="#48a0f8" stroke-width="3" stroke-linecap="round">
+    <path d="M90 145 q15 -28 32 -8 t42 -12"/>
+    <path d="M215 130 q18 26 36 4 t40 6"/>
+  </g>
+  <text x="127" y="172" font-size="13">Projekt</text>
+  <text x="252" y="172" font-size="13">Projekt</text>
+  <!-- arrows -->
+  <g stroke="#333" stroke-width="2.5" fill="none">
+    <path d="M500 118 H372" marker-end="url(#arrow)"/>
+    <path d="M372 160 H500" marker-end="url(#arrow)"/>
+  </g>
+  <text x="436" y="108" font-weight="bold">Laden</text>
+  <text x="436" y="181" font-weight="bold">Speichern</text>
+  <!-- cabinet -->
+  <text x="630" y="32" font-size="19" font-weight="bold">Ihr Schrank</text>
+  <text x="630" y="54" fill="#555">Hier werden Ihre Daten aufbewahrt</text>
+  <g stroke="#333" stroke-width="1.5">
+    <rect x="520" y="72" width="220" height="188" rx="5" fill="#dfe5ea"/>
+    <rect x="532" y="84" width="196" height="76" rx="3" fill="#fff"/>
+    <rect x="532" y="172" width="196" height="76" rx="3" fill="#fff"/>
+    <rect x="608" y="146" width="44" height="7" rx="3" fill="#333"/>
+    <rect x="608" y="234" width="44" height="7" rx="3" fill="#333"/>
+  </g>
+  <text x="630" y="112" font-weight="bold">Dateien</text>
+  <text x="630" y="133" font-size="13">jeweils ein Projekt</text>
+  <text x="630" y="200" font-weight="bold">Datenbank</text>
+  <text x="630" y="221" font-size="13">viele Projekte, in Ordnern</text>
+</svg>

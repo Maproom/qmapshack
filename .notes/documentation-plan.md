@@ -47,7 +47,15 @@ Worst case, all wiki pages (96 pages, 630 images). `git gc`, then `git count-obj
 4. Done: Pages Action (`.github/workflows/pages.yml`).
 5. Done: the quick start, twelve pages in English, German, Spanish and Italian. Link to the wiki for what is not
    written yet. How a page is made: `src/qmapshack/shoot/CLAUDE.md`.
-6. Concept pages: concepts, data preparation, workspace and database. Material in the Spanish wiki guide
+6. Concept pages, list by Oliver, more may follow; one goes on a ticket when work on it starts:
+   - Done: the general idea behind the user interface (`user-interface.md`)
+   - Done: how workspace and database work together (`workspace.md`)
+   - Next: how the canvas is drawn (maps, DEM, other elements), together with the order of maps and DEM and shadowing
+
+   For non-technical users. Only the ideas needed to get along with QMapShack, and short: nobody reads a long page.
+   The challenge is that the reader really learns the idea. English first; the other languages once Oliver has
+   settled its text, then a review per language (facts against the code, wording).
+   Data preparation is a page of its own (Open, Future pages). Material in the Spanish wiki guide
    (`~/projects/QMapShack_Wiki/DocQuickStartSpanish.md`): the `CARTO` folder layout (l. 84–157), building a VRT, DEM
    online vs local, database folder colors (l. 453–457), map views (l. 301–359).
 

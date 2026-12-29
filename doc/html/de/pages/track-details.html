@@ -248,7 +248,7 @@
         <article role="main" id="furo-main-content">
           <section id="trackdetails">
 <h1>Trackdetails<a class="headerlink" href="#trackdetails" title="Link to this heading">#</a></h1>
-<p>Die Trackdetails zeigen einen Track auf viele Arten zugleich: Graphen, eine kleine Karte, eine Zusammenfassung und eine Tabelle aller Punkte. Diese Seite erklärt, was jeder Teil tut und wo jede Einstellung gespeichert wird. Außerdem erfahren Sie, welche Änderungen einen Track betreffen und welche alle Tracks.</p>
+<p>Die Trackdetails zeigen einen Track auf viele Arten zugleich: Graphen, eine kleine Karte, eine Zusammenfassung und eine Tabelle aller Punkte. Diese Seite erklärt, was jeder Teil tut und wo jede Einstellung gespeichert wird. Außerdem erfahren Sie, welche Änderungen nur einen Track betreffen und welche alle Tracks.</p>
 <p>Bilder: <em>Datenquelle: BEV – Bundesamt für Eich- und Vermessungswesen, CC BY 4.0</em>; <em>Datenquelle: Land Tirol -
 data.tirol.gv.at, CC BY 4.0</em>.</p>
 <section id="die-trackdetails-offnen">
@@ -259,60 +259,64 @@ data.tirol.gv.at, CC BY 4.0</em>.</p>
 </ol>
 <a class="reference internal image-reference" href="../_images/track-details-dialog.png"><img alt="Track details dialog" src="../_images/track-details-dialog.png" style="width: 100%;" />
 </a>
-<p>Die Leiste oben enthält den Namen des Tracks und die Knöpfe <strong>Stil</strong>, <strong>Aktivität</strong>, <strong>Energie</strong>, <strong>Historie</strong> und
-<strong>Filter</strong>, blau umrahmt. Sie ändern den Track. Mit den gelb umrahmten Elementen wählen Sie das Szenario, also die
-Anordnung von allem darunter. Der Knopf mit dem Stift macht den Track schreibgeschützt oder bearbeitbar, der Knopf <strong>?</strong>
-öffnet diese Seite.</p>
-<p>Unter den Knöpfen liegt die Werteanzeige. Dann folgen die Graphen, die Karte, die Zusammenfassung, der Kommentar und die
-Tabellen.</p>
+<p>Die Leiste oben enthält den Namen des Tracks und zwei Gruppen von Bedienelementen:</p>
+<ul class="simple">
+<li><p>Die Schaltflächen <span class="qms-num">1</span> ändern den Track: <strong>Stil</strong>, <strong>Aktivität</strong>, <strong>Energie</strong>, <strong>Historie</strong> und <strong>Filter</strong>.</p></li>
+<li><p>Die Liste der Szenarien und die Schaltfläche <strong>Szenario</strong> <span class="qms-num">2</span> ändern die Anordnung: welche Teile Sie darunter
+sehen und wo. Ein Szenario ist eine gespeicherte Anordnung.</p></li>
+</ul>
+<p>Die Schaltfläche mit dem Stift macht den Track schreibgeschützt oder bearbeitbar, die Schaltfläche <strong>?</strong> öffnet diese
+Seite.</p>
+<p>Unter den Schaltflächen liegt die Werteanzeige <span class="qms-num">3</span>, eine Zeile mit den Werten an der Mausposition. Dann folgen die Graphen <span class="qms-num">4</span>, die Karte <span class="qms-num">5</span>, die
+Zusammenfassung <span class="qms-num">6</span>, der Kommentar <span class="qms-num">7</span> und die Tabellen <span class="qms-num">8</span> <span class="qms-num">9</span> <span class="qms-num">10</span>.</p>
 </section>
 <section id="wo-eine-einstellung-gespeichert-wird">
 <h2>Wo eine Einstellung gespeichert wird<a class="headerlink" href="#wo-eine-einstellung-gespeichert-wird" title="Link to this heading">#</a></h2>
-<p>Bevor Sie etwas ändern, fragen Sie sich: Soll das für jeden Track gleich aussehen oder nur für diesen? Jede
-Einstellung liegt an einem von vier Orten.</p>
+<p>Bevor Sie etwas ändern, fragen Sie sich: Soll das für jeden Track gleich aussehen oder nur für diesen? Eine
+Einstellung wird an einem von drei Orten gespeichert oder gar nicht.</p>
 <div class="qms-places docutils container">
 <div class="qms-place qms-scenario admonition">
 <p class="admonition-title">Szenario: die Anordnung</p>
 <p>Diese Einstellungen gelten für alle Tracks mit demselben Szenario.</p>
 <ul class="simple">
 <li><p>Welche Teile gezeigt werden, wo und wie groß</p></li>
-<li><p>Jeder Graph: Werte, Achsenseite, Linienfarben, Strecke oder Zeit, gefüllt oder Linien, Aktivitäten</p></li>
+<li><p>Jeder Graph: Werte, linke oder rechte Achse, Linienfarben, Strecke oder Zeit, gefüllt oder als Linie, Aktivitäten</p></li>
 <li><p>Grenzen der Graphen</p></li>
-<li><p>Spalten der Punkttabelle</p></li>
-<li><p>Namen der Wegpunkte in den Graphen</p></li>
+<li><p>Spalten der Tabelle mit den Trackpunkten</p></li>
+<li><p>Beschriftungen in den Graphen, zum Beispiel Namen von Wegpunkten</p></li>
 <li><p>Werteanzeige ein- oder ausgeblendet</p></li>
 </ul>
 </div>
 <div class="qms-place qms-track admonition">
 <p class="admonition-title">Der Track: seine eigenen Daten</p>
-<p>Diese Daten werden mit dem Track gespeichert und gehen mit, wohin der Track geht.</p>
+<p>Diese Daten werden mit dem Track gespeichert und mit ihm weitergegeben.</p>
 <ul class="simple">
 <li><p>Das Szenario, mit dem er sich öffnet</p></li>
 <li><p>Name, Kommentar, Beschreibung, Links</p></li>
-<li><p>Trackfarbe und was die Linie färbt</p></li>
-<li><p>Linienbreite, Pfeile und Grenzen des Farbverlaufs mit <strong>Dieser Track</strong></p></li>
-<li><p>Grenzen der Graphen mit <strong>Nur dieser Track</strong></p></li>
+<li><p>Trackfarbe und wonach die Linie eingefärbt wird</p></li>
+<li><p>Linienbreite, Pfeile und Grenzen des Farbverlaufs mit der Einstellung <strong>Dieser Track</strong></p></li>
+<li><p>Grenzen der Graphen, wenn <strong>Nur dieser Track</strong> aktiviert ist</p></li>
 <li><p>Aktivität jedes Punkts und ob er ausgeblendet ist</p></li>
 <li><p>Energieverbrauch und Historie</p></li>
 </ul>
 </div>
 <div class="qms-place qms-settings admonition">
 <p class="admonition-title">Einstellungen: alle Tracks</p>
-<p>Diese Einstellungen haben einen Wert für alle Tracks auf diesem Rechner.</p>
+<p>Diese Einstellungen gelten für alle Tracks auf diesem Computer.</p>
 <ul class="simple">
-<li><p>Linienbreite, Pfeile und Grenzen des Farbverlaufs mit <strong>Alle Tracks</strong></p></li>
+<li><p>Linienbreite, Pfeile und Grenzen des Farbverlaufs mit der Einstellung <strong>Alle Tracks</strong></p></li>
 <li><p>Farben der Aktivitäten</p></li>
-<li><p>Die zuletzt eingegebenen Werte jedes Filters</p></li>
-<li><p>Belagsdatenbanken und Belagsdetails</p></li>
-<li><p>Vorgaben für den Energieverbrauch</p></li>
+<li><p>Die zuletzt eingegebenen Werte der meisten Filter</p></li>
+<li><p>Datenbanken für Straßenbeläge und ob <strong>Belag im Detail</strong> eingeschaltet ist</p></li>
+<li><p>Die zuletzt eingegebenen Werte für den Energieverbrauch</p></li>
 <li><p>Das Verzeichnis der Szenariodateien</p></li>
 </ul>
 </div>
 <div class="qms-place qms-none admonition">
-<p class="admonition-title">Nicht gespeichert: nur für jetzt</p>
-<p>Das beginnt jedes Mal neu, wenn Sie den Reiter öffnen.</p>
+<p class="admonition-title">Nicht gespeichert: nur vorübergehend</p>
+<p>Diese Einstellungen werden bei jedem Öffnen des Reiters zurückgesetzt.</p>
 <ul class="simple">
-<li><p>Zoom der kleinen Karte</p></li>
+<li><p>Zoom der kleinen Karte und der Graphen</p></li>
 <li><p>Welche Punkte die Tabelle zeigt (zuerst <strong>Sichtbare</strong>)</p></li>
 <li><p>Ob das Filterfenster offen ist</p></li>
 <li><p>Die Spalten der Werteanzeige: Sie richten sich nach den Daten des Tracks und der Breite des Fensters</p></li>
@@ -322,13 +326,13 @@ Einstellung liegt an einem von vier Orten.</p>
 </section>
 <section id="mit-szenarien-arbeiten">
 <h2>Mit Szenarien arbeiten<a class="headerlink" href="#mit-szenarien-arbeiten" title="Link to this heading">#</a></h2>
-<p>Ein Szenario ist eine gespeicherte Anordnung, kein Teil des Tracks. Eine Wanderung, eine Radtour und ein Skitag brauchen vielleicht verschiedene Graphen. Legen Sie für jede ein Szenario an und wechseln Sie mit der Liste der Szenarien oben rechts zwischen ihnen. Jeder Track merkt sich das zuletzt benutzte Szenario.</p>
+<p>Ein Szenario ist kein Teil des Tracks. Eine Wanderung, eine Radtour und ein Skitag brauchen vielleicht verschiedene Graphen. Legen Sie jeweils ein eigenes Szenario an und wechseln Sie mit der Liste der Szenarien <span class="qms-num">2</span> oben rechts zwischen ihnen. Jeder Track merkt sich das zuletzt benutzte Szenario, sobald Sie sein Projekt speichern.</p>
 <ol class="arabic simple">
-<li><p>Klicken Sie auf <strong>Szenario → Anordnen…</strong>, um Teile zu verschieben, zu vergrößern, hinzuzufügen oder zu entfernen oder um einen Graphen zu ändern. Ein <code class="docutils literal notranslate"><span class="pre">*</span></code> hinter dem Namen des Szenarios zeigt ungespeicherte Änderungen an.</p></li>
-<li><p>Klicken Sie auf <strong>Szenario → Speichern</strong>, um die Änderung im Szenario zu behalten. Jeder Track mit diesem Szenario zeigt die Änderung.</p></li>
-<li><p>Oder klicken Sie auf <strong>Szenario → Speichern unter…</strong>, um die Änderung als neues Szenario zu behalten. Das alte bleibt, wie es war.</p></li>
+<li><p>Klicken Sie auf <strong>Szenario → Anordnen…</strong>, um Teile zu verschieben, hinzuzufügen, zu entfernen oder ihre Größe zu ändern. Auch die Graphen ändern Sie hier. Ein <code class="docutils literal notranslate"><span class="pre">*</span></code> hinter dem Namen des Szenarios zeigt ungespeicherte Änderungen an.</p></li>
+<li><p>Klicken Sie auf <strong>Szenario → Speichern</strong>, um die Änderung in das Szenario zu übernehmen. Jeder Track mit diesem Szenario zeigt die Änderung.</p></li>
+<li><p>Oder klicken Sie auf <strong>Szenario → Speichern unter…</strong>, um die geänderte Anordnung als neues Szenario zu speichern. Das alte bleibt unverändert.</p></li>
 </ol>
-<p>Mit <strong>Umbenennen…</strong> und <strong>Löschen…</strong> verwalten Sie Ihre eigenen Szenarien. Auch das eingebaute Szenario <strong>Standard</strong> können Sie ändern; <strong>Zurücksetzen…</strong> bringt seine ursprüngliche Anordnung zurück.</p>
+<p>Mit <strong>Umbenennen…</strong> und <strong>Löschen…</strong> verwalten Sie Ihre eigenen Szenarien. Auch das eingebaute Szenario <strong>Standard</strong> können Sie ändern; <strong>Zurücksetzen…</strong> stellt die ursprüngliche Anordnung wieder her.</p>
 <p>Um ein Szenario für mehrere Tracks festzulegen, wählen Sie die Tracks im Bereich <strong>Arbeitsplatz</strong> aus. Klicken Sie dann mit der rechten Maustaste auf die Auswahl und wählen Sie das Szenario unter <strong>Szenario festlegen</strong>.</p>
 </section>
 <section id="die-teile">
@@ -342,99 +346,115 @@ Einstellung liegt an einem von vier Orten.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Werteanzeige</p></td>
-<td><p>Die Werte an der Mausposition und die eines gewählten Bereichs</p></td>
+<tr class="row-even"><td><p><strong>Werteanzeige</strong> <span class="qms-num">3</span></p></td>
+<td><p>Die Werte an der Mausposition (<strong>Punkt</strong>) und für einen ausgewählten Abschnitt des Tracks (<strong>Bereich</strong>)</p></td>
 <td><p><span class="qms-tag qms-scenario">Szenario</span>: ein- oder ausgeblendet</p></td>
 </tr>
-<tr class="row-odd"><td><p>Graphen</p></td>
+<tr class="row-odd"><td><p><strong>Graphen</strong> <span class="qms-num">4</span></p></td>
 <td><p>Ein oder mehrere Werte entlang der Strecke oder der Zeit</p></td>
 <td><p><span class="qms-tag qms-scenario">Szenario</span>, <span class="qms-tag qms-track">Track</span> für Grenzen mit <strong>Nur dieser Track</strong></p></td>
 </tr>
-<tr class="row-even"><td><p>Karte</p></td>
+<tr class="row-even"><td><p><strong>Karte</strong> <span class="qms-num">5</span></p></td>
 <td><p>Eine kleine Karte des Tracks, gezeichnet mit den Karten Ihrer Kartenansicht</p></td>
 <td><p><span class="qms-tag qms-none">Nicht gespeichert</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Zusammenfassung</p></td>
-<td><p>Länge, Auf- und Abstieg, Zeiten, Geschwindigkeiten, Start und Ziel</p></td>
+<tr class="row-odd"><td><p><strong>Zusammenfassung</strong> <span class="qms-num">6</span></p></td>
+<td><p>Länge, Auf- und Abstieg, Zeiten, Geschwindigkeiten, Start und Ende</p></td>
 <td><p>Aus dem Track berechnet</p></td>
 </tr>
-<tr class="row-even"><td><p>Kommentar</p></td>
+<tr class="row-even"><td><p><strong>Kommentar</strong> <span class="qms-num">7</span></p></td>
 <td><p>Beschreibung, Kommentar und Links des Tracks</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Zusammenfassung und Kommentar</p></td>
-<td><p>Zusammenfassung und Kommentar in einem Teil</p></td>
+<tr class="row-odd"><td><p><strong>Zusammenfassung und Kommentar</strong></p></td>
+<td><p>Beides in einem Teil</p></td>
 <td><p>Aus dem Track berechnet, <span class="qms-tag qms-track">Track</span></p></td>
 </tr>
-<tr class="row-even"><td><p>Aktivitäten</p></td>
-<td><p>Eine Zeile pro Aktivität, sobald der Track mehr als eine hat</p></td>
-<td><p><span class="qms-tag qms-track">Track</span>, die Farben in <span class="qms-tag qms-settings">Einstellungen</span></p></td>
+<tr class="row-even"><td><p><strong>Trackpunkte</strong> <span class="qms-num">8</span></p></td>
+<td><p>Die Punkttabelle mit einer Zeile für jeden Trackpunkt</p></td>
+<td><p>Spalten: <span class="qms-tag qms-scenario">Szenario</span>; Punkte: <span class="qms-tag qms-none">Nicht gespeichert</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Belag</p></td>
-<td><p>Der Belag entlang des Tracks, aus Belagsdatenbanken</p></td>
+<tr class="row-odd"><td><p><strong>Aktivitäten</strong> <span class="qms-num">9</span></p></td>
+<td><p>Eine Zeile pro Aktivität, sobald der Track mehr als eine hat</p></td>
+<td><p><span class="qms-tag qms-track">Track</span>; Farben: <span class="qms-tag qms-settings">Einstellungen</span></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Belag</strong></p></td>
+<td><p>Der Belag entlang des Tracks, aus Datenbanken für Straßenbeläge</p></td>
 <td><p><span class="qms-tag qms-settings">Einstellungen</span></p></td>
 </tr>
-<tr class="row-even"><td><p>Trackpunktinformationen</p></td>
-<td><p>Wegpunkte und andere Informationen entlang des Tracks</p></td>
-<td><p><span class="qms-tag qms-track">Track</span></p></td>
-</tr>
-<tr class="row-odd"><td><p>Trackpunkte</p></td>
-<td><p>Eine Zeile für jeden Trackpunkt</p></td>
-<td><p>Spalten: <span class="qms-tag qms-scenario">Szenario</span>; Punkte: <span class="qms-tag qms-none">Nicht gespeichert</span></p></td>
+<tr class="row-odd"><td><p><strong>Trackpunktinformationen</strong> <span class="qms-num">10</span></p></td>
+<td><p>Wegpunkte in der Nähe des Tracks und Ihre Notizen zu Trackpunkten</p></td>
+<td><p>Notizen: <span class="qms-tag qms-track">Track</span>; Wegpunkte: im Projekt</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Lassen Sie die Maus auf einem Graphen ruhen, um alle Werte an dieser Stelle und die des gewählten Bereichs zu sehen, auch Datum und Uhrzeit. Klicken Sie mit der rechten Maustaste auf einen Graphen und dann auf <strong>Graph…</strong>, um ihn zu ändern, oder auf <strong>Grenzen…</strong>, um seine Grenzen festzulegen. Das Mausrad zoomt die kleine Karte in denselben Schritten wie die Kartenansicht.</p>
 </section>
-<section id="die-knopfe">
-<h2>Die Knöpfe<a class="headerlink" href="#die-knopfe" title="Link to this heading">#</a></h2>
-<p>Die Knöpfe ändern den Track, nicht die Anordnung.</p>
+<section id="mit-den-graphen-arbeiten">
+<h2>Mit den Graphen arbeiten<a class="headerlink" href="#mit-den-graphen-arbeiten" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Werte ablesen:</strong> Lassen Sie den Mauszeiger auf einem Graphen ruhen. Sie sehen alle Werte an dieser Position, auch
+Datum und Uhrzeit.</p></li>
+<li><p><strong>Zoomen:</strong> Drehen Sie das Mausrad. Ziehen Sie den Graphen, um ihn zu verschieben. Um wieder alles zu sehen, klicken
+Sie mit der rechten Maustaste auf den Graphen und dann auf <strong>Zoom zurücksetzen</strong>. Das Mausrad zoomt auch die kleine
+Karte <span class="qms-num">5</span>.</p></li>
+<li><p><strong>Einen Abschnitt auswählen:</strong> Klicken Sie auf den Anfang und dann auf das Ende. Eine kleine Werkzeugleiste zeigt, was
+Sie mit dem Abschnitt tun können. Ein weiterer Klick auf den Graphen hebt die Auswahl auf. Solange ein Abschnitt
+ausgewählt ist, sind die meisten Schaltflächen und die Liste der Szenarien deaktiviert.</p></li>
+<li><p><strong>Einen Graphen ändern:</strong> Klicken Sie mit der rechten Maustaste darauf und dann auf <strong>Graph…</strong>.</p></li>
+<li><p><strong>Grenzen festlegen:</strong> Klicken Sie mit der rechten Maustaste auf den Graphen und dann auf <strong>Grenzen…</strong>. Eine Grenze
+gilt für alle Graphen, die denselben Wert zeigen.</p></li>
+</ul>
+</section>
+<section id="die-schaltflachen">
+<h2>Die Schaltflächen<a class="headerlink" href="#die-schaltflachen" title="Link to this heading">#</a></h2>
+<p>Die Schaltflächen ändern den Track, nicht die Anordnung.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Knopf</p></th>
-<th class="head"><p>Was er tut</p></th>
+<tr class="row-odd"><th class="head"><p>Schaltfläche</p></th>
+<th class="head"><p>Was sie tut</p></th>
 <th class="head"><p>Gespeichert in</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Stil</strong></p></td>
-<td><p>Trackfarbe, was die Linie färbt, Grenzen des Farbverlaufs, Linienbreite und Pfeile</p></td>
+<td><p>Trackfarbe, wonach die Linie eingefärbt wird, Grenzen des Farbverlaufs, Linienbreite und Pfeile</p></td>
 <td><p><span class="qms-tag qms-track">Track</span>, <span class="qms-tag qms-settings">Einstellungen</span> mit <strong>Alle Tracks</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Aktivität</strong></p></td>
-<td><p>Setzt die Aktivität des ganzen Tracks</p></td>
+<td><p>Legt die Aktivität für den ganzen Track fest</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Energie</strong></p></td>
-<td><p>Energieverbrauch beim Radfahren, aus Gewicht, Wind, Untergrund und mehr</p></td>
+<td><p>Energieverbrauch beim Radfahren, berechnet aus Gewicht, Wind, Untergrund und mehr; braucht Zeiten und Höhen</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Historie</strong></p></td>
-<td><p>Listet jede Änderung auf; wählen Sie eine aus, um zu ihr zurückzukehren</p></td>
+<td><p>Listet Änderungen an den Punkten, der Aktivität und den Texten auf; wählen Sie eine aus, um zu ihr zurückzukehren</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Filter</strong></p></td>
 <td><p>Ändert die Punkte: glätten, ausdünnen, Höhen ergänzen, teilen und mehr</p></td>
-<td><p><span class="qms-tag qms-track">Track</span>, Ihre eingegebenen Werte in <span class="qms-tag qms-settings">Einstellungen</span></p></td>
+<td><p><span class="qms-tag qms-track">Track</span>; die meisten eingegebenen Werte: <span class="qms-tag qms-settings">Einstellungen</span></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Bei einem schreibgeschützten Track sind <strong>Stil</strong>, <strong>Aktivität</strong>, <strong>Energie</strong> und <strong>Filter</strong> deaktiviert. Das Szenario können Sie trotzdem ändern. In den Menüs der Graphen und der Tabelle der Trackpunkte ist ebenfalls alles deaktiviert, was den Track ändert.</p>
+<p>Bei einem schreibgeschützten Track sind <strong>Stil</strong>, <strong>Aktivität</strong>, <strong>Energie</strong> und <strong>Filter</strong> deaktiviert. Auch den Namen, die Texte und die Punkte können Sie nicht ändern. Sie können aber das Szenario wechseln, Grenzen festlegen und in der <strong>Historie</strong> zurückgehen.</p>
 </section>
 <section id="hinweise-und-fallstricke">
 <h2>Hinweise und Fallstricke<a class="headerlink" href="#hinweise-und-fallstricke" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Warnung</p>
-<p>Von den Werten auf dieser Seite behält eine GPX-Datei nur die Trackfarbe sowie die Aktivität jedes Punkts und ob er ausgeblendet ist. Um Szenario, Stil, Grenzen, Energiewerte und Historie zu behalten, speichern Sie das Projekt als <code class="docutils literal notranslate"><span class="pre">.qms</span></code> oder in einer Datenbank.</p>
+<p>Eine GPX-Datei speichert nicht alles. Verloren gehen das Szenario, die Grenzen, die Energiewerte und vom Stil alles außer der Trackfarbe. Die Datei listet Ihre Änderungen auf, aber nach dem erneuten Laden können Sie nicht mehr zu ihnen zurückkehren. Um alles zu behalten, speichern Sie das Projekt als <code class="docutils literal notranslate"><span class="pre">.qms</span></code> oder in einer Datenbank.</p>
 </div>
 <ul class="simple">
-<li><p>Wenn Sie den Reiter mit ungespeicherten Änderungen am Szenario schließen, fragt QMapShack, ob es sie speichern soll. Wenn Sie QMapShack beenden, gehen die Änderungen ohne Nachfrage verloren.</p></li>
-<li><p>Wurde das Szenario eines Tracks gelöscht, öffnet sich der Track mit <strong>Standard</strong>. Ein umbenanntes Szenario behält seine Tracks.</p></li>
+<li><p>Wenn Sie den Reiter mit ungespeicherten Änderungen am Szenario schließen, fragt QMapShack, ob Sie die Änderungen speichern möchten. Wenn Sie QMapShack beenden, den Track löschen oder sein Projekt schließen, gehen sie ohne Nachfrage verloren.</p></li>
+<li><p>Wenn Sie in der <strong>Historie</strong> zurückgehen und dann den Track ändern, gehen die späteren Einträge verloren.</p></li>
+<li><p>Wurde das Szenario eines Tracks gelöscht, öffnet sich der Track mit <strong>Standard</strong>. Wenn Sie ein Szenario umbenennen, bleibt es seinen Tracks zugeordnet.</p></li>
 <li><p>Ein Track auf einem GPS-Gerät merkt sich sein Szenario nicht.</p></li>
-<li><p>Die Szenariodateien liegen im Unterverzeichnis <code class="docutils literal notranslate"><span class="pre">Scenarios</span></code> Ihres <a class="reference internal" href="quickstart-main-window.html#das-hauptverzeichnis-einrichten"><span class="std std-ref">Hauptverzeichnisses</span></a>. Ohne Hauptverzeichnis fragt QMapShack beim ersten Speichern eines Szenarios nach einem Verzeichnis. Kopieren Sie die Dateien, um Ihre Anordnungen auf einem anderen Rechner zu nutzen.</p></li>
+<li><p>Die Szenariodateien liegen im Unterverzeichnis <code class="docutils literal notranslate"><span class="pre">Scenarios</span></code> Ihres <a class="reference internal" href="quickstart-main-window.html#das-hauptverzeichnis-einrichten"><span class="std std-ref">Hauptverzeichnisses</span></a>. Ohne Hauptverzeichnis fragt QMapShack beim ersten Speichern eines Szenarios nach einem Verzeichnis. Um Ihre Anordnungen auf einem anderen Computer zu nutzen, kopieren Sie die Dateien dorthin und starten Sie QMapShack neu.</p></li>
 <li><p>Die Einstellungen von QMapShack liegen unter Linux in <code class="docutils literal notranslate"><span class="pre">~/.config/QLandkarte/QMapShack.conf</span></code> und unter Windows in der Registry.</p></li>
 </ul>
 </section>
@@ -492,7 +512,8 @@ Einstellung liegt an einem von vier Orten.</p>
 <li><a class="reference internal" href="#wo-eine-einstellung-gespeichert-wird">Wo eine Einstellung gespeichert wird</a></li>
 <li><a class="reference internal" href="#mit-szenarien-arbeiten">Mit Szenarien arbeiten</a></li>
 <li><a class="reference internal" href="#die-teile">Die Teile</a></li>
-<li><a class="reference internal" href="#die-knopfe">Die Knöpfe</a></li>
+<li><a class="reference internal" href="#mit-den-graphen-arbeiten">Mit den Graphen arbeiten</a></li>
+<li><a class="reference internal" href="#die-schaltflachen">Die Schaltflächen</a></li>
 <li><a class="reference internal" href="#hinweise-und-fallstricke">Hinweise und Fallstricke</a></li>
 </ul>
 </li>

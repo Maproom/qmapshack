@@ -248,7 +248,7 @@
         <article role="main" id="furo-main-content">
           <section id="track-details">
 <h1>Track details<a class="headerlink" href="#track-details" title="Link to this heading">#</a></h1>
-<p>The track details show one track in many ways at once: graphs, a small map, a summary and a table of all points. This page explains what each part does and where each setting is kept. It also tells you which changes affect one track and which affect all tracks.</p>
+<p>The track details show one track in many ways at once: graphs, a small map, a summary and a table of all points. This page explains what each part does and where each setting is kept. It also tells you which changes affect only one track and which affect all tracks.</p>
 <p>Images: <em>Datenquelle: BEV – Bundesamt für Eich- und Vermessungswesen, CC BY 4.0</em>; <em>Datenquelle: Land Tirol -
 data.tirol.gv.at, CC BY 4.0</em>.</p>
 <section id="opening-the-track-details">
@@ -259,15 +259,20 @@ data.tirol.gv.at, CC BY 4.0</em>.</p>
 </ol>
 <a class="reference internal image-reference" href="../_images/track-details-dialog.png"><img alt="Track details dialog" src="../_images/track-details-dialog.png" style="width: 100%;" />
 </a>
-<p>The bar at the top holds the track’s name and the buttons <strong>Style</strong>, <strong>Activity</strong>, <strong>Energy</strong>, <strong>History</strong> and
-<strong>Filter</strong>, framed in blue. They change the track. With the controls framed in yellow, you choose the scenario: the
-layout of everything below. The pencil button makes the track read-only or editable, and the <strong>?</strong> button opens this page.</p>
-<p>Below the buttons is the readout. Then come the graphs, the map, the summary, the comment and the tables.</p>
+<p>The bar at the top holds the track’s name and two groups of controls:</p>
+<ul class="simple">
+<li><p>The buttons <span class="qms-num">1</span> change the track: <strong>Style</strong>, <strong>Activity</strong>, <strong>Energy</strong>, <strong>History</strong> and <strong>Filter</strong>.</p></li>
+<li><p>The scenario controls <span class="qms-num">2</span> change the layout: which parts you see below, and where. A
+scenario is a saved layout.</p></li>
+</ul>
+<p>The pencil button makes the track read-only or editable, and the <strong>?</strong> button opens this page.</p>
+<p>Below the buttons is the readout <span class="qms-num">3</span>, a line with the values at the mouse position. Then come the graphs <span class="qms-num">4</span>, the map <span class="qms-num">5</span>, the summary <span class="qms-num">6</span>, the
+comment <span class="qms-num">7</span> and the tables <span class="qms-num">8</span> <span class="qms-num">9</span> <span class="qms-num">10</span>.</p>
 </section>
 <section id="where-a-setting-is-kept">
 <h2>Where a setting is kept<a class="headerlink" href="#where-a-setting-is-kept" title="Link to this heading">#</a></h2>
-<p>Before you change something, ask yourself: should this look the same for every track, or only for this one? Every
-setting lives in one of four places.</p>
+<p>Before you change something, ask yourself: should this look the same for every track, or only for this one? A
+setting is kept in one of three places, or not at all.</p>
 <div class="qms-places docutils container">
 <div class="qms-place qms-scenario admonition">
 <p class="admonition-title">Scenario: the layout</p>
@@ -277,7 +282,7 @@ setting lives in one of four places.</p>
 <li><p>Each graph: values, axis side, line colors, distance or time, filled or lines, activities</p></li>
 <li><p>Graph limits</p></li>
 <li><p>Columns of the point table</p></li>
-<li><p>Waypoint names in the graphs</p></li>
+<li><p>Labels in the graphs, such as waypoint names</p></li>
 <li><p>Readout shown or hidden</p></li>
 </ul>
 </div>
@@ -300,9 +305,9 @@ setting lives in one of four places.</p>
 <ul class="simple">
 <li><p>Line width, arrows and gradient limits set to <strong>All tracks</strong></p></li>
 <li><p>Activity colors</p></li>
-<li><p>The last values entered in each filter</p></li>
+<li><p>The last values entered in most filters</p></li>
 <li><p>Surface databases and surface details</p></li>
-<li><p>Default values for energy use</p></li>
+<li><p>The last values entered for energy use</p></li>
 <li><p>The folder of the scenario files</p></li>
 </ul>
 </div>
@@ -310,7 +315,7 @@ setting lives in one of four places.</p>
 <p class="admonition-title">Not kept: just for now</p>
 <p>These start fresh each time the tab opens.</p>
 <ul class="simple">
-<li><p>Zoom of the small map</p></li>
+<li><p>Zoom of the small map and the graphs</p></li>
 <li><p>Which points the table shows (at first <strong>Visible</strong>)</p></li>
 <li><p>Whether the filter window is open</p></li>
 <li><p>The readout’s columns: they follow the track’s data and the window’s width</p></li>
@@ -320,7 +325,7 @@ setting lives in one of four places.</p>
 </section>
 <section id="working-with-scenarios">
 <h2>Working with scenarios<a class="headerlink" href="#working-with-scenarios" title="Link to this heading">#</a></h2>
-<p>A scenario is a saved layout, not part of the track. A hike, a bike ride and a ski day may each want different graphs. Make one scenario for each and switch between them with the scenario list at the top right. Each track remembers the scenario it used last.</p>
+<p>A scenario is not part of the track. A hike, a bike ride and a ski day may each want different graphs. Make one scenario for each and switch between them with the scenario list <span class="qms-num">2</span> at the top right. Each track remembers the scenario it used last, once you save its project.</p>
 <ol class="arabic simple">
 <li><p>Click <strong>Scenario → Arrange…</strong> to move, resize, add or remove parts, or to change a graph. A <code class="docutils literal notranslate"><span class="pre">*</span></code> after the scenario’s name means it has unsaved changes.</p></li>
 <li><p>Click <strong>Scenario → Save</strong> to keep the change in the scenario. Every track that uses this scenario shows the change.</p></li>
@@ -340,50 +345,61 @@ setting lives in one of four places.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Readout</p></td>
+<tr class="row-even"><td><p><strong>Readout</strong> <span class="qms-num">3</span></p></td>
 <td><p>The values at the mouse position and of a selected range</p></td>
 <td><p><span class="qms-tag qms-scenario">Scenario</span>: shown or hidden</p></td>
 </tr>
-<tr class="row-odd"><td><p>Graphs</p></td>
+<tr class="row-odd"><td><p><strong>Graphs</strong> <span class="qms-num">4</span></p></td>
 <td><p>One or more values along the distance or the time</p></td>
 <td><p><span class="qms-tag qms-scenario">Scenario</span>, <span class="qms-tag qms-track">Track</span> for <strong>Only this track</strong> limits</p></td>
 </tr>
-<tr class="row-even"><td><p>Map</p></td>
+<tr class="row-even"><td><p><strong>Map</strong> <span class="qms-num">5</span></p></td>
 <td><p>A small map of the track, drawn with the maps of your map view</p></td>
 <td><p><span class="qms-tag qms-none">Not kept</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Summary</p></td>
+<tr class="row-odd"><td><p><strong>Summary</strong> <span class="qms-num">6</span></p></td>
 <td><p>Length, ascent and descent, times, speeds, start and end</p></td>
 <td><p>Computed from the track</p></td>
 </tr>
-<tr class="row-even"><td><p>Comment</p></td>
+<tr class="row-even"><td><p><strong>Comment</strong> <span class="qms-num">7</span></p></td>
 <td><p>The description, comment and links of the track</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Summary and comment</p></td>
-<td><p>Summary and comment in one part</p></td>
+<tr class="row-odd"><td><p><strong>Summary and comment</strong></p></td>
+<td><p>Both of the above in one part</p></td>
 <td><p>Computed from the track, <span class="qms-tag qms-track">Track</span></p></td>
 </tr>
-<tr class="row-even"><td><p>Activities</p></td>
+<tr class="row-even"><td><p><strong>Track points</strong> <span class="qms-num">8</span></p></td>
+<td><p>The point table, with one row for each trackpoint</p></td>
+<td><p>Columns: <span class="qms-tag qms-scenario">Scenario</span>; points: <span class="qms-tag qms-none">Not kept</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Activities</strong> <span class="qms-num">9</span></p></td>
 <td><p>One row per activity, once the track has more than one</p></td>
 <td><p><span class="qms-tag qms-track">Track</span>, the colors in <span class="qms-tag qms-settings">Settings</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Surface</p></td>
+<tr class="row-even"><td><p><strong>Surface</strong></p></td>
 <td><p>The surface along the track, from surface databases</p></td>
 <td><p><span class="qms-tag qms-settings">Settings</span></p></td>
 </tr>
-<tr class="row-even"><td><p>Point info</p></td>
-<td><p>Waypoints and other information along the track</p></td>
-<td><p><span class="qms-tag qms-track">Track</span></p></td>
-</tr>
-<tr class="row-odd"><td><p>Point table</p></td>
-<td><p>One row for each trackpoint</p></td>
-<td><p>Columns: <span class="qms-tag qms-scenario">Scenario</span>; points: <span class="qms-tag qms-none">Not kept</span></p></td>
+<tr class="row-odd"><td><p><strong>Track point information</strong> <span class="qms-num">10</span></p></td>
+<td><p>Waypoints near the track, and your notes on trackpoints</p></td>
+<td><p>Notes: <span class="qms-tag qms-track">Track</span>; waypoints: in the project</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Rest the mouse on a graph to see all values at that point and of the selected range, including the date and time. Right-click a graph and click <strong>Graph…</strong> to change it, or <strong>Limits…</strong> to set its limits. The mouse wheel zooms the small map in the same steps as the map view.</p>
+</section>
+<section id="working-with-the-graphs">
+<h2>Working with the graphs<a class="headerlink" href="#working-with-the-graphs" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>See values:</strong> rest the mouse on a graph. You see all values at that point, including the date and time.</p></li>
+<li><p><strong>Zoom:</strong> turn the mouse wheel, and drag the graph to move it. To see everything again, right-click the graph and click
+<strong>Reset Zoom</strong>. The wheel also zooms the small map <span class="qms-num">5</span>.</p></li>
+<li><p><strong>Select a range:</strong> click its start, then its end. A small toolbar shows what you can do with the range. Click the graph
+again to clear it. While a range is selected, most buttons and the scenario list are switched off.</p></li>
+<li><p><strong>Change a graph:</strong> right-click it and click <strong>Graph…</strong>.</p></li>
+<li><p><strong>Set limits:</strong> right-click the graph and click <strong>Limits…</strong>. A limit applies to every graph that shows the same value.</p></li>
+</ul>
 </section>
 <section id="the-buttons">
 <h2>The buttons<a class="headerlink" href="#the-buttons" title="Link to this heading">#</a></h2>
@@ -406,33 +422,34 @@ setting lives in one of four places.</p>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Energy</strong></p></td>
-<td><p>Energy use for cycling, from weight, wind, ground and more</p></td>
+<td><p>Energy use for cycling, from weight, wind, ground and more; needs times and elevations</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>History</strong></p></td>
-<td><p>Lists every change; select one to go back to it</p></td>
+<td><p>Lists changes to the points, the activity and the texts; select one to go back to it</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Filter</strong></p></td>
 <td><p>Changes the points: smooth, reduce, add elevation, split and more</p></td>
-<td><p><span class="qms-tag qms-track">Track</span>, your entered values in <span class="qms-tag qms-settings">Settings</span></p></td>
+<td><p><span class="qms-tag qms-track">Track</span>, most entered values in <span class="qms-tag qms-settings">Settings</span></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>On a read-only track, <strong>Style</strong>, <strong>Activity</strong>, <strong>Energy</strong> and <strong>Filter</strong> are switched off. You can still change the scenario. In the menus of the graphs and the point table, everything that changes the track is switched off, too.</p>
+<p>On a read-only track, <strong>Style</strong>, <strong>Activity</strong>, <strong>Energy</strong> and <strong>Filter</strong> are switched off. You cannot change the name, the texts or the points either. You can still change the scenario, set limits and go back in the <strong>History</strong>.</p>
 </section>
 <section id="notes-and-pitfalls">
 <h2>Notes and pitfalls<a class="headerlink" href="#notes-and-pitfalls" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Of the values on this page, a GPX file keeps only the track color, and the activity of each point and whether it is hidden. To keep the scenario, the style, the limits, the energy values and the history, save the project as <code class="docutils literal notranslate"><span class="pre">.qms</span></code> or into a database.</p>
+<p>A GPX file does not keep everything. It loses the scenario, the limits, the energy values and all of the style except the track color. It lists your changes, but you cannot go back to them after loading the file again. To keep everything, save the project as <code class="docutils literal notranslate"><span class="pre">.qms</span></code> or into a database.</p>
 </div>
 <ul class="simple">
-<li><p>When you close the tab with unsaved scenario changes, QMapShack asks whether to save them. When you quit QMapShack, the changes are lost without a question.</p></li>
+<li><p>When you close the tab with unsaved scenario changes, QMapShack asks whether to save them. When you quit QMapShack, delete the track or close its project, the changes are lost without a question.</p></li>
+<li><p>If you go back in the <strong>History</strong> and then change the track, the later entries are lost.</p></li>
 <li><p>If a track’s scenario was deleted, the track opens with <strong>Standard</strong>. A renamed scenario keeps its tracks.</p></li>
 <li><p>A track on a GPS device does not remember its scenario.</p></li>
-<li><p>The scenario files are in the subfolder <code class="docutils literal notranslate"><span class="pre">Scenarios</span></code> of your <a class="reference internal" href="quickstart-main-window.html#setting-up-the-home-folder"><span class="std std-ref">home folder</span></a>. Without a home folder, QMapShack asks for a folder the first time you save a scenario. Copy the files to use your layouts on another computer.</p></li>
+<li><p>The scenario files are in the subfolder <code class="docutils literal notranslate"><span class="pre">Scenarios</span></code> of your <a class="reference internal" href="quickstart-main-window.html#setting-up-the-home-folder"><span class="std std-ref">home folder</span></a>. Without a home folder, QMapShack asks for a folder the first time you save a scenario. To use your layouts on another computer, copy the files there and restart QMapShack.</p></li>
 <li><p>The QMapShack settings are in <code class="docutils literal notranslate"><span class="pre">~/.config/QLandkarte/QMapShack.conf</span></code> on Linux and in the registry on Windows.</p></li>
 </ul>
 </section>
@@ -490,6 +507,7 @@ setting lives in one of four places.</p>
 <li><a class="reference internal" href="#where-a-setting-is-kept">Where a setting is kept</a></li>
 <li><a class="reference internal" href="#working-with-scenarios">Working with scenarios</a></li>
 <li><a class="reference internal" href="#the-parts">The parts</a></li>
+<li><a class="reference internal" href="#working-with-the-graphs">Working with the graphs</a></li>
 <li><a class="reference internal" href="#the-buttons">The buttons</a></li>
 <li><a class="reference internal" href="#notes-and-pitfalls">Notes and pitfalls</a></li>
 </ul>

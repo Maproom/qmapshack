@@ -304,7 +304,7 @@ void IGisProject::setSortingFolder(sorting_folder_e s) {
   }
 }
 
-void IGisProject::setChanged() {
+void IGisProject::postAutoActions() {
   if (isAutoSave()) {
     if (!autoSavePending) {
       autoSavePending = true;
@@ -318,13 +318,20 @@ void IGisProject::setChanged() {
       CGisWorkspace::self().postEventForWks(new CEvtA2WSync(getKey()));
     }
   }
+}
+
+void IGisProject::setChanged() {
+  // Saving a project with items still missing destroys its file. The load thread catches up when it is done.
+  if (!isLoading()) {
+    postAutoActions();
+  }
   updateDecoration(eMarkChanged, eMarkNone);
   updateItems();
 }
 
 void IGisProject::setAutoSave(bool on) {
   // make sure project is saved one more time to remove autoSave flag in storage
-  if (!on && IWksItem::isAutoSave()) {
+  if (!on && IWksItem::isAutoSave() && !isLoading()) {
     CGisWorkspace::self().postEventForWks(new CEvtA2WSave(getKey()));
   }
 

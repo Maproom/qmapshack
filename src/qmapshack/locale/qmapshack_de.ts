@@ -15137,8 +15137,8 @@ nach der Höhe.</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="132"/>
-        <source>Hide DEM behind others</source>
-        <translation>Versteckt DEM hinter den anderen</translation>
+        <source>Show DEM on top of others</source>
+        <translation>DEM überdeckt die anderen</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="135"/>
@@ -15152,8 +15152,8 @@ nach der Höhe.</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="150"/>
-        <source>Hide DEM behind previous one</source>
-        <translation>Versteckt DEM hinter dem vorherigen</translation>
+        <source>Show DEM on top of previous one</source>
+        <translation>DEM überdeckt das vorherige</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="153"/>
@@ -15167,8 +15167,8 @@ nach der Höhe.</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="168"/>
-        <source>Show DEM on top of next one</source>
-        <translation>DEM überlagert das nächste</translation>
+        <source>Hide DEM behind next one</source>
+        <translation>Versteckt DEM hinter dem nächsten</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="171"/>
@@ -15182,8 +15182,8 @@ nach der Höhe.</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="186"/>
-        <source>Show DEM on top of others</source>
-        <translation>DEM überlagert die anderen</translation>
+        <source>Hide DEM behind others</source>
+        <translation>Versteckt DEM hinter den anderen</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="189"/>
@@ -18533,7 +18533,7 @@ Dateiname: %1</translation>
     <message>
         <location filename="../map/IMapList.ui" line="165"/>
         <source>Show map on top of next map</source>
-        <translation>Die Karte überlagert die nächste</translation>
+        <translation>Die Karte überdeckt die nächste</translation>
     </message>
     <message>
         <location filename="../map/IMapList.ui" line="168"/>
@@ -18543,7 +18543,7 @@ Dateiname: %1</translation>
     <message>
         <location filename="../map/IMapList.ui" line="183"/>
         <source>Show map on top of others</source>
-        <translation>Die Karte überlagert die anderen</translation>
+        <translation>Die Karte überdeckt die anderen</translation>
     </message>
     <message>
         <source>Reload Maps</source>

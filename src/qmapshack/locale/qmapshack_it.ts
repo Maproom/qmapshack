@@ -14968,8 +14968,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="132"/>
-        <source>Hide DEM behind others</source>
-        <translation type="unfinished">Nascondi il DEM dietro gli altri</translation>
+        <source>Show DEM on top of others</source>
+        <translation type="unfinished">Mostra il DEM sopra gli altri</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="135"/>
@@ -14983,8 +14983,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="150"/>
-        <source>Hide DEM behind previous one</source>
-        <translation>Nascondi DEM dietro quello precedente</translation>
+        <source>Show DEM on top of previous one</source>
+        <translation>Mostra DEM sopra a quello precedente</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="153"/>
@@ -14998,8 +14998,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="168"/>
-        <source>Show DEM on top of next one</source>
-        <translation>Mostra DEM sopra al successivo</translation>
+        <source>Hide DEM behind next one</source>
+        <translation>Nascondi DEM dietro al successivo</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="171"/>
@@ -15013,8 +15013,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="186"/>
-        <source>Show DEM on top of others</source>
-        <translation type="unfinished">Mostra il DEM sopra gli altri</translation>
+        <source>Hide DEM behind others</source>
+        <translation type="unfinished">Nascondi il DEM dietro gli altri</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="189"/>

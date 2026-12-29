@@ -20355,6 +20355,11 @@ Tablica sa svim opisima bit će prikazana u dijalogu s detaljima traga, a za ozn
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="253"/>
+        <source>Set a scenario for the track.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/IScrOptTrk.ui" line="253"/>
         <source>Replace elevation by the view&apos;s DEM data.</source>
         <translation>Zamijeni elevaciju DEM podacima pogleda.</translation>
     </message>

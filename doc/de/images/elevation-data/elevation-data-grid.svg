@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="760" height="320" fill="#fff"/>
+  <!-- the grid of heights -->
+  <text x="150" y="32" font-size="19" font-weight="bold" text-anchor="middle">Höhendaten</text>
+  <text x="150" y="54" font-size="13" fill="#555" text-anchor="middle">eine Höhe für jeden Ort</text>
+  <g stroke="#333" stroke-width="1">
+    <rect x="30" y="80" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="90" y="80" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="150" y="80" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="210" y="80" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="30" y="130" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="90" y="130" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="150" y="130" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="210" y="130" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="30" y="180" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="90" y="180" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="150" y="180" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="210" y="180" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="30" y="230" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="90" y="230" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="150" y="230" width="60" height="50" fill="#dfe5ea"/>
+    <rect x="210" y="230" width="60" height="50" fill="#dfe5ea"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="60" y="110">812</text>
+    <text x="120" y="110">845</text>
+    <text x="180" y="110">901</text>
+    <text x="240" y="110">934</text>
+    <text x="60" y="160">838</text>
+    <text x="120" y="160">890</text>
+    <text x="180" y="160">978</text>
+    <text x="240" y="160">1021</text>
+    <text x="60" y="210">861</text>
+    <text x="120" y="210">942</text>
+    <text x="180" y="210">1064</text>
+    <text x="240" y="210">1116</text>
+    <text x="60" y="260">873</text>
+    <text x="120" y="260">968</text>
+    <text x="180" y="260">1102</text>
+    <text x="240" y="260">1190</text>
+  </g>
+  <rect x="210" y="180" width="60" height="50" fill="none" stroke="#e00000" stroke-width="3"/>
+  <!-- arrows -->
+  <g stroke="#333" stroke-width="2.5" fill="none">
+    <path d="M290 150 L385 105" marker-end="url(#arrow)"/>
+    <path d="M290 210 L385 245" marker-end="url(#arrow)"/>
+  </g>
+  <!-- read -->
+  <text x="410" y="80" font-size="19" font-weight="bold">Ablesen</text>
+  <text x="410" y="102" font-size="13" fill="#555">immer, wenn das DEM aktiv ist</text>
+  <rect x="410" y="114" width="180" height="30" fill="#f0f0f0" stroke="#333"/>
+  <text x="500" y="134" text-anchor="middle">Höhe: 1116m</text>
+  <!-- paint -->
+  <text x="410" y="200" font-size="19" font-weight="bold">Darstellen</text>
+  <text x="410" y="222" font-size="13" fill="#555">nur, wenn Sie möchten</text>
+  <g stroke="#333" stroke-width="1">
+    <rect x="410" y="234" width="45" height="18" fill="#7373ff"/>
+    <rect x="455" y="234" width="45" height="18" fill="#73a4ff"/>
+    <rect x="500" y="234" width="45" height="18" fill="#73f7ff"/>
+    <rect x="545" y="234" width="45" height="18" fill="#73ffd6"/>
+    <rect x="410" y="252" width="45" height="18" fill="#7399ff"/>
+    <rect x="455" y="252" width="45" height="18" fill="#73e7ff"/>
+    <rect x="500" y="252" width="45" height="18" fill="#73ff95"/>
+    <rect x="545" y="252" width="45" height="18" fill="#90ff73"/>
+    <rect x="410" y="270" width="45" height="18" fill="#73bbff"/>
+    <rect x="455" y="270" width="45" height="18" fill="#73ffca"/>
+    <rect x="500" y="270" width="45" height="18" fill="#d0ff73"/>
+    <rect x="545" y="270" width="45" height="18" fill="#ffe173"/>
+    <rect x="410" y="288" width="45" height="18" fill="#73cdff"/>
+    <rect x="455" y="288" width="45" height="18" fill="#73ffa4"/>
+    <rect x="500" y="288" width="45" height="18" fill="#fff573"/>
+    <rect x="545" y="288" width="45" height="18" fill="#ff7373"/>
+  </g>
+</svg>

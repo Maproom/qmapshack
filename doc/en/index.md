@@ -14,6 +14,7 @@ pages/quickstart
 pages/user-interface
 pages/workspace
 pages/map-stack
+pages/elevation-data
 pages/track-details
 genindex
 ```
@@ -23,6 +24,8 @@ genindex
 - [Everything starts with a click](pages/user-interface.md): the one idea behind the user interface, on a single page.
 - [The workspace is your desk](pages/workspace.md): how the workspace, files and databases work together.
 - [The map is a stack of sheets](pages/map-stack.md): which of your maps you see, and how to combine them.
+- [Elevation data is a grid of heights](pages/elevation-data.md): what QMapShack does with elevation data, and why the
+    order of several DEMs matters.
 - [Track details](pages/track-details.md): what each part of a track's details shows, and where each setting
     is kept.
 - [Index](genindex): find a topic by keyword.

@@ -9,6 +9,7 @@ mistake, `<file>:<line>: <message>`, and returns the number of mistakes. Needs n
 
 import ast
 import fnmatch
+import json
 import re
 import sys
 from pathlib import Path
@@ -41,6 +42,8 @@ HTML = re.compile(r"<!--|</?[A-Za-z][\w-]*(\s[^<>]*)?/?>")
 VERSION_NOTE = re.compile(r"\*(Since|Removed in) QMapShack \d+\.\d+(\.\d+)?\*")
 # A whole line in italics that starts like a version note.
 VERSION_NOTE_LIKE = re.compile(r"^\*(Since|Removed|Deprecated|Applies|Added|New)\b[^*]*\*$")
+# A numbered mark of one of the page's images.
+NUMBER_MARK = re.compile(r"(?:&nbsp;)?\[(\d+)\]\{\.qms-num\}")
 WORD = re.compile(r"[A-Za-z][\w'’-]*")
 CODE = re.compile(r"(`+).+?\1")
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)\]>]+")
@@ -53,6 +56,7 @@ SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[" + CAPITALS + r"0-9*`\[(\"“„«
 def strip_inline(text):
     """Text as a reader reads it: without code, link targets and roles; a UI label becomes '§'."""
     text = CODE.sub(" ", text)
+    text = NUMBER_MARK.sub("", text)
     text = URL.sub(" ", text)
     text = re.sub(r"\{[\w:-]+\}", " ", text)
     # Not a gap: "Click **Apply** on" must not read as "click on".
@@ -146,7 +150,26 @@ class Page:
         for number, line in enumerate(self.lines, 1):
             if "\t" in line:
                 self.report(number, "tab character; indent with four spaces")
+        self.check_number_marks()
         self.scan()
+
+    def check_number_marks(self):
+        """Every number the text refers to is a mark of one of the page's images."""
+        used = [(number, int(match.group(1))) for number, line in enumerate(self.lines, 1)
+                for match in NUMBER_MARK.finditer(CODE.sub(" ", line))]
+        if not used:
+            return
+        shot_file = self.path.parent.parent / "shots" / f"{self.path.stem}.json"
+        try:
+            shots = json.loads(shot_file.read_text(encoding="utf-8")).get("shots", []) if shot_file.exists() else []
+        except ValueError as e:
+            self.report(used[0][0], f"the page's numbers cannot be checked, {shot_file.name} is broken: {e}")
+            return
+        shown = {mark["number"] for shot in shots for mark in shot.get("mark", []) if "number" in mark}
+        for line, number in used:
+            if number not in shown:
+                self.report(line, f"number {number} is on none of the page's images; mark it there, or take it out "
+                                  "of the text")
 
     def scan(self):
         headings = {}

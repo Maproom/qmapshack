@@ -69,6 +69,9 @@ class CShotMarkOverlay : public QWidget {
 
   void show(const QList<CShotMarks::placed_t>& marks, const QRect& candidate) {
     this->marks = marks;
+    // As CShotMarks::paint() does for an image: numbers last, over the other marks.
+    std::stable_partition(this->marks.begin(), this->marks.end(),
+                          [](const CShotMarks::placed_t& p) { return "number" != p.mark.shape; });
     this->candidate = candidate;
     setGeometry(parentWidget()->rect());
     raise();
@@ -254,6 +257,10 @@ void CShotMarker::setMarker(const QString& kind) {
 }
 
 void CShotMarker::setMarks(const QJsonArray& marks) {
+  // A number being placed was taken as the lowest free one of the marks before.
+  if (eIdle != mode && marks != this->marks) {
+    cancel("The marks changed; no mark was placed.");
+  }
   this->marks = marks;
   if (const QString& problem = CShotMarks::parse(marks, selectedMarks); !problem.isEmpty()) {
     report(QString("The selected image's marks cannot be read: %1.").arg(problem));
@@ -284,6 +291,9 @@ QJsonObject CShotMarker::shaped(const QJsonObject& mark) const {
     out["color"] = marker.section('-', 1);
   } else if ("frame" == marker || "disc" == marker || "arrow" == marker) {
     out["shape"] = marker;
+  } else if ("number" == marker) {
+    out["shape"] = marker;
+    out["number"] = CShotMarks::lowestFreeNumber(marks);
   } else {
     out["shape"] = "cursor";
     out["cursor"] = marker;
@@ -314,7 +324,7 @@ void CShotMarker::markAtPointer(const QString& row) {
     step();
     return;
   }
-  if (eTail == mode) {
+  if (eSecondClick == mode) {
     return;
   }
   if (marker.isEmpty()) {
@@ -381,14 +391,17 @@ void CShotMarker::accept() {
   const candidate_t& chosen = candidates.at(current);
   QJsonObject mark = shaped(chosen.mark);
   mark["name"] = chosen.name;
-  if ("arrow" == marker) {
+  if ("arrow" == marker || "number" == marker) {
     head = mark;
     if (eIdle == mode) {
       send("marking 1");
     }
-    mode = eTail;
+    mode = eSecondClick;
     refresh();
-    report(QString("Click where the arrow to %1 starts. Escape cancels.").arg(chosen.name));
+    report("arrow" == marker ? QString("Click where the arrow to %1 starts. Escape cancels.").arg(chosen.name)
+                             : QString("Click where the number %1 for %2 goes. Escape cancels.")
+                                   .arg(mark["number"].toInt())
+                                   .arg(chosen.name));
     return;
   }
   finish(mark);
@@ -453,6 +466,41 @@ void CShotMarker::frameGroup(const QRect& area) {
   mark = shaped(mark);
   mark["name"] = (1 == inside.size()) ? nameOf(inside.first())
                                       : QString("%1 to %2").arg(nameOf(inside.first()), nameOf(inside.last()));
+  finish(mark);
+}
+
+void CShotMarker::placeSecond(const QPoint& global) {
+  const bool isArrow = "arrow" == marker;
+  // Placed with any tail and any place, for its target's area.
+  QJsonObject mark = head;
+  if (isArrow) {
+    mark["tail"] = QJsonArray{1, 0};
+  } else {
+    mark["at"] = QJsonArray{0.5, 0.5};
+  }
+  QList<CShotMarks::mark_t> parsed;
+  CShotMarks::placed_t placed;
+  if (!CShotMarks::parse(QJsonArray{mark}, parsed).isEmpty() ||
+      !CShotMarks::place(parsed.first(), windowShot(), placed).isEmpty()) {
+    cancel(isArrow ? "What the arrow points at is gone; no mark was placed."
+                   : "What the number is for is gone; no mark was placed.");
+    return;
+  }
+  if (isArrow) {
+    const QPoint tail = CShotMarks::snap(global - placed.area.center());
+    if (placed.area.contains(placed.area.center() + tail)) {
+      refuse("The arrow has to start outside what it points at; click further away. Escape cancels.");
+      return;
+    }
+    mark["tail"] = QJsonArray{tail.x(), tail.y()};
+  } else {
+    if (!placed.window->rect().contains(placed.window->mapFromGlobal(global))) {
+      refuse("The number has to lie in the same window as what it is for. Escape cancels.");
+      return;
+    }
+    const QPointF at = CShotMarks::fractionOf(placed.area, global);
+    mark["at"] = QJsonArray{at.x(), at.y()};
+  }
   finish(mark);
 }
 
@@ -574,26 +622,8 @@ bool CShotMarker::eventFilter(QObject* watched, QEvent* event) {
       } else if (eChoosing == mode) {
         pressedAt.reset();
         accept();
-      } else if (eTail == mode) {
-        // Placed as an arrow with any tail, for its target's centre.
-        QJsonObject probe = head;
-        probe["tail"] = QJsonArray{1, 0};
-        QList<CShotMarks::mark_t> parsed;
-        CShotMarks::placed_t placed;
-        if (CShotMarks::parse(QJsonArray{probe}, parsed).isEmpty() &&
-            CShotMarks::place(parsed.first(), windowShot(), placed).isEmpty()) {
-          const QPoint tail =
-              CShotMarks::snap(static_cast<QMouseEvent*>(event)->globalPosition().toPoint() - placed.area.center());
-          if (placed.area.contains(placed.area.center() + tail)) {
-            refuse("The arrow has to start outside what it points at; click further away. Escape cancels.");
-            return true;
-          }
-          QJsonObject mark = head;
-          mark["tail"] = QJsonArray{tail.x(), tail.y()};
-          finish(mark);
-        } else {
-          cancel("What the arrow points at is gone; no mark was placed.");
-        }
+      } else if (eSecondClick == mode) {
+        placeSecond(static_cast<QMouseEvent*>(event)->globalPosition().toPoint());
       }
       return true;
     }

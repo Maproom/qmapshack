@@ -131,7 +131,8 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
   `frame-yellow`/`frame-blue`), with a thin light outline. A frame always waits for a click or a drag after
   Ctrl+Shift+F10; a drag frames the outermost addressable widgets completely inside it and shown whole (`group`,
   `CShotMarker::frameGroup()`). The hand cursor is a drawn pointing hand with light finger lines: DejaVu's U+261D is
-  an outline glyph and fills to a blob. `CShotMarks::icon()` draws the panel's marker buttons with the same code.
+  an outline glyph and fills to a blob. A number is a solid disc, drawn over the other marks; its color is also
+  `.qms-num` in `doc/_static/qms-layout.css`. `CShotMarks::icon()` draws the panel's marker buttons with the same code.
 - **`--only` is not a path glob**: `*` crosses `/`. Quote it.
 - **An exposure is built by `shootOne()` and deleted when the shot returns.** Its `TYPE` needs
   `Q_OBJECT` or `SHOT_EXPOSE` does not compile; the built widget is checked against
@@ -263,7 +264,7 @@ The writer's guide is `doc/WRITING_DOCS.md`: short, facts only, updated with eve
    writing it; mark what is unchecked.
 2. English text section by section, then the shots, then each translation: text, shot files copied from English,
    images taken in that language.
-3. Mark in the image what the text names (frame, disc, cursor, arrow); a menu entry is highlighted (`active`), never
+3. Mark in the image what the text names (frame, disc, cursor, arrow, number); a menu entry is highlighted (`active`), never
    framed. One image per list item.
 4. An action is a list item holding a right-aligned `{image}` of the detail it names: at most 300 px wide, no wider
    than its content, as low as its marks allow (`doc/_static/qms-layout.css`). An image too wide to sit beside its

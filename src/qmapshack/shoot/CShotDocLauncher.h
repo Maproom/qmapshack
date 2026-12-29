@@ -89,6 +89,8 @@ class CShotDocLauncher : public QObject {
   void addMark(const QString& id, const QJsonObject& mark);
   /** @brief Take the selected image's mark at @p index off. */
   void removeMark(qint32 index);
+  /** @brief Ask for another number for the selected image's mark at @p index; nothing when it is no number. */
+  void changeNumber(qint32 index);
   /** @brief Tell the state the selected image and its marks; quiet when there is none. */
   void sendSelection();
 

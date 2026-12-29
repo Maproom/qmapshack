@@ -83,3 +83,14 @@ article .admonition.qms-place ul {
 .qms-tag.qms-none {
   border-style: dashed;
 }
+
+/* A numbered mark of an image: the map&nbsp;[5]{.qms-num}; the image tool draws its disc in the same color. */
+.qms-num {
+  padding: 0.15em 0.5em;
+  border-radius: 1em;
+  font-size: 0.8em;
+  font-weight: 700;
+  vertical-align: 0.08em;
+  background: #d70000;
+  color: #fff;
+}

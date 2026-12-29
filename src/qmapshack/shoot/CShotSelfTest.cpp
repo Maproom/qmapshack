@@ -5635,6 +5635,14 @@ void checkMarks(CHarness& h) {
       {"an arrow at it",
        {{"widget", toolbar}, {"part", "action"}, {"action", entry}, {"shape", "arrow"}, {"tail", QJsonArray{90, 70}}},
        main},
+      {"a number on it",
+       {{"widget", toolbar},
+        {"part", "action"},
+        {"action", entry},
+        {"shape", "number"},
+        {"number", 12},
+        {"at", QJsonArray{0.9, 0.9}}},
+       main},
       {"a disc on a slider's knob", {{"root", "window"}, {"widget", "probeSlider"}, {"part", "handle"}}, p.window},
       {"a frame on a docker's tab", {{"widget", tabbed}, {"part", "tab"}}, main},
       {"a disc on the arrow of a workspace row, as tall as its status line makes it",
@@ -5967,6 +5975,80 @@ void checkMarks(CHarness& h) {
               compact(placed));
     }
 
+    // A number takes a second click for its place, in the same window; its value is the lowest free one.
+    {
+      const QPoint windowHome = p.window->pos();
+      p.window->move(p.window->pos() + QGuiApplication::primaryScreen()->geometry().center() - atTool());
+      p.window->raise();
+      settle();
+      QStringList sent;
+      QStringList reported;
+      CShotMarker marker([&sent](const QString& line) { sent << line; },
+                         [&reported](const QString& line) { reported << line; }, nullptr);
+      marker.setShot(dialogShot);
+      marker.setMarks({QJsonObject{{"root", "window"},
+                                   {"widget", "probeButton"},
+                                   {"shape", "number"},
+                                   {"number", 1},
+                                   {"at", QJsonArray{0.5, 0.5}}}});
+      marker.setMarker("number");
+      QCursor::setPos(atTool());
+      settle();
+      marker.markAtPointer("selftest/number");
+      marker.confirm();
+      const auto click = [&p](const QPoint& global) {
+        QMouseEvent event(QEvent::MouseButtonRelease, QPointF(p.window->mapFromGlobal(global)), QPointF(global),
+                          Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(p.window, &event);
+      };
+      const auto placed = [&sent]() {
+        const QStringList& lines = sent.filter("mark-placed ");
+        return QJsonDocument::fromJson(lines.value(0).section('\t', 1).toUtf8()).object();
+      };
+      click(p.window->mapToGlobal(QPoint(-40, -40)));
+      const bool refused = placed().isEmpty() && reported.value(reported.size() - 1).contains("same window");
+      const QRect tool(p.tool->mapToGlobal(QPoint(0, 0)), p.tool->size());
+      click(tool.topLeft() + QPoint(tool.width() / 2, 0));
+      marker.cancel();
+      QToolTip::hideText();
+      const QJsonObject& mark = placed();
+      const QJsonArray& at = mark["at"].toArray();
+      p.window->move(windowHome);
+      settle();
+      verdict("marks: a number outside the window is refused", refused, reported.join(" / "));
+      verdict("marks: a number goes where the second click is, with the lowest free value",
+              "probeTool" == mark["widget"].toString() && 2 == mark["number"].toInt() &&
+                  qAbs(at.at(0).toDouble(-1) - 0.5) < 0.05 && 0.0 == at.at(1).toDouble(-1),
+              compact(mark));
+    }
+
+    // Other marks while a number waits for its place: it is dropped, its value may be taken now.
+    {
+      const QPoint windowHome = p.window->pos();
+      p.window->move(p.window->pos() + QGuiApplication::primaryScreen()->geometry().center() - atTool());
+      p.window->raise();
+      settle();
+      QStringList sent;
+      QStringList reported;
+      CShotMarker marker([&sent](const QString& line) { sent << line; },
+                         [&reported](const QString& line) { reported << line; }, nullptr);
+      marker.setShot(dialogShot);
+      marker.setMarker("number");
+      QCursor::setPos(atTool());
+      settle();
+      marker.markAtPointer("selftest/number");
+      marker.confirm();
+      marker.setMarks({});
+      const bool kept = !sent.contains("marking 0");
+      marker.setMarks({QJsonObject{{"root", "window"}, {"widget", "probeButton"}}});
+      const bool dropped = sent.contains("marking 0") && sent.filter("mark-placed ").isEmpty();
+      marker.cancel();
+      p.window->move(windowHome);
+      settle();
+      verdict("marks: a number being placed is dropped when the marks change, and only then", kept && dropped,
+              reported.join(" / "));
+    }
+
     // A widget scrolled out of view lies under the rectangle too, but is not framed.
     {
       QScrollArea scroll;
@@ -6040,11 +6122,76 @@ void checkMarks(CHarness& h) {
   const QList<std::tuple<QString, QJsonObject, QString>> refusedMarks = {
       {"an unknown color", {{"widget", leftName}, {"color", "green"}}, "unknown color"},
       {"a color on a disc", {{"widget", leftName}, {"shape", "disc"}, {"color", "yellow"}}, "only a frame"},
-      {"a group on a disc", {{"widget", leftName}, {"shape", "disc"}, {"group", QJsonArray{tabbed}}}, "a group"}};
+      {"a group on a disc", {{"widget", leftName}, {"shape", "disc"}, {"group", QJsonArray{tabbed}}}, "a group"},
+      {"a number mark without its number",
+       {{"widget", leftName}, {"shape", "number"}, {"at", QJsonArray{0.5, 0.5}}},
+       "no number"},
+      {"a number mark without its place", {{"widget", leftName}, {"shape", "number"}, {"number", 1}}, "where"},
+      {"a number on a frame", {{"widget", leftName}, {"shape", "frame"}, {"number", 1}}, "only the shape number"}};
   for (const auto& [what, mark, why] : refusedMarks) {
     QList<CShotMarks::mark_t> marks;
     const QString& problem = CShotMarks::parse(QJsonArray{mark}, marks);
     verdict(QString("marks: %1 is refused").arg(what), problem.contains(why), problem);
+  }
+
+  // A number: the lowest free one, centred where its mark says, not covered by a frame placed later.
+  {
+    const auto numbered = [](qint32 number) { return QJsonObject{{"number", number}}; };
+    const qint32 gap = CShotMarks::lowestFreeNumber({numbered(4), numbered(1), QJsonObject(), numbered(2)});
+    const qint32 first = CShotMarks::lowestFreeNumber({});
+    verdict("marks: the lowest free number is offered", 3 == gap && 1 == first,
+            QString("%1 beside 1, 2 and 4; %2 beside none").arg(gap).arg(first));
+
+    const QJsonObject target{{"root", "window"}, {"widget", "probeEdit"}};
+    QJsonObject number = target;
+    number["shape"] = "number";
+    number["number"] = 7;
+    number["at"] = QJsonArray{0.5, 0.0};
+    CShotMarks::placed_t placedNumber;
+    CShotMarks::placed_t placedFrame;
+    QString problem = CShotMarks::place(markOf(number), p.window, placedNumber);
+    problem += CShotMarks::place(markOf(target), p.window, placedFrame);
+    QImage image = CShotWriter::render(p.window, p.window->size());
+    QList<QRect> drawn;
+    if (problem.isEmpty()) {
+      problem = CShotMarks::paint(image, {placedNumber, placedFrame}, p.window, QRect(), &drawn);
+    }
+    const QRect area = placedNumber.area.translated(-p.window->mapToGlobal(QPoint(0, 0)));
+    const QPoint wanted(area.x() + area.width() / 2, area.y());
+    const QPoint off = drawn.value(0).center() - wanted;
+    // On the disc beside the digit, where the frame's edge runs.
+    const QColor disc = problem.isEmpty() ? image.pixelColor(wanted - QPoint(8, 6)) : QColor();
+    verdict("marks: a number is centred on its place and lies over a frame placed later",
+            problem.isEmpty() && off.manhattanLength() <= 2 && QColor(215, 0, 0) == disc,
+            problem.isEmpty() ? QString("%1,%2 off, disc %3").arg(off.x()).arg(off.y()).arg(disc.name()) : problem);
+  }
+
+  // At the image's edge a number moves inside, with its digit drawn.
+  {
+    CShotMarks::placed_t placed;
+    QString problem = CShotMarks::place(markOf({{"root", "window"},
+                                                {"widget", "probeEdit"},
+                                                {"shape", "number"},
+                                                {"number", 10},
+                                                {"at", QJsonArray{-5.0, 0.5}}}),
+                                        p.window, placed);
+    QImage image(p.window->size(), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::black);
+    QList<QRect> drawn;
+    if (problem.isEmpty()) {
+      problem = CShotMarks::paint(image, {placed}, p.window, QRect(), &drawn);
+    }
+    const QRect bounds = drawn.value(0);
+    // Only the digits are pure white on black; the outline is see-through.
+    qint32 white = 0;
+    for (qint32 y = bounds.top(); problem.isEmpty() && y <= bounds.bottom(); y++) {
+      for (qint32 x = bounds.left(); x <= bounds.right(); x++) {
+        white += (QColor(Qt::white) == image.pixelColor(x, y));
+      }
+    }
+    verdict("marks: a number past the image's edge moves inside, its digits drawn",
+            problem.isEmpty() && 0 == bounds.left() && white > 0,
+            problem.isEmpty() ? QString("left at %1, %2 white pixels").arg(bounds.left()).arg(white) : problem);
   }
 
   // A group's frame goes around all its widgets.

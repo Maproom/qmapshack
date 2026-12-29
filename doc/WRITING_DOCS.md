@@ -110,7 +110,7 @@ base again, and take it again. Then **Publ. All**, generate and commit.
 | ![](../src/icons/32x32/DocClean.png) | Clean | delete shots and images no page uses |
 | ![](../src/icons/32x32/DocPublishAll.png) | Publ. All | put every image of the page you took again into the project |
 | **Marks** | | |
-| | Frame (red, yellow, blue), Disc, Arrow, Pointer, Hand, Resize | the marker **Ctrl+Shift+F10** places; click it again to put it away |
+| | Frame (red, yellow, blue), Disc, Arrow, Pointer, Hand, Resize, Number | the marker **Ctrl+Shift+F10** places; click it again to put it away |
 | ![](../src/icons/32x32/ShowAll.png) | Show | show the selected image's marks in QMapShack; they go into the image either way |
 | ![](../src/icons/32x32/DocDelete.png) | Remove | take the selected mark off the image |
 
@@ -191,56 +191,62 @@ Point at it and press **Ctrl+Shift+F9**, then answer:
 
 ## Marks
 
-A mark shows the reader where to look in an image: a red rectangle around a button or list, a red spot on a slider's
-knob, a red arrow pointing at something, or a red mouse pointer where to click or drag. It belongs to the image and
-is drawn again whenever the image is taken again.
-
-A frame also comes in yellow and blue, to set groups apart in one image. Use red for one thing to look at.
-
-A highlighted menu entry needs no mark: the highlight already shows it.
+A mark shows the reader where to look in an image. It belongs to the image and is drawn again whenever the image is
+taken again. A highlighted menu entry needs no mark.
 
 ### Placing a mark
 
-1. Select the image's row.
-2. In the panel, under **Marks**, click the button of the marker you want: Frame, Disc, Arrow, Pointer, Hand or
-   Resize.
+1. Select the image's row. If the mark goes into a menu or dialog, open that.
+2. In the panel, under **Marks**, click a marker.
 3. In QMapShack, point at what you want to mark and press **Ctrl+Shift+F10**.
-4. For a frame, click to take what QMapShack outlines, or drag a rectangle around several widgets in a row or a column: the
-   frame goes around all widgets completely inside it.
+4. If QMapShack outlines something in blue, click or press **Enter** to take it. **Ctrl+Shift+F10** outlines the next
+   candidate, for example the list or the docker around it. **Esc** cancels.
+5. For an Arrow or a Number, click once more: where the arrow starts, or where the number goes.
 
-If it is in a menu or dialog, open that first.
+The marker is put away after each mark; click it again for the next one. When something cannot be marked, QMapShack
+says why next to the pointer.
 
-On the map, QMapShack first offers the place under the pointer. That mark stays on the place, not on the window
-position: zoom or pan and it moves with the map.
+| Marker | Goes on | |
+|---|---|---|
+| Frame | a button, a list, a field, a docker, a tab, a button in a list's row | drag a rectangle to frame all widgets completely inside it |
+| Frame, yellow or blue | the same | sets groups apart in one image |
+| Disc | a small part: a slider's knob, the arrow that opens a list entry, a place on the map | refused on anything bigger: use Frame |
+| Arrow | anything | runs in steps of 45° |
+| Pointer | where to click, a place on the map | |
+| Hand | what to drag | |
+| Resize | the separator between two dockers | shows that it can be dragged |
+| Number | anything the text refers to | see [Numbers in the text](#numbers-in-the-text) |
 
-When nothing can be marked there, or the marker does not fit, QMapShack says why next to the pointer.
+A mark on a place on the map stays on that place when you zoom or pan.
 
-### The markers
+### Numbers in the text
 
-| Button | Draws | On | |
-|---|---|---|---|
-| Frame | a red rectangle around it | a button, a list, a field, a docker, a tab, a button in a list's row | |
-| Frame, yellow or blue | a yellow or blue rectangle around it | the same as the red Frame | for groups, such as the buttons that change a track and those of its scenario |
-| Disc | a red spot on it | a small part: a slider's knob, the arrow that opens a list entry, a place on the map | refused on anything bigger, such as a tab or a field: use Frame |
-| Arrow | a red arrow pointing at it | anything | then click where the arrow starts; it runs in steps of 45° |
-| Pointer | a red mouse pointer | where to click, a place on the map | |
-| Hand | a red pointing hand | what to drag | |
-| Resize | a red double arrow | the separator between two dockers, to show it can be dragged | |
+Use numbers when the text explains several parts of one image. Write the number behind the part's name; `&nbsp;` keeps
+them on one line:
 
-### When QMapShack is not sure
+```
+The map&nbsp;[5]{.qms-num} shows the track.
+```
 
-It outlines one candidate in blue, for example the list or the docker around it. **Ctrl+Shift+F10** outlines the next, a
-click or **Enter** takes it, **Esc** cancels.
+- A new number is the lowest one the image does not have yet. Removing a mark never changes the others.
+- To change a number, double-click it in the list of marks. Then change it in the text, and in the text and images of
+  the other languages.
+- Place a number on or close to its part. If it reaches past the image, the image of a docker or list grows; in a
+  **Region** or a whole window the number moves inside.
+- With numbers on two images of a page, say in the text which image you mean.
+- `generate_html.py` refuses a page with a number that none of its images has.
 
 ### The list of marks
 
-The table below the markers lists the marks of the selected image, each with its status: *shown*, *not on screen* (in
-a closed menu or under a collapsed row, for example), *not in this image* (outside what the image shows; take it again
-with what it should show), *not found*, or *fails*, and why. A mark placed outside the image is kept; QMapShack says so
-next to the pointer. **Remove** takes the selected one off. To move a mark,
-remove it and place it again; it stays on what it marks when the layout changes.
+| Status | Meaning |
+|---|---|
+| shown | it is on screen and in the image |
+| not on screen | for example in a closed menu or under a collapsed row |
+| not in this image | outside what the image shows; take the image again with what it should show |
+| not found | what it marks no longer exists |
+| fails | it does not fit what it marks; the row says why |
 
-### Marks and the image
+**Remove** takes the selected mark off. To move a mark, remove it and place it again.
 
 - Marks placed before the image is taken go into it with **Ctrl+Shift+F9**.
 - If you change the marks of an image you already took again, that image is thrown away. The row says *marks

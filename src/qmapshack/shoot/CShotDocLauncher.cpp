@@ -142,6 +142,7 @@ void CShotDocLauncher::start() {
   connect(panel, &CShotDocPanel::showMarksToggled, this,
           [this](bool on) { notify(QString("marks-shown %1").arg(on ? 1 : 0)); });
   connect(panel, &CShotDocPanel::removeMarkClicked, this, [this](qint32 index) { removeMark(index); });
+  connect(panel, &CShotDocPanel::markDoubleClicked, this, [this](qint32 index) { changeNumber(index); });
   qApp->installEventFilter(this);
   panel->setCloseRequestHandler([this]() { return mayClose(); });
   connect(panel, &CShotDocPanel::closed, this, [this]() {
@@ -490,6 +491,32 @@ void CShotDocLauncher::removeMark(qint32 index) {
   const QString& name = marks.at(index).toObject()["name"].toString();
   marks.removeAt(index);
   storeMarks(selectedShot, marks, QString("%1 is no longer marked: %2.").arg(selectedShot, name));
+}
+
+void CShotDocLauncher::changeNumber(qint32 index) {
+  const QString id = selectedShot;
+  const QJsonObject before = marksOf(id).at(index).toObject();
+  if ("number" != before["shape"].toString()) {
+    return;
+  }
+  const qint32 was = before["number"].toInt();
+  QList<CShotMarks::mark_t> parsed;
+  if (!CShotMarks::parse(QJsonArray{before}, parsed).isEmpty()) {
+    return;
+  }
+  bool ok = false;
+  const qint32 number = QInputDialog::getInt(panel, "Change the number",
+                                             QString("Change %1 to:").arg(CShotMarks::describe(parsed.first())), was, 1,
+                                             CShotMarks::kNumberMax, 1, &ok);
+  // Read again: the marks may have changed while the dialog was open.
+  QJsonArray marks = marksOf(id);
+  if (!ok || number == was || marks.at(index).toObject() != before) {
+    return;
+  }
+  QJsonObject mark = before;
+  mark["number"] = number;
+  marks.replace(index, mark);
+  storeMarks(id, marks, QString("Number %1 of %2 is number %3 now.").arg(was).arg(id).arg(number));
 }
 
 void CShotDocLauncher::updateBusy() {

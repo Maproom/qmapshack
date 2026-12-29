@@ -39,8 +39,8 @@ class QWidget;
 
    Ctrl+Shift+F10 puts the picked marker on what the pointer is on. When that is unclear, or a frame is picked, the key
    steps through the candidates and a click or Return takes one; a frame dragged around several widgets goes around them
-   all; an arrow then takes a second click for its tail. Escape cancels. Every key and click of that is swallowed, so an
-   open menu stays open and nothing under the pointer is triggered.
+   all; an arrow then takes a second click for its tail, a number one for its place. Escape cancels. Every key and click
+   of that is swallowed, so an open menu stays open and nothing under the pointer is triggered.
  */
 class CShotMarker : public QObject {
   Q_OBJECT
@@ -52,7 +52,7 @@ class CShotMarker : public QObject {
   CShotMarker(std::function<void(const QString&)> send, std::function<void(const QString&)> report, QObject* parent);
   ~CShotMarker() override;
 
-  /** @brief The marker the panel has picked: frame, disc, arrow, pointer, hand or resize; empty for none. */
+  /** @brief The marker the panel has picked: frame, disc, arrow, pointer, hand, resize or number; empty for none. */
   void setMarker(const QString& kind);
 
   /** @brief The selected image's marks, shown on screen and reported with their status. */
@@ -97,7 +97,11 @@ class CShotMarker : public QObject {
     QString name;
     QRect area; /**< global coordinates */
   };
-  enum mode_e { eIdle, eChoosing, eTail };
+  enum mode_e {
+    eIdle,
+    eChoosing,
+    eSecondClick /**< for an arrow's tail or a number's place */
+  };
 
   /** @return what can be marked at @p global, the most specific first; each one resolves */
   QList<candidate_t> candidatesAt(const QPoint& global) const;
@@ -109,6 +113,8 @@ class CShotMarker : public QObject {
   void accept();
   /** @brief Frame the widgets that lie completely inside @p area, global coordinates, in one frame. */
   void frameGroup(const QRect& area);
+  /** @brief The second click at @p global: the arrow in `head` starts there, the number goes there. */
+  void placeSecond(const QPoint& global);
   void finish(const QJsonObject& mark);
   void leaveMode();
   /**

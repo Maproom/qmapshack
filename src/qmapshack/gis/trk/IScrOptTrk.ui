@@ -248,6 +248,20 @@ and for highlighted tracks in the map view.</string>
       </widget>
      </item>
      <item>
+      <widget class="QToolButton" name="toolScenario">
+       <property name="toolTip">
+        <string>Set a scenario for the track.</string>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../../resources.qrc">
+         <normaloff>:/icons/Scenario.svgt</normaloff>:/icons/Scenario.svgt</iconset>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QToolButton" name="toolAddElevation">
        <property name="toolTip">
         <string>Replace elevation by the view's DEM data.</string>

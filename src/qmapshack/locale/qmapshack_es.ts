@@ -15003,8 +15003,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="132"/>
-        <source>Hide DEM behind others</source>
-        <translation type="unfinished">Ocultar el DEM detrás de los demás</translation>
+        <source>Show DEM on top of others</source>
+        <translation type="unfinished">Mostrar el DEM encima de los demás</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="135"/>
@@ -15018,8 +15018,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="150"/>
-        <source>Hide DEM behind previous one</source>
-        <translation>Ocultar DEM detrás del anterior</translation>
+        <source>Show DEM on top of previous one</source>
+        <translation>Mostrar DEM encima del anterior</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="153"/>
@@ -15033,8 +15033,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="168"/>
-        <source>Show DEM on top of next one</source>
-        <translation>Mostrar DEM encima del siguiente</translation>
+        <source>Hide DEM behind next one</source>
+        <translation>Ocultar DEM detrás del siguiente</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="171"/>
@@ -15048,8 +15048,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="186"/>
-        <source>Show DEM on top of others</source>
-        <translation type="unfinished">Mostrar el DEM encima de los demás</translation>
+        <source>Hide DEM behind others</source>
+        <translation type="unfinished">Ocultar el DEM detrás de los demás</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="189"/>

@@ -14619,8 +14619,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="132"/>
-        <source>Hide DEM behind others</source>
-        <translation>Cacher le DEM derrière des autres</translation>
+        <source>Show DEM on top of others</source>
+        <translation>Afficher DEM au-dessus des autres</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="135"/>
@@ -14634,8 +14634,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="150"/>
-        <source>Hide DEM behind previous one</source>
-        <translation>Cacher le DEM derrière le précédent</translation>
+        <source>Show DEM on top of previous one</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="153"/>
@@ -14649,8 +14649,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="168"/>
-        <source>Show DEM on top of next one</source>
-        <translation>Afficher DEM par-dessus le suivant</translation>
+        <source>Hide DEM behind next one</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="171"/>
@@ -14664,8 +14664,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="186"/>
-        <source>Show DEM on top of others</source>
-        <translation>Afficher DEM au-dessus des autres</translation>
+        <source>Hide DEM behind others</source>
+        <translation>Cacher le DEM derrière des autres</translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="189"/>

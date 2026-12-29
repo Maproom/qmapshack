@@ -14582,7 +14582,7 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="132"/>
-        <source>Hide DEM behind others</source>
+        <source>Show DEM on top of others</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14597,8 +14597,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="150"/>
-        <source>Hide DEM behind previous one</source>
-        <translation>Skrýt výškový model za předchozí</translation>
+        <source>Show DEM on top of previous one</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="153"/>
@@ -14612,8 +14612,8 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="168"/>
-        <source>Show DEM on top of next one</source>
-        <translation>Výškový model překrývá další</translation>
+        <source>Hide DEM behind next one</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="171"/>
@@ -14627,7 +14627,7 @@ Light comes from the northwest.</source>
     </message>
     <message>
         <location filename="../dem/IDemList.ui" line="186"/>
-        <source>Show DEM on top of others</source>
+        <source>Hide DEM behind others</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

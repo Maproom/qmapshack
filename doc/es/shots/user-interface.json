@@ -1,0 +1,194 @@
+{
+    "scenarios": {
+        "map-menu": [
+            {
+                "do": "view",
+                "lat": 47.525,
+                "lon": 10.5606,
+                "zoom": 5
+            },
+            {
+                "button": "right",
+                "do": "click",
+                "lat": 47.531,
+                "lon": 10.553,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            }
+        ],
+        "selected": [
+            {
+                "do": "view",
+                "lat": 47.525,
+                "lon": 10.5606,
+                "zoom": 5
+            },
+            {
+                "do": "expand",
+                "row": "Example",
+                "widget": "dockWorkspace/treeWks"
+            },
+            {
+                "do": "select",
+                "row": "Example/trk:Track",
+                "widget": "dockWorkspace/treeWks"
+            }
+        ],
+        "several": [
+            {
+                "do": "view",
+                "lat": 47.5165,
+                "lon": 10.5555,
+                "zoom": 4
+            },
+            {
+                "do": "move",
+                "lat": 47.51505,
+                "lon": 10.5544,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            },
+            {
+                "do": "move",
+                "lat": 47.51505,
+                "lon": 10.5542,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            },
+            {
+                "button": "left",
+                "do": "click",
+                "lat": 47.51505,
+                "lon": 10.5542,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            }
+        ],
+        "track": [
+            {
+                "do": "view",
+                "lat": 47.5265,
+                "lon": 10.5625,
+                "zoom": 6
+            },
+            {
+                "do": "expand",
+                "row": "Example",
+                "widget": "dockWorkspace/treeWks"
+            },
+            {
+                "do": "move",
+                "lat": 47.5317,
+                "lon": 10.56388,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            },
+            {
+                "do": "move",
+                "lat": 47.5317,
+                "lon": 10.56368,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            },
+            {
+                "button": "left",
+                "do": "click",
+                "lat": 47.5317,
+                "lon": 10.56368,
+                "widget": "tabWidget/QStackedWidget#0/CCanvas#0"
+            }
+        ]
+    },
+    "shots": [
+        {
+            "id": "user-interface/user-interface-track",
+            "mark": [
+                {
+                    "at": [
+                        0.96,
+                        0.2
+                    ],
+                    "number": 1,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "tabWidget/QStackedWidget#0/CCanvas#0/IScrOptTrk"
+                },
+                {
+                    "at": [
+                        0.62,
+                        0.24
+                    ],
+                    "number": 2,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "dockWorkspace/treeWks"
+                },
+                {
+                    "at": [
+                        -0.75,
+                        0.5
+                    ],
+                    "button": "save",
+                    "number": 3,
+                    "part": "button",
+                    "root": "main",
+                    "row": "0:0",
+                    "shape": "number",
+                    "widget": "dockWorkspace/treeWks"
+                },
+                {
+                    "at": [
+                        0.9,
+                        1.2
+                    ],
+                    "number": 4,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "menubar"
+                }
+            ],
+            "scenario": "track",
+            "size": [
+                1000,
+                660
+            ],
+            "widget": ""
+        },
+        {
+            "id": "user-interface/user-interface-several",
+            "rect": [
+                540,
+                476,
+                392,
+                100
+            ],
+            "scenario": "several",
+            "size": [
+                1200,
+                800
+            ],
+            "widget": ""
+        },
+        {
+            "id": "user-interface/user-interface-map-menu",
+            "scenario": "map-menu",
+            "size": [
+                1200,
+                800
+            ],
+            "widget": ""
+        },
+        {
+            "id": "user-interface/user-interface-item-menu",
+            "open": {
+                "at": [
+                    0.3,
+                    0.5
+                ],
+                "do": "menu",
+                "row": "Example/trk:Track",
+                "widget": "dockWorkspace/treeWks"
+            },
+            "scenario": "selected",
+            "size": [
+                1200,
+                800
+            ],
+            "widget": "dockWorkspace/treeWks/QMenu#0"
+        }
+    ]
+}

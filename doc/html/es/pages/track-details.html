@@ -248,7 +248,7 @@
         <article role="main" id="furo-main-content">
           <section id="detalles-del-track">
 <h1>Detalles del track<a class="headerlink" href="#detalles-del-track" title="Link to this heading">#</a></h1>
-<p>Los detalles del track muestran un track de muchas formas: gráficos, un mapa pequeño, un resumen y una tabla de todos los puntos. Esta página explica qué hace cada parte y dónde se guarda cada ajuste. También te dice qué cambios afectan a un solo track y cuáles a todos.</p>
+<p>Los detalles muestran un track de muchas formas a la vez: gráficos, un mapa pequeño, un resumen y una tabla de todos los puntos. Esta página explica qué hace cada parte y dónde se guarda cada ajuste. También te dice qué cambios afectan a un solo track y cuáles a todos.</p>
 <p>Imágenes: <em>Datenquelle: BEV – Bundesamt für Eich- und Vermessungswesen, CC BY 4.0</em>; <em>Datenquelle: Land Tirol -
 data.tirol.gv.at, CC BY 4.0</em>.</p>
 <section id="abrir-los-detalles-del-track">
@@ -259,17 +259,20 @@ data.tirol.gv.at, CC BY 4.0</em>.</p>
 </ol>
 <a class="reference internal image-reference" href="../_images/track-details-dialog.png"><img alt="Track details dialog" src="../_images/track-details-dialog.png" style="width: 100%;" />
 </a>
-<p>La barra de arriba contiene el nombre del track y los botones <strong>Estilo</strong>, <strong>Actividad</strong>, <strong>Energía</strong>, <strong>Historial</strong> y
-<strong>Filtros</strong>, enmarcados en azul. Cambian el track. Con los controles del marco amarillo eliges el escenario: la
-disposición de todo lo que hay debajo. El botón del lápiz pone el track en solo lectura o lo vuelve editable, y el botón
-<strong>?</strong> abre esta página.</p>
-<p>Debajo de los botones está el panel de valores. Después vienen los gráficos, el mapa, el resumen, el comentario y las
-tablas.</p>
+<p>La barra de arriba contiene el nombre del track y dos grupos de controles:</p>
+<ul class="simple">
+<li><p>Los botones <span class="qms-num">1</span> modifican el track: <strong>Estilo</strong>, <strong>Actividad</strong>, <strong>Energía</strong>, <strong>Historial</strong> y <strong>Filtros</strong>.</p></li>
+<li><p>Los controles del escenario <span class="qms-num">2</span> cambian la disposición: qué partes ves debajo y dónde. Un
+escenario es una disposición guardada.</p></li>
+</ul>
+<p>El botón del lápiz pone el track en solo lectura o lo vuelve editable, y el botón <strong>?</strong> abre esta página.</p>
+<p>Debajo de los botones está el panel de valores <span class="qms-num">3</span>, una línea con los valores en la posición del ratón. Después vienen los gráficos <span class="qms-num">4</span>, el mapa <span class="qms-num">5</span>, el
+resumen <span class="qms-num">6</span>, el comentario <span class="qms-num">7</span> y las tablas <span class="qms-num">8</span> <span class="qms-num">9</span> <span class="qms-num">10</span>.</p>
 </section>
 <section id="donde-se-guarda-un-ajuste">
 <h2>Dónde se guarda un ajuste<a class="headerlink" href="#donde-se-guarda-un-ajuste" title="Link to this heading">#</a></h2>
-<p>Antes de cambiar algo, pregúntate: ¿debe verse igual en todos los tracks o solo en este? Cada ajuste está en uno de
-cuatro lugares.</p>
+<p>Antes de cambiar algo, pregúntate: ¿debe verse igual en todos los tracks o solo en este? Un ajuste se guarda en uno de
+tres lugares, o no se guarda.</p>
 <div class="qms-places docutils container">
 <div class="qms-place qms-scenario admonition">
 <p class="admonition-title">Escenario: la disposición</p>
@@ -279,7 +282,7 @@ cuatro lugares.</p>
 <li><p>Cada gráfico: valores, lado del eje, colores de línea, distancia o tiempo, relleno o líneas, actividades</p></li>
 <li><p>Límites de los gráficos</p></li>
 <li><p>Columnas de la tabla de puntos</p></li>
-<li><p>Nombres de los waypoints en los gráficos</p></li>
+<li><p>Etiquetas en los gráficos, como los nombres de los waypoints</p></li>
 <li><p>Panel de valores visible u oculto</p></li>
 </ul>
 </div>
@@ -289,8 +292,8 @@ cuatro lugares.</p>
 <ul class="simple">
 <li><p>El escenario con el que se abre</p></li>
 <li><p>Nombre, comentario, descripción, enlaces</p></li>
-<li><p>Color del track y qué colorea la línea</p></li>
-<li><p>Grosor de línea, flechas y límites del degradado con <strong>Este track</strong></p></li>
+<li><p>Color del track y según qué valor se colorea la línea</p></li>
+<li><p>Anchura de la línea, flechas y límites del degradado con <strong>Este track</strong></p></li>
 <li><p>Límites de los gráficos con <strong>Solo este track</strong></p></li>
 <li><p>Actividad de cada punto y si está oculto</p></li>
 <li><p>Consumo de energía e historial</p></li>
@@ -300,35 +303,35 @@ cuatro lugares.</p>
 <p class="admonition-title">Ajustes: todos los tracks</p>
 <p>Estos ajustes tienen un solo valor para todos los tracks de este ordenador.</p>
 <ul class="simple">
-<li><p>Grosor de línea, flechas y límites del degradado con <strong>Todos los tracks</strong></p></li>
+<li><p>Anchura de la línea, flechas y límites del degradado con <strong>Todos los tracks</strong></p></li>
 <li><p>Colores de las actividades</p></li>
-<li><p>Los últimos valores introducidos en cada filtro</p></li>
-<li><p>Bases de datos de superficie y detalles de superficie</p></li>
-<li><p>Valores por defecto del consumo de energía</p></li>
+<li><p>Los últimos valores introducidos en la mayoría de los filtros</p></li>
+<li><p>Bases de datos de superficies y detalles de superficie</p></li>
+<li><p>Los últimos valores introducidos para el consumo de energía</p></li>
 <li><p>La carpeta de los archivos de escenario</p></li>
 </ul>
 </div>
 <div class="qms-place qms-none admonition">
-<p class="admonition-title">No se guarda: solo por ahora</p>
-<p>Esto empieza de nuevo cada vez que se abre la pestaña.</p>
+<p class="admonition-title">No se guarda: solo mientras la pestaña está abierta</p>
+<p>Estos ajustes vuelven a su estado inicial cada vez que abres la pestaña.</p>
 <ul class="simple">
-<li><p>Zoom del mapa pequeño</p></li>
+<li><p>Zoom del mapa pequeño y de los gráficos</p></li>
 <li><p>Qué puntos muestra la tabla (al principio <strong>Visibles</strong>)</p></li>
 <li><p>Si la ventana de filtros está abierta</p></li>
-<li><p>Las columnas del panel de valores: siguen los datos del track y el ancho de la ventana</p></li>
+<li><p>Las columnas del panel de valores: dependen de los datos del track y del ancho de la ventana</p></li>
 </ul>
 </div>
 </div>
 </section>
 <section id="trabajar-con-escenarios">
 <h2>Trabajar con escenarios<a class="headerlink" href="#trabajar-con-escenarios" title="Link to this heading">#</a></h2>
-<p>Un escenario es una disposición guardada, no parte del track. Una caminata, una salida en bici y un día de esquí pueden necesitar gráficos distintos. Crea un escenario para cada uno y cambia entre ellos con la lista de escenarios de arriba a la derecha. Cada track recuerda el último escenario que usó.</p>
+<p>Un escenario no es parte del track. Una caminata, una salida en bici y un día de esquí pueden necesitar gráficos distintos. Crea un escenario para cada uno y cambia entre ellos con la lista de escenarios <span class="qms-num">2</span> de arriba a la derecha. Cada track recuerda el último escenario que usó, en cuanto guardas su proyecto.</p>
 <ol class="arabic simple">
-<li><p>Haz clic en <strong>Escenario → Organizar…</strong> para mover, redimensionar, añadir o quitar partes, o para cambiar un gráfico. Un <code class="docutils literal notranslate"><span class="pre">*</span></code> tras el nombre del escenario indica cambios sin guardar.</p></li>
+<li><p>Haz clic en <strong>Escenario → Organizar…</strong> para mover partes, cambiar su tamaño, añadirlas o quitarlas, o para cambiar un gráfico. Un <code class="docutils literal notranslate"><span class="pre">*</span></code> tras el nombre del escenario indica cambios sin guardar.</p></li>
 <li><p>Haz clic en <strong>Escenario → Guardar</strong> para guardar el cambio en el escenario. Todos los tracks que usan este escenario muestran el cambio.</p></li>
 <li><p>O haz clic en <strong>Escenario → Guardar como…</strong> para guardar el cambio como escenario nuevo. El anterior queda como estaba.</p></li>
 </ol>
-<p>Con <strong>Renombrar…</strong> y <strong>Borrar…</strong> gestionas tus propios escenarios. También puedes cambiar el escenario incluido <strong>Estándar</strong>; <strong>Restablecer…</strong> recupera su disposición original.</p>
+<p>Con <strong>Renombrar…</strong> y <strong>Borrar…</strong> gestionas tus propios escenarios. También puedes modificar <strong>Estándar</strong>, el escenario que trae QMapShack; <strong>Restablecer…</strong> recupera su disposición original.</p>
 <p>Para establecer un escenario para varios tracks, selecciónalos en el panel <strong>Espacio de trabajo</strong>. Después haz clic con el botón derecho en la selección y elige el escenario en <strong>Establecer escenario</strong>.</p>
 </section>
 <section id="las-partes">
@@ -342,54 +345,67 @@ cuatro lugares.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Panel de valores</p></td>
-<td><p>Los valores en la posición del ratón y los de un tramo seleccionado</p></td>
+<tr class="row-even"><td><p><strong>Panel de valores</strong> <span class="qms-num">3</span></p></td>
+<td><p>Los valores en la posición del ratón y los de un tramo seleccionado (<strong>Rango</strong>)</p></td>
 <td><p><span class="qms-tag qms-scenario">Escenario</span>: visible u oculto</p></td>
 </tr>
-<tr class="row-odd"><td><p>Gráficos</p></td>
+<tr class="row-odd"><td><p><strong>Gráficos</strong> <span class="qms-num">4</span></p></td>
 <td><p>Uno o más valores a lo largo de la distancia o del tiempo</p></td>
 <td><p><span class="qms-tag qms-scenario">Escenario</span>, <span class="qms-tag qms-track">Track</span> para límites con <strong>Solo este track</strong></p></td>
 </tr>
-<tr class="row-even"><td><p>Mapa</p></td>
+<tr class="row-even"><td><p><strong>Mapa</strong> <span class="qms-num">5</span></p></td>
 <td><p>Un mapa pequeño del track, dibujado con los mapas de tu vista de mapa</p></td>
 <td><p><span class="qms-tag qms-none">No se guarda</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Resumen</p></td>
+<tr class="row-odd"><td><p><strong>Resumen</strong> <span class="qms-num">6</span></p></td>
 <td><p>Longitud, subida y bajada, tiempos, velocidades, inicio y fin</p></td>
 <td><p>Calculado a partir del track</p></td>
 </tr>
-<tr class="row-even"><td><p>Comentario</p></td>
+<tr class="row-even"><td><p><strong>Comentario</strong> <span class="qms-num">7</span></p></td>
 <td><p>La descripción, el comentario y los enlaces del track</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Resumen y comentario</p></td>
-<td><p>Resumen y comentario en una sola parte</p></td>
+<tr class="row-odd"><td><p><strong>Resumen y comentario</strong></p></td>
+<td><p>Los dos anteriores en una sola parte</p></td>
 <td><p>Calculado a partir del track, <span class="qms-tag qms-track">Track</span></p></td>
 </tr>
-<tr class="row-even"><td><p>Actividades</p></td>
+<tr class="row-even"><td><p><strong>Puntos del track</strong> <span class="qms-num">8</span></p></td>
+<td><p>La tabla de puntos, con una fila por cada punto del track</p></td>
+<td><p>Columnas: <span class="qms-tag qms-scenario">Escenario</span>; puntos: <span class="qms-tag qms-none">No se guarda</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Actividades</strong> <span class="qms-num">9</span></p></td>
 <td><p>Una fila por actividad, en cuanto el track tiene más de una</p></td>
 <td><p><span class="qms-tag qms-track">Track</span>, los colores en <span class="qms-tag qms-settings">Ajustes</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Superficie</p></td>
-<td><p>La superficie a lo largo del track, de bases de datos de superficie</p></td>
+<tr class="row-even"><td><p><strong>Superficie</strong></p></td>
+<td><p>La superficie a lo largo del track, de bases de datos de superficies</p></td>
 <td><p><span class="qms-tag qms-settings">Ajustes</span></p></td>
 </tr>
-<tr class="row-even"><td><p>Información de puntos del track</p></td>
-<td><p>Waypoints y otra información a lo largo del track</p></td>
-<td><p><span class="qms-tag qms-track">Track</span></p></td>
-</tr>
-<tr class="row-odd"><td><p>Puntos del track</p></td>
-<td><p>Una fila por cada punto del track</p></td>
-<td><p>Columnas: <span class="qms-tag qms-scenario">Escenario</span>; puntos: <span class="qms-tag qms-none">No se guarda</span></p></td>
+<tr class="row-odd"><td><p><strong>Información de puntos del track</strong> <span class="qms-num">10</span></p></td>
+<td><p>Waypoints cercanos al track y tus notas sobre puntos del track</p></td>
+<td><p>Notas: <span class="qms-tag qms-track">Track</span>; waypoints: en el proyecto</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Deja el ratón quieto sobre un gráfico para ver todos los valores de ese punto y del tramo seleccionado, con la fecha y la hora. Haz clic con el botón derecho en un gráfico y luego en <strong>Gráfico…</strong> para cambiarlo, o en <strong>Límites…</strong> para fijar sus límites. La rueda del ratón hace zoom en el mapa pequeño con los mismos pasos que la vista de mapa.</p>
+</section>
+<section id="trabajar-con-los-graficos">
+<h2>Trabajar con los gráficos<a class="headerlink" href="#trabajar-con-los-graficos" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Ver valores:</strong> deja el ratón quieto sobre un gráfico. Ves todos los valores de ese punto, con la fecha y la hora.</p></li>
+<li><p><strong>Zoom:</strong> gira la rueda del ratón, y arrastra el gráfico para moverlo. Para volver a verlo todo, haz clic con el botón
+derecho en el gráfico y luego en <strong>Restablecer zoom</strong>. La rueda también hace zoom en el mapa pequeño <span class="qms-num">5</span>.</p></li>
+<li><p><strong>Seleccionar un tramo:</strong> haz clic en su inicio y después en su final. Una pequeña barra de herramientas muestra qué
+puedes hacer con el tramo. Haz clic otra vez en el gráfico para quitar la selección. Mientras hay un tramo
+seleccionado, la mayoría de los botones y la lista de escenarios están desactivados.</p></li>
+<li><p><strong>Cambiar un gráfico:</strong> haz clic con el botón derecho en él y luego en <strong>Gráfico…</strong>.</p></li>
+<li><p><strong>Fijar límites:</strong> haz clic con el botón derecho en el gráfico y luego en <strong>Límites…</strong>. Un límite vale para todos los
+gráficos que muestran el mismo valor.</p></li>
+</ul>
 </section>
 <section id="los-botones">
 <h2>Los botones<a class="headerlink" href="#los-botones" title="Link to this heading">#</a></h2>
-<p>Los botones cambian el track, no la disposición.</p>
+<p>Los botones modifican el track, no la disposición.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -400,7 +416,7 @@ cuatro lugares.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Estilo</strong></p></td>
-<td><p>Color del track, qué colorea la línea, límites del degradado, grosor de línea y flechas</p></td>
+<td><p>Color del track, según qué valor se colorea la línea, límites del degradado, anchura de la línea y flechas</p></td>
 <td><p><span class="qms-tag qms-track">Track</span>, <span class="qms-tag qms-settings">Ajustes</span> con <strong>Todos los tracks</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Actividad</strong></p></td>
@@ -408,34 +424,36 @@ cuatro lugares.</p>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Energía</strong></p></td>
-<td><p>Consumo de energía en bici, a partir del peso, el viento, el terreno y más</p></td>
+<td><p>Consumo de energía en bici, a partir del peso, el viento, el suelo y más; necesita tiempos y altitudes</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Historial</strong></p></td>
-<td><p>Lista cada cambio; selecciona uno para volver a él</p></td>
+<td><p>Muestra los cambios en los puntos, la actividad y los textos; selecciona uno para volver a él</p></td>
 <td><p><span class="qms-tag qms-track">Track</span></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Filtros</strong></p></td>
 <td><p>Cambia los puntos: suavizar, reducir, añadir altitudes, dividir y más</p></td>
-<td><p><span class="qms-tag qms-track">Track</span>, tus valores introducidos en <span class="qms-tag qms-settings">Ajustes</span></p></td>
+<td><p><span class="qms-tag qms-track">Track</span>; la mayoría de los valores que introduces: <span class="qms-tag qms-settings">Ajustes</span></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>En un track de solo lectura, <strong>Estilo</strong>, <strong>Actividad</strong>, <strong>Energía</strong> y <strong>Filtros</strong> están desactivados. Pero sí puedes cambiar el escenario. En los menús de los gráficos y de la tabla de puntos también está desactivado todo lo que cambia el track.</p>
+<p>En un track de solo lectura, <strong>Estilo</strong>, <strong>Actividad</strong>, <strong>Energía</strong> y <strong>Filtros</strong> están desactivados. Tampoco puedes cambiar el nombre, los textos ni los puntos. Sí puedes cambiar de escenario, fijar límites y volver atrás en el <strong>Historial</strong>.</p>
 </section>
 <section id="notas-y-errores-frecuentes">
 <h2>Notas y errores frecuentes<a class="headerlink" href="#notas-y-errores-frecuentes" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Advertencia</p>
-<p>De los valores de esta página, un archivo GPX guarda solo el color del track, y la actividad de cada punto y si está oculto. Para guardar el escenario, el estilo, los límites, los valores de energía y el historial, guarda el proyecto como <code class="docutils literal notranslate"><span class="pre">.qms</span></code> o en una base de datos.</p>
+<p>Un archivo GPX no lo conserva todo. Pierde el escenario, los límites, los valores de energía y todo el estilo salvo el color del track. Muestra la lista de tus cambios, pero no puedes volver a ellos después de cargar el archivo de nuevo. Para conservarlo todo, guarda el proyecto como <code class="docutils literal notranslate"><span class="pre">.qms</span></code> o en una base de datos.</p>
 </div>
 <ul class="simple">
-<li><p>Si cierras la pestaña con cambios del escenario sin guardar, QMapShack pregunta si quieres guardarlos. Si sales de QMapShack, los cambios se pierden sin preguntar.</p></li>
-<li><p>Si se ha borrado el escenario de un track, el track se abre con <strong>Estándar</strong>. Un escenario renombrado conserva sus tracks.</p></li>
+<li><p>Si cierras la pestaña con cambios del escenario sin guardar, QMapShack pregunta si quieres guardarlos. Si sales de QMapShack, borras el track o cierras su proyecto, los cambios se pierden sin previo aviso.</p></li>
+<li><p>Si vuelves atrás en el <strong>Historial</strong> y después cambias el track, se pierden las entradas posteriores.</p></li>
+<li><p>Si se ha borrado el escenario de un track, el track se abre con <strong>Estándar</strong>. Si renombras un escenario, sus tracks lo siguen usando.</p></li>
 <li><p>Un track en un dispositivo GPS no recuerda su escenario.</p></li>
-<li><p>Los archivos de escenario están en la subcarpeta <code class="docutils literal notranslate"><span class="pre">Scenarios</span></code> de tu <a class="reference internal" href="quickstart-main-window.html#configurar-la-carpeta-principal"><span class="std std-ref">carpeta principal</span></a>. Sin carpeta principal, QMapShack te pide una carpeta la primera vez que guardas un escenario. Copia los archivos para usar tus disposiciones en otro ordenador.</p></li>
-<li><p>Los ajustes de QMapShack están en <code class="docutils literal notranslate"><span class="pre">~/.config/QLandkarte/QMapShack.conf</span></code> en Linux y en el registro en Windows.</p></li>
+<li><p>Los archivos de escenario están en la subcarpeta <code class="docutils literal notranslate"><span class="pre">Scenarios</span></code> de tu <a class="reference internal" href="quickstart-main-window.html#configurar-la-carpeta-principal"><span class="std std-ref">carpeta principal</span></a>. Sin carpeta principal, QMapShack te pide una carpeta la primera vez que guardas un escenario. Para usar tus disposiciones en otro ordenador, copia allí los archivos y reinicia QMapShack.</p></li>
+<li><p>En Linux, los ajustes de QMapShack están en <code class="docutils literal notranslate"><span class="pre">~/.config/QLandkarte/QMapShack.conf</span></code>; en Windows, en el Registro de
+Windows.</p></li>
 </ul>
 </section>
 </section>
@@ -492,6 +510,7 @@ cuatro lugares.</p>
 <li><a class="reference internal" href="#donde-se-guarda-un-ajuste">Dónde se guarda un ajuste</a></li>
 <li><a class="reference internal" href="#trabajar-con-escenarios">Trabajar con escenarios</a></li>
 <li><a class="reference internal" href="#las-partes">Las partes</a></li>
+<li><a class="reference internal" href="#trabajar-con-los-graficos">Trabajar con los gráficos</a></li>
 <li><a class="reference internal" href="#los-botones">Los botones</a></li>
 <li><a class="reference internal" href="#notas-y-errores-frecuentes">Notas y errores frecuentes</a></li>
 </ul>

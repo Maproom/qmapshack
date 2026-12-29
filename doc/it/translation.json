@@ -13,7 +13,7 @@
   "pages/quickstart-waypoints.md": "bfeeabd550b9db8f",
   "pages/quickstart-zoom-pan.md": "21e433c82558d369",
   "pages/quickstart.md": "4073c2d2bcbd15fa",
-  "pages/track-details.md": "5bc69d53812f44fb",
+  "pages/track-details.md": "33725455532bd6d1",
   "shots/quickstart-database.ini": "ff04bd25d5ac2de8",
   "shots/quickstart-database.json": "6e6939fa0e2bac75",
   "shots/quickstart-dem.ini": "e0c9640dfe8e7ca5",
@@ -39,5 +39,5 @@
   "shots/quickstart-zoom-pan.ini": "e0c9640dfe8e7ca5",
   "shots/quickstart-zoom-pan.json": "853d786b52898107",
   "shots/track-details.ini": "2dc8b69a78ab0c4e",
-  "shots/track-details.json": "ed9af2737ffd0200"
+  "shots/track-details.json": "7439f80e57cd4dd6"
 }

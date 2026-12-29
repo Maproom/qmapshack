@@ -62,17 +62,117 @@
                     "root": "main",
                     "shape": "frame",
                     "widget": "comboScenario"
+                },
+                {
+                    "at": [
+                        0.15,
+                        -0.28
+                    ],
+                    "number": 1,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "toolStyle"
+                },
+                {
+                    "at": [
+                        0.43,
+                        -0.28
+                    ],
+                    "number": 2,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "comboScenario"
+                },
+                {
+                    "at": [
+                        0.075,
+                        0.6
+                    ],
+                    "number": 3,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "widgetReadout"
+                },
+                {
+                    "at": [
+                        0.965,
+                        0.27
+                    ],
+                    "number": 4,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "plotGraph1"
+                },
+                {
+                    "at": [
+                        0.07,
+                        0.07
+                    ],
+                    "number": 5,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "plotTrack"
+                },
+                {
+                    "at": [
+                        0.88,
+                        0.85
+                    ],
+                    "number": 6,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "partSummary"
+                },
+                {
+                    "at": [
+                        0.94,
+                        0.92
+                    ],
+                    "number": 7,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "partComment"
+                },
+                {
+                    "at": [
+                        0.86,
+                        0.93
+                    ],
+                    "number": 8,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "widgetTrackPoints"
+                },
+                {
+                    "at": [
+                        0.5,
+                        0.75
+                    ],
+                    "number": 9,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "partActivities"
+                },
+                {
+                    "at": [
+                        0.94,
+                        0.83
+                    ],
+                    "number": 10,
+                    "root": "main",
+                    "shape": "number",
+                    "widget": "frameTrackPointInfo"
                 }
             ],
             "rect": [
-                290,
+                303,
                 62,
                 1110,
                 988
             ],
             "scenario": "details",
             "size": [
-                1400,
+                1413,
                 1050
             ],
             "widget": ""

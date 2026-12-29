@@ -1,5 +1,5 @@
 {
-  "index.md": "5b2039eb189003e9",
+  "index.md": "55d6d7ddf4fc313f",
   "pages/quickstart-database.md": "4babd0c488830022",
   "pages/quickstart-dem.md": "51cdb5cdd763fb2f",
   "pages/quickstart-device.md": "cfea5ba468b9c8e2",
@@ -14,6 +14,7 @@
   "pages/quickstart-zoom-pan.md": "21e433c82558d369",
   "pages/quickstart.md": "4073c2d2bcbd15fa",
   "pages/track-details.md": "33725455532bd6d1",
+  "pages/user-interface.md": "08a5efd9d363a59c",
   "shots/quickstart-database.ini": "ff04bd25d5ac2de8",
   "shots/quickstart-database.json": "6e6939fa0e2bac75",
   "shots/quickstart-dem.ini": "e0c9640dfe8e7ca5",
@@ -39,5 +40,7 @@
   "shots/quickstart-zoom-pan.ini": "e0c9640dfe8e7ca5",
   "shots/quickstart-zoom-pan.json": "853d786b52898107",
   "shots/track-details.ini": "2dc8b69a78ab0c4e",
-  "shots/track-details.json": "7439f80e57cd4dd6"
+  "shots/track-details.json": "7439f80e57cd4dd6",
+  "shots/user-interface.ini": "4d3b035aa7e269f4",
+  "shots/user-interface.json": "5d28feba65662176"
 }

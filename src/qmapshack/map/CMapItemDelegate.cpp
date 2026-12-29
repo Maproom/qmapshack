@@ -40,6 +40,18 @@ IMapItem* CMapItemDelegate::indexToItem(const QModelIndex& index) const {
   return dynamic_cast<IMapItem*>(treeWidget->itemFromIndex(index));
 }
 
+QModelIndex CMapItemDelegate::indexFromKey(const QString& key) const {
+  const int N = treeWidget->topLevelItemCount();
+  for (int n = 0; n < N; n++) {
+    QTreeWidgetItem* treeItem = treeWidget->topLevelItem(n);
+    IMapItem* item = dynamic_cast<IMapItem*>(treeItem);
+    if (item != nullptr && item->getKey() == key) {
+      return treeWidget->indexFromItem(treeItem);
+    }
+  }
+  return QModelIndex();
+}
+
 QString CMapItemDelegate::keyFromIndex(const QModelIndex& index) const {
   IMapItem* item = indexToItem(index);
   if (item) {
@@ -127,13 +139,18 @@ void CMapItemDelegate::showIndicator(const QModelIndex& index) {
   anim.animOpacityIndicator->start();
 }
 
-void CMapItemDelegate::setProcessing(const QModelIndex& index, bool on) {
+void CMapItemDelegate::setProcessing(const QString& key, bool on) {
   // use signal to decouple threads when setProcessing()
   // is called from a thread not the main application thread
-  emit sigSetProcessing(index, on);
+  emit sigSetProcessing(key, on);
 }
 
-void CMapItemDelegate::slotSetProcessing(const QModelIndex& index, bool on) {
+void CMapItemDelegate::slotSetProcessing(const QString& key, bool on) {
+  const QModelIndex& index = indexFromKey(key);
+  if (!index.isValid()) {
+    return;
+  }
+
   animations_t& anim = getAnimations(index);
 
   anim.animOpacityIndicator->stop();

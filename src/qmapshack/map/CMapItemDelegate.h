@@ -71,10 +71,11 @@ class CMapItemDelegate : public QStyledItemDelegate {
   /**
    * @brief Start or stop the processing-pulse animation on the indicator bar.
    *
-   * Thread-safe: delegates to slotSetProcessing() via a queued signal.
+   * Thread-safe: delegates to slotSetProcessing() via a queued signal. The item is passed by key,
+   * as it may be deleted before the signal arrives.
    * When @p on is false and the item is active, the indicator fades in; otherwise it fades out.
    */
-  void setProcessing(const QModelIndex& index, bool on);
+  void setProcessing(const QString& key, bool on);
 
   /**
    * @brief Display a transient access-info string that fades out over 2 seconds.
@@ -125,11 +126,11 @@ class CMapItemDelegate : public QStyledItemDelegate {
   /** Emitted whenever animation state changes so the view repaints the affected item. */
   void sigUpdateItem(const QString& key);
   /** Internal: relays setProcessing() calls from non-main threads to slotSetProcessing(). */
-  void sigSetProcessing(const QModelIndex, bool);
+  void sigSetProcessing(const QString& key, bool on);
 
  private slots:
   /** @brief Receives sigSetProcessing() on the main thread and drives the animation accordingly. */
-  void slotSetProcessing(const QModelIndex& index, bool on);
+  void slotSetProcessing(const QString& key, bool on);
 
  private:
   /** @brief Fade the indicator bar out to zero opacity. No-op if already hidden. */
@@ -139,6 +140,8 @@ class CMapItemDelegate : public QStyledItemDelegate {
 
   /** @brief Cast the model index to an IMapItem; returns nullptr if the index is not an IMapItem. */
   IMapItem* indexToItem(const QModelIndex& index) const;
+  /** @brief Return the index of the item with @p key; invalid if there is none. */
+  QModelIndex indexFromKey(const QString& key) const;
   /** @brief Return the string key used to look up per-item data; empty string if index is invalid. */
   QString keyFromIndex(const QModelIndex& index) const;
 

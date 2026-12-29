@@ -275,13 +275,12 @@ bool CMapItem::activate() {
 }
 
 void CMapItem::setProcessing(bool on) {
-  const QModelIndex& index = treeWidget()->indexFromItem(this);
   CMapItemDelegate* delegate = dynamic_cast<CMapItemDelegate*>(treeWidget()->itemDelegate());
   if (delegate == nullptr) {
     return;
   }
 
-  delegate->setProcessing(index, on);
+  delegate->setProcessing(key, on);
 }
 
 void CMapItem::slotScaleChanged(const QPointF& scale) {

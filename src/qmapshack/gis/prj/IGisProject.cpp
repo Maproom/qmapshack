@@ -198,10 +198,10 @@ bool IGisProject::askBeforClose() {
 
     if (res == QMessageBox::Save) {
       // some project cannot be saved
-      if (canSave()) {
-        save();
-      } else {
-        saveAs();
+      const bool saved = canSave() ? save() : saveAs();
+      if (!saved) {
+        // closing now would lose the changes
+        return true;
       }
     }
   }

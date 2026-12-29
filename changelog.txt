@@ -28,6 +28,7 @@ V1.XX.X
 [QMS-1525] Documentation images: numbered marks the text can refer to
 [QMS-1527] Documentation: improve several pages
 [QMS-1529] Fix: Track and project details: map stays incomplete if tiles take long to download
+[QMS-1531] Documentation: new page "The map is a stack of sheets"
 
 V1.23.0
 [QMS-1339] Documentation: English and German complete text revision

@@ -19,6 +19,7 @@ segnalacelo su [GitHub][ISSUES].
 pages/quickstart
 pages/user-interface
 pages/workspace
+pages/map-stack
 pages/track-details
 genindex
 ```
@@ -28,6 +29,7 @@ genindex
 - [Tutto comincia con un clic](pages/user-interface.md): l'idea alla base dell'interfaccia utente, in una sola pagina.
 - [Lo spazio di lavoro è la tua scrivania](pages/workspace.md): come funzionano insieme lo spazio di lavoro, i file e i
     database.
+- [La mappa è una pila di fogli](pages/map-stack.md): quale delle tue mappe vedi e come combinarle.
 - [Dettagli della traccia](pages/track-details.md): cosa mostra ogni parte dei dettagli di una traccia e dove
     viene conservata ogni impostazione.
 - [Indice](genindex): trova un argomento per parola chiave.

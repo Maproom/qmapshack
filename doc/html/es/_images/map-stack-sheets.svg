@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="760" height="320" fill="#fff"/>
+  <!-- the list, first map at the top -->
+  <text x="170" y="32" font-size="19" font-weight="bold" text-anchor="middle">La lista</text>
+  <g stroke="#333" stroke-width="1.5">
+    <rect x="60" y="85" width="220" height="50" fill="#dfe5ea"/>
+    <rect x="60" y="135" width="220" height="50" fill="#ffe9a8"/>
+    <rect x="60" y="185" width="220" height="50" fill="#cfe6b8"/>
+  </g>
+  <g font-weight="bold">
+    <text x="78" y="115">1   Mapa del mundo</text>
+    <text x="78" y="165">2   Mapa de carreteras</text>
+    <text x="78" y="215">3   Mapa de senderismo</text>
+  </g>
+  <path d="M35 88 V232" stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="170" y="262" font-size="13" fill="#555" text-anchor="middle">Un mapa nuevo se añade al final</text>
+  <!-- the stack, first map at the bottom -->
+  <text x="500" y="32" font-size="19" font-weight="bold" text-anchor="middle">La pila</text>
+  <g stroke="#333" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M360 270 L425 200 H640 L575 270 z" fill="#dfe5ea"/>
+    <path d="M360 215 L425 145 H640 L575 215 z" fill="#ffe9a8"/>
+    <path d="M360 160 L425 90 H640 L575 160 z" fill="#cfe6b8"/>
+  </g>
+  <g font-weight="bold" text-anchor="middle">
+    <text x="500" y="130">3   Mapa de senderismo</text>
+    <text x="478" y="200">2   Mapa de carreteras</text>
+    <text x="478" y="255">1   Mapa del mundo</text>
+  </g>
+  <path d="M335 268 V92" stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="500" y="302" font-size="13" fill="#555" text-anchor="middle">Un mapa nuevo se pone encima</text>
+  <text x="652" y="122" font-size="13" fill="#555">Ves</text>
+  <text x="652" y="139" font-size="13" fill="#555">este</text>
+</svg>

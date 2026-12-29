@@ -13,6 +13,7 @@ perfect tool to explore the world.
 pages/quickstart
 pages/user-interface
 pages/workspace
+pages/map-stack
 pages/track-details
 genindex
 ```
@@ -21,6 +22,7 @@ genindex
     pages follow the order in which you set up QMapShack.
 - [Everything starts with a click](pages/user-interface.md): the one idea behind the user interface, on a single page.
 - [The workspace is your desk](pages/workspace.md): how the workspace, files and databases work together.
+- [The map is a stack of sheets](pages/map-stack.md): which of your maps you see, and how to combine them.
 - [Track details](pages/track-details.md): what each part of a track's details shows, and where each setting
     is kept.
 - [Index](genindex): find a topic by keyword.

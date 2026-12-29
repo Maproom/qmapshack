@@ -51,10 +51,7 @@ Worst case, all wiki pages (96 pages, 630 images). `git gc`, then `git count-obj
    - Done: the general idea behind the user interface (`user-interface.md`)
    - Done: how workspace and database work together (`workspace.md`)
    - Done: which map is visible, the order of the maps (`map-stack.md`)
-   - Next: what elevation data does: elevation and slope at the mouse pointer even without shading; shading and coloring
-     the map; of several active DEMs the first in the list with data counts (for shading: the first with shading on), the
-     opposite of maps. Before it: the tooltips of
-     the DEM list's move entries (`IDemList.ui`) say the opposite of what `CDemDraw::drawt()` draws.
+   - Done: what elevation data does, the order of the DEMs (`elevation-data.md`)
 
    For non-technical users. Only the ideas needed to get along with QMapShack, and short: nobody reads a long page.
    The challenge is that the reader really learns the idea. English first; the other languages once Oliver has

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="760" height="270" fill="#fff"/>
+  <!-- the list -->
+  <text x="140" y="32" font-size="19" font-weight="bold">The list</text>
+  <g stroke="#333" stroke-width="1.5">
+    <rect x="45" y="85" width="190" height="70" fill="#cfe6b8"/>
+    <rect x="45" y="155" width="190" height="70" fill="#dfe5ea"/>
+  </g>
+  <text x="140" y="116" font-weight="bold">1   Alps</text>
+  <text x="140" y="137" font-size="13">a height every 5 m</text>
+  <text x="140" y="186" font-weight="bold">2   Europe</text>
+  <text x="140" y="207" font-size="13">a height every 90 m</text>
+  <path d="M22 88 V222" stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <!-- a place in the Alps -->
+  <text x="380" y="32" font-size="19" font-weight="bold">Place in the Alps</text>
+  <g stroke="#333" stroke-width="1.5">
+    <rect x="290" y="95" width="180" height="50" rx="8" fill="#cfe6b8"/>
+    <rect x="290" y="165" width="180" height="50" rx="8" fill="#fff" stroke="#aaa" stroke-dasharray="5 4"/>
+  </g>
+  <text x="380" y="125" font-weight="bold">1116 m</text>
+  <text x="380" y="195" fill="#777">not used</text>
+  <!-- a place outside the Alps -->
+  <text x="620" y="32" font-size="19" font-weight="bold">Place in Paris</text>
+  <g stroke="#333" stroke-width="1.5">
+    <rect x="530" y="95" width="180" height="50" rx="8" fill="#fff"/>
+    <rect x="530" y="165" width="180" height="50" rx="8" fill="#dfe5ea"/>
+  </g>
+  <text x="620" y="125">no data</text>
+  <text x="620" y="195" font-weight="bold">35 m</text>
+  <path d="M620 146 V163" stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+</svg>

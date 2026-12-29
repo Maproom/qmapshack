@@ -15,6 +15,7 @@ pages/quickstart
 pages/user-interface
 pages/workspace
 pages/map-stack
+pages/elevation-data
 pages/track-details
 genindex
 ```
@@ -24,6 +25,8 @@ genindex
 - [Alles beginnt mit einem Klick](pages/user-interface.md): die eine Idee hinter der Bedienoberfläche, auf einer Seite.
 - [Der Arbeitsplatz ist Ihr Schreibtisch](pages/workspace.md): wie Arbeitsplatz, Dateien und Datenbanken zusammenspielen.
 - [Die Karte ist ein Stapel](pages/map-stack.md): welche Ihrer Karten Sie sehen und wie Sie Karten kombinieren.
+- [Höhendaten sind Zahlen, kein Bild](pages/elevation-data.md): was QMapShack mit Höhendaten macht und warum bei
+    mehreren DEMs die Reihenfolge zählt.
 - [Trackdetails](pages/track-details.md): was jeder Teil der Trackdetails zeigt und wo jede Einstellung
     gespeichert wird.
 - [Stichwortverzeichnis](genindex): ein Thema über ein Stichwort finden.

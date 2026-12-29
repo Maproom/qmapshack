@@ -20,6 +20,7 @@ pages/quickstart
 pages/user-interface
 pages/workspace
 pages/map-stack
+pages/elevation-data
 pages/track-details
 genindex
 ```
@@ -31,6 +32,8 @@ genindex
 - [El espacio de trabajo es tu escritorio](pages/workspace.md): cómo funcionan juntos el espacio de trabajo, los
     archivos y las bases de datos.
 - [El mapa es una pila de hojas](pages/map-stack.md): cuál de tus mapas ves y cómo combinarlos.
+- [Los datos de altitud son números, no una imagen](pages/elevation-data.md): qué hace QMapShack con ellos y por
+    qué importa el orden de varios DEM.
 - [Detalles del track](pages/track-details.md): qué muestra cada parte de los detalles de un track y dónde se
     guarda cada ajuste.
 - [Índice](genindex): busca un tema por palabra clave.

@@ -247,6 +247,8 @@ class CCanvas : public QWidget {
   void sigResize(const QSize& size);
   void sigNameChanged(const CCanvas& self);
   void sigCanvasIsCurrent();
+  /** @brief After setupMapImages(): new tiles are there, the maps should be drawn again */
+  void sigMapsOutdated();
 
  public slots:
   void slotTriggerCompleteUpdate(CCanvas::redraw_e flags);

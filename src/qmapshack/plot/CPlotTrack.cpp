@@ -44,6 +44,7 @@ CPlotTrack::CPlotTrack(QWidget* parent) : QWidget(parent), snapshot(QSize(), thi
   timerDraw.setSingleShot(true);
   timerDraw.setInterval(kDrawDelayMs);
   connect(&timerDraw, &QTimer::timeout, this, &CPlotTrack::drawMap);
+  connect(&snapshot, &CMapSnapshot::sigProgress, this, &CPlotTrack::slotDrawn);
   connect(&snapshot, &CMapSnapshot::sigDrawn, this, &CPlotTrack::slotDrawn);
   connect(&snapshot, &CMapSnapshot::sigUnavailable, this, [this]() {
     hasMap = false;
@@ -203,8 +204,8 @@ void CPlotTrack::drawMap() {
   if (trk == nullptr || lineRad.isEmpty() || !isVisible()) {
     return;
   }
-  // one draw at a time: slotDrawn() draws again
-  if (snapshot.isBusy()) {
+  // one draw at a time, but without waiting for its tiles: slotDrawn() draws again
+  if (snapshot.isBusy() && !snapshot.isLoading()) {
     isOutdated = true;
     return;
   }
@@ -217,8 +218,8 @@ void CPlotTrack::slotDrawn(const QImage& image, const QPolygonF& shapePx) {
   imageMap = image;
   linePx = shapePx;
   hasMap = true;
-  // at the finest scale of the map view the wheel zooms no further
-  if (!isOutdated && snapshot.getZoomedIn() < zoomSteps) {
+  // at the finest scale of the map view the wheel zooms no further; a wheel turn not drawn yet stays
+  if (!isOutdated && !timerDraw.isActive() && snapshot.getZoomedIn() < zoomSteps) {
     zoomSteps = snapshot.getZoomedIn();
     wheelDelta = 0;
     toolWhole->setEnabled(zoomSteps > 0);

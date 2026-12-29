@@ -1443,6 +1443,8 @@ void CCanvas::setupMapImages(const QSize& size) {
   timerTrackOnFocus->stop();
   disconnect(map, &CMapDraw::sigOverviewAdvisory, this, &CCanvas::slotShowMapOverviewAdvisory);
   disconnect(dem, &CDemDraw::sigOverviewAdvisory, this, &CCanvas::slotShowDemOverviewAdvisory);
+  // a hidden canvas does not paint: who made it draws the maps again
+  connect(map, &CMapDraw::sigCanvasUpdate, this, &CCanvas::sigMapsOutdated, Qt::UniqueConnection);
 
   // a hidden widget gets no resize event
   resize(size);

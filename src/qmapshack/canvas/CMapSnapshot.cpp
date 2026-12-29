@@ -27,8 +27,10 @@ namespace {
 constexpr qint32 kPollMs = 10;
 // CMapItem::loadConfig() activates the maps with a delay
 constexpr qint32 kActivateMs = 400;
-// for tiles from the network
-constexpr qint32 kTimeoutMs = 10000;
+// without a new image while tiles are missing
+constexpr qint32 kTimeoutMs = 30000;
+// a source with tiles of several sizes asks for a redraw after every draw
+constexpr qint32 kMaxRedraws = 3;
 // free space around a shape, as part of its size
 constexpr qreal kMargin = 0.05;
 // about 300 m [rad]
@@ -124,6 +126,8 @@ void CMapSnapshot::stop() {
 
 bool CMapSnapshot::isBusy() const { return isPending || timerStart.isActive() || timerPoll.isActive(); }
 
+bool CMapSnapshot::isLoading() const { return timerPoll.isActive() && !isDrawing; }
+
 void CMapSnapshot::start() {
   CCanvas* source = CMainWindow::self().getVisibleCanvas();
   if (source != nullptr && (source->isMapsRunning() || setupCanvas(*source))) {
@@ -151,13 +155,15 @@ bool CMapSnapshot::setupCanvas(CCanvas& source) {
   canvas->hide();
   canvas->loadConfig(view);
   canvas->setupMapImages(size);
+  connect(canvas, &CCanvas::sigMapsOutdated, this, [this]() { isOutdated = true; });
   return true;
 }
 
 void CMapSnapshot::run() {
   isPending = false;
-  duration.start();
-  isWaitingForTiles = false;
+  isDrawing = true;
+  isOutdated = false;
+  redraws = 0;
   canvas->zoomTo(area);
   const qint32 zoomArea = canvas->getZoomIndex();
   canvas->zoom(zoomArea - zoomIn);
@@ -174,22 +180,35 @@ void CMapSnapshot::poll() {
   if (!canvas->isMapsDrawn()) {
     return;
   }
-  if (duration.elapsed() < kTimeoutMs && canvas->pendingTiles() > 0) {
-    isWaitingForTiles = true;
-    return;
-  }
-  if (isWaitingForTiles) {
-    // the tiles are in the cache now
-    isWaitingForTiles = false;
+  const bool isRedraw = isOutdated && redraws < kMaxRedraws;
+  isOutdated = false;
+  if (isRedraw) {
+    redraws++;
+    isDrawing = true;
     drawMaps(true);
     return;
   }
+  redraws = 0;
+  if (canvas->pendingTiles() == 0 || (!isDrawing && timeProgress.elapsed() > kTimeoutMs)) {
+    timerPoll.stop();
+    publish(true);
+  } else if (isDrawing) {
+    isDrawing = false;
+    timeProgress.start();
+    publish(false);
+  }
+}
 
+void CMapSnapshot::publish(bool isComplete) {
   drawMaps(false);
-  timerPoll.stop();
   QPolygonF shapePx = shape;
   canvas->convertRad2PxShape(shapePx);
-  emit sigDrawn(isEmpty(image) ? QImage() : image, shapePx);
+  const QImage& result = isEmpty(image) ? QImage() : image;
+  if (isComplete) {
+    emit sigDrawn(result, shapePx);
+  } else {
+    emit sigProgress(result, shapePx);
+  }
 }
 
 void CMapSnapshot::drawMaps(bool redraw) {

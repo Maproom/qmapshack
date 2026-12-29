@@ -19,6 +19,7 @@ error, avísanos en [GitHub][ISSUES].
 pages/quickstart
 pages/user-interface
 pages/workspace
+pages/map-stack
 pages/track-details
 genindex
 ```
@@ -29,6 +30,7 @@ genindex
     página.
 - [El espacio de trabajo es tu escritorio](pages/workspace.md): cómo funcionan juntos el espacio de trabajo, los
     archivos y las bases de datos.
+- [El mapa es una pila de hojas](pages/map-stack.md): cuál de tus mapas ves y cómo combinarlos.
 - [Detalles del track](pages/track-details.md): qué muestra cada parte de los detalles de un track y dónde se
     guarda cada ajuste.
 - [Índice](genindex): busca un tema por palabra clave.

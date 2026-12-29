@@ -46,6 +46,7 @@ class CScrOptTrk : public IScrOpt, private Ui::IScrOptTrk {
   void slotRange();
   void slotActivity();
   void slotColor();
+  void slotScenario();
   void slotCopyWithWpt();
   void slotNogo();
   void slotAddElevation();

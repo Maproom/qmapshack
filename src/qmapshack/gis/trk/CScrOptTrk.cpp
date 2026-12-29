@@ -46,6 +46,7 @@ CScrOptTrk::CScrOptTrk(CGisItemTrk* trk, const QPoint& point, IMouse* parent) : 
   toolTags->setDisabled(isOnDevice);
   toolActivity->setDisabled(isOnDevice);
   toolColor->setDisabled(isOnDevice);
+  toolScenario->setDisabled(isOnDevice);
   toolNogo->setDisabled(isOnDevice);
   toolAddElevation->setDisabled(isOnDevice);
   toolAddInfo->setDisabled(isOnDevice);
@@ -78,6 +79,7 @@ CScrOptTrk::CScrOptTrk(CGisItemTrk* trk, const QPoint& point, IMouse* parent) : 
   connect(toolRange, &QToolButton::clicked, this, &CScrOptTrk::slotRange);
   connect(toolActivity, &QToolButton::clicked, this, &CScrOptTrk::slotActivity);
   connect(toolColor, &QToolButton::clicked, this, &CScrOptTrk::slotColor);
+  connect(toolScenario, &QToolButton::clicked, this, &CScrOptTrk::slotScenario);
   connect(toolCopyWithWpt, &QToolButton::clicked, this, &CScrOptTrk::slotCopyWithWpt);
   connect(toolNogo, &QToolButton::clicked, this, &CScrOptTrk::slotNogo);
   connect(toolAddElevation, &QToolButton::clicked, this, &CScrOptTrk::slotAddElevation);
@@ -169,6 +171,13 @@ void CScrOptTrk::slotColor() {
   CScrOptSemaphoreLocker lock(*this);
   hide();
   CGisWorkspace::self().colorTrkByKey({key});
+  close();
+}
+
+void CScrOptTrk::slotScenario() {
+  CScrOptSemaphoreLocker lock(*this);
+  hide();
+  CGisWorkspace::self().getScenarioMenu({key}, this)->exec(QCursor::pos());
   close();
 }
 

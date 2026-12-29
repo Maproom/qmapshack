@@ -89,7 +89,7 @@ Farben und Symbole einer Garmin-Karte werden in einer TYP Datei festgelegt. Die 
     ```
  
     Am unteren Ende der Karteneinstellungen zeigt das Feld **TYP Datei** den Namen einer externen TYP Datei an, sofern eine solche geladen wurde. Ist das Feld leer, verwendet die Karte ihre integrierte TYP Datei.
-- Um eine andere TYP Datei zu laden, klicken Sie auf die Schaltfläche mit dem Ordnersymbol und wähle eine .typ Datei aus. Um wieder die integrierte TYP Datei der Karte zu verwenden, klicken Sie auf die Schaltfläche mit dem Kreuzsymbol.
+- Um eine andere TYP Datei zu laden, klicken Sie auf die Schaltfläche mit dem Ordnersymbol und wählen Sie eine .typ Datei aus. Um wieder die integrierte TYP Datei der Karte zu verwenden, klicken Sie auf die Schaltfläche mit dem Kreuzsymbol.
 - Jede TYP Datei ist für einen bestimmten Kartenstil ausgelegt. Die Verwendung einer TYP Datei, die für eine andere Karte bestimmt ist, kann zu falschen Farben und Symbolen führen.    
 
 [BBBIKE]: https://extract.bbbike.org/

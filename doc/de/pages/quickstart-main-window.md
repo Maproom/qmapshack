@@ -54,7 +54,7 @@ Jeder Bereich hat am linken Rand eine Titelleiste mit seinem Namen.
     :align: right
     ```
 
-    Um Bereiche zu übereinander zu stapeln, legen Sie einen Bereich auf einem anderen ab. Über Reiter wechseln Sie dann zwischen ihnen.
+    Um Bereiche übereinander zu stapeln, legen Sie einen Bereich auf einem anderen ab. Über Reiter wechseln Sie dann zwischen ihnen.
 
 - ```{image} ../images/quickstart-main-window/quickstart-main-window-panel-resize.png
     :align: right

@@ -129,7 +129,7 @@
     <string>Move to Top</string>
    </property>
    <property name="toolTip">
-    <string>Hide DEM behind others</string>
+    <string>Show DEM on top of others</string>
    </property>
    <property name="shortcut">
     <string>Shift+Home</string>
@@ -147,7 +147,7 @@
     <string>Move Up</string>
    </property>
    <property name="toolTip">
-    <string>Hide DEM behind previous one</string>
+    <string>Show DEM on top of previous one</string>
    </property>
    <property name="shortcut">
     <string>Shift+Up</string>
@@ -165,7 +165,7 @@
     <string>Move Down</string>
    </property>
    <property name="toolTip">
-    <string>Show DEM on top of next one</string>
+    <string>Hide DEM behind next one</string>
    </property>
    <property name="shortcut">
     <string>Shift+Down</string>
@@ -183,7 +183,7 @@
     <string>Move to Bottom</string>
    </property>
    <property name="toolTip">
-    <string>Show DEM on top of others</string>
+    <string>Hide DEM behind others</string>
    </property>
    <property name="shortcut">
     <string>Shift+End</string>

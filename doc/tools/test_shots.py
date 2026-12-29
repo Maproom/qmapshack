@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_pages  # noqa: E402
 import shots  # noqa: E402
 
 
@@ -235,6 +236,37 @@ class ShotFile(ScratchTree):
         self.assertTrue(shots.may_match(Path("q.json"), "*menu*"))
         self.assertTrue(shots.may_match(Path("q.json"), None))
 
+
+
+class NumberMarks(ScratchTree):
+    """The numbers a page's text refers to, against the marks of its shot file."""
+
+    def mistakes(self, text, shot_file):
+        page = shots.PAGES_DIR / "demo.md"
+        self.put(page, f"# Demo\n\n{text}\n".encode())
+        if shot_file is not None:
+            self.put(shots.SHOTS_DIR / "demo.json", shot_file.encode())
+        rules = check_pages.Rules()
+        check_pages.Page(page, rules).check()
+        return rules.mistakes
+
+    def test_a_number_no_image_has_is_reported(self):
+        marks = json.dumps({"shots": [{"id": "demo/a", "mark": [{"shape": "number", "number": 12}]}, {"id": "demo/b"}]})
+        self.assertEqual(self.mistakes("The map&nbsp;[12]{.qms-num}.", marks), [])
+        self.assertIn("number 3 is on none", "".join(self.mistakes("The map&nbsp;[3]{.qms-num}.", marks)))
+        self.assertIn("number 3 is on none", "".join(self.mistakes("| Map&nbsp;[3]{.qms-num} |", marks)))
+        self.assertIn("number 3 is on none", "".join(self.mistakes("The map&nbsp;[3]{.qms-num}.", "{}")))
+
+    def test_a_page_without_a_shot_file_has_no_numbers(self):
+        self.assertIn("number 3 is on none", "".join(self.mistakes("The map&nbsp;[3]{.qms-num}.", None)))
+
+    def test_a_broken_shot_file_is_a_mistake_not_a_crash(self):
+        self.assertIn("demo.json is broken", "".join(self.mistakes("The map&nbsp;[3]{.qms-num}.", "{ bad")))
+
+    def test_numbers_are_no_words(self):
+        text = "The" + " part&nbsp;[1]{.qms-num}" * 24 + "."
+        marks = json.dumps({"shots": [{"id": "demo/a", "mark": [{"shape": "number", "number": 1}]}]})
+        self.assertEqual(self.mistakes(text, marks), [])
 
 
 class Completion(ScratchTree):

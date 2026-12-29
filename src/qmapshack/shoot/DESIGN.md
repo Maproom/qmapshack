@@ -90,10 +90,12 @@ doc/shots/_cache/                   tile caches, workspace databases, images wai
   | `button` | a row's button as a `click` step names it: `visible`, `save`, `checkState`, `activate`, … |
   | `between` | the two addresses a separator divides; a docker stands for its tab group |
   | `lat`, `lon` | a `point`'s place in degrees; a 1 px target, so a cursor's hotspot or a disc's centre sits on it; not on the map now is *not on screen* |
-  | `shape` | `frame`, `disc`, `arrow` (with `tail`), `cursor` (with `cursor`); empty is a disc on a knob, an arrow, a separator or a point, else a frame; a disc fails on a target that fits neither inside it nor is at most 16 px thick (`CShotMarks::discFits()`) |
+  | `shape` | `frame`, `disc`, `arrow` (with `tail`), `cursor` (with `cursor`), `number` (with `number` and `at`); empty is a disc on a knob, an arrow, a separator or a point, else a frame; a disc fails on a target that fits neither inside it nor is at most 16 px thick (`CShotMarks::discFits()`) |
   | `tail` | `[dx, dy]`, an arrow's start from its target's centre in image pixels, a multiple of 45° |
   | `cursor` | `pointer`, `hand`, `resize`; resize only on a separator |
   | `color` | a frame's `yellow` or `blue`; none is red |
+  | `number` | a `number`'s value, 1 to 99; two marks may share one |
+  | `at` | `[x, y]`, a `number`'s centre as a fraction of its target's size, as a step's `at`; may lie outside the target |
   | `group` | more widgets below `root` a frame goes around, besides `widget`; only a frame around widgets |
   | `name` | what the panel and failures call it |
 

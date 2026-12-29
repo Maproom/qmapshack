@@ -36,6 +36,9 @@ class QWidget;
 
 /** @brief Marks on documentation images: as the shot file holds them, where they land, how they are drawn. */
 namespace CShotMarks {
+/** The highest number a mark can show. */
+constexpr qint32 kNumberMax = 99;
+
 /** @brief One mark of a shot's `mark` list. */
 struct mark_t {
   QString root;        /**< `main`, `menu`, `window` or `dock:<address>` */
@@ -46,11 +49,13 @@ struct mark_t {
   QString button;      /**< a row's `button`, named as a step names it */
   QStringList between; /**< the two addresses a `splitter` divides */
   QPointF point;       /**< a map `point`: longitude, latitude [°] */
-  QString shape;  /**< `frame`, `disc`, `arrow` or `cursor`; empty is a disc for a knob, a tree arrow, a splitter or a
-                     point, else a frame */
-  QPoint tail;    /**< an arrow's tail from its target's centre, image pixels, snapped to 45° */
-  QString cursor; /**< `pointer`, `hand` or `resize` */
-  QString color;  /**< a frame's `yellow` or `blue`; empty is red */
+  QString shape;       /**< `frame`, `disc`, `arrow`, `cursor` or `number`; empty is a disc for a knob, a tree arrow, a
+                          splitter or a point, else a frame */
+  QPoint tail;         /**< an arrow's tail from its target's centre, image pixels, snapped to 45° */
+  QString cursor;      /**< `pointer`, `hand` or `resize` */
+  QString color;       /**< a frame's `yellow` or `blue`; empty is red */
+  qint32 number = 0;   /**< a `number`'s value, 1 to kNumberMax */
+  QPointF at;        /**< a `number`'s centre as a fraction of its target's size, from its top left; may lie outside */
   QStringList group; /**< more widgets below the root a frame goes around, besides `widget` */
   QString name;      /**< what the writer reads */
 };
@@ -120,8 +125,14 @@ QString describe(const mark_t& mark);
 /** @return what @p placed draws, in @p w's coordinates, a frame drawn around its target */
 QRect extent(const QList<placed_t>& placed, const QWidget* w);
 
-/** @return the marker @p kind (frame, disc, arrow, pointer, hand, resize) drawn as it is drawn on an image */
+/** @return the marker @p kind (frame, disc, arrow, pointer, hand, resize, number) drawn as it is drawn on an image */
 QImage icon(const QString& kind, qint32 side);
+
+/** @return where @p global lies on @p area, as a `number` mark's `at` */
+QPointF fractionOf(const QRect& area, const QPoint& global);
+
+/** @return the lowest number no `number` mark of @p marks shows, at most kNumberMax */
+qint32 lowestFreeNumber(const QJsonArray& marks);
 
 /** @return @p tail turned to the nearest multiple of 45°, its length kept */
 QPoint snap(const QPoint& tail);

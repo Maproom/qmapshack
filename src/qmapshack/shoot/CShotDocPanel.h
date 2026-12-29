@@ -111,10 +111,11 @@ class CShotDocPanel : public QDialog {
   void publishClicked();
   /** @brief After a close was accepted. */
   void closed();
-  /** @brief The marker Ctrl+Shift+F10 places: frame, disc, arrow, pointer, hand or resize; empty for none. */
+  /** @brief The marker Ctrl+Shift+F10 places: frame, disc, arrow, pointer, hand, resize or number; empty for none. */
   void markerPicked(const QString& kind);
   /** @brief Remove the selected image's mark at @p index. */
   void removeMarkClicked(qint32 index);
+  void markDoubleClicked(qint32 index);
   void showMarksToggled(bool on);
 
  protected:

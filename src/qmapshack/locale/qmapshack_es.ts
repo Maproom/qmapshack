@@ -2972,9 +2972,29 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <translation>Indice: visible %1. total %2</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="643"/>
-        <source>, Slope: %1%2</source>
-        <translation>, Pendiente: %1%2</translation>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="682"/>
+        <source>Ele.</source>
+        <translation>Alt.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="685"/>
+        <source>Slope</source>
+        <translation>Pendiente</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="689"/>
+        <source>Speed</source>
+        <translation>Velocidad</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="693"/>
+        <source>Surface</source>
+        <translation>Superficie</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="728"/>
+        <source>Info</source>
+        <translation>Información</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="677"/>
@@ -3072,21 +3092,6 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>
         <source>Energy</source>
         <translation>Energía</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="640"/>
-        <source>Ele.: %1%2</source>
-        <translation>Altitud: %1%2</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="647"/>
-        <source>, Speed: %1%2</source>
-        <translation>, Velocidad: %1%2</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="651"/>
-        <source>Surface: %1 (%2), %3</source>
-        <translation type="unfinished">Superficie: %1 (%2), %3</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="1408"/>

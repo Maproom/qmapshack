@@ -2860,13 +2860,28 @@ Podeu modificar els dos paràmetres per personalitzar el comportament del filtre
         <translation>Índex: visible %1, total %2</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="643"/>
-        <source>, Slope: %1%2</source>
-        <translation>, Pendent: %1%2</translation>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="682"/>
+        <source>Ele.</source>
+        <translation>Ele.</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="651"/>
-        <source>Surface: %1 (%2), %3</source>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="685"/>
+        <source>Slope</source>
+        <translation>Pendent</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="689"/>
+        <source>Speed</source>
+        <translation>Velocitat</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="693"/>
+        <source>Surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="728"/>
+        <source>Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2955,16 +2970,6 @@ Podeu modificar els dos paràmetres per personalitzar el comportament del filtre
         <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>
         <source>Energy</source>
         <translation type="unfinished">Energia</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="640"/>
-        <source>Ele.: %1%2</source>
-        <translation>Ele.: %1%2</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="647"/>
-        <source>, Speed: %1%2</source>
-        <translation>, Velocitat: %1%2</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="1408"/>

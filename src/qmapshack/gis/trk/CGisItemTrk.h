@@ -54,7 +54,7 @@ class CProgressDialog;
 class CPropertyTrk;
 class CCanvas;
 
-#define MIN_WIDTH_INFO_BOX 300
+#define MIN_WIDTH_INFO_BOX 240
 
 class CGisItemTrk : public IGisItem, public IGisLine {
   Q_DECLARE_TR_FUNCTIONS(CGisItemTrk)
@@ -213,8 +213,19 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   QString getInfoRange() const;
   /** @return the statistics between two track points; ascent and descent NOFLOAT if the track's elevation is invalid */
   CTrackData::range_stats_t getRangeStats(const CTrackData::trkpt_t& pt1, const CTrackData::trkpt_t& pt2) const;
-  /// get a summary for a track point
-  QString getInfoTrkPt(const CTrackData::trkpt_t& pt) const;
+
+  /** @brief The values of a track point as shown in the info bubble */
+  struct info_trkpt_t {
+    struct value_t {
+      QString name;
+      QString text;
+    };
+    QList<value_t> mainValues; /**< elevation, slope and speed as far as known */
+    QList<value_t> rows;       /**< surface, extensions and comment */
+    QString index;
+    QString time; /**< empty if the track has no time */
+  };
+  info_trkpt_t getInfoTrkPt(const CTrackData::trkpt_t& pt) const;
 
   QString getInfoLimits() const;
 
@@ -383,6 +394,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   void drawLabel(QPainter& p, const QPolygonF&, QList<QRectF>& blockedAreas, const QFontMetricsF& fm,
                  CGisDraw* gis) override;
   void drawHighlight(QPainter& p) override;
+  /** @brief Draw the bubble with the values of the track point close to the cursor, inside of @p viewport */
+  void drawInfoTrkPt(QPainter& p, const QRectF& viewport, CGisDraw* gis);
   void drawRange(QPainter& p, CGisDraw* gis);
 
   /**

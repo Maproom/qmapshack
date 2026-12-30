@@ -1,5 +1,6 @@
 V1.XX.X
 [QMS-1535] Fix: Workspace loses items if QMapShack is closed while projects are still loading
+[QMS-1537] Faster loading of projects with large tracks and no waypoints near them
 
 V1.24.0
 [QMS-1166] Allow configuring custom keyboard shortcuts (part 2)

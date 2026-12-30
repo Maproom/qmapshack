@@ -664,43 +664,43 @@ QString CGisItemTrk::getInfoRange() const {
   return str + climb(stats.ascent, QChar(0x2197)) + climb(stats.descent, QChar(0x2198));
 }
 
-QString CGisItemTrk::getInfoTrkPt(const CTrackData::trkpt_t& pt) const {
-  QString str, val1, unit1;
+CGisItemTrk::info_trkpt_t CGisItemTrk::getInfoTrkPt(const CTrackData::trkpt_t& pt) const {
+  info_trkpt_t info;
+  QString val, unit;
 
   if (pt.idxTotal == pt.idxVisible) {
-    str += tr("Index: %1").arg(pt.idxVisible);
+    info.index = tr("Index: %1").arg(pt.idxVisible);
   } else {
-    str += tr("Index: visible %1, total %2").arg(pt.idxVisible).arg(pt.idxTotal);
+    info.index = tr("Index: visible %1, total %2").arg(pt.idxVisible).arg(pt.idxTotal);
   }
-  str += "\n";
 
   if (totalElapsedSeconds != 0) {
-    str += IUnit::datetime2string(pt.time, IUnit::eTimeFormatLong, QPointF(pt.lon, pt.lat) * DEG_TO_RAD);
-    str += "\n";
+    info.time = IUnit::datetime2string(pt.time, IUnit::eTimeFormatShortPlusSecs, QPointF(pt.lon, pt.lat) * DEG_TO_RAD);
   }
 
-  IUnit::self().meter2elevation(pt.ele, val1, unit1);
-  str += tr("Ele.: %1%2").arg(val1, unit1);
+  IUnit::self().meter2elevation(pt.ele, val, unit);
+  info.mainValues << info_trkpt_t::value_t{tr("Ele."), val + unit};
   if (pt.slope1 != NOFLOAT) {
-    IUnit::self().slope2string(pt.slope1, val1, unit1);
-    str += tr(", Slope: %1%2").arg(val1, unit1);
+    IUnit::self().slope2string(pt.slope1, val, unit);
+    info.mainValues << info_trkpt_t::value_t{tr("Slope"), val + unit};
   }
   if (pt.speed != NOFLOAT) {
-    IUnit::self().meter2speed(pt.speed, val1, unit1);
-    str += tr(", Speed: %1%2").arg(val1, unit1);
+    IUnit::self().meter2speed(pt.speed, val, unit);
+    info.mainValues << info_trkpt_t::value_t{tr("Speed"), val + unit};
   }
 
   if (pt.surfaceClass >= 0) {
-    str += "\n" % tr("Surface: %1 (%2), %3")
-                      .arg(CSurface::labelName(CSurface::label_e(pt.surfaceLabel)),
-                           CSurface::className(CSurface::class_e(pt.surfaceClass)),
-                           CSurface::wayTypeName(CSurface::waytype_e(pt.surfaceWay)));
+    info.rows << info_trkpt_t::value_t{tr("Surface"),
+                                       QString("%1 (%2), %3")
+                                           .arg(CSurface::labelName(CSurface::label_e(pt.surfaceLabel)),
+                                                CSurface::className(CSurface::class_e(pt.surfaceClass)),
+                                                CSurface::wayTypeName(CSurface::waytype_e(pt.surfaceWay)))};
   }
 
   QStringList keys = pt.extensions.keys();
   keys.sort();
 
-  qint32 more = keys.size() - 10;
+  const qsizetype more = keys.size() - 10;
   if (more > 0) {
     keys = keys.mid(0, 10);
   }
@@ -708,19 +708,29 @@ QString CGisItemTrk::getInfoTrkPt(const CTrackData::trkpt_t& pt) const {
   for (const QString& key : std::as_const(keys)) {
     const CKnownExtension& ext = CKnownExtension::get(key);
     if (ext.known) {
-      str +=
-          "\n" % ext.nameLongText % ": " % QString("%1%2").arg(ext.valueFunc(pt) * ext.factor, 0, 'f', 1).arg(ext.unit);
+      info.rows << info_trkpt_t::value_t{ext.nameLongText,
+                                         QString("%1%2").arg(ext.valueFunc(pt) * ext.factor, 0, 'f', 1).arg(ext.unit)};
     } else {
-      QStringList tags = key.split("|");
-      str += "\n" % tags.last() % ": " % pt.extensions[key].toString();
+      info.rows << info_trkpt_t::value_t{key.split("|").last(), pt.extensions[key].toString()};
     }
   }
 
   if (more > 0) {
-    str += "\n" % tr("... and %1 tags not displayed").arg(more);
+    info.rows << info_trkpt_t::value_t{"", tr("... and %1 tags not displayed").arg(more)};
   }
 
-  return str;
+  // search for track point information in the neighboring points
+  const int idxMin = qMax(pt.idxTotal - 2, 0);
+  const int idxMax = qMin(pt.idxTotal + 3, cntTotalPoints);
+  for (int idx = idxMin; idx < idxMax; idx++) {
+    const QString& desc = trk.getTrkPtByTotalIndex(idx)->desc;
+    if (!desc.isEmpty()) {
+      info.rows << info_trkpt_t::value_t{tr("Info"), desc};
+      break;
+    }
+  }
+
+  return info;
 }
 
 qint32 CGisItemTrk::getElevation(qint32 idx) const {
@@ -2206,112 +2216,7 @@ void CGisItemTrk::drawItem(QPainter& p, const QRectF& viewport, CGisDraw* gis) {
   }
 
   if (hasUserFocus() && mouseMoveFocus && (mode != eModeRange)) {
-    // derive anchor
-    QPointF anchor(mouseMoveFocus->lon, mouseMoveFocus->lat);
-    anchor *= DEG_TO_RAD;
-    gis->convertRad2Px(anchor);
-
-    // create trackpoint info text
-    QString str = getInfoTrkPt(*mouseMoveFocus);
-
-    // search for track point information in the neighboring points
-    const int idxMin = qMax(mouseMoveFocus->idxTotal - 2, 0);
-    const int idxMax = qMin(mouseMoveFocus->idxTotal + 3, cntTotalPoints);
-    for (int idx = idxMin; idx < idxMax; idx++) {
-      const QString& desc = trk.getTrkPtByTotalIndex(idx)->desc;
-      if (!desc.isEmpty()) {
-        str += "\nInfo: " % desc;
-        break;
-      }
-    }
-
-    // calculate bounding box of text
-    QFont f = CMainWindow::self().getMapFont();
-    QFontMetrics fm(f);
-    QRect rectText = fm.boundingRect(QRect(0, 0, 500, 0), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, str);
-
-    // The initial minimum size of the box will be MIN_WIDTH_INFO_BOX.
-    // If a larger box is needed the minimum grows. By that the width
-    // of the box will only grow but not jump between sizes
-    if (rectText.width() < widthInfoBox) {
-      rectText.setWidth(widthInfoBox);
-    } else {
-      widthInfoBox = rectText.width();
-    }
-
-    // create info box
-    int w = rectText.width() + 5 + 5;
-    int h = rectText.height() + 5 + (fm.height() + 8);
-    if (totalElapsedSeconds != 0) {
-      h += 5 + fm.height() + 8;
-    }
-
-    p.setFont(f);
-
-    // draw the bubble
-    const QColor colorFg = QGuiApplication::palette().color(QPalette::WindowText);
-
-    QRect box(0, 0, w, h);
-    box.moveBottomLeft(anchor.toPoint() + QPoint(-50, -50));
-    CDraw::bubble(p, box, anchor.toPoint(), 18 /* px */, 21 /* px */);
-
-    p.save();
-    p.translate(box.topLeft());
-
-    QColor pbarBlue(150, 150, 255);
-    QColor pbarGreen(150, 255, 150);
-
-    // draw progress bar distance
-    p.translate(5, 5);
-    QRect rectBar1(0, 0, rectText.width(), fm.height());
-    p.setPen(pbarBlue);
-    p.setBrush(pbarBlue);
-    p.drawRect(rectBar1);
-    qreal d = mouseMoveFocus->distance * rectBar1.width() / totalDistance;
-    p.setPen(pbarGreen);
-    p.setBrush(pbarGreen);
-    p.drawRect(0, 0, d, fm.height());
-
-    QString val1, unit1, val2, unit2;
-    IUnit::self().meter2distance(mouseMoveFocus->distance, val1, unit1);
-    IUnit::self().meter2distance(totalDistance - mouseMoveFocus->distance, val2, unit2);
-    p.setPen(Qt::darkBlue);
-    p.drawText(QRect(0, 1, rectBar1.width(), fm.height()), Qt::AlignVCenter | Qt::AlignLeft,
-               QString("%1%2").arg(val1, unit1));
-    p.drawText(QRect(0, 1, rectBar1.width(), fm.height()), Qt::AlignCenter,
-               QString("%1%").arg(mouseMoveFocus->distance * 100 / totalDistance, 0, 'f', 0));
-    p.drawText(QRect(0, 1, rectBar1.width(), fm.height()), Qt::AlignVCenter | Qt::AlignRight,
-               QString("%1%2").arg(val2, unit2));
-
-    // draw progress bar time
-    if (totalElapsedSeconds != 0) {
-      p.translate(0, fm.height() + 5);
-      QRect rectBar2(0, 0, rectText.width(), fm.height());
-      p.setPen(pbarBlue);
-      p.setBrush(pbarBlue);
-      p.drawRect(rectBar2);
-      qreal t = mouseMoveFocus->elapsedSecondsMoving * rectBar2.width() / totalElapsedSecondsMoving;
-      p.setPen(pbarGreen);
-      p.setBrush(pbarGreen);
-      p.drawRect(0, 0, t, fm.height());
-
-      IUnit::self().seconds2time(mouseMoveFocus->elapsedSecondsMoving, val1, unit1);
-      IUnit::self().seconds2time(totalElapsedSecondsMoving - mouseMoveFocus->elapsedSecondsMoving, val2, unit2);
-      p.setPen(Qt::darkBlue);
-      p.drawText(QRect(0, 1, rectBar1.width(), fm.height()), Qt::AlignVCenter | Qt::AlignLeft,
-                 QString("%1%2").arg(val1, unit1));
-      p.drawText(QRect(0, 1, rectBar1.width(), fm.height()), Qt::AlignCenter,
-                 QString("%1%").arg(mouseMoveFocus->elapsedSecondsMoving * 100 / totalElapsedSecondsMoving, 0, 'f', 0));
-      p.drawText(QRect(0, 1, rectBar1.width(), fm.height()), Qt::AlignVCenter | Qt::AlignRight,
-                 QString("%1%2").arg(val2, unit2));
-    }
-
-    // draw text
-    p.translate(0, fm.height() + 8);
-    p.setPen(colorFg);
-    p.drawText(rectText, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, str);
-
-    p.restore();
+    drawInfoTrkPt(p, viewport, gis);
   }
 
   if (!scrOpt.isNull() && mouseClickFocus) {
@@ -2329,6 +2234,189 @@ void CGisItemTrk::drawItem(QPainter& p, const QRectF& viewport, CGisDraw* gis) {
   }
 
   drawRange(p, gis);
+}
+
+/** @brief Draw a thin bar filled up to @p share (0..1), with a knob at the end of the filled part */
+static void drawProgressBar(QPainter& p, const QRectF& rect, qreal share) {
+  constexpr qreal kKnobRadius = 4;
+  const QPalette& palette = QGuiApplication::palette();
+  const QColor& colorFilled = palette.color(QPalette::Active, QPalette::Highlight);
+  QColor colorGroove = palette.color(QPalette::WindowText);
+  colorGroove.setAlphaF(0.18);
+
+  // the round caps add half of the pen's width at both ends
+  const qreal cap = rect.height() / 2;
+  const QPointF begin(rect.left() + cap, rect.center().y());
+  const QPointF end(rect.right() - cap, rect.center().y());
+  const QPointF knob = begin + share * (end - begin);
+  p.setPen(QPen(colorGroove, rect.height(), Qt::SolidLine, Qt::RoundCap));
+  p.drawLine(begin, end);
+  p.setPen(QPen(colorFilled, rect.height(), Qt::SolidLine, Qt::RoundCap));
+  p.drawLine(begin, knob);
+  p.setPen(QPen(CDraw::bubbleBackground(), 1.5));
+  p.setBrush(colorFilled);
+  p.drawEllipse(knob, kKnobRadius, kKnobRadius);
+}
+
+void CGisItemTrk::drawInfoTrkPt(QPainter& p, const QRectF& viewport, CGisDraw* gis) {
+  constexpr qint32 kPadding = 6;
+  constexpr qint32 kGapBlock = 4;
+  constexpr qint32 kGapColumn = 12;
+  constexpr qint32 kGapName = 4;
+  constexpr qint32 kGapBar = 1;
+  constexpr qint32 kBarHeight = 3;
+  constexpr qint32 kMaxWidthRow = 400;
+  constexpr qint32 kColumns = 3;
+  // distance of the box to the track point
+  constexpr qint32 kPointerOffset = 50;
+  // distance of the box to the border of the canvas
+  constexpr qint32 kMargin = 5;
+  constexpr qint32 kPointerWidth = 18;
+  constexpr qint32 kPointerPos = 21;
+
+  const CTrackData::trkpt_t& pt = *mouseMoveFocus;
+  QPointF pos(pt.lon, pt.lat);
+  pos *= DEG_TO_RAD;
+  gis->convertRad2Px(pos);
+  if (!viewport.contains(pos)) {
+    // the graphs and the table of points set the focus to points outside of the map, too
+    return;
+  }
+  const QPoint& anchor = pos.toPoint();
+  const info_trkpt_t& info = getInfoTrkPt(pt);
+
+  struct bar_t {
+    qreal share;
+    QString done;
+    QString remaining;
+  };
+  QList<bar_t> bars;
+  QString val1, unit1, val2, unit2;
+  // hidden points have no distance and no time
+  if (!pt.isHidden()) {
+    IUnit::self().meter2distance(pt.distance, val1, unit1);
+    IUnit::self().meter2distance(totalDistance - pt.distance, val2, unit2);
+    bars << bar_t{totalDistance > 0 ? pt.distance / totalDistance : 0, val1 + unit1, val2 + unit2};
+  }
+  if (!pt.isHidden() && totalElapsedSeconds != 0 && totalElapsedSecondsMoving != 0 &&
+      totalElapsedSecondsMoving != NOTIME) {
+    IUnit::self().seconds2time(pt.elapsedSecondsMoving, val1, unit1);
+    IUnit::self().seconds2time(totalElapsedSecondsMoving - pt.elapsedSecondsMoving, val2, unit2);
+    bars << bar_t{pt.elapsedSecondsMoving / totalElapsedSecondsMoving, val1 + unit1, val2 + unit2};
+  }
+
+  const QFont& font = CMainWindow::self().getMapFont();
+  QFont fontBold(font);
+  fontBold.setBold(true);
+  QFont fontSmall(font);
+  fontSmall.setPointSizeF(QFontInfo(font).pointSizeF() * 0.85);
+  const QFontMetrics fm(font);
+  const QFontMetrics fmBold(fontBold);
+  const QFontMetrics fmSmall(fontSmall);
+
+  // The width only grows while the track has the focus. By that the box does not jump between sizes.
+  for (const bar_t& bar : std::as_const(bars)) {
+    // the percentage is centered, the wider side counts twice
+    const qint32 side = qMax(fmBold.horizontalAdvance(bar.done), fm.horizontalAdvance(bar.remaining));
+    widthInfoBox = qMax(widthInfoBox, 2 * (side + kGapColumn) + fm.horizontalAdvance("100%"));
+  }
+  for (const info_trkpt_t::value_t& value : std::as_const(info.mainValues)) {
+    const qint32 width = fmSmall.horizontalAdvance(value.name) + kGapName + fmBold.horizontalAdvance(value.text);
+    widthInfoBox = qMax(widthInfoBox, kColumns * (width + kGapColumn));
+  }
+  widthInfoBox =
+      qMax(widthInfoBox, fmSmall.horizontalAdvance(info.time) + kGapColumn + fmSmall.horizontalAdvance(info.index));
+
+  const qint32 maxWidthName = 22 * fm.averageCharWidth();
+  const qint32 maxWidthRow = qMax(widthInfoBox, kMaxWidthRow);
+  qint32 widthName = 0;
+  for (const info_trkpt_t::value_t& row : std::as_const(info.rows)) {
+    widthName = qMax(widthName, qMin(fm.horizontalAdvance(row.name), maxWidthName));
+  }
+  const qint32 xText = widthName + kGapColumn;
+  constexpr int kFlagsText = Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap;
+  QList<qint32> heights;
+  qint32 heightRows = 0;
+  for (const info_trkpt_t::value_t& row : std::as_const(info.rows)) {
+    const QRect& rect = fm.boundingRect(QRect(0, 0, maxWidthRow - xText, 0), kFlagsText, row.text);
+    widthInfoBox = qMax(widthInfoBox, xText + rect.width());
+    heights << qMax(rect.height(), fm.height());
+    heightRows += heights.last();
+  }
+
+  const qint32 width = widthInfoBox;
+  const qint32 heightBar = fm.height() + kGapBar + kBarHeight + kGapBlock;
+  const qint32 heightMain = fmBold.height() + kGapBlock;
+  const qint32 height =
+      bars.size() * heightBar + heightMain + (heightRows != 0 ? heightRows + kGapBlock : 0) + fmSmall.height();
+
+  const QRect& area = viewport.toRect().adjusted(kMargin, kMargin, -kMargin, -kMargin);
+
+  // above the track point, below if it does not fit above and there is more space below
+  QRect box(0, 0, width + 2 * kPadding, height + 2 * kPadding);
+  box.moveBottomLeft(anchor + QPoint(-kPointerOffset, -kPointerOffset));
+  if (box.top() < area.top() && area.bottom() - anchor.y() > anchor.y() - area.top()) {
+    box.moveTop(anchor.y() + kPointerOffset);
+  }
+  box.moveLeft(qMax(area.left(), qMin(box.left(), area.right() - box.width())));
+  const qint32 pointerPos =
+      qBound(kPointerPos, anchor.x() - kPointerOffset + kPointerPos - box.left(), box.width() - kPointerPos);
+
+  p.save();
+  USE_ANTI_ALIASING(p, true);
+  CDraw::bubble(p, box, anchor, kPointerWidth, pointerPos);
+  p.translate(box.topLeft() + QPoint(kPadding, kPadding));
+
+  const QPalette& palette = QGuiApplication::palette();
+  const QColor& colorText = palette.color(QPalette::WindowText);
+  QColor colorDim = colorText;
+  colorDim.setAlphaF(0.65);
+
+  qint32 y = 0;
+  for (const bar_t& bar : std::as_const(bars)) {
+    const QRect rect(0, y, width, fm.height());
+    p.setFont(fontBold);
+    p.setPen(colorText);
+    p.drawText(rect, Qt::AlignVCenter | Qt::AlignLeft, bar.done);
+    p.setFont(font);
+    p.setPen(colorDim);
+    p.drawText(rect, Qt::AlignCenter, QString("%1%").arg(bar.share * 100, 0, 'f', 0));
+    p.drawText(rect, Qt::AlignVCenter | Qt::AlignRight, bar.remaining);
+    drawProgressBar(p, QRectF(0, y + fm.height() + kGapBar, width, kBarHeight), bar.share);
+    y += heightBar;
+  }
+
+  qint32 x = 0;
+  for (const info_trkpt_t::value_t& value : std::as_const(info.mainValues)) {
+    p.setFont(fontSmall);
+    p.setPen(colorDim);
+    p.drawText(x, y + fmBold.ascent(), value.name);
+    p.setFont(fontBold);
+    p.setPen(colorText);
+    p.drawText(x + fmSmall.horizontalAdvance(value.name) + kGapName, y + fmBold.ascent(), value.text);
+    x += width / kColumns;
+  }
+  y += heightMain;
+
+  p.setFont(font);
+  for (qsizetype i = 0; i < info.rows.size(); i++) {
+    const info_trkpt_t::value_t& row = info.rows[i];
+    p.setPen(colorDim);
+    p.drawText(0, y + fm.ascent(), fm.elidedText(row.name, Qt::ElideRight, maxWidthName));
+    p.setPen(colorText);
+    p.drawText(QRect(xText, y, width - xText, heights[i]), kFlagsText, row.text);
+    y += heights[i];
+  }
+  if (heightRows != 0) {
+    y += kGapBlock;
+  }
+
+  const QRect rectFooter(0, y, width, fmSmall.height());
+  p.setFont(fontSmall);
+  p.setPen(colorDim);
+  p.drawText(rectFooter, Qt::AlignVCenter | Qt::AlignLeft, info.time);
+  p.drawText(rectFooter, Qt::AlignVCenter | (info.time.isEmpty() ? Qt::AlignLeft : Qt::AlignRight), info.index);
+  p.restore();
 }
 
 void CGisItemTrk::drawLabel(QPainter& p, const QPolygonF&, QList<QRectF>& blockedAreas, const QFontMetricsF& fm,

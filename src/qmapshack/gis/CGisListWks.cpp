@@ -850,13 +850,33 @@ void CGisListWks::slotSaveWorkspace() {
   db.transaction();
 
   QSqlQuery query(db);
-  QUERY_RUN("DELETE FROM workspace", db.rollback(); return)
+
+  // A project still loading has only some of its items: its stored data is kept, marked by a negative id.
+  const int total = topLevelItemCount();
+  for (int i = 0; i < total; i++) {
+    const IGisProject* project = dynamic_cast<IGisProject*>(topLevelItem(i));
+    if (project == nullptr || !project->isLoading()) {
+      continue;
+    }
+    query.prepare("UPDATE workspace SET id=-id WHERE keyqms=:keyqms");
+    query.bindValue(":keyqms", project->getKey());
+    QUERY_EXEC(db.rollback(); return);
+  }
+  QUERY_RUN("DELETE FROM workspace WHERE id > 0", db.rollback(); return)
 
   bool complete = true;
-  const int total = topLevelItemCount();
   for (int i = 0; i < total; i++) {
     IGisProject* project = dynamic_cast<IGisProject*>(topLevelItem(i));
     if (nullptr == project) {
+      continue;
+    }
+
+    if (project->isLoading()) {
+      // the projects are restored in the order of their ids
+      query.prepare(
+          "UPDATE workspace SET id=(SELECT IFNULL(MAX(id), 0) + 1 FROM workspace WHERE id > 0) WHERE keyqms=:keyqms");
+      query.bindValue(":keyqms", project->getKey());
+      QUERY_EXEC(complete = false);
       continue;
     }
 

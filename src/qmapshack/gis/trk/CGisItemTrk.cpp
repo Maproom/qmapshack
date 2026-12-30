@@ -1339,13 +1339,15 @@ void CGisItemTrk::findWaypointsCloseBy() {
     trkwpts << trkwpt;
   }
 
-  // convert all coordinates into meter relative to the first track point.
-  for (pointDP& pt1 : line) {
-    qreal a1 = 0, a2 = 0;
-    qreal d = GPS_Math_Distance(pt0.x, pt0.y, pt1.x, pt1.y, a1, a2);
+  // convert all coordinates into meter relative to the first track point. This is slow, skip it if not needed.
+  if (!trkwpts.isEmpty()) {
+    for (pointDP& pt1 : line) {
+      qreal a1 = 0, a2 = 0;
+      qreal d = GPS_Math_Distance(pt0.x, pt0.y, pt1.x, pt1.y, a1, a2);
 
-    pt1.x = qCos(a1 * DEG_TO_RAD) * d;
-    pt1.y = qSin(a1 * DEG_TO_RAD) * d;
+      pt1.x = qCos(a1 * DEG_TO_RAD) * d;
+      pt1.y = qSin(a1 * DEG_TO_RAD) * d;
+    }
   }
 
   bool doDeriveData = false;

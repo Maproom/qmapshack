@@ -2995,14 +2995,29 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <translation>Index: angez. %1, total %2</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="643"/>
-        <source>, Slope: %1%2</source>
-        <translation>, Steigung: %1%2</translation>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="682"/>
+        <source>Ele.</source>
+        <translation>Höhe</translation>
     </message>
     <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="651"/>
-        <source>Surface: %1 (%2), %3</source>
-        <translation>Belag: %1 (%2), %3</translation>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="685"/>
+        <source>Slope</source>
+        <translation>Neigung</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="689"/>
+        <source>Speed</source>
+        <translation>Geschw.</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="693"/>
+        <source>Surface</source>
+        <translation>Belag</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="728"/>
+        <source>Info</source>
+        <translation>Info</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="677"/>
@@ -3090,16 +3105,6 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>
         <source>Energy</source>
         <translation>Energie</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="640"/>
-        <source>Ele.: %1%2</source>
-        <translation>Höhe: %1%2</translation>
-    </message>
-    <message>
-        <location filename="../gis/trk/CGisItemTrk.cpp" line="647"/>
-        <source>, Speed: %1%2</source>
-        <translation>, Geschw.: %1%2</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="1408"/>

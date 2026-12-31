@@ -220,6 +220,25 @@ QColor CDraw::itemNameColor(const QStyleOptionViewItem& opt, bool isVisible) {
   return opt.palette.color(colorGroup, colorRole);
 }
 
+static void drawShadow(QPainter& p, const QPainterPath& outline) {
+  p.save();
+  p.translate(0, 1);
+  p.setBrush(Qt::NoBrush);
+  // the strokes add up towards the edge
+  for (const qint32 width : {8, 6, 4, 2}) {
+    p.setPen(QPen(QColor(0, 0, 0, 25), width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawPath(outline);
+  }
+  p.restore();
+}
+
+void CDraw::sheet(QPainter& p, const QRectF& rect) {
+  QPainterPath outline;
+  outline.addRoundedRect(rect, RECT_RADIUS, RECT_RADIUS);
+  drawShadow(p, outline);
+  p.fillPath(outline, bubbleBackground());
+}
+
 QPoint CDraw::bubble(QPainter& p, const QRect& contentRect, const QPoint& pointerPos) {
   qint32 pointerBasePos = qMax(0, pointerPos.x() - contentRect.left());
   return CDraw::bubble(p, contentRect, pointerPos, 20, pointerBasePos);
@@ -253,6 +272,8 @@ QPoint CDraw::bubble(QPainter& p, const QRect& contentRect, const QPoint& pointe
 
     bubblePath = bubblePath.united(pointerPath);
   }
+
+  drawShadow(p, bubblePath);
 
   p.setPen(pen);
   p.setBrush(bubbleBackground());

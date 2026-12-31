@@ -32,24 +32,42 @@
    <string>Form</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>3</number>
+   </property>
+   <property name="leftMargin">
+    <number>3</number>
+   </property>
+   <property name="topMargin">
+    <number>3</number>
+   </property>
+   <property name="rightMargin">
+    <number>3</number>
+   </property>
+   <property name="bottomMargin">
+    <number>3</number>
+   </property>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
+     <property name="spacing">
+      <number>1</number>
+     </property>
      <item>
-      <widget class="QPushButton" name="pushSaveOrig">
+      <widget class="QToolButton" name="pushSaveOrig">
        <property name="text">
         <string>Save to original</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="pushSaveNew">
+      <widget class="QToolButton" name="pushSaveNew">
        <property name="text">
         <string>Save as new</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="pushAbort">
+      <widget class="QToolButton" name="pushAbort">
        <property name="text">
         <string>Abort</string>
        </property>
@@ -71,6 +89,9 @@
         <enum>QFrame::Raised</enum>
        </property>
        <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <property name="spacing">
+         <number>1</number>
+        </property>
         <property name="leftMargin">
          <number>0</number>
         </property>
@@ -197,6 +218,9 @@
         <enum>QFrame::Raised</enum>
        </property>
        <layout class="QHBoxLayout" name="horizontalLayout_3">
+        <property name="spacing">
+         <number>1</number>
+        </property>
         <property name="leftMargin">
          <number>0</number>
         </property>
@@ -305,7 +329,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="pushOptimize">
+      <widget class="QToolButton" name="pushOptimize">
        <property name="toolTip">
         <string>Optimizes the route by reordering the points using the router specified in the &quot;Routing&quot; tab. 
 This is known as solving the Traveling Salesman Problem, however start and end are kept fixed here</string>
@@ -355,19 +379,6 @@ This is known as solving the Traveling Salesman Problem, however start and end a
          <normaloff>:/icons/Redo.svgt</normaloff>:/icons/Redo.svgt</iconset>
        </property>
       </widget>
-     </item>
-     <item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
      </item>
     </layout>
    </item>

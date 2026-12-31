@@ -44,6 +44,8 @@ IMouseEditLine::IMouseEditLine(const IGisItem::key_t& key, const QPointF& point,
     : IMouse(gis, canvas, mouse), key(key), enableStatus(enableStatus), type(type) {
   commonSetup();
   scrOptEditLine->pushSaveOrig->hide();  // hide as there is no original
+  scrOptEditLine->layout()->activate();  // else the row keeps the width with the button
+  scrOptEditLine->adjustSize();
 
   points << IGisLine::point_t(point);
   points.updatePixel(gis);
@@ -160,6 +162,9 @@ void IMouseEditLine::drawLine(const QPolygonF& l, const QColor color, int width,
 }
 
 void IMouseEditLine::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QRect& rect) {
+  // last, above the line; also without any point
+  const auto drawToolbar = qScopeGuard([this, &p]() { scrOptEditLine->draw(p); });
+
   if (needsRedraw & (CCanvas::eRedrawMouse | CCanvas::eRedrawGis)) {
     points.updatePixel(gis);
 

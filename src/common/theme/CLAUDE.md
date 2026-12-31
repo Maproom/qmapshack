@@ -98,8 +98,9 @@ palette.
   `QPalette::Text`, so it cannot be used here. Anchors take `QPalette::Link` at `setHtml()` time and
   a `PaintContext` cannot override it — a bubble that is not palette-backed needs an `a { color: }`
   default style sheet set *before* the markup is parsed.
-- **An `IScrOpt` overlay draws its sheet with `CDraw::bubbleBackground()`, resolved in `draw()`** —
-  the table and `.svgt` toolbar icons on it follow the palette, so a white sheet strands them.
+- **An `IScrOpt` overlay stands on `CDraw::sheet()` (default `IScrOpt::draw()`, the mouse mode has to call it) or
+  `CDraw::bubble()`** — both take `bubbleBackground()` when painting; the table and `.svgt` icons on it follow the
+  palette, so a white sheet strands them. `IScrOpt` makes the tool buttons flat; use no `QPushButton` in its `.ui`.
 - **`CDraw::text()` haloes in white.** That is for text over map tiles, where the halo is what makes
   any colour readable; on a solid themed bubble it glows. Paint there with a plain `drawText()` and
   `CMainWindow::self().getMapFont()` (`CGisItemTrk::drawLimitLabels`).

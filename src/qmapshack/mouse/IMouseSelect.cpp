@@ -64,7 +64,7 @@ void IMouseSelect::placeScrOpt() {
   if ((state == eStateMap) || (state == eStateMapMoving)) {
     QRectF rectSel;
     rectRad2Px(rectSelection, rectSel);
-    scrOpt->move(rectSel.topRight().toPoint());
+    scrOpt->move(rectSel.topRight().toPoint() + QPoint(IScrOpt::kMargin, 0));
     scrOpt->show();
   } else {
     scrOpt->hide();
@@ -120,6 +120,9 @@ void IMouseSelect::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QRect&
   }
 
   placeScrOpt();
+  if (!scrOpt.isNull()) {
+    scrOpt->draw(p);
+  }
 }
 
 void IMouseSelect::leftButtonDown(const QPoint& point) {

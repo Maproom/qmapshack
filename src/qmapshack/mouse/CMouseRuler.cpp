@@ -338,6 +338,9 @@ void CMouseRuler::updateStatus(const QPolygonF& line) {
 }
 
 void CMouseRuler::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QRect& rect) {
+  // last, above the line; also without any point
+  const auto drawToolbar = qScopeGuard([this, &p]() { scrOptRuler->draw(p); });
+
   const int N = ruler.size();
 
   if (N < 1) {

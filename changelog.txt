@@ -5,6 +5,7 @@ V1.XX.X
 [QMS-1539] Track point bubble: easier to read and kept inside the map
 [QMS-1541] Fix: Elevations from DEM files are slow to read for long tracks and half a pixel off
 [QMS-1542] Fix: Terrain slope from DEM files is wrong and slow to read
+[QMS-1546] On-screen options: one modern look for toolbars and bubbles
 
 V1.24.0
 [QMS-1166] Allow configuring custom keyboard shortcuts (part 2)

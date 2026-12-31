@@ -23,10 +23,13 @@
 #include <QDebug>
 #include <QGuiApplication>
 #include <QImage>
+#include <QLabel>
 #include <QPainterPath>
 #include <QPointF>
 #include <QStyle>
 #include <QStyleOptionToolButton>
+#include <QTextFrame>
+#include <QTextOption>
 #include <QtMath>
 
 #include "helpers/CRowBuilder.h"
@@ -237,6 +240,34 @@ void CDraw::sheet(QPainter& p, const QRectF& rect) {
   outline.addRoundedRect(rect, RECT_RADIUS, RECT_RADIUS);
   drawShadow(p, outline);
   p.fillPath(outline, bubbleBackground());
+}
+
+void CDraw::card(QLabel& label, const QString& html) {
+  constexpr qint32 kMaxChars = 60;
+  QTextDocument doc;
+  doc.setDefaultFont(label.font());
+  doc.setDocumentMargin(0);
+  // like the label: never within a word
+  QTextOption option = doc.defaultTextOption();
+  option.setWrapMode(QTextOption::WordWrap);
+  doc.setDefaultTextOption(option);
+  doc.setHtml(html);
+  doc.setTextWidth(kMaxChars * label.fontMetrics().averageCharWidth());
+  qreal widthMax = doc.idealWidth();
+  // a table squeezed into a width does not tell the one it needs, without a limit it does
+  doc.setTextWidth(-1);
+  const QList<QTextFrame*>& frames = doc.rootFrame()->childFrames();
+  for (QTextFrame* frame : frames) {
+    widthMax = qMax(widthMax, doc.documentLayout()->frameBoundingRect(frame).width());
+  }
+  const qint32 width = qCeil(widthMax) + 1;
+
+  // heightForWidth() is never less than the minimum height, which is the one of the last card
+  label.setMinimumSize(0, 0);
+  label.setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+  label.setWordWrap(true);
+  label.setText(html);
+  label.setFixedSize(width, label.heightForWidth(width));
 }
 
 QPoint CDraw::bubble(QPainter& p, const QRect& contentRect, const QPoint& pointerPos) {

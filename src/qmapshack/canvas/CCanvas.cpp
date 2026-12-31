@@ -543,6 +543,8 @@ void CCanvas::changeEvent(QEvent* e) {
     // so both panels have to be built again from their markup.
     buildHelpText();
     renderStatusMessages();
+    // its icons are baked into the text
+    slotUpdateTrackInfo(false);
     // Every map layer paints into a buffer that is only rebuilt on demand, so nothing themed on
     // the map follows a scheme switch until something else invalidates it.
     slotTriggerCompleteUpdate(eRedrawAll);
@@ -784,25 +786,11 @@ void CCanvas::drawStatusMessages(QPainter& p) {
 }
 
 void CCanvas::drawTrackStatistic(QPainter& p) {
-  if (!labelTrackStatistic->isVisible() && !labelTrackInfo->isVisible()) {
-    return;
+  for (const QLabel* label : {labelTrackStatistic, labelTrackInfo}) {
+    if (label->isVisible()) {
+      CDraw::sheet(p, label->geometry().adjusted(-5, -5, 5, 5));
+    }
   }
-
-  p.save();
-  p.setPen(CDraw::penBorderGray);
-  p.setBrush(labelTrackStatistic->palette().color(labelTrackStatistic->backgroundRole()));
-  if (labelTrackStatistic->isVisible()) {
-    QRect r = labelTrackStatistic->frameGeometry();
-    r.adjust(-5, -5, 5, 5);
-    p.drawRoundedRect(r, RECT_RADIUS, RECT_RADIUS);
-  }
-
-  if (labelTrackInfo->isVisible()) {
-    QRect r = labelTrackInfo->frameGeometry();
-    r.adjust(-5, -5, 5, 5);
-    p.drawRoundedRect(r, RECT_RADIUS, RECT_RADIUS);
-  }
-  p.restore();
 }
 
 void CCanvas::drawScale(QPainter& p, QRectF drawRect) {
@@ -1013,21 +1001,20 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
     return;
   }
 
-  bool trackStatisticIsVisible = false;
-  if (isShowTrackSummary() || isShowMinMaxSummary()) {
-    trackStatisticIsVisible = true;
+  const QFont& font = CMainWindow::self().getMapFont();
+  labelTrackStatistic->setFont(font);
+  labelTrackInfo->setFont(font);
 
-    QString text;
-    if (isShowTrackSummary()) {
-      text += trk->getInfo(IGisItem::eFeatureShowName | IGisItem::eFeatureShowActivity | IGisItem::eFeatureShowIcon);
-    }
+  QString card;
+  if (isShowTrackSummary()) {
+    card = trk->getInfoCard(false, isShowMinMaxSummary());
+  } else if (isShowMinMaxSummary()) {
+    card = trk->getInfoLimits();
+  }
 
-    if (isShowMinMaxSummary()) {
-      text += trk->getInfoLimits();
-    }
-
-    labelTrackStatistic->setText(text);
-    labelTrackStatistic->adjustSize();
+  const bool trackStatisticIsVisible = !card.isEmpty();
+  if (trackStatisticIsVisible) {
+    CDraw::card(*labelTrackStatistic, card);
 
     labelTrackStatistic->move(rect().width() - labelTrackStatistic->width() - 20,
                               rect().height() - labelTrackStatistic->height() - 60);

@@ -149,6 +149,8 @@ class CActivityTrk {
      @param str   string to receive HTML
    */
   void printTable(QString& str) const;
+  /** @return The table of the track's card: the totals in the first row, one row per activity below */
+  QString getCardTable() const;
 
   /**
      @brief Add internal summary to given array of summaries
@@ -159,6 +161,13 @@ class CActivityTrk {
   const QList<range_t>& getActivityRanges() const { return activityRanges; }
 
  private:
+  struct row_t {
+    QString icon; /**< rich text */
+    summary_t summary;
+  };
+  /** @return One row per activity of the track, their sum is added to @p total */
+  QList<row_t> getRows(summary_t& total) const;
+
   friend class CGisItemTrk;
   CActivityTrk(CGisItemTrk* trk);
 

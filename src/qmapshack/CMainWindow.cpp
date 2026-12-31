@@ -1244,6 +1244,10 @@ void CMainWindow::slotSetupMapFont() {
     for (CPlotController* controller : controllers) {
       controller->updateData();
     }
+    const QList<CCanvas*>& canvases = findChildren<CCanvas*>();
+    for (CCanvas* canvas : canvases) {
+      canvas->slotUpdateTrackInfo(false);
+    }
     slotUpdateTabWidgets();
   }
 }

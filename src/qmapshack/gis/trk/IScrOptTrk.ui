@@ -369,7 +369,7 @@ and for highlighted tracks in the map view.</string>
      </item>
     </layout>
    </item>
-   <item>
+   <item alignment="Qt::AlignmentFlag::AlignLeft">
     <widget class="QLabel" name="label">
      <property name="text">
       <string>TextLabel</string>

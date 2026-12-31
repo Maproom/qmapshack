@@ -51,6 +51,14 @@ bool IScrOpt::event(QEvent* e) {
   return QWidget::event(e);
 }
 
+void IScrOpt::paintEvent(QPaintEvent* /*e*/) {
+  QPainter p(this);
+  USE_ANTI_ALIASING(p, true);
+  p.setPen(Qt::NoPen);
+  p.setBrush(CDraw::bubbleBackground());
+  p.drawRoundedRect(rect(), RECT_RADIUS, RECT_RADIUS);
+}
+
 void IScrOpt::moveTo(const QPoint& anchor) {
   CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
   if (canvas == nullptr) {

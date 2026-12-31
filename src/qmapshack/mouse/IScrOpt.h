@@ -51,6 +51,8 @@ class IScrOpt : public QWidget {
 
  protected:
   bool event(QEvent* e) override;
+  /** @brief Covers what other widgets of the canvas show below the option, draw() is below all of them. */
+  void paintEvent(QPaintEvent* e) override;
 
   // block mouse actions to hit the canvas
   void mousePressEvent(QMouseEvent* e) override { e->accept(); }

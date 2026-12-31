@@ -37,6 +37,8 @@ inline void USE_ANTI_ALIASING(QPainter& p, bool useAntiAliasing) {
 #define RECT_RADIUS 3
 #define PAINT_ROUNDED_RECT(p, r) p.drawRoundedRect(r, RECT_RADIUS, RECT_RADIUS)
 
+class QLabel;
+
 class CDraw {
  public:
   static QPen penBorderBlue;
@@ -101,6 +103,14 @@ class CDraw {
      @param rect  The area of the sheet
    */
   static void sheet(QPainter& p, const QRectF& rect);
+
+  /**
+     @brief Show an item's card in a label. Long texts wrap, a table can make the label wider.
+
+     @param label  The label, gets a fixed size
+     @param html   The card's text
+   */
+  static void card(QLabel& label, const QString& html);
 
   /**
      @brief Draw a cartoon bubble

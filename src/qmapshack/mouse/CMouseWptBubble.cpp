@@ -50,6 +50,8 @@ void CMouseWptBubble::mouseMoved(const QPoint& pos) {
 
   CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(CGisWorkspace::self().getItemByKey(key));
   if (wpt) {
+    // first: leaving the bubble replaces this mouse function and its cursor
+    showHand(wpt->isOnBubbleHandle(pos));
     wpt->mouseMove(pos);
   } else {
     canvas->resetMouse();

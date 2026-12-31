@@ -21,9 +21,9 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/IGisItem.h"
 #include "helpers/CDraw.h"
+#include "mouse/IMouse.h"
 
 const QPoint CScrOptUnclutter::positions[9][8] = {
     {},
@@ -51,32 +51,11 @@ CScrOptUnclutter::CScrOptUnclutter(IMouse* mouse) : IScrOpt(mouse) { hide(); }
 CScrOptUnclutter::~CScrOptUnclutter() {}
 
 void CScrOptUnclutter::clear() {
-  if (doSpecialCursor) {
-    CCanvas::restoreOverrideCursor("CScrOptUnclutter::clear()");
-    doSpecialCursor = false;
-  }
+  mouse->showHand(false);
   items.clear();
 }
 
-void CScrOptUnclutter::mouseMove(const QPoint& pos) {
-  IScrOpt::mouseMove(pos);
-
-  for (const item_t& item : std::as_const(items)) {
-    if (item.active.contains(mousePos) || item.text.contains(mousePos)) {
-      if (!doSpecialCursor) {
-        CCanvas::setOverrideCursor(Qt::PointingHandCursor, "CScrOptUnclutter::mouseMoveEvent");
-        doSpecialCursor = true;
-      }
-      return;
-    }
-  }
-
-  if (doSpecialCursor) {
-    CCanvas::restoreOverrideCursor("CScrOptUnclutter::mouseMoveEvent");
-    doSpecialCursor = false;
-    return;
-  }
-}
+void CScrOptUnclutter::mouseMove(const QPoint& pos) { mouse->showHand(selectItem(pos) != nullptr); }
 
 void CScrOptUnclutter::addItem(IGisItem* gisItem) {
   items << item_t();
@@ -84,7 +63,7 @@ void CScrOptUnclutter::addItem(IGisItem* gisItem) {
   item.hasUserFocus = gisItem->hasUserFocus();
   item.name = gisItem->getNameEx();
   item.key = gisItem->getKey();
-  item.icon = gisItem->getDisplayIcon().scaled(22,22,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+  item.icon = gisItem->getDisplayIcon().scaled(22, 22, Qt::KeepAspectRatio, Qt::SmoothTransformation);
   item.area = item.icon.rect();
   item.active = item.area.adjusted(-10, -10, 10, 10);
 }

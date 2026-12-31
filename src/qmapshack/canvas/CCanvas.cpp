@@ -476,15 +476,7 @@ void CCanvas::setMap(const QString& filename) { map->buildMapList(filename); }
 
 void CCanvas::abortMouse() { mouse->unfocus(); }
 
-void CCanvas::resetMouse() {
-  mouse->setDelegate(new CMouseNormal(gis, this, mouse));
-  if (underMouse()) {
-    while (QApplication::overrideCursor()) {
-      CCanvas::restoreOverrideCursor("resetMouse");
-    }
-    CCanvas::setOverrideCursor(*mouse, "resetMouse");
-  }
-}
+void CCanvas::resetMouse() { mouse->setDelegate(new CMouseNormal(gis, this, mouse)); }
 
 void CCanvas::mouseTrackingLost() { mouseLost = true; }
 
@@ -737,16 +729,10 @@ void CCanvas::enterEvent(QEnterEvent* e) {
   }
 
   Q_UNUSED(e);
-  CCanvas::setOverrideCursor(*mouse, "enterEvent");
   setMouseTracking(true);
 }
 
 void CCanvas::leaveEvent(QEvent*) {
-  // bad hack to stop bad number of override cursors.
-  while (QApplication::overrideCursor()) {
-    CCanvas::restoreOverrideCursor("leaveEvent");
-  }
-
   timerToolTip->stop();
   mapInfoBox->hide();
 

@@ -807,7 +807,6 @@ void CGisItemWpt::mouseMove(const QPointF& pos) {
   }
 
   if (mouseIsOverBubble) {
-    processMouseOverBubble(pos.toPoint());
     if (!rectBubble.contains(pos.toPoint())) {
       doBubbleMove = doBubbleSize = false;
       canvas->resetMouse();
@@ -884,18 +883,8 @@ const searchValue_t CGisItemWpt::getValueByKeyword(searchProperty_e keyword) {
   return searchValue_t();
 }
 
-void CGisItemWpt::processMouseOverBubble(const QPoint& pos) {
-  if (rectBubbleMove.contains(pos) || rectBubbleEdit.contains(pos) || rectBubbleSize.contains(pos)) {
-    if (!doSpecialCursor) {
-      CCanvas::setOverrideCursor(Qt::PointingHandCursor, "processMouseOverBubble");
-      doSpecialCursor = true;
-    }
-  } else {
-    if (doSpecialCursor) {
-      CCanvas::restoreOverrideCursor("processMouseOverBubble");
-      doSpecialCursor = false;
-    }
-  }
+bool CGisItemWpt::isOnBubbleHandle(const QPoint& pos) const {
+  return rectBubbleMove.contains(pos) || rectBubbleEdit.contains(pos) || rectBubbleSize.contains(pos);
 }
 
 void CGisItemWpt::detBoundingRect() {

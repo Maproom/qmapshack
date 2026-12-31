@@ -36,8 +36,8 @@ class GDALDataset;
    On construction, the file is opened read-only and validated (single band, 16/32 bit
    integer or float, georeferenced). If the dataset's spatial reference differs from the
    draw context's projection, it is wrapped in a GDALAutoCreateWarpedVRT so all later
-   drawing and slope reads transparently happen in the draw context's projection. The
-   original dataset is kept as srcDataset: the warped VRT references it, and elevations
+   drawing reads transparently happen in the draw context's projection. The original
+   dataset is kept as srcDataset: the warped VRT references it, and elevations and slopes
    of single points are read from it.
 
    draw() reads exactly the (downsampled) elevation window the current view needs via
@@ -114,8 +114,8 @@ class CDemVRT : public IDem {
      @param pos        position in WGS84 [rad]
      @param checkScale if true, return NOFLOAT when the dataset is out of its configured
                         min/max draw scale (see IDrawObject::isOutOfScale())
-     @return slope in degrees, or NOFLOAT if pos is outside the dataset, the sample
-             window contains a noData value, or the read fails
+     @return slope in degrees, or NOFLOAT if pos is outside the dataset or less than 1.5
+             pixels from its edge, the sample window contains a noData value, or the read fails
    */
   qreal getSlopeAt(const QPointF& pos, bool checkScale) override;
 
@@ -137,14 +137,12 @@ class CDemVRT : public IDem {
   void drawElevationShadeScale(QPainter& p) const;
 
   /**
-     @brief Convert a position from the canvas's WGS84 [rad] space (as passed to
-            getSlopeAt()) into the pixel coordinate space of dataset.
+     @brief Convert a position into a pixel of originalDataset(). The caller holds mutex.
      @param pos   position in WGS84 [rad]
-     @param pixel set to the corresponding DEM pixel coordinate; left unchanged if pos is
-                  outside the DEM's bounding box
-     @return false if pos lies outside the DEM's bounding box
+     @param pixel set to the pixel coordinate, the center of a pixel is at .5
+     @return false if pos is outside of the dataset
    */
-  bool toRasterPixel(const QPointF& pos, QPointF& pixel) const;
+  bool toOriginalPixel(const QPointF& pos, QPointF& pixel) const;
 
   /// @return the dataset as opened, not warped
   GDALDataset* originalDataset() const { return srcDataset != nullptr ? srcDataset : dataset; }
@@ -157,7 +155,7 @@ class CDemVRT : public IDem {
   /// the dataset as originally opened by GDAL; null unless a warped VRT was needed, in
   /// which case dataset (the warped VRT) references it
   GDALDataset* srcDataset = nullptr;
-  /// the dataset used to draw and for slopes: either the dataset as opened, or - if reprojection
+  /// the dataset used to draw: either the dataset as opened, or - if reprojection
   /// was needed - the warped VRT wrapping srcDataset
   GDALDataset* dataset = nullptr;
 
@@ -167,7 +165,7 @@ class CDemVRT : public IDem {
   QTransform trFwd;
   /// trFwd inverted: maps the dataset's CRS back to DEM pixel coordinates
   QTransform trInv;
-  /// GDAL's transformer between WGS84 [°] and the pixels of originalDataset(), for getElevationAt()
+  /// GDAL's transformer between WGS84 [°] and the pixels of originalDataset(), for getElevationAt()/getSlopeAt()
   void* wgs84ToPixel = nullptr;
   /// x of the dataset repeats every periodPx [px] (geographic, cylindrical); 0 if it does not
   qreal periodPx = 0;
@@ -175,10 +173,6 @@ class CDemVRT : public IDem {
   /// true if the current draw scale is outside the object's min/max scale; written by
   /// draw() (canvas thread), read by getElevationAt()/getSlopeAt() (caller's thread)
   std::atomic<bool> outOfScale = false;
-
-  /// the dataset's extent in trFwd's output space; used by toRasterPixel() to reject
-  /// queries outside dataset coverage before touching GDAL
-  QRectF boundingBox;
 
   /// Probed once at construction; disabled for remote sources (CDemWCS) - see the
   /// constructor's doc comment for why that can't be a virtual method instead.

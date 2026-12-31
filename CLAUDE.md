@@ -327,10 +327,3 @@ file.
 - Unverified on macOS: no `LINK_FLAGS`, no `-framework` in `CMAKE_C_FLAGS`, no framework include dirs; on Windows:
   no `Win32/` include dir for qmt_map2jnx. `msvc_64/cmake/{FindGDAL,FindPROJ,FindJPEG}.cmake` can go if the
   gisinternals GDAL ships `GDALConfig.cmake`.
-
-### `CDemVRT`/`IDem` rendering speed
-
-- **Open:** `getSlopeAt()` reads each point from the warped dataset, `getElevationAt()` from the original
-  file (see `src/qmapshack/dem/CLAUDE.md`). Ticket #1542.
-- **Deliberately skipped:** caching `1/xscale`/`1/yscale` for `slopeOfWindowInterp()`;
-  `xscale`/`yscale` have no setter to keep a reciprocal in sync.

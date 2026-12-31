@@ -100,6 +100,11 @@
         <translation>In Bew.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="296"/>
+        <source>Time</source>
+        <translation>Zeit</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CActivityTrk.cpp" line="57"/>
         <source>Public Transport</source>
         <translation>Öffentl. Verkehrsmittel</translation>
@@ -3100,6 +3105,16 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <location filename="../gis/trk/CGisItemTrk.cpp" line="607"/>
         <source>%1 of %2</source>
         <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="438"/>
+        <source>moving, %1</source>
+        <translation>in Bew., %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="462"/>
+        <source>Points: %1</source>
+        <translation>Punkte: %1</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>

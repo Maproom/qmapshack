@@ -101,6 +101,11 @@
         <translation>In movim.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="296"/>
+        <source>Time</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CActivityTrk.cpp" line="57"/>
         <source>Public Transport</source>
         <translation>Trasporti publici</translation>
@@ -2998,6 +3003,16 @@ Questo filtro è progettato per rilevare e nascondere i nodi che soddisfano ques
         <location filename="../gis/trk/CGisItemTrk.cpp" line="607"/>
         <source>%1 of %2</source>
         <translation>%1 di %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="438"/>
+        <source>moving, %1</source>
+        <translation>in movim., %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="462"/>
+        <source>Points: %1</source>
+        <translation>Punti: %1</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>

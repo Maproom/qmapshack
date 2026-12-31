@@ -100,6 +100,11 @@
         <translation>En movim.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CActivityTrk.cpp" line="296"/>
+        <source>Time</source>
+        <translation>Tiempo</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CActivityTrk.cpp" line="57"/>
         <source>Public Transport</source>
         <translation>Transporte Público</translation>
@@ -3087,6 +3092,16 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <location filename="../gis/trk/CGisItemTrk.cpp" line="607"/>
         <source>%1 of %2</source>
         <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="438"/>
+        <source>moving, %1</source>
+        <translation>en movim., %1</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="462"/>
+        <source>Points: %1</source>
+        <translation>Puntos: %1</translation>
     </message>
     <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="611"/>

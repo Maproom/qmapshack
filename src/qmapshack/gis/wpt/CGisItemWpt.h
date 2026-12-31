@@ -253,6 +253,8 @@ class CGisItemWpt : public IGisItem {
   bool isCloseTo(const QPointF& pos) override;
   bool isWithin(const QRectF& area, selflags_t flags) override;
   void mouseMove(const QPointF& pos) override;
+  /** @return true if @p pos is on the bubble's handle to move, edit or resize it */
+  bool isOnBubbleHandle(const QPoint& pos) const;
   void mouseDragged(const QPoint& start, const QPoint& last, const QPoint& pos);
   void dragFinished(const QPoint& pos);
   void leftClicked(const QPoint& pos);
@@ -309,7 +311,6 @@ class CGisItemWpt : public IGisItem {
   void writeGcExt(QDomNode& xmlCache);
   void drawBubble(QPainter& p);
   QPolygonF makePolyline(const QPointF& anchor, const QRectF& r);
-  void processMouseOverBubble(const QPoint& pos);
   void detBoundingRect();
 
   static key_t keyUserFocus;
@@ -333,7 +334,6 @@ class CGisItemWpt : public IGisItem {
   QPointer<CScrOptWpt> scrOptWpt;
   QPointer<CScrOptWptRadius> scrOptRadius;
 
-  bool doSpecialCursor = false;
   bool doBubbleMove = false;
   bool doBubbleSize = false;
   bool mouseIsOverBubble = false;

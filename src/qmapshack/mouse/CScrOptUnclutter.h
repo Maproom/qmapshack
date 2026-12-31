@@ -45,12 +45,11 @@ class CScrOptUnclutter : public IScrOpt {
   const item_t* selectItem(const QPoint& point);
 
   void draw(QPainter& p) override;
-  void mouseMove(const QPoint& pos) override;
+  void mouseMove(const QPoint& pos);
 
  private:
   static const QPoint positions[9][8];
   QList<item_t> items;
-  bool doSpecialCursor = false;
 };
 
 #endif  // CSCROPTUNCLUTTER_H

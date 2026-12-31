@@ -66,6 +66,12 @@ class IMouse : public QObject {
 
   void startMouseMove(const QPoint& pos);
 
+  /**
+     @brief Show a pointing hand on the map instead of the cursor of this mouse function.
+     @param yes  true while the mouse is over something to click
+   */
+  void showHand(bool yes);
+
  protected:
   /// the functions mouse icon
   QCursor cursor;

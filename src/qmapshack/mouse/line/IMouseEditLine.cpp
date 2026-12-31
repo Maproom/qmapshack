@@ -368,9 +368,7 @@ void IMouseEditLine::slotOptimize() {
 
 void IMouseEditLine::changeCursor() {
   cursor = lineOp->getCursor();
-  if (QApplication::overrideCursor() != nullptr) {
-    CCanvas::changeOverrideCursor(cursor, "IMouseEditLine::changeCursor");
-  }
+  canvas->setCursor(cursor);
 }
 
 void IMouseEditLine::slotAbortEx(bool showMB) {

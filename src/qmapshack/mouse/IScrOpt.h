@@ -39,7 +39,6 @@ class IScrOpt : public QWidget {
   const QPoint& getOrigin() const { return origin; }
 
   virtual void draw(QPainter& p) = 0;
-  virtual void mouseMove(const QPoint& pos);
 
   bool isNotLocked() const { return semaphore.available(); }
 
@@ -47,8 +46,6 @@ class IScrOpt : public QWidget {
   void slotLinkActivated(const QString& link);
 
  protected:
-  void enterEvent(QEnterEvent* e) override;
-  void leaveEvent(QEvent* e) override;
   // block mouse actions to hit the canvas
   void mousePressEvent(QMouseEvent* e) override { e->accept(); }
   // block mouse actions to hit the canvas
@@ -57,7 +54,6 @@ class IScrOpt : public QWidget {
   void moveTo(const QPoint& anchor);
 
   QPoint origin;
-  QPoint mousePos;
 
   QPointer<IMouse> mouse;
 

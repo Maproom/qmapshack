@@ -61,8 +61,6 @@ class CMouseAdapter : public QObject {
 
   QPoint getPoint() { return lastPos; }
 
-  operator const QCursor&() const;
-
   const static int clickTimeout = 400;
   const static int longButtonPressTimeout = 800;
   const static int minimalMouseMovingDistance = 4;

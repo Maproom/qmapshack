@@ -27,14 +27,11 @@
 IScrOpt::IScrOpt(IMouse* mouse) : QWidget(mouse == nullptr ? nullptr : mouse->getCanvas()), mouse(mouse) {
   setAttribute(Qt::WA_DeleteOnClose);
   setFocusPolicy(Qt::WheelFocus);
+  // else it shows the one of the map
+  setCursor(Qt::ArrowCursor);
 }
 
-IScrOpt::~IScrOpt() {
-  if (hasFocus() && !mouse.isNull()) {
-    CCanvas::setOverrideCursor(*mouse, "IScrOpt::~IScrOpt");
-  }
-  CGisWorkspace::self().slotWksItemSelectionReset();
-}
+IScrOpt::~IScrOpt() { CGisWorkspace::self().slotWksItemSelectionReset(); }
 
 void IScrOpt::moveTo(const QPoint& anchor) {
   CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
@@ -53,20 +50,6 @@ void IScrOpt::moveTo(const QPoint& anchor) {
   pt.ry() = qMin(ymax, pt.y());
 
   move(pt);
-}
-
-void IScrOpt::mouseMove(const QPoint& pos) { mousePos = pos; }
-
-void IScrOpt::enterEvent(QEnterEvent* e) {
-  QWidget::enterEvent(e);
-  CCanvas::restoreOverrideCursor("IScrOpt::enterEvent");
-}
-
-void IScrOpt::leaveEvent(QEvent* e) {
-  QWidget::leaveEvent(e);
-  if (!mouse.isNull()) {
-    CCanvas::setOverrideCursor(*mouse, "IScrOpt::leaveEvent");
-  }
 }
 
 void IScrOpt::slotLinkActivated(const QString& link) {

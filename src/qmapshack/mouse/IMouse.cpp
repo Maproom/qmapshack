@@ -35,3 +35,10 @@ void IMouse::rightButtonDown(const QPoint& pos) {
 }
 
 void IMouse::startMouseMove(const QPoint& pos) { mouse->startMouseMove(pos); }
+
+void IMouse::showHand(bool yes) {
+  const bool isHand = canvas->cursor().shape() == Qt::PointingHandCursor;
+  if (yes != isHand) {
+    canvas->setCursor(yes ? QCursor(Qt::PointingHandCursor) : cursor);
+  }
+}

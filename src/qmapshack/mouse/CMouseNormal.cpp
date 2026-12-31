@@ -81,9 +81,6 @@ void CMouseNormal::longPress(const QPoint& point) {
 
 void CMouseNormal::mouseMoved(const QPoint& point) {
   screenUnclutter->mouseMove(point);
-  if (!screenItemOption.isNull()) {
-    screenItemOption->mouseMove(point);
-  }
 
   switch (stateItemSel) {
     case eStateIdle:

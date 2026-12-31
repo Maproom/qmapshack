@@ -19,7 +19,6 @@
 #include "plot/CPlotController.h"
 
 #include <QAction>
-#include <QApplication>
 #include <QFileDialog>
 #include <QMenu>
 #include <QPainter>
@@ -259,9 +258,6 @@ QList<CPlotData::marker_t> elevationMarkers(const CGisItemTrk& trk, CPlotAxis::K
   return markers;
 }
 
-/** Source of the arrow cursor over the plot, for the canvas' cursor stack */
-constexpr const char* kCursorSource = "CPlotController";
-
 void updateVisibleCanvas() {
   CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
   if (canvas != nullptr) {
@@ -293,10 +289,6 @@ CPlotController::~CPlotController() {
   trk.unregisterVisual(this);
   if (rangeState != RangeState::eIdle) {
     trk.setMode(CGisItemTrk::eModeNormal, ownerTag);
-  }
-  // the widget may go while the mouse is inside, without a leave
-  if (isCursorSet) {
-    CCanvas::restoreOverrideCursor(kCursorSource);
   }
 }
 
@@ -523,14 +515,6 @@ void CPlotController::slotMouseInside(bool inside) {
   if (inside) {
     // read on each entry: the setting can change while the plot is open
     widget->setFlipWheel(CMainWindow::self().flipMouseWheel());
-  }
-  // the widget's own cursor, unless another override (the map's) hides it
-  if (inside && !isCursorSet && (QApplication::overrideCursor() != nullptr)) {
-    isCursorSet = true;
-    CCanvas::setOverrideCursor(widget->cursor(), kCursorSource);
-  } else if (!inside && isCursorSet) {
-    isCursorSet = false;
-    CCanvas::restoreOverrideCursor(kCursorSource);
   }
 }
 

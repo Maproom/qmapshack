@@ -365,23 +365,12 @@ void CGisItemTrk::registerVisual(INotifyTrk* visual) { registeredVisuals << visu
 
 void CGisItemTrk::unregisterVisual(INotifyTrk* visual) { registeredVisuals.remove(visual); }
 
-static void addRowLimit(QString& str, const QString& name, const QString& min, const QString& max) {
-  str += "<tr>";
-  str += "<td align='left'>" % name % "</td>";
-  str += "<td align='right'>" % min % "</td>";
-  str += "<td align='right'>" % max % "</td>";
-  str += "</tr>";
-}
-
 QString CGisItemTrk::getInfoLimits() const {
-  QString str = "<table width='100%'>";
-
-  str += "<tr><th align='left'></th><th align='right'>" % tr("min.") % "</th><th align='right'>" % tr("max.") %
-         "</th></tr>";
-
   QStringList keys = extrema.keys();
   std::sort(keys.begin(), keys.end(), sortByString);
 
+  const QString& cell = "<td align='right'>&nbsp;&nbsp;&nbsp;%1</td>";
+  QStringList cells;
   for (const QString& key : std::as_const(keys)) {
     if (key == CKnownExtension::internalSpeedTime)  // Output of "Speed*" will already be covered by internalSpeedDist
     {                                               // No need to show it twice
@@ -395,12 +384,103 @@ QString CGisItemTrk::getInfoLimits() const {
     const QString& labelMax = ext.toString(limit.max, false, key);
 
     if (!labelMin.isEmpty() && !labelMax.isEmpty()) {
-      addRowLimit(str, ext.getName(key), labelMin, labelMax);
+      cells << "<td valign='middle'><b><small>" + ext.getName(key).toHtmlEscaped() + "</small></b></td>" +
+                   cell.arg(labelMin) + cell.arg(labelMax);
     }
   }
+  if (cells.isEmpty()) {
+    return {};
+  }
 
-  str += "</table>";
-  return str;
+  // two blocks side by side, the order is down the first block, then down the second
+  const qint32 rows = (cells.size() + 1) / 2;
+  const QString& gap = "<td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>";
+  const QString& head =
+      "<td></td>" + cell.arg("<small>" + tr("min.") + "</small>") + cell.arg("<small>" + tr("max.") + "</small>");
+  QString str = "<table cellspacing='0' cellpadding='0' style='margin-top:6px; margin-bottom:6px'>";
+  str += "<tr>" + head + (cells.size() > 1 ? gap + head : QString()) + "</tr>";
+  for (qint32 row = 0; row < rows; row++) {
+    str += "<tr>" + cells[row] + gap + cells.value(row + rows) + "</tr>";
+  }
+  return str + "</table>";
+}
+
+QString CGisItemTrk::getInfoCard(bool showText, bool showLimits) const {
+  const QList<trkact_t>& acts = activities.getAllActivities().values();
+  const bool hasIcon = (acts.size() == 1) && (acts.first() != CTrackData::trkpt_t::eAct20None);
+  QString str = getCardHead(hasIcon ? activities.getDescriptor(acts.first()).iconSvg : QString());
+  if (cntVisiblePoints == 0) {
+    return str + (showText ? getCardText() : QString()) + getCardFoot({});
+  }
+
+  const bool timeIsValid = (allValidFlags & CTrackData::trkpt_t::eInvalidTime) == 0;
+  const bool eleIsValid = (allValidFlags & CTrackData::trkpt_t::eInvalidEle) == 0;
+  QString val1, unit1, val2, unit2;
+  QStringList figures;
+
+  if (activities.getActivityCount() > 1) {
+    str += activities.getCardTable();
+  } else {
+    IUnit::self().meter2distance(totalDistance, val1, unit1);
+    figures << getCardFigure(val1 + unit1);
+    if (eleIsValid && totalAscent != NOFLOAT && totalDescent != NOFLOAT) {
+      IUnit::self().meter2elevation(totalAscent, val1, unit1);
+      IUnit::self().meter2elevation(totalDescent, val2, unit2);
+      figures << getCardFigure(QChar(0x2197) + val1 + unit1) << getCardFigure(QChar(0x2198) + val2 + unit2);
+    }
+    const auto addTime = [&](quint32 seconds, const QString& label) {
+      if (timeIsValid && (seconds != NOTIME) && (seconds != 0)) {
+        IUnit::self().meter2speed(totalDistance / seconds, val1, unit1);
+        figures << getCardFigure(getCardTime(seconds, seconds < 3600), label.arg(val1 + unit1));
+      }
+    };
+    addTime(totalElapsedSeconds, "%1");
+    addTime(totalElapsedSecondsMoving, tr("moving, %1"));
+  }
+  const qreal energyUseCycling = energyCycling.getEnergyUseCycling();
+  if (energyCycling.isValid() && energyUseCycling != NOFLOAT) {
+    figures << getCardFigure(QString("%L1kcal").arg(energyUseCycling, 0, 'f', 0));
+  }
+  str += getCardFigures(figures);
+
+  if (showLimits) {
+    str += getInfoLimits();
+  }
+  if (const QString& warnings = getInfoWarnings(); !warnings.isEmpty()) {
+    // the last line break would leave an empty line
+    str += "<div>" + warnings.chopped(QString("<br/>").size()) + "</div>";
+  }
+  if (showText) {
+    str += getCardText();
+  }
+
+  QStringList foot;
+  const auto& [start, end] = getStartEnd();
+  if (!start.isEmpty()) {
+    foot << (end.isEmpty() ? start : start + " " + QChar(0x2013) + " " + end);
+  }
+  foot << tr("Points: %1")
+              .arg(cntVisiblePoints == cntTotalPoints ? QString::number(cntTotalPoints)
+                                                      : tr("%1 of %2").arg(cntVisiblePoints).arg(cntTotalPoints));
+  return str + getCardFoot(foot);
+}
+
+QPair<QString, QString> CGisItemTrk::getStartEnd() const {
+  const bool timeIsValid = (allValidFlags & CTrackData::trkpt_t::eInvalidTime) == 0;
+  const bool hasStart = timeIsValid && timeStart.isValid();
+  const QPointF& center = boundingRect.center();
+
+  QString start, end;
+  if (hasStart) {
+    start = IUnit::datetime2string(timeStart, IUnit::eTimeFormatShortPlusSecs, center);
+  }
+  if (timeIsValid && timeEnd.isValid()) {
+    // the same day as the start: the time is enough
+    const bool sameDay = hasStart && IUnit::datetime2string(timeStart, IUnit::eTimeFormatIso, center).left(10) ==
+                                         IUnit::datetime2string(timeEnd, IUnit::eTimeFormatIso, center).left(10);
+    end = IUnit::datetime2string(timeEnd, sameDay ? IUnit::eTimeFormatTime : IUnit::eTimeFormatShortPlusSecs, center);
+  }
+  return {start, end};
 }
 
 QString CGisItemTrk::getInfo(quint32 feature) const {
@@ -574,18 +654,9 @@ QString CGisItemTrk::getInfoSummary() const {
   timeAndSpeed(tr("Time"), totalElapsedSeconds);
   timeAndSpeed(tr("Moving"), totalElapsedSecondsMoving);
 
-  const bool hasStart = timeIsValid && timeStart.isValid();
-  const bool hasEnd = timeIsValid && timeEnd.isValid();
-  const QPointF& center = boundingRect.center();
-  row(tr("Start"), hasStart ? IUnit::datetime2string(timeStart, IUnit::eTimeFormatShortPlusSecs, center) : "-");
-  QString end = "-";
-  if (hasEnd) {
-    // the same day as the start: the time is enough
-    const bool sameDay = hasStart && IUnit::datetime2string(timeStart, IUnit::eTimeFormatIso, center).left(10) ==
-                                         IUnit::datetime2string(timeEnd, IUnit::eTimeFormatIso, center).left(10);
-    end = IUnit::datetime2string(timeEnd, sameDay ? IUnit::eTimeFormatTime : IUnit::eTimeFormatShortPlusSecs, center);
-  }
-  row(tr("End"), end);
+  const auto& [start, end] = getStartEnd();
+  row(tr("Start"), start.isEmpty() ? "-" : start);
+  row(tr("End"), end.isEmpty() ? "-" : end);
   row(tr("Points"), tr("%1 of %2").arg(cntVisiblePoints).arg(cntTotalPoints));
 
   const qreal energyUseCycling = energyCycling.getEnergyUseCycling();

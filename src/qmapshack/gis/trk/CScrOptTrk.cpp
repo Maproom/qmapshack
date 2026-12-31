@@ -30,8 +30,7 @@ CScrOptTrk::CScrOptTrk(CGisItemTrk* trk, const QPoint& point, IMouse* parent) : 
   setupUi(this);
   setOrigin(point);
   label->setFont(CMainWindow::self().getMapFont());
-  label->setText(trk->getInfo(IGisItem::eFeatureShowName | IGisItem::eFeatureShowActivity |
-                              IGisItem::eFeatureShowLinks | IGisItem::eFeatureShowIcon));
+  CDraw::card(*label, trk->getInfoCard(true, false));
   adjustSize();
 
   toolProfile->setChecked(trk->hasUserFocus());

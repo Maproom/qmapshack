@@ -221,7 +221,18 @@ void CActivityTrk::printTable(QString& str) const {
          "</th><th align='right'>" + tr("Total") + "</th></tr>";
 
   summary_t total;
-  const auto add = [&total](const summary_t& s) {
+  const QList<row_t>& rows = getRows(total);
+  for (const row_t& r : rows) {
+    row(r.icon, r.summary);
+  }
+  row("&Sigma;", total);
+  str += "</table>";
+}
+
+QList<CActivityTrk::row_t> CActivityTrk::getRows(summary_t& total) const {
+  QList<row_t> rows;
+  const auto add = [&](const QString& icon, const summary_t& s) {
+    rows << row_t{icon, s};
     total.distance += s.distance;
     total.ascent += s.ascent;
     total.descent += s.descent;
@@ -230,21 +241,67 @@ void CActivityTrk::printTable(QString& str) const {
   };
   for (const desc_t& desc : std::as_const(actDescriptor)) {
     if (allActivities.contains(desc.activity)) {
-      const summary_t& s = activitySummary[desc.activity];
       // the icon is a themable .svgt, baked for rich text; the line is the colour swatch, a raster
-      row(QString("<img width=16 height=16 src='%1'/>&nbsp;<img src='%2'/>")
+      add(QString("<img width=16 height=16 src='%1'/>&nbsp;<img src='%2'/>")
               .arg(CSvgtIcon::htmlImageSrc(desc.iconSvg), desc.line),
-          s);
-      add(s);
+          activitySummary[desc.activity]);
     }
   }
   const summary_t& none = activitySummary[CTrackData::trkpt_t::eAct20None];
   if (none.distance != 0) {
-    row(QString("<img width=16 height=16 src='%1'/>").arg(CSvgtIcon::htmlImageSrc("://icons/ActNone.svgt")), none);
-    add(none);
+    add(QString("<img width=16 height=16 src='%1'/>").arg(CSvgtIcon::htmlImageSrc("://icons/ActNone.svgt")), none);
   }
-  row("&Sigma;", total);
-  str += "</table>";
+  return rows;
+}
+
+QString CActivityTrk::getCardTable() const {
+  summary_t total;
+  const QList<row_t>& rows = getRows(total);
+  const bool hasTime = trk->isTrkTimeValid();
+  const bool hasElevation = !trk->isTrkElevationInvalid();
+  // one format for the whole table, with seconds if a value is nothing without them
+  bool showSeconds = total.ellapsedSeconds < 3600;
+  for (const row_t& r : rows) {
+    for (const qreal seconds : {r.summary.ellapsedSeconds, r.summary.ellapsedSecondsMoving}) {
+      showSeconds |= (seconds > 0) && (seconds < 60);
+    }
+  }
+
+  const auto row = [&](const QString& head, const summary_t& s, const QString& cell) {
+    QString val, unit;
+    QStringList cells;
+    IUnit::self().meter2distance(s.distance, val, unit);
+    cells << val + unit;
+    for (const qreal elevation : {s.ascent, s.descent}) {
+      IUnit::self().meter2elevation(hasElevation ? qMin(elevation, NOFLOAT) : NOFLOAT, val, unit);
+      cells << val + unit;
+    }
+    for (const qreal elapsed : {s.ellapsedSeconds, s.ellapsedSecondsMoving}) {
+      const qreal seconds = hasTime ? elapsed : 0;
+      IUnit::self().meter2speed(speedOf(s.distance, seconds), val, unit);
+      cells << IGisItem::getCardTime(seconds, showSeconds) << val + unit;
+    }
+
+    QString str = "<tr><td>" + head + "</td>";
+    for (const QString& text : std::as_const(cells)) {
+      str += "<td align='right'>&nbsp;&nbsp;&nbsp;" + cell.arg(text) + "</td>";
+    }
+    return str + "</tr>";
+  };
+
+  QString str = "<table cellspacing='0' cellpadding='0'><tr><td></td>";
+  // a speed needs no header, its unit tells what it is
+  for (const QString& head :
+       {"<small>" + tr("Distance") + "</small>", QString(QChar(0x2197)), QString(QChar(0x2198)),
+        "<small>" + tr("Time") + "</small>", QString(), "<small>" + tr("Moving") + "</small>", QString()}) {
+    str += "<td align='right' valign='bottom'>&nbsp;&nbsp;&nbsp;" + head + "</td>";
+  }
+  str += "</tr>";
+  str += row("<b>" + tr("Total") + "</b>", total, "<b>%1</b>");
+  for (const row_t& r : rows) {
+    str += row(r.icon, r.summary, "%1");
+  }
+  return str + "</table>";
 }
 
 void CActivityTrk::sumUp(QMap<trkact_t, summary_t>& summary) const {

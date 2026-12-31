@@ -227,7 +227,14 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   };
   info_trkpt_t getInfoTrkPt(const CTrackData::trkpt_t& pt) const;
 
+  /** @return a table of the minimum and maximum values */
   QString getInfoLimits() const;
+  /**
+     @brief The card of the track's bubble and of the track info panel
+     @param showText    add description, comment and links
+     @param showLimits  add the values of getInfoLimits()
+   */
+  QString getInfoCard(bool showText, bool showLimits) const;
 
   quint32 getTotalElapsedSeconds() const { return totalElapsedSeconds; }
   quint32 getTotalElapsedSecondsMoving() const { return totalElapsedSecondsMoving; }
@@ -334,6 +341,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
  private:
   /** @return the red warnings about invalid values, each on a line of its own */
   QString getInfoWarnings() const;
+  /** @return start and end time, the end without the date if it is the same day; empty if unknown */
+  QPair<QString, QString> getStartEnd() const;
   void drawColorized(QPainter& p) const;
   void drawColorizedByActivity(QPainter& p) const;
   void drawColorizedByCategory(QPainter& p) const;

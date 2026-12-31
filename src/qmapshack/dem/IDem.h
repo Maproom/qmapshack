@@ -297,13 +297,14 @@ class IDem : public IDrawObject {
                      every side so each pixel's 3x3 neighborhood window can be read even at
                      the edges of the requested area. Indexed with stride+2.
      @param buffers which layers to compute; see shading_buffers_t
+     @param pixelSize size of a pixel in data on the ground [m], for the slope
      @param x, y    top-left corner of the chunk to process, in the output buffers'/stride
                     coordinates
      @param stride  row stride of each output buffer, in pixels
      @param w, h    size of the chunk to process
    */
-  void computeShading(const QVector<float>& data, const shading_buffers_t& buffers, quint32 x, quint32 y,
-                      quint32 stride, quint32 w, quint32 h) const;
+  void computeShading(const QVector<float>& data, const shading_buffers_t& buffers, const QPointF& pixelSize, quint32 x,
+                      quint32 y, quint32 stride, quint32 w, quint32 h) const;
 
   /**
      @brief Elevation, in the user's configured unit, of the highest valid sample in a
@@ -338,9 +339,10 @@ class IDem : public IDrawObject {
      @param size  size of window (eWinsize3x3 or eWinsize4x4)
      @param x     Fractional value (0..1) for interpolation in x (4x4 window only)
      @param y     Fractional value (0..1) for interpolation in y (4x4 window only)
-     @return      Slope in degrees
+     @param pixelSize  size of a pixel in the window on the ground [m]
+     @return      Slope in degrees, NOFLOAT if a sample has no data
    */
-  qreal slopeOfWindowInterp(float* win2, winsize_e size, qreal x, qreal y) const;
+  qreal slopeOfWindowInterp(float* win2, winsize_e size, qreal x, qreal y, const QPointF& pixelSize) const;
 
   /// the owning CDemDraw; provides the canvas's projection, redraw signaling and pixel
   /// coordinate conversion that subclasses need while reading their data source
@@ -357,9 +359,9 @@ class IDem : public IDrawObject {
   /// height in number of px
   qint32 ysize_px = 0;
 
-  /// scale [px/m]
+  /// width of a pixel in the units of the projection (degrees converted to m), not on the ground
   qreal xscale = 1.0;
-  /// scale [px/m]
+  /// same for the height, negative if the rows go from north to south
   qreal yscale = 1.0;
 
   /**

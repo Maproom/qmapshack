@@ -30,9 +30,20 @@
 
 #include "CMainWindow.h"
 #include "dem/CDemDraw.h"
+#include "gis/GeoMath.h"
 #include "helpers/CDraw.h"
 #include "helpers/CGdalVrtUtil.h"
 #include "units/IUnit.h"
+
+namespace {
+/// @return width and height [m] of a pixel, from a position and the ones a pixel to the right and below, in WGS84
+/// [rad];
+///         the sides have to be perpendicular on the ground, not so for a rotated geotransform in degrees
+QPointF pixelSizeOnGround(const QPointF& origin, const QPointF& right, const QPointF& below) {
+  return {GPS_Math_DistanceQuick(origin.x(), origin.y(), right.x(), right.y()),
+          GPS_Math_DistanceQuick(origin.x(), origin.y(), below.x(), below.y())};
+}
+}  // namespace
 
 CDemVRT::CDemVRT(const QString& filename, CDemDraw* parent, bool supportsOverviewAdvisory)
     : IDem(parent), filename(filename) {
@@ -183,16 +194,6 @@ CDemVRT::CDemVRT(const QString& filename, CDemDraw* parent, bool supportsOvervie
 
   periodPx = CGdalVrtUtil::periodPx(proj, trInv);
 
-  // use all four corners (not just the nominally adjacent pair) since a rotated or
-  // skewed geotransform can move any corner to the extreme
-  const QPointF c1 = trFwd.map(QPointF(0, 0));
-  const QPointF c2 = trFwd.map(QPointF(xsize_px, 0));
-  const QPointF c3 = trFwd.map(QPointF(xsize_px, ysize_px));
-  const QPointF c4 = trFwd.map(QPointF(0, ysize_px));
-  boundingBox = QRectF(QPointF(std::min({c1.x(), c2.x(), c3.x(), c4.x()}), std::min({c1.y(), c2.y(), c3.y(), c4.y()})),
-                       QPointF(std::max({c1.x(), c2.x(), c3.x(), c4.x()}), std::max({c1.y(), c2.y(), c3.y(), c4.y()})));
-
-  qDebug() << "bounding box" << boundingBox;
   qDebug() << "FF" << trFwd;
   qDebug() << "RR" << trInv;
 
@@ -221,16 +222,20 @@ void CDemVRT::loadConfig(QSettings& cfg) {
 
 void CDemVRT::slotNeedsRedraw() { threadPool.clear(); }
 
-bool CDemVRT::toRasterPixel(const QPointF& pos, QPointF& pixel) const {
-  QPointF pt = pos;
-  proj.transform(pt, PJ_INV);
-
-  if (!boundingBox.contains(pt)) {
+bool CDemVRT::toOriginalPixel(const QPointF& pos, QPointF& pixel) const {
+  double x = pos.x() * RAD_TO_DEG;
+  double y = pos.y() * RAD_TO_DEG;
+  double z = 0;
+  int success = FALSE;
+  // the pixels are the transformer's source, WGS84 is its destination
+  constexpr int kDstToSrc = TRUE;
+  if (!GDALGenImgProjTransform(wgs84ToPixel, kDstToSrc, 1, &x, &y, &z, &success) || !success) {
     return false;
   }
 
-  pixel = trInv.map(pt);
-  return true;
+  pixel = QPointF(x, y);
+  const GDALDataset* original = originalDataset();
+  return x >= 0 && x <= original->GetRasterXSize() && y >= 0 && y <= original->GetRasterYSize();
 }
 
 qreal CDemVRT::getElevationAt(const QPointF& pos, bool checkScale) {
@@ -238,28 +243,16 @@ qreal CDemVRT::getElevationAt(const QPointF& pos, bool checkScale) {
     return NOFLOAT;
   }
 
-  double x = pos.x() * RAD_TO_DEG;
-  double y = pos.y() * RAD_TO_DEG;
-  double z = 0;
-  int success = FALSE;
-
   QMutexLocker lock(&mutex);
-  // the pixels are the transformer's source, WGS84 is its destination
-  constexpr int kDstToSrc = TRUE;
-  if (!GDALGenImgProjTransform(wgs84ToPixel, kDstToSrc, 1, &x, &y, &z, &success) || !success) {
-    return NOFLOAT;
-  }
-
-  GDALDataset* original = originalDataset();
-  const int width = original->GetRasterXSize();
-  const int height = original->GetRasterYSize();
-  if (!(x >= 0 && x <= width && y >= 0 && y <= height)) {
+  QPointF pt;
+  if (!toOriginalPixel(pos, pt)) {
     return NOFLOAT;
   }
 
   // The value of a pixel is the one at its center. The outer half pixel takes the value of the edge.
-  const int left = qMax(0, qMin(qFloor(x - 0.5), width - 2));
-  const int top = qMax(0, qMin(qFloor(y - 0.5), height - 2));
+  GDALDataset* original = originalDataset();
+  const int left = qMax(0, qMin(qFloor(pt.x() - 0.5), original->GetRasterXSize() - 2));
+  const int top = qMax(0, qMin(qFloor(pt.y() - 0.5), original->GetRasterYSize() - 2));
 
   // not InterpolateAtPoint(): it reads 64x64 pixels, for a WCS source each time with a request of its own
   float e[4];
@@ -271,37 +264,51 @@ qreal CDemVRT::getElevationAt(const QPointF& pos, bool checkScale) {
     return NOFLOAT;
   }
 
-  const qreal ele = bilinear(e[0], e[1], e[2], e[3], qBound(0.0, x - 0.5 - left, 1.0), qBound(0.0, y - 0.5 - top, 1.0));
+  const qreal ele =
+      bilinear(e[0], e[1], e[2], e[3], qBound(0.0, pt.x() - 0.5 - left, 1.0), qBound(0.0, pt.y() - 0.5 - top, 1.0));
   // not finite if no data is NaN
   return qIsFinite(ele) ? ele : NOFLOAT;
 }
 
 qreal CDemVRT::getSlopeAt(const QPointF& pos, bool checkScale) {
-  if (!proj.isValid() || (checkScale && outOfScale)) {
+  if (wgs84ToPixel == nullptr || (checkScale && outOfScale)) {
     return NOFLOAT;
   }
 
+  QMutexLocker lock(&mutex);
   QPointF pt;
-  if (!toRasterPixel(pos, pt)) {
+  if (!toOriginalPixel(pos, pt)) {
     return NOFLOAT;
   }
 
-  qreal x = pt.x() - qFloor(pt.x());
-  qreal y = pt.y() - qFloor(pt.y());
+  // the value of a pixel is the one at its center
+  const int left = qFloor(pt.x() - 0.5) - 1;
+  const int top = qFloor(pt.y() - 0.5) - 1;
+  GDALDataset* original = originalDataset();
+  if (left < 0 || top < 0 || left + 4 > original->GetRasterXSize() || top + 4 > original->GetRasterYSize()) {
+    return NOFLOAT;
+  }
 
   float win[eWinsize4x4];
-  {
-    QMutexLocker lock(&mutex);
-
-    CPLErr err =
-        dataset->RasterIO(GF_Read, qFloor(pt.x()) - 1, qFloor(pt.y()) - 1, 4, 4, win, 4, 4, GDT_Float32, 1, 0, 0, 0, 0);
-    if (err != CE_None) {
-      return NOFLOAT;
-    }
+  if (original->GetRasterBand(1)->RasterIO(GF_Read, left, top, 4, 4, win, 4, 4, GDT_Float32, 0, 0) != CE_None) {
+    return NOFLOAT;
   }
 
+  // the positions a pixel to the right and below, in WGS84 [°]
+  double x[] = {pt.x() + 1, pt.x()};
+  double y[] = {pt.y(), pt.y() + 1};
+  double z[] = {0, 0};
+  int success[] = {FALSE, FALSE};
+  constexpr int kSrcToDst = FALSE;
+  if (!GDALGenImgProjTransform(wgs84ToPixel, kSrcToDst, 2, x, y, z, success) || !success[0] || !success[1]) {
+    return NOFLOAT;
+  }
+  const QPointF right = QPointF(x[0], y[0]) * DEG_TO_RAD;
+  const QPointF below = QPointF(x[1], y[1]) * DEG_TO_RAD;
+
   // slopeOfWindowInterp() already returns NOFLOAT if any sample in win is noData
-  return slopeOfWindowInterp(win, eWinsize4x4, x, y);
+  return slopeOfWindowInterp(win, eWinsize4x4, pt.x() - 1.5 - left, pt.y() - 1.5 - top,
+                             pixelSizeOnGround(pos, right, below));
 }
 
 void CDemVRT::draw(IDrawContext::buffer_t& buf) {
@@ -458,6 +465,13 @@ void CDemVRT::draw(IDrawContext::buffer_t& buf) {
     quint32 w_used = w_buf - 2;
     quint32 h_used = h_buf - 2;
 
+    // the size on the ground of a pixel as read, at the center of the area
+    const QPointF center((left + right) / 2, (top + bottom) / 2);
+    QPolygonF pixel({trFwd.map(center), trFwd.map(center + QPointF(w_dem / w_read, 0)),
+                     trFwd.map(center + QPointF(0, h_dem / h_buf))});
+    proj.transform(pixel, PJ_FWD);
+    const QPointF pixelSize = pixelSizeOnGround(pixel[0], pixel[1], pixel[2]);
+
     // resize and wire up only the buffers for layers that are actually enabled;
     // computeShading() skips any layer whose shading_buffers_t entry is left null
     shading_buffers_t buffers;
@@ -503,7 +517,8 @@ void CDemVRT::draw(IDrawContext::buffer_t& buf) {
           quint32 w_chunk = (j == n_x - 1) ? (w_used - x_chunk) : step_w_buf;
           quint32 h_chunk = (i == n_y - 1) ? (h_used - y_chunk) : step_h_buf;
 
-          threadPool.start([=, this]() { computeShading(data, buffers, x_chunk, y_chunk, w_used, w_chunk, h_chunk); });
+          threadPool.start(
+              [=, this]() { computeShading(data, buffers, pixelSize, x_chunk, y_chunk, w_used, w_chunk, h_chunk); });
         }
       }
       threadPool.waitForDone();

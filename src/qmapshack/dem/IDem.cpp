@@ -198,8 +198,8 @@ int IDem::getFactorHillshading() const {
   }
 }
 
-void IDem::computeShading(const QVector<float>& data, const shading_buffers_t& buffers, quint32 x, quint32 y,
-                          quint32 stride, quint32 w, quint32 h) const {
+void IDem::computeShading(const QVector<float>& data, const shading_buffers_t& buffers, const QPointF& pixelSize,
+                          quint32 x, quint32 y, quint32 stride, quint32 w, quint32 h) const {
   // 3 independent passes - hillshade, slopeShade+slopeColor, elevationLimit+elevationShade -
   // each entered only if at least one of its layers is active, so "is this layer enabled"
   // is decided once per call rather than tested inside any pixel loop. slopeOfWindowInterp()
@@ -221,6 +221,7 @@ void IDem::computeShading(const QVector<float>& data, const shading_buffers_t& b
     const qreal zFactorCosAltitude = zFactor * qCos(45 * DEG_TO_RAD);
     const qreal cosAzimuth = qCos(azimuth);
     const qreal sinAzimuth = qSin(azimuth);
+    // not pixelSize: the relief has to get stronger if zoomed out, else it is barely visible
     // xscale/yscale/factorHillshading are loop-invariant; precompute the reciprocals once so
     // the per-pixel gradient is a multiply instead of a divide.
     const qreal invXScale = 1.0 / (xscale * factorHillshading);
@@ -263,7 +264,7 @@ void IDem::computeShading(const QVector<float>& data, const shading_buffers_t& b
       for (unsigned int n = 0; n < w; n++) {
         float win[eWinsize3x3];
         fillWindow(data, n + x + 1, m + y + 1, stride + 2, win);
-        const qreal slope = slopeOfWindowInterp(win, eWinsize3x3, 0, 0);
+        const qreal slope = slopeOfWindowInterp(win, eWinsize3x3, 0, 0, pixelSize);
 
         if (wantSlopeShade) {
           shadeScan[n] = slopeShadeByte(slope);
@@ -328,7 +329,7 @@ qreal IDem::bilinear(qreal a, qreal b, qreal c, qreal d, qreal x, qreal y) {
   return a + x * (b - a) + y * (c - a) + x * y * (a - b - c + d);
 }
 
-qreal IDem::slopeOfWindowInterp(float* win2, winsize_e size, qreal x, qreal y) const {
+qreal IDem::slopeOfWindowInterp(float* win2, winsize_e size, qreal x, qreal y, const QPointF& pixelSize) const {
   for (int i = 0; i < size; i++) {
     if (hasNoData && win2[i] == noData) {
       return NOFLOAT;
@@ -367,12 +368,13 @@ qreal IDem::slopeOfWindowInterp(float* win2, winsize_e size, qreal x, qreal y) c
 
   // same Sobel-style gradient as computeShading()'s hillshading branch; 8 is the kernel's total weight (1+2+1 on
   // each side), normalizing dx/dy back to an average per-unit-distance slope
-  qreal dx = ((win[0] + win[3] + win[3] + win[6]) - (win[2] + win[5] + win[5] + win[8])) / (xscale);
-  qreal dy = ((win[6] + win[7] + win[7] + win[8]) - (win[0] + win[1] + win[1] + win[2])) / (yscale);
+  qreal dx = ((win[0] + win[3] + win[3] + win[6]) - (win[2] + win[5] + win[5] + win[8])) / pixelSize.x();
+  qreal dy = ((win[6] + win[7] + win[7] + win[8]) - (win[0] + win[1] + win[1] + win[2])) / pixelSize.y();
   qreal k = dx * dx + dy * dy;
   qreal slope = qAtan(qSqrt(k) / (8 * 1.0)) * 180.0 / M_PI;
 
-  return slope;
+  // not finite if no data is NaN
+  return qIsFinite(slope) ? slope : NOFLOAT;
 }
 
 quint8 IDem::slopeColorByte(qreal slope, const qreal* slopeStepTable) const {

@@ -21,7 +21,6 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/CGisListWks.h"
 #include "helpers/CSettings.h"
 
@@ -84,11 +83,9 @@ CSelectProjectDialog::CSelectProjectDialog(QString& key, QString& name, IGisProj
 
   lineEdit->setFocus();
   adjustSize();
-
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CSelectProjectDialog");
 }
 
-CSelectProjectDialog::~CSelectProjectDialog() { CCanvas::restoreOverrideCursor("~CSelectProjectDialog"); }
+CSelectProjectDialog::~CSelectProjectDialog() {}
 
 void CSelectProjectDialog::accept() {
   lastkey = key;

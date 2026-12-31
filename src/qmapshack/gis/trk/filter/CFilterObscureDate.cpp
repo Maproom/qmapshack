@@ -18,9 +18,9 @@
 
 #include "gis/trk/filter/CFilterObscureDate.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterObscureDate::CFilterObscureDate(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -37,6 +37,6 @@ CFilterObscureDate::~CFilterObscureDate() {
 }
 
 void CFilterObscureDate::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterObscureDate(spinBox->value());
 }

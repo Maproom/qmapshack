@@ -21,7 +21,6 @@
 #include <QtWidgets>
 #include <QtXml>
 
-#include "canvas/CCanvas.h"
 #include "device/CDeviceGarminArchive.h"
 #include "gis/CGisListWks.h"
 #include "gis/fit2/CFit2Project.h"
@@ -261,7 +260,6 @@ void CDeviceGarmin::insertCopyOfProjectAsTcx(IGisProject* project) {
 
   if (!tcx->save()) {
     delete tcx;
-    CCanvas::restoreOverrideCursor("~CSelectProjectDialog");
     return;
   }
 

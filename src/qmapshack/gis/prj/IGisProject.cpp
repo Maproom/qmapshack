@@ -189,12 +189,9 @@ QString IGisProject::html2Dev(const QString& str) {
 bool IGisProject::askBeforClose() {
   int res = QMessageBox::Ok;
   if (isChanged()) {
-    {
-      CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
-      res = QMessageBox::question(CMainWindow::getBestWidgetForParent(), tr("Save project?"),
-                                  tr("<h3>%1</h3>The project was changed. Save before closing it?").arg(getName()),
-                                  QMessageBox::Save | QMessageBox::No | QMessageBox::Abort, QMessageBox::No);
-    }
+    res = QMessageBox::question(CMainWindow::getBestWidgetForParent(), tr("Save project?"),
+                                tr("<h3>%1</h3>The project was changed. Save before closing it?").arg(getName()),
+                                QMessageBox::Save | QMessageBox::No | QMessageBox::Abort, QMessageBox::No);
 
     if (res == QMessageBox::Save) {
       // some project cannot be saved

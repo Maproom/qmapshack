@@ -21,7 +21,6 @@
 #include <QMessageBox>
 #include <QtWidgets>
 
-#include "canvas/CCanvas.h"
 #include "gis/prj/IGisProject.h"
 
 CInvalidTrk::CInvalidTrk(CGisItemTrk& trk, QWidget* parent) : QDialog(parent), trk(trk) {
@@ -48,11 +47,9 @@ CInvalidTrk::CInvalidTrk(CGisItemTrk& trk, QWidget* parent) : QDialog(parent), t
   treeTrackPoints->setTrack(&trk);
 
   adjustSize();
-
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CInvalidTrk");
 }
 
-CInvalidTrk::~CInvalidTrk() { CCanvas::restoreOverrideCursor("~CInvalidTrk"); }
+CInvalidTrk::~CInvalidTrk() {}
 
 void CInvalidTrk::slotShowDetails() {
   if (treeTrackPoints->isVisible()) {

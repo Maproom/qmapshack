@@ -20,7 +20,6 @@
 
 #include <QtWidgets>
 
-#include "canvas/CCanvas.h"
 #include "gis/CDBItemDelegate.h"
 #include "gis/db/CDBFolderMysql.h"
 #include "gis/db/CDBFolderSqlite.h"
@@ -69,11 +68,9 @@ CSelectDBFolder::CSelectDBFolder(QList<quint64>& ids, QString& db, QString& host
 
   connect(treeWidget, &QTreeWidget::itemExpanded, this, &CSelectDBFolder::slotItemExpanded);
   connect(treeWidget, &QTreeWidget::itemSelectionChanged, this, &CSelectDBFolder::slotItemSelectionChanged);
-
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CSelectDBFolder");
 }
 
-CSelectDBFolder::~CSelectDBFolder() { CCanvas::restoreOverrideCursor("~CSelectDBFolder"); }
+CSelectDBFolder::~CSelectDBFolder() {}
 
 void CSelectDBFolder::slotItemExpanded(QTreeWidgetItem* item) {
   IDBFolder* folder = dynamic_cast<IDBFolder*>(item);

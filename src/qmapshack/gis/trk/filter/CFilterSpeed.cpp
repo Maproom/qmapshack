@@ -18,12 +18,12 @@
 
 #include "gis/trk/filter/CFilterSpeed.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/filter/CFilterSpeedConst.h"
 #include "gis/trk/filter/CFilterSpeedCycle.h"
 #include "gis/trk/filter/CFilterSpeedHike.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "theme/CUiTheme.h"
 
 CFilterSpeed::CFilterSpeed(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
@@ -94,7 +94,7 @@ CFilterSpeed::~CFilterSpeed() {
 }
 
 void CFilterSpeed::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
 
   switch (comboActivityType->currentIndex()) {
     case 0:

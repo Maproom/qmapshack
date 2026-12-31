@@ -21,9 +21,9 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "units/IUnit.h"
 
 CFilterLoopsCut::CFilterLoopsCut(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
@@ -45,7 +45,7 @@ CFilterLoopsCut::~CFilterLoopsCut() {
 }
 
 void CFilterLoopsCut::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterLoopsCut(spinBox->value() / IUnit::self().baseFactor);
 }
 

@@ -20,7 +20,6 @@
 
 #include <QtWidgets>
 
-#include "canvas/CCanvas.h"
 #include "gis/IGisItem.h"
 #include "gis/prj/IGisProject.h"
 #include "helpers/CProgressDialog.h"
@@ -37,7 +36,6 @@ CSelectCopyAction::CSelectCopyAction(const IGisItem* src, const IGisItem* tar, Q
   connect(pushSkip, &QPushButton::clicked, this, [this]() { slotSelectResult(eResultSkip); });
   connect(pushClone, &QPushButton::clicked, this, [this]() { slotSelectResult(eResultClone); });
 
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CSelectCopyAction");
   CProgressDialog::setAllVisible(false);
 }
 
@@ -57,14 +55,10 @@ CSelectCopyAction::CSelectCopyAction(const IGisProject* src, const IGisProject* 
   connect(pushCopy, &QPushButton::clicked, this, [this]() { slotSelectResult(eResultCopy); });
   connect(pushSkip, &QPushButton::clicked, this, [this]() { slotSelectResult(eResultSkip); });
 
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CSelectCopyAction");
   CProgressDialog::setAllVisible(false);
 }
 
-CSelectCopyAction::~CSelectCopyAction() {
-  CCanvas::restoreOverrideCursor("~CSelectCopyAction");
-  CProgressDialog::setAllVisible(true);
-}
+CSelectCopyAction::~CSelectCopyAction() { CProgressDialog::setAllVisible(true); }
 
 bool CSelectCopyAction::allOthersToo() { return checkAllOtherToo->isChecked(); }
 

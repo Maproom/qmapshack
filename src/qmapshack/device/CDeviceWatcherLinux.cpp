@@ -22,7 +22,6 @@
 #include <QtWidgets>
 #include <QtXml>
 
-#include "canvas/CCanvas.h"
 #include "device/CDeviceAccessGvfsMtp.h"
 #include "device/CDeviceAccessKMtp.h"
 #include "device/CDeviceGarminMtp.h"
@@ -30,6 +29,7 @@
 #include "device/dbus/org.kde.kmtp.Device.h"
 #include "device/dbus/org.kde.kmtp.Storage.h"
 #include "gis/CGisListWks.h"
+#include "helpers/CWaitCursor.h"
 
 CDeviceWatcherLinux::CDeviceWatcherLinux(CGisListWks* parent) : IDeviceWatcher(parent) {
   qDBusRegisterMetaType<KMTPFile>();
@@ -308,7 +308,7 @@ void CDeviceWatcherLinux::slotKMTPDeviceChanged() {
 
 void CDeviceWatcherLinux::addKMtpDevice(org::kde::kmtp::Device& device, const QString& deviceKey,
                                         IDevice::type_e deviceType) {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   const QList<QDBusObjectPath>& storages = device.listStorages();
   for (const QDBusObjectPath& storagePath : storages) {
     org::kde::kmtp::Storage storage("org.kde.kiod6", storagePath.path(), QDBusConnection::sessionBus(), this);
@@ -373,7 +373,7 @@ void CDeviceWatcherLinux::slotGVFSUnmounted(GVFSMount mount) {
 
 void CDeviceWatcherLinux::addGVFSMtpDevice(const GVFSMount& mount, const QStringList& storages,
                                            IDevice::type_e deviceType) {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   for (const QString& storagePath : storages) {
     const QString& key = QString("%1@%2").arg(storagePath, mount.dbusId);
     switch (deviceType) {

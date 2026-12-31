@@ -18,9 +18,9 @@
 
 #include "gis/trk/filter/CFilterInterpolateElevation.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterInterpolateElevation::CFilterInterpolateElevation(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent), trk(trk) {
@@ -51,13 +51,13 @@ CFilterInterpolateElevation::~CFilterInterpolateElevation() {
 }
 
 void CFilterInterpolateElevation::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterInterpolateElevation();
   checkPreview->setChecked(trk.isInterpolationEnabled());
 }
 
 void CFilterInterpolateElevation::slotPreview() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   bool yes = checkPreview->isChecked();
   qint32 Q = comboQuality->currentData().toInt();
   trk.setupInterpolation(yes, Q);

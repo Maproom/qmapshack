@@ -23,7 +23,6 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/IGisItem.h"
 #include "gis/prj/CDiaryData.h"
 #include "gis/prj/CDiaryTiles.h"
@@ -31,6 +30,7 @@
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CLinksDialog.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "theme/CUiTheme.h"
 #include "widgets/CTextEditWidget.h"
 
@@ -238,7 +238,7 @@ void CDetailsPrj::slotSetupGui() {
   }
 
   {
-    CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+    const CWaitCursor waitCursor;
     setWindowTitle(prj.getName());
     const bool isReadOnly = prj.isOnDevice() || toolReadOnly->isChecked();
     tiles->discard();

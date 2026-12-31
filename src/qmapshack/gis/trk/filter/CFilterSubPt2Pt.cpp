@@ -18,8 +18,8 @@
 
 #include "gis/trk/filter/CFilterSubPt2Pt.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterSubPt2Pt::CFilterSubPt2Pt(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent),
@@ -32,6 +32,6 @@ CFilterSubPt2Pt::CFilterSubPt2Pt(CGisItemTrk& trk, QWidget* parent)
 }
 
 void CFilterSubPt2Pt::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterSubPt2Pt();
 }

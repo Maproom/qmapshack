@@ -51,6 +51,7 @@
 #include "helpers/CSelectCopyAction.h"
 #include "helpers/CSelectProjectDialog.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "poi/IPoiItem.h"
 
 CGisWorkspace* CGisWorkspace::pSelf = nullptr;
@@ -104,7 +105,7 @@ void CGisWorkspace::loadGisProject(const QString& filename) {
 
   // add project to workspace
   {
-    CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+    const CWaitCursor waitCursor;
     treeWks->blockSignals(true);
 
     QMutexLocker lock(&IGisItem::mutexItems);
@@ -154,7 +155,7 @@ void CGisWorkspace::slotSetGisLayerOpacity(int val) {
 void CGisWorkspace::slotSearch(const CSearch& currentSearch) {
   this->currentSearch = currentSearch;
   {
-    CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+    const CWaitCursor waitCursor;
     QMutexLocker lock(&IGisItem::mutexItems);
 
     const int N = treeWks->topLevelItemCount();
@@ -172,7 +173,7 @@ void CGisWorkspace::slotSearch(const CSearch& currentSearch) {
 }
 
 void CGisWorkspace::slotSaveAll() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   QMutexLocker lock(&IGisItem::mutexItems);
   for (int i = 0; i < treeWks->topLevelItemCount(); i++) {
     IGisProject* item = dynamic_cast<IGisProject*>(treeWks->topLevelItem(i));

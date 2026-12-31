@@ -19,7 +19,6 @@
 #include "device/IDevice.h"
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/CGisListWks.h"
 #include "gis/prj/IGisProject.h"
 #include "helpers/CSelectCopyAction.h"
@@ -289,7 +288,6 @@ bool IDevice::testForExternalProject(const QString& filename) {
   CDeviceMountLock mountLock(*this);
 
   if (QDir(filename).exists() || QFile::exists(filename)) {
-    CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
     QString msg = tr("There is another project with the same name. If you press 'ok' it will be removed and replaced.");
     int res = QMessageBox::warning(CMainWindow::getBestWidgetForParent(), getName(), msg,
                                    QMessageBox::Ok | QMessageBox::Abort, QMessageBox::Ok);

@@ -18,8 +18,8 @@
 
 #include "gis/trk/filter/CFilterTerrainSlope.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterTerrainSlope::CFilterTerrainSlope(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -28,6 +28,6 @@ CFilterTerrainSlope::CFilterTerrainSlope(CGisItemTrk& trk, QWidget* parent) : QW
 }
 
 void CFilterTerrainSlope::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterTerrainSlope();
 }

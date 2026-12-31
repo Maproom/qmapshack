@@ -19,7 +19,6 @@
 #include "gis/trk/CTrkToRteDialog.h"
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/CGisWorkspace.h"
 #include "helpers/CSettings.h"
 
@@ -44,11 +43,9 @@ CTrkToRteDialog::CTrkToRteDialog(IGisProject*& project, QString& routeName, bool
   connect(lineEditRouteName, &QLineEdit::textEdited, this, &CTrkToRteDialog::slotRouteChanged);
 
   adjustSize();
-
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CTrkToRteDialog");
 }
 
-CTrkToRteDialog::~CTrkToRteDialog() { CCanvas::restoreOverrideCursor("~CTrkToRteDialog"); }
+CTrkToRteDialog::~CTrkToRteDialog() {}
 
 void CTrkToRteDialog::accept() {
   saveSubPoints = checkBoxSubPoints->isChecked();

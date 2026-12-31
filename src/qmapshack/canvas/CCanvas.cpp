@@ -413,21 +413,6 @@ void CCanvas::buildHelpText() {
   labelHelp->ensureCursorVisible();
 }
 
-void CCanvas::setOverrideCursor(const QCursor& cursor, const QString& /*src*/) {
-  //    qDebug() << "setOverrideCursor" << src;
-  QApplication::setOverrideCursor(cursor);
-}
-
-void CCanvas::restoreOverrideCursor(const QString& /*src*/) {
-  //    qDebug() << "restoreOverrideCursor" << src;
-  QApplication::restoreOverrideCursor();
-}
-
-void CCanvas::changeOverrideCursor(const QCursor& cursor, const QString& /*src*/) {
-  //    qDebug() << "changeOverrideCursor" << src;
-  QApplication::changeOverrideCursor(cursor);
-}
-
 void CCanvas::triggerCompleteUpdate(CCanvas::redraw_e flags) {
   CCanvas* canvas = CMainWindow::self().getVisibleCanvas();
   if (canvas) {

@@ -21,9 +21,9 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterSplitTrack::CFilterSplitTrack(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -41,7 +41,7 @@ CFilterSplitTrack::~CFilterSplitTrack() {
 }
 
 void CFilterSplitTrack::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterSplitTrack(spinBox->value());
 }
 

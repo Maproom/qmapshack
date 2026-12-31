@@ -20,9 +20,9 @@
 
 #include <QtWidgets>
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "units/IUnit.h"
 
 CFilterDouglasPeuker::CFilterDouglasPeuker(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
@@ -41,6 +41,6 @@ CFilterDouglasPeuker::~CFilterDouglasPeuker() {
 }
 
 void CFilterDouglasPeuker::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterReducePoints(spinBox->value() / IUnit::self().baseFactor);
 }

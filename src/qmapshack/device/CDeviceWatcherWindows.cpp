@@ -22,6 +22,7 @@
 
 #include "CMainWindow.h"
 #include "gis/CGisListWks.h"
+#include "helpers/CWaitCursor.h"
 
 CDeviceWatcherWindows* CDeviceWatcherWindows::pSelf = nullptr;
 
@@ -30,13 +31,12 @@ CDeviceWatcherWindows::CDeviceWatcherWindows(CGisListWks* parent) : IDeviceWatch
 CDeviceWatcherWindows::~CDeviceWatcherWindows() {}
 
 void CDeviceWatcherWindows::slotUpdate() {
-  QApplication::setOverrideCursor(Qt::WaitCursor);
+  const CWaitCursor waitCursor;
   for (const QStorageInfo& storage : QStorageInfo::mountedVolumes()) {
     if (storage.isValid() && storage.isReady()) {
       probeForDevice(storage.rootPath(), storage.rootPath(), storage.name());
     }
   }
-  QApplication::restoreOverrideCursor();
 }
 
 bool CDeviceWatcherWindows::event(QEvent* e) {
@@ -47,9 +47,8 @@ bool CDeviceWatcherWindows::event(QEvent* e) {
     if (evt->add) {
       QStorageInfo storage(evt->path);
       if (storage.isValid() && storage.isReady()) {
-        QApplication::setOverrideCursor(Qt::WaitCursor);
+        const CWaitCursor waitCursor;
         probeForDevice(evt->path, evt->path, storage.name());
-        QApplication::restoreOverrideCursor();
       }
     } else {
       listWks->removeDevice(evt->path);

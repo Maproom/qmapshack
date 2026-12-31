@@ -18,9 +18,9 @@
 
 #include "gis/trk/filter/CFilterOffsetElevation.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "units/IUnit.h"
 
 CFilterOffsetElevation::CFilterOffsetElevation(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
@@ -40,6 +40,6 @@ CFilterOffsetElevation::~CFilterOffsetElevation() {
 }
 
 void CFilterOffsetElevation::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterOffsetElevation(spinBox->value() / IUnit::self().elevationFactor);
 }

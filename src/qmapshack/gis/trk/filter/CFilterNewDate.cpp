@@ -18,9 +18,9 @@
 
 #include "gis/trk/filter/CFilterNewDate.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CClock.h"
+#include "helpers/CWaitCursor.h"
 #include "units/IUnit.h"
 
 CFilterNewDate::CFilterNewDate(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
@@ -63,6 +63,6 @@ CFilterNewDate::CFilterNewDate(CGisItemTrk& trk, QWidget* parent) : QWidget(pare
 }
 
 void CFilterNewDate::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterNewDate(dateTimeEdit->dateTime().toUTC());
 }

@@ -26,6 +26,7 @@
 #include "gis/CGisWorkspace.h"
 #include "gis/GeoMath.h"
 #include "gis/rte/router/CRouterSetup.h"
+#include "helpers/CWaitCursor.h"
 #include "mouse/line/IMouseEditLine.h"
 #include "theme/CUiTheme.h"
 
@@ -341,7 +342,7 @@ void ILineOp::finalizeOperation(qint32 idx) {
   }
 
   if (parentHandler->useAutoRouting()) {
-    CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+    const CWaitCursor waitCursor;
     if (idx > 0 && idx < points.size()) {
       tryRouting(idx - 1);
     }

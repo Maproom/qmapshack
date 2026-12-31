@@ -65,10 +65,6 @@ class CCanvas : public QWidget {
   CCanvas(QWidget* parent, const QString& storedKey);
   virtual ~CCanvas();
 
-  static void setOverrideCursor(const QCursor& cursor, const QString& src);
-  static void restoreOverrideCursor(const QString& src);
-  static void changeOverrideCursor(const QCursor& cursor, const QString& src);
-
   void saveConfig(QSettings& cfg);
   void loadConfig(QSettings& cfg);
 
@@ -419,16 +415,6 @@ class CCanvas : public QWidget {
   bool mouseLost = false;
 
   QTextBrowser* labelHelp = nullptr;
-};
-
-class CCanvasCursorLock {
- public:
-  CCanvasCursorLock(const QCursor& cursor, const QString& src) : src(src) { CCanvas::setOverrideCursor(cursor, src); }
-
-  ~CCanvasCursorLock() { CCanvas::restoreOverrideCursor(src); }
-
- private:
-  const QString src;
 };
 
 Q_DECLARE_METATYPE(CCanvas*)

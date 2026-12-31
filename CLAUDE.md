@@ -330,8 +330,7 @@ file.
 
 ### `CDemVRT`/`IDem` rendering speed
 
-- **Open:** batch `getElevationAt()`/`getSlopeAt()` point queries. Each is one small `RasterIO` call
-  per point (e.g. per vertex of a track elevation profile) — a different path from `draw()`'s map
-  rendering. Worth revisiting only if track-profile performance comes up.
+- **Open:** `getSlopeAt()` reads each point from the warped dataset, `getElevationAt()` from the original
+  file (see `src/qmapshack/dem/CLAUDE.md`). Ticket #1542.
 - **Deliberately skipped:** caching `1/xscale`/`1/yscale` for `slopeOfWindowInterp()`;
   `xscale`/`yscale` have no setter to keep a reciprocal in sync.

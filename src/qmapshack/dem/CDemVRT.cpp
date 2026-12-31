@@ -19,7 +19,9 @@
 
 #include "dem/CDemVRT.h"
 
+#include <cpl_string.h>
 #include <gdal.h>
+#include <gdal_alg.h>
 #include <gdal_priv.h>
 #include <gdalwarper.h>
 
@@ -170,9 +172,14 @@ CDemVRT::CDemVRT(const QString& filename, CDemDraw* parent, bool supportsOvervie
 
   // The dialog's resolution/size line mirrors gdalinfo, so it comes from the pre-warp
   // source (srcDataset when warped, else dataset) - not the warped grid above.
-  advisory.setGeometry(srcDataset != nullptr ? srcDataset : dataset);
+  advisory.setGeometry(originalDataset());
 
   trInv = trFwd.inverted();
+
+  // not the warped dataset: GDAL warps a whole block to get a single point
+  CPLStringList options;
+  options.SetNameValue("DST_SRS", "EPSG:4326");
+  wgs84ToPixel = GDALCreateGenImgProjTransformer2(originalDataset(), nullptr, options.List());
 
   periodPx = CGdalVrtUtil::periodPx(proj, trInv);
 
@@ -197,6 +204,7 @@ CDemVRT::CDemVRT(const QString& filename, CDemDraw* parent, bool supportsOvervie
 CDemVRT::~CDemVRT() {
   threadPool.waitForDone();
   QMutexLocker lock(&mutex);
+  GDALDestroyGenImgProjTransformer(wgs84ToPixel);
   CGdalVrtUtil::closeDataset(dataset);
   CGdalVrtUtil::closeDataset(srcDataset);
 }
@@ -226,25 +234,36 @@ bool CDemVRT::toRasterPixel(const QPointF& pos, QPointF& pixel) const {
 }
 
 qreal CDemVRT::getElevationAt(const QPointF& pos, bool checkScale) {
-  if (!proj.isValid() || (checkScale && outOfScale)) {
+  if (wgs84ToPixel == nullptr || (checkScale && outOfScale)) {
     return NOFLOAT;
   }
 
-  QPointF pt;
-  if (!toRasterPixel(pos, pt)) {
+  double x = pos.x() * RAD_TO_DEG;
+  double y = pos.y() * RAD_TO_DEG;
+  double z = 0;
+  int success = FALSE;
+
+  QMutexLocker lock(&mutex);
+  // the pixels are the transformer's source, WGS84 is its destination
+  constexpr int kDstToSrc = TRUE;
+  if (!GDALGenImgProjTransform(wgs84ToPixel, kDstToSrc, 1, &x, &y, &z, &success) || !success) {
     return NOFLOAT;
   }
 
-  qreal x = pt.x() - qFloor(pt.x());
-  qreal y = pt.y() - qFloor(pt.y());
+  GDALDataset* original = originalDataset();
+  const int width = original->GetRasterXSize();
+  const int height = original->GetRasterYSize();
+  if (!(x >= 0 && x <= width && y >= 0 && y <= height)) {
+    return NOFLOAT;
+  }
 
+  // The value of a pixel is the one at its center. The outer half pixel takes the value of the edge.
+  const int left = qMax(0, qMin(qFloor(x - 0.5), width - 2));
+  const int top = qMax(0, qMin(qFloor(y - 0.5), height - 2));
+
+  // not InterpolateAtPoint(): it reads 64x64 pixels, for a WCS source each time with a request of its own
   float e[4];
-  CPLErr err;
-  {
-    QMutexLocker lock(&mutex);
-    err = dataset->RasterIO(GF_Read, qFloor(pt.x()), qFloor(pt.y()), 2, 2, e, 2, 2, GDT_Float32, 1, 0, 0, 0, 0);
-  }
-  if (err != CE_None) {
+  if (original->GetRasterBand(1)->RasterIO(GF_Read, left, top, 2, 2, e, 2, 2, GDT_Float32, 0, 0) != CE_None) {
     return NOFLOAT;
   }
 
@@ -252,7 +271,9 @@ qreal CDemVRT::getElevationAt(const QPointF& pos, bool checkScale) {
     return NOFLOAT;
   }
 
-  return bilinear(e[0], e[1], e[2], e[3], x, y);
+  const qreal ele = bilinear(e[0], e[1], e[2], e[3], qBound(0.0, x - 0.5 - left, 1.0), qBound(0.0, y - 0.5 - top, 1.0));
+  // not finite if no data is NaN
+  return qIsFinite(ele) ? ele : NOFLOAT;
 }
 
 qreal CDemVRT::getSlopeAt(const QPointF& pos, bool checkScale) {

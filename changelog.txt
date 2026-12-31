@@ -2,6 +2,7 @@ V1.XX.X
 [QMS-1535] Fix: Workspace loses items if QMapShack is closed while projects are still loading
 [QMS-1537] Faster loading of projects with large tracks and no waypoints near them
 [QMS-1539] Track point bubble: easier to read and kept inside the map
+[QMS-1541] Fix: Elevations from DEM files are slow to read for long tracks and half a pixel off
 
 V1.24.0
 [QMS-1166] Allow configuring custom keyboard shortcuts (part 2)

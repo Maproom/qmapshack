@@ -517,10 +517,10 @@
                 }
             ],
             "rect": [
-                306,
-                96,
-                656,
-                36
+                305,
+                93,
+                586,
+                38
             ],
             "scenario": "draw-0",
             "size": [
@@ -539,10 +539,10 @@
                 }
             ],
             "rect": [
-                690,
-                96,
-                124,
-                36
+                639,
+                93,
+                102,
+                38
             ],
             "scenario": "draw-a",
             "size": [
@@ -576,10 +576,10 @@
                 }
             ],
             "rect": [
-                690,
-                96,
-                124,
-                36
+                639,
+                93,
+                102,
+                38
             ],
             "scenario": "draw-t",
             "size": [
@@ -671,10 +671,10 @@
         {
             "id": "quickstart-draw-track/quickstart-draw-track-point-tools",
             "rect": [
-                560,
-                96,
-                130,
-                36
+                536,
+                93,
+                101,
+                38
             ],
             "scenario": "draw-0",
             "size": [
@@ -686,10 +686,10 @@
         {
             "id": "quickstart-draw-track/quickstart-draw-track-undo-redo",
             "rect": [
-                910,
-                96,
-                76,
-                36
+                834,
+                93,
+                58,
+                38
             ],
             "scenario": "draw-0",
             "size": [

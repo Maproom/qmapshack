@@ -18,9 +18,9 @@
 
 #include "gis/trk/filter/CFilterDeleteExtension.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/trk/CKnownExtension.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterDeleteExtension::CFilterDeleteExtension(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -52,7 +52,7 @@ void CFilterDeleteExtension::updateUi() {
 }
 
 void CFilterDeleteExtension::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
 
   int idx = comboExtensions->currentIndex();
   trk.filterDeleteExtension(comboExtensions->itemData(idx).toString());

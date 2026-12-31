@@ -61,7 +61,6 @@ CProgressDialog::CProgressDialog(const QString text, int min, int max, QWidget* 
     show();
   });
   timer->start(DELAY);
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CProgressDialog");
 }
 
 CProgressDialog* CProgressDialog::self() {
@@ -76,7 +75,6 @@ CProgressDialog::~CProgressDialog() {
   if (!stackSelf.isEmpty() && !stackSelf.top().isNull()) {
     stackSelf.top()->goOn();
   }
-  CCanvas::restoreOverrideCursor("~CProgressDialog");
 }
 
 void CProgressDialog::pause() {

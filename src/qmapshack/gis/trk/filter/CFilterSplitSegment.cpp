@@ -19,8 +19,8 @@
 
 #include "gis/trk/filter/CFilterSplitSegment.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterSplitSegment::CFilterSplitSegment(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -29,6 +29,6 @@ CFilterSplitSegment::CFilterSplitSegment(CGisItemTrk& trk, QWidget* parent) : QW
 }
 
 void CFilterSplitSegment::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterSplitSegment();
 }

@@ -21,10 +21,10 @@
 #include <QApplication>
 #include <QtCore>
 
-#include "canvas/CCanvas.h"
 #include "device/CDeviceGarmin.h"
 #include "device/CDeviceTwoNav.h"
 #include "gis/CGisListWks.h"
+#include "helpers/CWaitCursor.h"
 
 IDeviceWatcher::IDeviceWatcher(CGisListWks* parent) : QObject(parent), listWks(parent) {
   QTimer::singleShot(1000, this, &IDeviceWatcher::slotUpdate);
@@ -41,7 +41,7 @@ void IDeviceWatcher::probeForDevice(const QString& mountPoint, const QString& pa
   qDebug() << "Probe device at" << mountPoint << path << label;
   QStringList entries = dir.entryList();
 
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   if (entries.contains("Garmin")) {
     if (dir.exists("Garmin/GarminDevice.xml")) {
       new CDeviceGarmin(mountPoint, path, label, "Garmin/GarminDevice.xml", listWks);

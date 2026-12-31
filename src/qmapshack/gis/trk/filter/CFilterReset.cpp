@@ -18,8 +18,8 @@
 
 #include "gis/trk/filter/CFilterReset.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterReset::CFilterReset(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent),
@@ -32,6 +32,6 @@ CFilterReset::CFilterReset(CGisItemTrk& trk, QWidget* parent)
 }
 
 void CFilterReset::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterReset();
 }

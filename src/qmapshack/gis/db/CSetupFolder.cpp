@@ -20,8 +20,6 @@
 
 #include <QtWidgets>
 
-#include "canvas/CCanvas.h"
-
 CSetupFolder::CSetupFolder(IDBFolder::type_e& type, QString& name, bool groupAllowed, QWidget* parent)
     : QDialog(parent), type(type), name(name) {
   setupUi(this);
@@ -48,11 +46,9 @@ CSetupFolder::CSetupFolder(IDBFolder::type_e& type, QString& name, bool groupAll
   radioGroup->setEnabled(groupAllowed);
 
   slotNameChanged(name);
-
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CSetupFolder");
 }
 
-CSetupFolder::~CSetupFolder() { CCanvas::restoreOverrideCursor("~CSetupFolder"); }
+CSetupFolder::~CSetupFolder() {}
 
 void CSetupFolder::accept() {
   name = lineName->text();

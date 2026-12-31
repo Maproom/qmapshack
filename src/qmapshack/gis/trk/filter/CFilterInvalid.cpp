@@ -18,8 +18,8 @@
 
 #include "gis/trk/filter/CFilterInvalid.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterInvalid::CFilterInvalid(CGisItemTrk& trk, QWidget* parent)
     : QWidget(parent),
@@ -32,6 +32,6 @@ CFilterInvalid::CFilterInvalid(CGisItemTrk& trk, QWidget* parent)
 }
 
 void CFilterInvalid::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterRemoveInvalidPoints();
 }

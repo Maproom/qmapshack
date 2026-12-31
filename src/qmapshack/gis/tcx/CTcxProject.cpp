@@ -21,7 +21,6 @@
 #include <QtWidgets>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "device/IDevice.h"
 #include "gis/CGisListWks.h"
 #include "gis/trk/CGisItemTrk.h"
@@ -333,7 +332,6 @@ bool CTcxProject::saveAs(const QString& fn, IGisProject& project) {
     }
 
     if (!createdByQMS) {
-      CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
       int res = QMessageBox::warning(CMainWindow::getBestWidgetForParent(), tr("File exists ..."),
                                      tr("The file exists and it has not been created by QMapShack. "
                                         "If you press 'yes' all data in this file will be lost. "
@@ -372,7 +370,6 @@ bool CTcxProject::saveAs(const QString& fn, IGisProject& project) {
       continue;  // not a track
     } else {
       if (!trkItem->isTrkTimeValid()) {
-        CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
         int res =
             QMessageBox::warning(CMainWindow::getBestWidgetForParent(), tr("Track with invalid timestamps..."),
                                  tr("The track <b>%1</b> you have selected contains trackpoints with "
@@ -412,10 +409,7 @@ bool CTcxProject::saveAs(const QString& fn, IGisProject& project) {
           courseTrks << trkItem;
         } else if (!tcx->trackTypes.contains(trkItem->getKey().item))  // if this is an added track
         {
-          {
-            CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
-            courseOrActivityMsgBox.exec();
-          }
+          courseOrActivityMsgBox.exec();
 
           if (courseOrActivityMsgBox.clickedButton() == pButtonCourse) {
             courseTrks << trkItem;
@@ -439,10 +433,7 @@ bool CTcxProject::saveAs(const QString& fn, IGisProject& project) {
         }
       } else  // not a TCX project, then it is necessary to ask for each track
       {
-        {
-          CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
-          courseOrActivityMsgBox.exec();
-        }
+        courseOrActivityMsgBox.exec();
 
         if (courseOrActivityMsgBox.clickedButton() == pButtonCourse) {
           courseTrks << trkItem;
@@ -489,7 +480,6 @@ bool CTcxProject::saveAs(const QString& fn, IGisProject& project) {
     // Not sure if that is a good concept."
     msg = tr("Failed to create file '%1'").arg(_fn_);
     if (QThread::currentThread() == qApp->thread()) {
-      CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
       QMessageBox::warning(CMainWindow::getBestWidgetForParent(), tr("Saving GIS data failed..."), msg,
                            QMessageBox::Abort);
     } else {
@@ -505,7 +495,6 @@ bool CTcxProject::saveAs(const QString& fn, IGisProject& project) {
   file.close();
   if (file.error() != QFile::NoError) {
     if (QThread::currentThread() == qApp->thread()) {
-      CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
       msg = tr("Failed to write file '%1'").arg(_fn_);
       QMessageBox::warning(CMainWindow::getBestWidgetForParent(), tr("Saving GIS data failed..."), msg,
                            QMessageBox::Abort);

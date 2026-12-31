@@ -21,9 +21,9 @@
 #include <QtNetwork>
 #include <QtSql>
 #include <QtWidgets>
+#include <optional>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "config.h"
 #include "gis/CDBItemDelegate.h"
 #include "gis/CGisWorkspace.h"
@@ -37,27 +37,21 @@
 #include "gis/db/CSetupDatabase.h"
 #include "gis/db/CSetupFolder.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 
 class CGisListDBEditLock {
  public:
-  CGisListDBEditLock(bool waitCursor, CGisListDB* widget, const QString& src)
-      : widget(widget), waitCursor(waitCursor), src(src) {
-    if (waitCursor) {
-      CCanvas::setOverrideCursor(Qt::WaitCursor, "CGisListDBEditLock: " + src);
+  CGisListDBEditLock(bool showWaitCursor, CGisListDB* widget) : widget(widget) {
+    if (showWaitCursor) {
+      waitCursor.emplace();
     }
     widget->isInternalEdit++;
   }
-  ~CGisListDBEditLock() {
-    if (waitCursor) {
-      CCanvas::restoreOverrideCursor("~CGisListDBEditLock: " + src);
-    }
-    widget->isInternalEdit--;
-  }
+  ~CGisListDBEditLock() { widget->isInternalEdit--; }
 
  private:
   CGisListDB* widget;
-  bool waitCursor;
-  QString src;
+  std::optional<CWaitCursor> waitCursor;
 };
 
 CGisListDB::CGisListDB(QWidget* parent) : QTreeWidget(parent), socket(nullptr) {
@@ -246,7 +240,7 @@ void CGisListDB::saveDatabaseConfiguration() {
 }
 
 IDBFolderSql* CGisListDB::getDataBase(const QString& name, const QString& host) {
-  CGisListDBEditLock lock(true, this, "getDataBase");
+  CGisListDBEditLock lock(true, this);
   const int N = topLevelItemCount();
   for (int n = 0; n < N; n++) {
     IDBFolderSql* database = dynamic_cast<IDBFolderSql*>(topLevelItem(n));
@@ -264,7 +258,7 @@ IDBFolderSql* CGisListDB::getDataBase(const QString& name, const QString& host) 
 }
 
 bool CGisListDB::hasDatabase(const QString& name) {
-  CGisListDBEditLock lock(true, this, "hasDatabase");
+  CGisListDBEditLock lock(true, this);
   const int N = topLevelItemCount();
   for (int i = 0; i < N; i++) {
     IDBFolderSql* folder = dynamic_cast<IDBFolderSql*>(topLevelItem(i));
@@ -282,7 +276,7 @@ bool CGisListDB::event(QEvent* e) {
 
   switch (static_cast<event_types_e>(e->type())) {
     case eEvtW2DAckInfo: {
-      CGisListDBEditLock lock(true, this, "event");
+      CGisListDBEditLock lock(true, this);
       CEvtW2DAckInfo* evt = (CEvtW2DAckInfo*)e;
       IDBFolderSql* folder = getDataBase(evt->db, evt->host);
       if (folder) {
@@ -297,7 +291,7 @@ bool CGisListDB::event(QEvent* e) {
     }
 
     case eEvtW2DCreate: {
-      CGisListDBEditLock lock(true, this, "event");
+      CGisListDBEditLock lock(true, this);
       CEvtW2DCreate* evt = (CEvtW2DCreate*)e;
       IDBFolderSql* db = getDataBase(evt->db, evt->host);
       if (db) {
@@ -445,7 +439,7 @@ void CGisListDB::slotDelDatabase() {
 }
 
 void CGisListDB::slotAddFolder() {
-  CGisListDBEditLock lock(false, this, "slotAddFolder");
+  CGisListDBEditLock lock(false, this);
 
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
   if (nullptr == folder) {
@@ -475,7 +469,7 @@ void CGisListDB::slotAddFolder() {
 }
 
 void CGisListDB::slotDelFolder() {
-  CGisListDBEditLock lock(false, this, "slotDelFolder");
+  CGisListDBEditLock lock(false, this);
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
   if (folder == nullptr) {
     return;
@@ -525,7 +519,7 @@ void CGisListDB::slotDelFolder() {
 }
 
 void CGisListDB::slotCopyFolder() {
-  CGisListDBEditLock lock(false, this, "slotCopyFolder");
+  CGisListDBEditLock lock(false, this);
 
   // no way to continue if the current item is not a folder (we need the database it is attached to)
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
@@ -583,7 +577,7 @@ void CGisListDB::slotCopyFolder() {
 }
 
 void CGisListDB::slotMoveFolder() {
-  CGisListDBEditLock lock(false, this, "slotMoveFolder");
+  CGisListDBEditLock lock(false, this);
 
   // no way to continue if the current item is not a folder (we need the database it is attached to)
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
@@ -665,7 +659,7 @@ void CGisListDB::slotMoveFolder() {
 }
 
 void CGisListDB::slotRenameFolder() {
-  CGisListDBEditLock lock(false, this, "slotRenameFolder");
+  CGisListDBEditLock lock(false, this);
 
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
   if (folder == nullptr) {
@@ -698,7 +692,7 @@ void CGisListDB::slotRenameFolder() {
 }
 
 void CGisListDB::slotDelLostFound() {
-  CGisListDBEditLock lock(false, this, "slotDelLostFound");
+  CGisListDBEditLock lock(false, this);
   CDBFolderLostFound* folder = dynamic_cast<CDBFolderLostFound*>(currentItem());
   if (folder == nullptr) {
     return;
@@ -712,7 +706,7 @@ void CGisListDB::slotDelLostFound() {
     return;
   }
 
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   folder->clear();
 
   IDBFolderSql* dbfolder = folder->getDBFolder();
@@ -722,7 +716,7 @@ void CGisListDB::slotDelLostFound() {
 }
 
 void CGisListDB::slotDelLostFoundItem() {
-  CGisListDBEditLock lock(false, this, "slotDelLostFoundItem");
+  CGisListDBEditLock lock(false, this);
 
   int res = QMessageBox::question(
       this, tr("Remove items..."),
@@ -732,7 +726,7 @@ void CGisListDB::slotDelLostFoundItem() {
     return;
   }
 
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   QSet<CDBFolderLostFound*> folders;
   QList<QTreeWidgetItem*> delItems;
   const QList<QTreeWidgetItem*>& items = selectedItems();
@@ -765,7 +759,7 @@ void CGisListDB::slotDelLostFoundItem() {
 }
 
 void CGisListDB::slotItemExpanded(QTreeWidgetItem* item) {
-  CGisListDBEditLock lock(true, this, "slotItemExpanded");
+  CGisListDBEditLock lock(true, this);
 
   IDBFolder* folder = dynamic_cast<IDBFolder*>(item);
   if (folder == nullptr) {
@@ -776,7 +770,7 @@ void CGisListDB::slotItemExpanded(QTreeWidgetItem* item) {
 }
 
 void CGisListDB::slotDelItem() {
-  CGisListDBEditLock lock(false, this, "slotDelItem");
+  CGisListDBEditLock lock(false, this);
 
   int last = QMessageBox::NoButton;
 
@@ -833,7 +827,7 @@ void CGisListDB::slotItemChanged(QTreeWidgetItem* item, int column) {
   if (isInternalEdit) {
     return;
   }
-  CGisListDBEditLock lock(true, this, "slotItemChanged");
+  CGisListDBEditLock lock(true, this);
 
   if (column == IDBItem::eColumn) {
     IDBFolder* folder = dynamic_cast<IDBFolder*>(item);
@@ -860,7 +854,7 @@ void CGisListDB::slotItemChanged(QTreeWidgetItem* item, int column) {
 }
 
 void CGisListDB::slotUpdateDatabase() {
-  CGisListDBEditLock lock(true, this, "slotUpdateDatabase");
+  CGisListDBEditLock lock(true, this);
 
   const QList<QTreeWidgetItem*>& items = selectedItems();
   for (QTreeWidgetItem* item : items) {
@@ -879,7 +873,7 @@ void CGisListDB::slotUpdateDatabase() {
 }
 
 void CGisListDB::slotSearchDatabase() {
-  CGisListDBEditLock lock(false, this, "slotSearchDatabase");
+  CGisListDBEditLock lock(false, this);
 
   IDBFolder* db = dynamic_cast<IDBFolder*>(currentItem());
   if (db == nullptr) {
@@ -895,7 +889,7 @@ void CGisListDB::slotSearchDatabase() {
 }
 
 void CGisListDB::slotReadyRead() {
-  CGisListDBEditLock lock(true, this, "slotReadyRead");
+  CGisListDBEditLock lock(true, this);
 
   while (socket->hasPendingDatagrams()) {
     QByteArray datagram;
@@ -944,7 +938,7 @@ void CGisListDB::slotReadyRead() {
 }
 
 void CGisListDB::slotExportToGpx() {
-  CGisListDBEditLock lock(false, this, "slotExportToGpx");
+  CGisListDBEditLock lock(false, this);
 
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
   if (folder == nullptr) {
@@ -955,7 +949,7 @@ void CGisListDB::slotExportToGpx() {
 }
 
 void CGisListDB::slotImport() {
-  CGisListDBEditLock lock(false, this, "slotImport");
+  CGisListDBEditLock lock(false, this);
 
   IDBFolder* folder = dynamic_cast<IDBFolder*>(currentItem());
   if (folder == nullptr) {

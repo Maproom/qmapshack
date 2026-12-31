@@ -22,7 +22,6 @@
 #include <limits>
 
 #include "CMainWindow.h"
-#include "canvas/CCanvas.h"
 #include "gis/trk/CEnergyCyclingDialog.h"
 #include "gis/trk/CKnownExtension.h"
 #include "gis/trk/CTrkArrangeDialog.h"
@@ -31,6 +30,7 @@
 #include "gis/trk/CTrkScenarioStore.h"
 #include "gis/trk/CTrkStyleWindow.h"
 #include "gis/trk/surface/CSurface.h"
+#include "helpers/CWaitCursor.h"
 #include "plot/CPlotController.h"
 #include "plot/CPlotLimitsDialog.h"
 #include "plot/CPlotSetupDialog.h"
@@ -235,7 +235,7 @@ void CDetailsTrk::updateData() {
   if (originator) {
     return;
   }
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   originator = true;
 
   bool isReadOnly = trk.isReadOnly();

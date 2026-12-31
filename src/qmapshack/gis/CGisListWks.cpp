@@ -32,6 +32,7 @@
 #include <QScopeGuard>
 #include <QtSql>
 #include <QtWidgets>
+#include <optional>
 
 #include "canvas/CCanvas.h"
 #include "device/IDevice.h"
@@ -65,6 +66,7 @@
 #include "helpers/CSelectCopyAction.h"
 #include "helpers/CSelectProjectDialog.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 #include "helpers/CWptIconManager.h"
 #include "setup/IAppSetup.h"
 
@@ -73,28 +75,17 @@
 
 class CGisListWksEditLock {
  public:
-  CGisListWksEditLock(bool waitCursor, QRecursiveMutex& mutex) : mutex(mutex), waitCursor(waitCursor) {
-    if (waitCursor) {
-      // Only switch to wait cursor if there is no progress dialog allready started.
-      if (CProgressDialog::self() == nullptr) {
-        CCanvas::setOverrideCursor(Qt::WaitCursor, "CGisListWksEditLock");
-      } else {
-        // set to false to stop dtor from removing the wait cursor.
-        this->waitCursor = false;
-      }
+  CGisListWksEditLock(bool showWaitCursor, QRecursiveMutex& mutex) : mutex(mutex) {
+    if (showWaitCursor) {
+      waitCursor.emplace();
     }
     mutex.lock();
   }
-  ~CGisListWksEditLock() {
-    if (waitCursor) {
-      CCanvas::restoreOverrideCursor("~CGisListWksEditLock");
-    }
-    mutex.unlock();
-  }
+  ~CGisListWksEditLock() { mutex.unlock(); }
 
  private:
   QRecursiveMutex& mutex;
-  bool waitCursor;
+  std::optional<CWaitCursor> waitCursor;
 };
 
 CGisListWks::CGisListWks(QWidget* parent) : QTreeWidget(parent) {
@@ -1650,15 +1641,12 @@ void CGisListWks::slotDeleteProject() {
     if (nullptr != project && project->isOnDevice()) {
       // the question's event loop delivers an unplug
       IDevice::CRunningCall call(dynamic_cast<IDevice*>(project->parent()));
-      {
-        CCanvasCursorLock cursorLock(Qt::ArrowCursor, __func__);
-        int res = QMessageBox::question(CMainWindow::getBestWidgetForParent(), tr("Delete project..."),
-                                        tr("Do you really want to delete %1?").arg(project->getFilename()),
-                                        QMessageBox::Ok | QMessageBox::No, QMessageBox::No);
+      int res = QMessageBox::question(CMainWindow::getBestWidgetForParent(), tr("Delete project..."),
+                                      tr("Do you really want to delete %1?").arg(project->getFilename()),
+                                      QMessageBox::Ok | QMessageBox::No, QMessageBox::No);
 
-        if (res != QMessageBox::Ok) {
-          continue;
-        }
+      if (res != QMessageBox::Ok) {
+        continue;
       }
 
       if (project->remove()) {

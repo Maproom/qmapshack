@@ -17,9 +17,9 @@
 
 #include "gis/trk/filter/CFilterChangeStartPoint.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "gis/wpt/CGisItemWpt.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterChangeStartPoint::CFilterChangeStartPoint(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -29,7 +29,7 @@ CFilterChangeStartPoint::CFilterChangeStartPoint(CGisItemTrk& trk, QWidget* pare
 }
 
 void CFilterChangeStartPoint::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
 
   trk.filterChangeStartPoint(comboBox->currentData().toInt(), comboBox->currentText());
   updateUi();

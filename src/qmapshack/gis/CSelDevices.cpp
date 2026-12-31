@@ -20,7 +20,6 @@
 
 #include <QtWidgets>
 
-#include "canvas/CCanvas.h"
 #include "device/IDevice.h"
 #include "gis/CGisListWks.h"
 #include "gis/prj/IGisProject.h"
@@ -46,11 +45,9 @@ CSelDevices::CSelDevices(IGisProject* project, QTreeWidget* wks)
     IGisProject* proj = device->getProjectByKey(project->getKey());
     item->setCheckState(nullptr == proj ? Qt::Unchecked : Qt::Checked);
   }
-
-  CCanvas::setOverrideCursor(Qt::ArrowCursor, "CSelDevices");
 }
 
-CSelDevices::~CSelDevices() { CCanvas::restoreOverrideCursor("~CSelDevices"); }
+CSelDevices::~CSelDevices() {}
 
 void CSelDevices::getSlectedDevices(QSet<QString>& keys) {
   keys.clear();

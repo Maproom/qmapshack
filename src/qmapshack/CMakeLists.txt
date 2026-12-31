@@ -227,6 +227,7 @@ set( SRCS
     helpers/CValue.cpp
     helpers/CVrtAdvisoryDialog.cpp
     helpers/CVrtCombiner.cpp
+    helpers/CWaitCursor.cpp
     helpers/CWptIconDialog.cpp
     helpers/CWptIconManager.cpp
     main.cpp
@@ -664,6 +665,7 @@ set( HDRS
     helpers/CValue.h
     helpers/CVrtAdvisoryDialog.h
     helpers/CVrtCombiner.h
+    helpers/CWaitCursor.h
     helpers/CWebPage.h
     helpers/CWptIconDialog.h
     helpers/CWptIconManager.h

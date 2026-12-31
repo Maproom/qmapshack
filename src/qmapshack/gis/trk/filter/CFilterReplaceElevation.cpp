@@ -21,6 +21,7 @@
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterReplaceElevation::CFilterReplaceElevation(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -32,7 +33,7 @@ CFilterReplaceElevation::CFilterReplaceElevation(CGisItemTrk& trk, QWidget* pare
 }
 
 void CFilterReplaceElevation::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
 
   CCanvas* canvas = comboView->currentData().value<CCanvas*>();
   if (canvas != nullptr) {

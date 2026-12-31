@@ -18,8 +18,8 @@
 
 #include "gis/trk/filter/CFilterDelete.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterDelete::CFilterDelete(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -28,6 +28,6 @@ CFilterDelete::CFilterDelete(CGisItemTrk& trk, QWidget* parent) : QWidget(parent
 }
 
 void CFilterDelete::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterDelete();
 }

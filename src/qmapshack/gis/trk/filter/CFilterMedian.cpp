@@ -18,9 +18,9 @@
 
 #include "gis/trk/filter/CFilterMedian.h"
 
-#include "canvas/CCanvas.h"
 #include "gis/trk/CGisItemTrk.h"
 #include "helpers/CSettings.h"
+#include "helpers/CWaitCursor.h"
 
 CFilterMedian::CFilterMedian(CGisItemTrk& trk, QWidget* parent) : QWidget(parent), trk(trk) {
   setupUi(this);
@@ -37,6 +37,6 @@ CFilterMedian::~CFilterMedian() {
 }
 
 void CFilterMedian::slotApply() {
-  CCanvasCursorLock cursorLock(Qt::WaitCursor, __func__);
+  const CWaitCursor waitCursor;
   trk.filterSmoothProfile(spinBox->value());
 }

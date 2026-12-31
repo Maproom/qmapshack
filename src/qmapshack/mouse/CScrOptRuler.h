@@ -30,8 +30,6 @@ class CScrOptRuler : public IScrOpt, public Ui::IScrOptRuler {
   CScrOptRuler(IMouse* mouse, CCanvas* canvas);
   virtual ~CScrOptRuler();
 
-  void draw(QPainter& p) override {}
-
  private slots:
   void slotClose();
 };

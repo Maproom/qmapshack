@@ -29,8 +29,6 @@ class CScrOptSelect : public IScrOpt, public Ui::IScrOptSelect {
   CScrOptSelect(IMouse* mouse);
   virtual ~CScrOptSelect();
 
-  void draw(QPainter& p) override {}
-
   IGisItem::selflags_t getModeSelection() const { return modeSelection; }
 
  private slots:

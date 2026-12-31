@@ -22,6 +22,7 @@
 
 #include "CMainWindow.h"
 #include "gis/CGisWorkspace.h"
+#include "helpers/CDraw.h"
 #include "mouse/IMouse.h"
 
 IScrOpt::IScrOpt(IMouse* mouse) : QWidget(mouse == nullptr ? nullptr : mouse->getCanvas()), mouse(mouse) {
@@ -32,6 +33,23 @@ IScrOpt::IScrOpt(IMouse* mouse) : QWidget(mouse == nullptr ? nullptr : mouse->ge
 }
 
 IScrOpt::~IScrOpt() { CGisWorkspace::self().slotWksItemSelectionReset(); }
+
+void IScrOpt::draw(QPainter& p) {
+  if (isVisible()) {
+    CDraw::sheet(p, geometry());
+  }
+}
+
+bool IScrOpt::event(QEvent* e) {
+  // adjustSize() polishes before it takes the size
+  if (e->type() == QEvent::Polish) {
+    const QList<QToolButton*>& buttons = findChildren<QToolButton*>();
+    for (QToolButton* button : buttons) {
+      button->setAutoRaise(true);
+    }
+  }
+  return QWidget::event(e);
+}
 
 void IScrOpt::moveTo(const QPoint& anchor) {
   CCanvas* canvas = CMainWindow::self().getVisibleCanvas();

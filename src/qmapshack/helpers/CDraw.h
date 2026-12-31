@@ -95,6 +95,14 @@ class CDraw {
                              bool enabled, bool pressed);
 
   /**
+     @brief Draw the sheet below an on-screen option: soft shadow, bubbleBackground(), no frame
+
+     @param p     An active QPainter
+     @param rect  The area of the sheet
+   */
+  static void sheet(QPainter& p, const QRectF& rect);
+
+  /**
      @brief Draw a cartoon bubble
 
      `pointerBasePos` denotes the position of the pointer's base, where 0 is `at the very left of the content`, and 1 is
@@ -102,19 +110,19 @@ class CDraw {
      lead to incorrect drawing, especially if pointerBaseWidth is large. If is larger than 1, a value in pixels is
      assumed.
 
-     The bubble is filled with bubbleBackground().
+     The bubble is filled with bubbleBackground() and has the shadow of sheet().
 
      @param p                 An active QPainter
      @param contentRect       The area the actual content will be in
      @param pointerPos        The position of the pointer's head
      @param pointerBaseWidth  The width of the pointer
      @param pointerBasePos    The (relative) location of the pointer (in percent / pixels)
-     @param pen               The border color
+     @param pen               The border, none by default
 
      @return Top left corner of content rectangle.
    */
   static QPoint bubble(QPainter& p, const QRect& contentRect, const QPoint& pointerPos, int pointerBaseWidth,
-                       float pointerBasePos, const QPen& pen = penBorderGray);
+                       float pointerBasePos, const QPen& pen = Qt::NoPen);
 
   /**
      @brief Draw a cartoon bubble

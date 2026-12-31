@@ -37,8 +37,6 @@ class CScrOptRangeTool : public IScrOpt, public INotifyTrk, private Ui::IScrOptR
   CScrOptRangeTool(CGisItemTrk& trk, CMouseRangeTrk* mouse, CCanvas* canvas);
   virtual ~CScrOptRangeTool();
 
-  void draw(QPainter& p) override;
-
   void updateData() override;
   void setMouseFocus(const CTrackData::trkpt_t* pt) override;
   void setMouseRangeFocus(const CTrackData::trkpt_t* pt1, const CTrackData::trkpt_t* pt2) override;

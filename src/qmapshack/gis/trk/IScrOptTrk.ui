@@ -32,7 +32,7 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <property name="spacing">
-      <number>3</number>
+      <number>1</number>
      </property>
      <item>
       <widget class="QToolButton" name="toolEditDetails">
@@ -203,6 +203,13 @@ recording. Use the range tool. </string>
       </widget>
      </item>
      <item>
+      <widget class="Line" name="line_2">
+       <property name="orientation">
+        <enum>Qt::Vertical</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QToolButton" name="toolActivity">
        <property name="toolTip">
         <string>Set an activity for the complete track.</string>
@@ -272,6 +279,13 @@ and for highlighted tracks in the map view.</string>
        <property name="icon">
         <iconset resource="../../resources.qrc">
          <normaloff>:/icons/SetEle.svgt</normaloff>:/icons/SetEle.svgt</iconset>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="Line" name="line_3">
+       <property name="orientation">
+        <enum>Qt::Vertical</enum>
        </property>
       </widget>
      </item>
@@ -347,7 +361,7 @@ and for highlighted tracks in the map view.</string>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>40</width>
+         <width>0</width>
          <height>20</height>
         </size>
        </property>

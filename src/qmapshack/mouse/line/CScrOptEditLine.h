@@ -27,8 +27,6 @@ class CScrOptEditLine : public IScrOpt, public Ui::IScrOptEditLine {
  public:
   CScrOptEditLine(IMouse* mouse);
   virtual ~CScrOptEditLine();
-
-  void draw(QPainter& p) override {}
 };
 
 #endif  // CSCROPTEDITLINE_H

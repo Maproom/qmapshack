@@ -60,7 +60,7 @@ CScrOptRuler::CScrOptRuler(IMouse* mouse, CCanvas* canvas) : IScrOpt(mouse) {
   comboStepAngle->setCurrentIndex(cfg.value("comboStepAngle", 0).toInt());
   cfg.endGroup();  // Ruler
 
-  move(0, 0);
+  move(kMargin, kMargin);
   adjustSize();
   show();
 }

@@ -24,7 +24,6 @@
 #include "canvas/CCanvas.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/trk/CKnownExtension.h"
-#include "helpers/CDraw.h"
 #include "helpers/CSettings.h"
 #include "mouse/CMouseRangeTrk.h"
 #include "mouse/range/CRangeToolSetup.h"
@@ -137,14 +136,6 @@ void CScrOptRangeTool::slotCanvasResize(const QSize& sizeCanvas) {
   origin = {(cw - w) >> 1, ch - h - 10};
   move(origin);
   resize(w, height());
-}
-
-void CScrOptRangeTool::draw(QPainter& p) {
-  // Same sheet colour as every other IScrOpt bubble - the table and the toolbar icons on it
-  // resolve against the palette, so a hardcoded white one leaves them unreadable on dark.
-  p.setPen(CDraw::penBorderGray);
-  p.setBrush(CDraw::bubbleBackground());
-  p.drawRoundedRect(geometry(), RECT_RADIUS, RECT_RADIUS);
 }
 
 void CScrOptRangeTool::updateData() {}

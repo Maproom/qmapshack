@@ -23,7 +23,7 @@
 CScrOptEditLine::CScrOptEditLine(IMouse* mouse) : IScrOpt(mouse) {
   setupUi(this);
 
-  move(0, 0);
+  move(kMargin, kMargin);
   adjustSize();
   show();
 }

@@ -200,6 +200,7 @@ void CPlotWidget::paintEvent(QPaintEvent* /*e*/) {
   p.drawImage(0, 0, buffer);
   renderer.renderSelectionAndFocus(p, rect(), palette(), highlight || mouseInside);
   if (overlay) {
+    p.setRenderHint(QPainter::Antialiasing);
     overlay(p);
   }
 }

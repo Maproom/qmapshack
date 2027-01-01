@@ -39,7 +39,6 @@
 #include "helpers/CDraw.h"
 #include "helpers/CSettings.h"
 #include "helpers/CVrtAdvisoryDialog.h"
-#include "helpers/CWptIconManager.h"
 #include "map/CMapDraw.h"
 #include "map/CMapVRT.h"
 #include "mouse/CMouseAdapter.h"
@@ -59,6 +58,7 @@
 #include "poi/CPoiDraw.h"
 #include "poi/IPoiItem.h"
 #include "realtime/CRtDraw.h"
+#include "svgticon/CSvgtIcon.h"
 #include "theme/CUiTheme.h"
 #include "units/IUnit.h"
 #include "widgets/CColorLegend.h"
@@ -1055,8 +1055,12 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
       if (trkpt.isHidden() || trkpt.desc.isEmpty()) {
         continue;
       }
-      text += "<tr><td><img src=" + CWptIconManager::self().getNumberedBullet(cnt++) + "/></td><td>" + trkpt.desc +
-              "</td></tr>";
+      const QPixmap& number = CDraw::number(cnt++, Qt::black);
+      const qint32 size = qRound(number.deviceIndependentSize().width());
+      text += QString("<tr><td><img width=%1 height=%1 src='%2'/></td><td>")
+                  .arg(size)
+                  .arg(CSvgtIcon::htmlImageSrc(QIcon(number), size)) +
+              trkpt.desc + "</td></tr>";
     }
     text += "</table>";
 

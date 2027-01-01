@@ -20,7 +20,6 @@
 #define CWPTICONMANAGER_H
 
 #include <QAction>
-#include <QFont>
 #include <QMap>
 #include <QMenu>
 #include <QObject>
@@ -35,7 +34,7 @@ class QMenu;
 class CWptIconManager : public QObject {
   Q_OBJECT
  public:
-  virtual ~CWptIconManager();
+  ~CWptIconManager() override = default;
   static CWptIconManager& self() { return *pSelf; }
 
   struct icon_t {
@@ -55,7 +54,6 @@ class CWptIconManager : public QObject {
   QPixmap loadIcon(const QString& path);
   const QList<icon_t>& getWptIcons() { return wptIcons; }
   const QMap<QString, QStringList>& getVendorCategories() { return vendorCategories; }
-  QString getNumberedBullet(qint32 n);
   void setIconSize(int size);
 
  signals:
@@ -69,7 +67,6 @@ class CWptIconManager : public QObject {
 
   void setWptIconByName(const QString& name, const QString& filename, const QStringList& categories,
                         const QStringList& tags, const QStringList& vendors);
-  void removeNumberedBullets();
   QMenu* getWptIconMenu(QWidget* parent);
 
   static CWptIconManager* pSelf;
@@ -78,11 +75,8 @@ class CWptIconManager : public QObject {
   QImage wptHighlight;
   QImage wptHighlightScaled;
 
-  QFont lastFont;
-
   QList<icon_t> wptIcons;
 
-  QMap<qint32, QString> mapNumberedBullets;
   QMap<QString, QStringList> vendorCategories;
 
   QPixmap createGrayscale(QString path);

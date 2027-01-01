@@ -20,7 +20,7 @@
 
 #include <QWidget>
 
-#include "helpers/CDraw.h"
+#include "CMainWindow.h"
 #include "helpers/CSettings.h"
 #include "helpers/CWptIconDialog.h"
 #include "setup/IAppSetup.h"
@@ -37,21 +37,12 @@ CWptIconManager::CWptIconManager(QObject* parent) : wptHighlight("://cursors/wpt
   setIconSize(cfg.value("Icons/sizeWpt", DEFAULTICONSIZE).toInt());
 }
 
-CWptIconManager::~CWptIconManager() { removeNumberedBullets(); }
-
 const QImage& CWptIconManager::iconHighlight() { return wptHighlightScaled; }
 
 void CWptIconManager::setIconSize(int size) {
   wptSize = size;
   wptHighlightScaled = wptHighlight.scaled(wptHighlight.size() * size / qreal(DEFAULTICONSIZE), Qt::KeepAspectRatio,
                                            Qt::SmoothTransformation);
-}
-
-void CWptIconManager::removeNumberedBullets() {
-  for (const QString& filename : std::as_const(mapNumberedBullets)) {
-    QFile::remove(filename);
-  }
-  mapNumberedBullets.clear();
 }
 
 QPixmap CWptIconManager::createGrayscale(QString path) {
@@ -2167,26 +2158,6 @@ QString CWptIconManager::selectWptIcon(QWidget* parent) {
     cfg.setValue("Icons/lastIcons", lastIcons);
   }
   return icon;
-}
-
-QString CWptIconManager::getNumberedBullet(qint32 n) {
-  const QFont& font = CMainWindow::self().getMapFont();
-  if (mapNumberedBullets.contains(n) && (lastFont == font)) {
-    return mapNumberedBullets[n];
-  }
-
-  if (lastFont != font) {
-    removeNumberedBullets();
-    lastFont = font;
-  }
-
-  const QString& filename = QDir::temp().absoluteFilePath(QString("Bullet%1.png").arg(n));
-  mapNumberedBullets[n] = filename;
-
-  const QPixmap& pixmap = CDraw::number(n, Qt::black);
-  pixmap.save(filename);
-
-  return filename;
 }
 
 QMenu* CWptIconManager::getWptIconMenu(QWidget* parent) {

@@ -24,6 +24,7 @@
 #include "CMainWindow.h"
 #include "canvas/CCanvasSetup.h"
 #include "canvas/CMapInfoBox.h"
+#include "canvas/CPanelMover.h"
 #include "dem/CDemDraw.h"
 #include "dem/CDemVRT.h"
 #include "gis/CGisDraw.h"
@@ -188,10 +189,12 @@ CCanvas::CCanvas(QWidget* parent, const QString& storedKey) : QWidget(parent) {
   labelTrackStatistic = new QLabel(this);
   labelTrackStatistic->setAutoFillBackground(true);
   labelTrackStatistic->hide();
+  moverTrackStatistic = createPanelMover(*labelTrackStatistic, "trackSummary");
 
   labelTrackInfo = new QLabel(this);
   labelTrackInfo->setAutoFillBackground(true);
   labelTrackInfo->hide();
+  moverTrackInfo = createPanelMover(*labelTrackInfo, "trackInfoTable");
 
   mapInfoBox = new CMapInfoBox(this);
 
@@ -787,7 +790,12 @@ void CCanvas::drawStatusMessages(QPainter& p) {
 }
 
 void CCanvas::drawTrackStatistic(QPainter& p) {
-  for (const QLabel* label : {labelTrackStatistic, labelTrackInfo}) {
+  // children() is in stacking order, so the frame of a covered panel stays below
+  for (const QObject* child : children()) {
+    if (child != labelTrackStatistic && child != labelTrackInfo) {
+      continue;
+    }
+    const QWidget* label = static_cast<const QWidget*>(child);
     if (label->isVisible()) {
       CDraw::sheet(p, label->geometry().adjusted(-5, -5, 5, 5));
     }
@@ -981,7 +989,7 @@ void CCanvas::slotCheckTrackOnFocus() {
     // track profile visibility is set in slotUpdateTrackInfo()
 
     colorLegend = new CColorLegend(this, trk2);
-    colorLegend->move(20, 20);
+    moverColorLegend = createPanelMover(*colorLegend, "colorLegend");
 
     // finally store the new key as track on focus
     keyTrackOnFocus = key;
@@ -989,6 +997,17 @@ void CCanvas::slotCheckTrackOnFocus() {
     slotUpdateTrackInfo(false);
     update();
   }
+}
+
+CPanelMover* CCanvas::createPanelMover(QWidget& panel, const QString& key) {
+  CPanelMover* mover = new CPanelMover(panel, key);
+  connect(mover, &CPanelMover::sigMoved, this, []() {
+    const QList<CCanvas*>& canvases = CMainWindow::self().findChildren<CCanvas*>();
+    for (CCanvas* canvas : canvases) {
+      canvas->slotUpdateTrackInfo(false);
+    }
+  });
+  return mover;
 }
 
 void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
@@ -1017,8 +1036,8 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
   if (trackStatisticIsVisible) {
     CDraw::card(*labelTrackStatistic, card);
 
-    labelTrackStatistic->move(rect().width() - labelTrackStatistic->width() - 20,
-                              rect().height() - labelTrackStatistic->height() - 60);
+    moverTrackStatistic->place(
+        {width() - labelTrackStatistic->width() - 20, height() - labelTrackStatistic->height() - 60});
     labelTrackStatistic->show();
   } else {
     labelTrackStatistic->clear();
@@ -1043,14 +1062,20 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
     labelTrackInfo->adjustSize();
 
     const int x = rect().width() - labelTrackInfo->width() - 20;
-    const int y = rect().height() - (trackStatisticIsVisible ? labelTrackStatistic->height() + 20 : 0) -
-                  labelTrackInfo->height() - 60;
+    // above the summary, unless the user has moved that one
+    const bool isStacked = trackStatisticIsVisible && !moverTrackStatistic->hasUserPlace();
+    const int y =
+        rect().height() - (isStacked ? labelTrackStatistic->height() + 20 : 0) - labelTrackInfo->height() - 60;
 
-    labelTrackInfo->move(x, y);
+    moverTrackInfo->place({x, y});
     labelTrackInfo->setVisible(cnt > 1);
   } else {
     labelTrackInfo->clear();
     labelTrackInfo->hide();
+  }
+
+  if (moverColorLegend != nullptr) {
+    moverColorLegend->place({20, 20});
   }
 
   if (isVisible() && (plotTrackProfile != nullptr)) {

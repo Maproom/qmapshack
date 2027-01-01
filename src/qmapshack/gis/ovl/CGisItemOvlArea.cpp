@@ -371,15 +371,6 @@ QString CGisItemOvlArea::getInfo(quint32 feature) const {
     }
   }
 
-  if ((feature & eFeatureShowLinks) && !area.links.isEmpty()) {
-    for (const link_t& link : area.links) {
-      if (link.type.isEmpty() || (link.type == "text/html")) {
-        str += "<br/>\n";
-        str += QString("<a href='%1'>%2</a>").arg(link.uri.toString(), link.text);
-      }
-    }
-  }
-
   str += getRatingKeywordInfo();
 
   return str + "</div>";

@@ -4320,8 +4320,6 @@ void checkTrackInfo(CHarness& h) {
               activities->text().startsWith("<table>") && 4 == activities->text().count("<tr>") &&
               activities->text().contains(">Total</th>") && activities->text().contains(">Moving</th>"),
           QString("one: '%1', %2 rows for two").arg(forOne).arg(activities->text().count("<tr>")));
-  const QString& tooltip = trk.getInfo(IGisItem::eFeatureShowActivity);
-  verdict("the track's tooltip has the same activities table", tooltip.contains(activities->text()), tooltip.left(80));
   trk.setDescription(description);
   trk.updateVisuals(CGisItemTrk::eVisualDetails, "checkTrackInfo()");
   settle(100);

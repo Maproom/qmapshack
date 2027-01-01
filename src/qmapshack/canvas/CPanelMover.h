@@ -53,15 +53,17 @@ class CPanelMover : public QObject {
   /** @return true if the user has chosen a place for any panel */
   static bool hasAnyUserPlace();
 
-  void setToolTip(const QString& text);
-
   /**
-     @brief Leave the mouse to the panel where @p isContent returns true
+     @brief Leave the left button and the wheel to the panel where @p isContent returns true
 
-     @param isContent   gets the position in panel coordinates
-     @param toolTip     shown there instead of the panel's tooltip
+     Elsewhere on the panel the wheel goes to the canvas.
+
+     @param isContent    gets the position in panel coordinates
+     @param canDrag      returns true if dragging shifts the content, else it can only be clicked
+     @param toolTip      shown there instead of the panel's tooltip
    */
-  void setContentArea(const std::function<bool(const QPoint&)>& isContent, const QString& toolTip);
+  void setContentArea(const std::function<bool(const QPoint&)>& isContent, const std::function<bool()>& canDrag,
+                      const QString& toolTip);
 
   /** @return the action to forget the user's place, for a panel with a context menu of its own */
   QAction* getActionDefaultPosition() const { return actionDefaultPosition; }
@@ -71,8 +73,6 @@ class CPanelMover : public QObject {
  signals:
   /** @brief The user has dropped the panel at a new place, or wants the default one back */
   void sigMoved();
-  /** @brief The user has clicked the panel without dragging it, not sent for the content area */
-  void sigClicked();
 
  private:
   bool mousePress(const QMouseEvent& e);
@@ -87,14 +87,15 @@ class CPanelMover : public QObject {
   void saveUserPlace() const;
 
   QWidget& panel;
-  const QString group;  //< the panel's group in the settings
+  const QString group; /**< the panel's group in the settings */
 
   QAction* actionDefaultPosition;
-  QString toolTip;
+  const QString toolTip;
   QString toolTipContent;
   std::function<bool(const QPoint&)> isContent;
+  std::function<bool()> canDragContent;
 
-  QPoint posPress;  //< where the mouse holds the panel, in panel coordinates
+  QPoint posPress; /**< where the mouse holds the panel, in panel coordinates */
   bool isPressed = false;
   bool isDragged = false;
 };

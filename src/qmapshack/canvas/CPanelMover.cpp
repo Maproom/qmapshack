@@ -21,16 +21,21 @@
 #include <QAction>
 #include <QApplication>
 #include <QMouseEvent>
+#include <QTimer>
 #include <QWidget>
 
 #include "helpers/CSettings.h"
 
-/// The group of all panels in the settings.
+// The group of all panels in the settings.
 constexpr const char* kGroup = "Canvas/Panels";
 
 CPanelMover::CPanelMover(QWidget& panel, const QString& key)
-    : QObject(&panel), panel(panel), group(QString("%1/%2").arg(kGroup, key)) {
+    : QObject(&panel),
+      panel(panel),
+      group(QString("%1/%2").arg(kGroup, key)),
+      toolTip(tr("Drag to move. Right-click for the default position.")) {
   actionDefaultPosition = new QAction(QIcon("://icons/PanelReset.svgt"), tr("Default Position"), this);
+  actionDefaultPosition->setObjectName("actionDefaultPosition");
   connect(actionDefaultPosition, &QAction::triggered, this, [this]() {
     SETTINGS;
     cfg.remove(group);
@@ -42,7 +47,7 @@ CPanelMover::CPanelMover(QWidget& panel, const QString& key)
     panel.setContextMenuPolicy(Qt::ActionsContextMenu);
   }
 
-  setToolTip(tr("Drag to move. Right-click for the default position."));
+  panel.setToolTip(toolTip);
   panel.setCursor(Qt::SizeAllCursor);
   panel.installEventFilter(this);
 }
@@ -76,13 +81,10 @@ bool CPanelMover::hasAnyUserPlace() {
   return !cfg.childGroups().isEmpty();
 }
 
-void CPanelMover::setToolTip(const QString& text) {
-  toolTip = text;
-  panel.setToolTip(text);
-}
-
-void CPanelMover::setContentArea(const std::function<bool(const QPoint&)>& isContent, const QString& toolTip) {
+void CPanelMover::setContentArea(const std::function<bool(const QPoint&)>& isContent,
+                                 const std::function<bool()>& canDrag, const QString& toolTip) {
   this->isContent = isContent;
+  canDragContent = canDrag;
   toolTipContent = toolTip;
 }
 
@@ -98,11 +100,34 @@ bool CPanelMover::eventFilter(QObject* watched, QEvent* e) {
     case QEvent::MouseButtonRelease:
       return mouseRelease(*static_cast<QMouseEvent*>(e));
 
+    case QEvent::Wheel:
+      if (isContent) {
+        const QPoint& pos = static_cast<QWheelEvent*>(e)->position().toPoint();
+        if (!isContent(pos)) {
+          // ignored, so Qt sends it to the canvas
+          e->ignore();
+          return true;
+        }
+        // the cursor depends on the zoom, which the panel changes after this filter
+        QTimer::singleShot(0, this, [this, pos]() { showHint(pos, false); });
+      }
+      break;
+
     case QEvent::Resize:
       // a panel at the right or bottom keeps the distance of its far edge
       if (!isDragged && hasUserPlace()) {
         moveToUserPlace();
       }
+      break;
+
+    case QEvent::ContextMenu:
+      // a menu would take the release that ends the drag
+      return QGuiApplication::mouseButtons().testFlag(Qt::LeftButton);
+
+    case QEvent::Hide:
+      // there won't be a release
+      isPressed = false;
+      isDragged = false;
       break;
 
     default:
@@ -160,8 +185,6 @@ bool CPanelMover::mouseRelease(const QMouseEvent& e) {
     isDragged = false;
     saveUserPlace();
     emit sigMoved();
-  } else {
-    emit sigClicked();
   }
   return true;
 }
@@ -170,9 +193,17 @@ void CPanelMover::showHint(const QPoint& pos, bool isButtonDown) {
   if (!isContent) {
     return;
   }
-  const bool isOnContent = isContent(pos);
-  panel.setToolTip(isOnContent ? toolTipContent : toolTip);
-  panel.setCursor(!isOnContent ? Qt::SizeAllCursor : isButtonDown ? Qt::ClosedHandCursor : Qt::OpenHandCursor);
+  if (!isContent(pos)) {
+    panel.setToolTip(toolTip);
+    panel.setCursor(Qt::SizeAllCursor);
+    return;
+  }
+  panel.setToolTip(toolTipContent);
+  if (!canDragContent()) {
+    panel.setCursor(Qt::PointingHandCursor);
+  } else {
+    panel.setCursor(isButtonDown ? Qt::ClosedHandCursor : Qt::OpenHandCursor);
+  }
 }
 
 void CPanelMover::moveToUserPlace() {

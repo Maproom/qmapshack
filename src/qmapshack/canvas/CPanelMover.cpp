@@ -48,6 +48,7 @@ bool CPanelMover::hasUserPlace() const {
 bool CPanelMover::eventFilter(QObject* watched, QEvent* e) {
   switch (e->type()) {
     case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonDblClick:
       return mousePress(*static_cast<QMouseEvent*>(e));
 
     case QEvent::MouseMove:
@@ -73,7 +74,11 @@ bool CPanelMover::mousePress(const QMouseEvent& e) {
   if (e.button() != Qt::LeftButton) {
     return false;
   }
-  posPress = e.position().toPoint();
+  const QPoint& pos = e.position().toPoint();
+  if (isContent && isContent(pos)) {
+    return false;
+  }
+  posPress = pos;
   isPressed = true;
   isDragged = false;
   return true;
@@ -104,6 +109,8 @@ bool CPanelMover::mouseRelease(const QMouseEvent& e) {
     isDragged = false;
     saveUserPlace();
     emit sigMoved();
+  } else {
+    emit sigClicked();
   }
   return true;
 }

@@ -573,8 +573,8 @@ void CCanvas::resizeEvent(QResizeEvent* e) {
 
   textStatusMessages->move(X_OFF_STATUS, Y_OFF_STATUS);
 
-  slotUpdateTrackInfo(false);
   setSizeTrackProfile();
+  slotUpdateTrackInfo(false);
 
   QSize s = e->size() - QSize(50, 50);
   labelHelp->move(25, 25);
@@ -963,12 +963,19 @@ void CCanvas::slotCheckTrackOnFocus() {
       plotTrackProfile->setWindowTitle(trk2->getNameEx());
       plotTrackProfile->installEventFilter(this);
     } else {
-      connect(plotTrackProfile, &CPlotWidget::sigClicked, plotTrackProfile, [key]() {
+      const auto editTrk = [key]() {
         CGisItemTrk* trk = dynamic_cast<CGisItemTrk*>(CGisWorkspace::self().getItemByKey(key));
         if ((trk != nullptr) && !trk->isOnDevice()) {
           trk->edit();
         }
-      });
+      };
+      CPlotWidget* plot = plotTrackProfile;
+      moverTrackProfile = createPanelMover(*plot, "trackProfile");
+      // a zoomed graph is shifted by dragging
+      moverTrackProfile->setContentArea(
+          [plot](const QPoint& pos) { return plot->isZoomed() && plot->getGraphArea().contains(pos); });
+      connect(moverTrackProfile, &CPanelMover::sigClicked, plot, editTrk);
+      connect(plot, &CPlotWidget::sigClicked, plot, editTrk);
     }
     setSizeTrackProfile();
     // track profile visibility is set in slotUpdateTrackInfo()
@@ -1060,6 +1067,10 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
 
   if (moverColorLegend != nullptr) {
     moverColorLegend->place({20, 20});
+  }
+
+  if (moverTrackProfile != nullptr) {
+    moverTrackProfile->place({20, height() - plotTrackProfile->height() - 20});
   }
 
   if (isVisible() && (plotTrackProfile != nullptr)) {
@@ -1268,8 +1279,8 @@ void CCanvas::setSizeTrackProfile() {
     cfg.endGroup();  // Profile
     cfg.endGroup();  // Canvas
   } else {
+    // placed in slotUpdateTrackInfo()
     plotTrackProfile->resize(getTrackProfileSize(height()));
-    plotTrackProfile->move(20, height() - plotTrackProfile->height() - 20);
   }
 }
 

@@ -21,6 +21,7 @@
 
 #include <QObject>
 #include <QPoint>
+#include <functional>
 
 class QMouseEvent;
 class QWidget;
@@ -46,11 +47,20 @@ class CPanelMover : public QObject {
   /** @return true if the user has chosen a place for the panel */
   bool hasUserPlace() const;
 
+  /**
+     @brief Leave the mouse to the panel where @p isContent returns true
+
+     @param isContent   gets the position in panel coordinates
+   */
+  void setContentArea(const std::function<bool(const QPoint&)>& isContent) { this->isContent = isContent; }
+
   bool eventFilter(QObject* watched, QEvent* e) override;
 
  signals:
   /** @brief The user has dropped the panel at a new place */
   void sigMoved();
+  /** @brief The user has clicked the panel without dragging it, not sent for the content area */
+  void sigClicked();
 
  private:
   bool mousePress(const QMouseEvent& e);
@@ -64,6 +74,8 @@ class CPanelMover : public QObject {
 
   QWidget& panel;
   const QString group;  //< the panel's group in the settings
+
+  std::function<bool(const QPoint&)> isContent;
 
   QPoint posPress;  //< where the mouse holds the panel, in panel coordinates
   bool isPressed = false;

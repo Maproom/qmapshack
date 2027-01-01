@@ -393,6 +393,8 @@ class CCanvas : public QWidget {
   IGisItem::key_t keyTrackOnFocus;
   /// the track profile plot
   QPointer<CPlotWidget> plotTrackProfile;
+  /// null if the profile is a window
+  QPointer<CPanelMover> moverTrackProfile;
   /** deletes the profile when the track deletes its controller */
   QMetaObject::Connection profileGone;
   /// a label with a track

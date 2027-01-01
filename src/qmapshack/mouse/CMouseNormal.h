@@ -20,6 +20,7 @@
 #ifndef CMOUSENORMAL_H
 #define CMOUSENORMAL_H
 
+#include <QElapsedTimer>
 #include <QPixmap>
 #include <QPointer>
 #include <QRect>
@@ -50,6 +51,7 @@ class CMouseNormal : public IMouse {
   void longPress(const QPoint& point) override;
   void doubleClicked(const QPoint& point) override;
   void scaleChanged() override;
+  void wheelZoomed() override;
 
   /**
      @brief The objectName of the context menu entry that adds @p poi as a waypoint.
@@ -95,6 +97,8 @@ class CMouseNormal : public IMouse {
   item_selection_states_e stateItemSel = eStateIdle;
 
   CScrOptUnclutter* screenUnclutter;
+  /// since the list of items is open
+  QElapsedTimer timeListOpen;
   QPointer<IScrOpt> screenItemOption;
 
   QSet<IPoiItem> curPois;

@@ -51,6 +51,7 @@ class CMouseAdapter : public QObject {
   void mouseReleaseEvent(QMouseEvent* e);
   void mouseDoubleClickEvent(QMouseEvent* e);
   void wheelEvent(QWheelEvent* e);
+  void wheelZoomed();
   void keyPressEvent(QKeyEvent* e);
   void pinchGestureEvent(QPinchGesture* e);
   void afterMouseLostEvent(QMouseEvent* e);

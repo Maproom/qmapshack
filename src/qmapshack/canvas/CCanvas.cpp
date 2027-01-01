@@ -697,6 +697,7 @@ void CCanvas::wheelEvent(QWheelEvent* e) {
   }
 
   zoomAngleDelta = 0;
+  mouse->wheelZoomed();
 
   QPointF pos = e->position();
   QPointF pt1 = pos;

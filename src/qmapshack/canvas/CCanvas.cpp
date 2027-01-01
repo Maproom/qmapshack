@@ -24,6 +24,7 @@
 #include "CMainWindow.h"
 #include "canvas/CCanvasSetup.h"
 #include "canvas/CMapInfoBox.h"
+#include "canvas/CPanelLabel.h"
 #include "canvas/CPanelMover.h"
 #include "dem/CDemDraw.h"
 #include "dem/CDemVRT.h"
@@ -186,13 +187,11 @@ CCanvas::CCanvas(QWidget* parent, const QString& storedKey) : QWidget(parent) {
   textStatusMessages->setMinimumWidth(300);
   textStatusMessages->hide();
 
-  labelTrackStatistic = new QLabel(this);
-  labelTrackStatistic->setAutoFillBackground(true);
+  labelTrackStatistic = new CPanelLabel(this);
   labelTrackStatistic->hide();
   moverTrackStatistic = createPanelMover(*labelTrackStatistic, "trackSummary");
 
-  labelTrackInfo = new QLabel(this);
-  labelTrackInfo->setAutoFillBackground(true);
+  labelTrackInfo = new CPanelLabel(this);
   labelTrackInfo->hide();
   moverTrackInfo = createPanelMover(*labelTrackInfo, "trackInfoTable");
 
@@ -634,7 +633,6 @@ void CCanvas::paintEvent(QPaintEvent*) {
   mouse->draw(p, needsRedraw, rect());
 
   drawStatusMessages(p);
-  drawTrackStatistic(p);
 
   p.end();
   needsRedraw = eRedrawNone;
@@ -786,19 +784,6 @@ void CCanvas::drawStatusMessages(QPainter& p) {
     p.setPen(CDraw::penBorderGray);
     p.setBrush(textStatusMessages->palette().color(textStatusMessages->backgroundRole()));
     p.drawRoundedRect(r, RECT_RADIUS, RECT_RADIUS);
-  }
-}
-
-void CCanvas::drawTrackStatistic(QPainter& p) {
-  // children() is in stacking order, so the frame of a covered panel stays below
-  for (const QObject* child : children()) {
-    if (child != labelTrackStatistic && child != labelTrackInfo) {
-      continue;
-    }
-    const QWidget* label = static_cast<const QWidget*>(child);
-    if (label->isVisible()) {
-      CDraw::sheet(p, label->geometry().adjusted(-5, -5, 5, 5));
-    }
   }
 }
 
@@ -1037,7 +1022,7 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
     CDraw::card(*labelTrackStatistic, card);
 
     moverTrackStatistic->place(
-        {width() - labelTrackStatistic->width() - 20, height() - labelTrackStatistic->height() - 60});
+        {width() - labelTrackStatistic->width() - 10, height() - labelTrackStatistic->height() - 50});
     labelTrackStatistic->show();
   } else {
     labelTrackStatistic->clear();
@@ -1061,11 +1046,10 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
     labelTrackInfo->setText(text);
     labelTrackInfo->adjustSize();
 
-    const int x = rect().width() - labelTrackInfo->width() - 20;
+    const int x = rect().width() - labelTrackInfo->width() - 10;
     // above the summary, unless the user has moved that one
     const bool isStacked = trackStatisticIsVisible && !moverTrackStatistic->hasUserPlace();
-    const int y =
-        rect().height() - (isStacked ? labelTrackStatistic->height() + 20 : 0) - labelTrackInfo->height() - 60;
+    const int y = rect().height() - (isStacked ? labelTrackStatistic->height() : 0) - labelTrackInfo->height() - 50;
 
     moverTrackInfo->place({x, y});
     labelTrackInfo->setVisible(cnt > 1);

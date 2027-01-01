@@ -129,7 +129,7 @@ class IUnit : public QObject {
     useShortFormat = format;
   }
 
-  enum coord_format_e { eCoordFormat1, eCoordFormat2, eCoordFormat3 };
+  enum coord_format_e { eCoordFormat1, eCoordFormat2, eCoordFormat3, eCoordFormat1T, eCoordFormat2T, eCoordFormat3T };
 
   static enum coord_format_e getCoordFormat() { return coordFormat; }
 
@@ -139,7 +139,9 @@ class IUnit : public QObject {
 
   static bool strToDeg(const QString& str, qreal& lon, qreal& lat);
 
-  static bool isValidCoordString(const QString& str);
+  static bool validateCoordString(const QString& str, qreal& lon, qreal& lat, QString& msg);
+
+  static const QStringList coordFormats;
 
  protected:
   IUnit(const type_e& type, const QString& baseUnit, const qreal baseFactor, const QString& speedUnit,
@@ -157,10 +159,12 @@ class IUnit : public QObject {
   static const IUnit* m_self;
 
   static const QRegularExpression reCoord1;
+  static const QRegularExpression reCoord1T;
   static const QRegularExpression reCoord2;
+  static const QRegularExpression reCoord2T;
   static const QRegularExpression reCoord3;
+  static const QRegularExpression reCoord3T;
   static const QRegularExpression reCoord4;
-  static const QRegularExpression reCoord5;
 
   enum unit_type_e { eUnitTypeTime, eUnitTypeDistance, eUnitTypeSpeed, eUnitTypeArea };
 

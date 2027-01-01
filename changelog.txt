@@ -1,5 +1,6 @@
 V1.XX.X
 [QMS-1499] Mouse cursors: no wait cursor over dialogs, no wrong cursor left behind by the map
+[QMS-1517] Enhance geocoordinates formatting
 [QMS-1535] Fix: Workspace loses items if QMapShack is closed while projects are still loading
 [QMS-1537] Faster loading of projects with large tracks and no waypoints near them
 [QMS-1539] Track point bubble: easier to read and kept inside the map

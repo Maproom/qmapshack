@@ -55,7 +55,13 @@ bool CPositionDialog::getPosition(QPointF& pt, const QString& str) {
 }
 
 void CPositionDialog::slotEdit(const QString& str) {
-  bool isValid = IUnit::isValidCoordString(str);
+  qreal lon, lat;
+  QString msg;
+
+  bool isValid = IUnit::validateCoordString(str, lon, lat, msg);
+  if (!isValid) {
+    labelWarning->setText(msg);
+  }
 
   labelWarning->setVisible(!isValid);
   buttonBox->button(QDialogButtonBox::Ok)->setEnabled(isValid);

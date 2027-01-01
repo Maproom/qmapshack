@@ -367,30 +367,6 @@ QString CGisItemWpt::getInfo(quint32 feature) const {
       str += cmt.left(297) + "...";
     }
   }
-  if (feature & eFeatureShowDateTime) {
-    if (wpt.time.isValid()) {
-      if (str.size() > initialSize) {
-        str += "<br/>\n";
-      }
-      str += tr("Created: %1")
-                 .arg(IUnit::datetime2string(wpt.time, IUnit::eTimeFormatLong,
-                                             QPointF(wpt.lon * DEG_TO_RAD, wpt.lat * DEG_TO_RAD)));
-    }
-  }
-
-  if ((feature & eFeatureShowLinks) && !wpt.links.isEmpty()) {
-    for (const link_t& link : wpt.links) {
-      if (link.type.isEmpty() || (link.type == "text/html")) {
-        str += "<br/>\n";
-        str += QString("<a href='%1'>%2</a>").arg(link.uri.toString(), link.text);
-      }
-    }
-    // Add logging link separately, since the link to the geocache site is extracted from the gpx file.
-    if (geocache.hasData && geocache.service == eGcCom) {
-      str += " <a href='https://www.geocaching.com/play/geocache/" + wpt.name + "/log'>Log Geocache</a>";
-    }
-  }
-
   str += getRatingKeywordInfo();
 
   return str + "</div>";

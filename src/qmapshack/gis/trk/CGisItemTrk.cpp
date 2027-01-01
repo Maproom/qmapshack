@@ -503,48 +503,39 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
       const CActivityTrk::desc_t& desc = activities.getDescriptor(acts.first());
       str += QString("<img width=16 height=16 src='%1'/>&nbsp;").arg(CSvgtIcon::htmlImageSrc(desc.iconSvg));
     }
-    str += "<b>" % getName() % "</b>";
+    str += "<b>" % getName() % "</b><br/>";
   }
 
-  if ((feature & eFeatureShowActivity) && (actCnt > 1)) {
-    str += "<br/>";
-    activities.printTable(str);
-    str += "<br/>";
+  IUnit::self().meter2distance(totalDistance, val1, unit1);
+  str += tr("Length: %1%2").arg(val1, unit1);
+
+  if (eleIsValid && totalAscent != NOFLOAT && totalDescent != NOFLOAT) {
+    IUnit::self().meter2elevation(totalAscent, val1, unit1);
+    IUnit::self().meter2elevation(totalDescent, val2, unit2);
+
+    str += QString(", %1%2%3, %4%5%6").arg(QChar(0x2197)).arg(val1, unit1).arg(QChar(0x2198)).arg(val2, unit2);
   } else {
-    if (feature & eFeatureShowName) {
-      str += "<br/>";
-    }
-    IUnit::self().meter2distance(totalDistance, val1, unit1);
-    str += tr("Length: %1%2").arg(val1, unit1);
-
-    if (eleIsValid && totalAscent != NOFLOAT && totalDescent != NOFLOAT) {
-      IUnit::self().meter2elevation(totalAscent, val1, unit1);
-      IUnit::self().meter2elevation(totalDescent, val2, unit2);
-
-      str += QString(", %1%2%3, %4%5%6").arg(QChar(0x2197)).arg(val1, unit1).arg(QChar(0x2198)).arg(val2, unit2);
-    } else {
-      str += QString(", %1-, %2-").arg(QChar(0x2197)).arg(QChar(0x2198));
-    }
-    str += "<br />";
-
-    if (timeIsValid && (totalElapsedSeconds != NOTIME) && (totalElapsedSeconds != 0)) {
-      IUnit::self().seconds2time(totalElapsedSeconds, val1, unit1);
-      IUnit::self().meter2speed(totalDistance / totalElapsedSeconds, val2, unit2);
-      str += tr("Time: %1%2, Speed: %3%4").arg(val1, unit1, val2, unit2);
-    } else {
-      str += tr("Time: -, Speed: -");
-    }
-    str += "<br />";
-
-    if (timeIsValid && (totalElapsedSecondsMoving != NOTIME) && (totalElapsedSecondsMoving != 0)) {
-      IUnit::self().seconds2time(totalElapsedSecondsMoving, val1, unit1);
-      IUnit::self().meter2speed(totalDistance / totalElapsedSecondsMoving, val2, unit2);
-      str += tr("Moving: %1%2, Speed: %3%4").arg(val1, unit1, val2, unit2);
-    } else {
-      str += tr("Moving: -, Speed: -");
-    }
-    str += "<br />";
+    str += QString(", %1-, %2-").arg(QChar(0x2197)).arg(QChar(0x2198));
   }
+  str += "<br />";
+
+  if (timeIsValid && (totalElapsedSeconds != NOTIME) && (totalElapsedSeconds != 0)) {
+    IUnit::self().seconds2time(totalElapsedSeconds, val1, unit1);
+    IUnit::self().meter2speed(totalDistance / totalElapsedSeconds, val2, unit2);
+    str += tr("Time: %1%2, Speed: %3%4").arg(val1, unit1, val2, unit2);
+  } else {
+    str += tr("Time: -, Speed: -");
+  }
+  str += "<br />";
+
+  if (timeIsValid && (totalElapsedSecondsMoving != NOTIME) && (totalElapsedSecondsMoving != 0)) {
+    IUnit::self().seconds2time(totalElapsedSecondsMoving, val1, unit1);
+    IUnit::self().meter2speed(totalDistance / totalElapsedSecondsMoving, val2, unit2);
+    str += tr("Moving: %1%2, Speed: %3%4").arg(val1, unit1, val2, unit2);
+  } else {
+    str += tr("Moving: -, Speed: -");
+  }
+  str += "<br />";
 
   str += "<br/>";
 
@@ -594,14 +585,6 @@ QString CGisItemTrk::getInfo(quint32 feature) const {
         str += "<br/>\n";
       }
       str += cmt;
-    }
-  }
-
-  if ((feature & eFeatureShowLinks) && !trk.links.isEmpty()) {
-    for (const link_t& link : trk.links) {
-      if (link.type.isEmpty() || (link.type == "text/html")) {
-        str += "<br/>\n" % QString("<a href='%1'>%2</a>").arg(link.uri.toString(), link.text);
-      }
     }
   }
 

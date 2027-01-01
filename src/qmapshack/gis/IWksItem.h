@@ -74,9 +74,6 @@ class IWksItem : public QTreeWidgetItem {
     eFeatureNone = 0,
     eFeatureShowName = 0x00000001,
     eFeatureShowFullText = 0x00000002,
-    eFeatureShowActivity = 0x00000004,
-    eFeatureShowDateTime = 0x00000008,
-    eFeatureShowLinks = 0x00000010,
     eFeatureShowIcon = 0x00000020
   };
 

@@ -26,8 +26,6 @@ CScrOptRangeLine::CScrOptRangeLine(const QPointF& point, IMouse* mouse, QWidget*
   }
 
   setupUi(this);
-  //    label->setFont(CMainWindow::self().getMapFont());
-  //    label->setText(trk->getInfoRange());
   adjustSize();
 
   setOrigin(point.toPoint());

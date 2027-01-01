@@ -21,7 +21,9 @@
 
 #include <QtWidgets>
 
+#include "CMainWindow.h"
 #include "canvas/CCanvas.h"
+#include "canvas/CPanelMover.h"
 #include "gis/CGisDraw.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/prj/IGisProject.h"
@@ -427,6 +429,12 @@ void CMouseNormal::showContextMenu(const QPoint& point) {
       ->setObjectName("actionCopyPosition");
   menu.addAction(QIcon("://icons/CopyGrid.svgt"), tr("Copy position (Grid)"), this, &CMouseNormal::slotCopyPositionGrid)
       ->setObjectName("actionCopyPositionGrid");
+  if (CPanelMover::hasAnyUserPlace()) {
+    menu.addSeparator();
+    QAction* action = CMainWindow::self().getResetPanelPositionsAction();
+    action->setEnabled(true);
+    menu.addAction(action);
+  }
 
   QPoint p = canvas->mapToGlobal(point);
   menu.exec(p);

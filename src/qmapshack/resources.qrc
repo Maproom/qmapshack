@@ -1604,6 +1604,7 @@
         <file alias="icons/Opacity.svgt">../icons/Opacity.svg</file>
         <file alias="icons/OpenSky.svgt">../icons/OpenSky.svg</file>
         <file alias="icons/POIText.svgt">../icons/POIText.svg</file>
+        <file alias="icons/PanelReset.svgt">../icons/PanelReset.svg</file>
         <file alias="icons/Paste.svgt">../icons/Paste.svg</file>
         <file alias="icons/PasteNormal.svgt">../icons/PasteNormal.svg</file>
         <file alias="icons/PastePlain.svgt">../icons/PastePlain.svg</file>

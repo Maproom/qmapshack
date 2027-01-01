@@ -25,6 +25,7 @@
 
 #include "CAbout.h"
 #include "canvas/CCanvas.h"
+#include "canvas/CPanelMover.h"
 #include "config.h"
 #include "dem/CDemDraw.h"
 #include "dem/CDemList.h"
@@ -208,6 +209,10 @@ CMainWindow::CMainWindow() : id(QRandomGenerator::global()->generate()) {
   connect(actionShowTrackInfoPoints, &QAction::triggered, actionShowTrackInfoTable, &QAction::setEnabled);
   connect(actionShowTrackProfile, &QAction::triggered, actionProfileIsWindow, &QAction::setEnabled);
   connect(actionProfileIsWindow, &QAction::triggered, this, &CMainWindow::slotSetProfileMode);
+  connect(actionResetPanelPositions, &QAction::triggered, this, []() {
+    CPanelMover::resetAll();
+    CCanvas::updatePanels();
+  });
   connect(actionSetupMapFont, &QAction::triggered, this, &CMainWindow::slotSetupMapFont);
   connect(actionSetupMapIconSizes, &QAction::triggered, this, &CMainWindow::slotSetupMapIconSizes);
   connect(actionSetupMapBackground, &QAction::triggered, this, &CMainWindow::slotSetupMapBackground);
@@ -418,6 +423,10 @@ CMainWindow::CMainWindow() : id(QRandomGenerator::global()->generate()) {
   menu->addAction(actionShowTrackInfoTable);
   menu->addAction(actionShowTrackProfile);
   menu->addAction(actionProfileIsWindow);
+  menu->addSeparator();
+  menu->addAction(actionResetPanelPositions);
+  connect(menu, &QMenu::aboutToShow, this,
+          [this]() { actionResetPanelPositions->setEnabled(CPanelMover::hasAnyUserPlace()); });
   actionTrackInfo->setMenu(menu);
 
   QAction* separator = new QAction("---------------", this);

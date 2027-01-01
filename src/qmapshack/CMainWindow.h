@@ -133,6 +133,8 @@ class CMainWindow : public QMainWindow, private Ui::IMainWindow {
 
   QAction* getPoiSetupAction() { return actionSetupPOIPaths; }
 
+  QAction* getResetPanelPositionsAction() { return actionResetPanelPositions; }
+
   void loadGISData(const QStringList& filenames);
 
   const qint32 id;

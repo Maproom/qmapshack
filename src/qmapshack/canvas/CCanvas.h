@@ -413,7 +413,7 @@ class CCanvas : public QWidget {
   };
 
   /** @brief Make a panel movable, all views follow */
-  CPanelMover* createPanelMover(QWidget& panel, const QString& key);
+  CPanelMover* createPanelMover(QWidget& panel, const QString& key, qint32 shadow = 0);
 
   void setStatus(const QString& key, const QString& msg, std::optional<CUiTheme::Role> role);
   void renderStatusMessages();

@@ -27,6 +27,8 @@ class CPanelLabel : public QLabel {
   explicit CPanelLabel(QWidget* parent);
   ~CPanelLabel() override = default;
 
+  static constexpr qint32 kShadow = 5; /**< space [px] around the sheet for its shadow */
+
  protected:
   void paintEvent(QPaintEvent* e) override;
 };

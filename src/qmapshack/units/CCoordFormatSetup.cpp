@@ -36,6 +36,18 @@ CCoordFormatSetup::CCoordFormatSetup(QWidget* parent) : QDialog(parent) {
     case IUnit::eCoordFormat3:
       radioFormat3->setChecked(true);
       break;
+
+    case IUnit::eCoordFormat1T:
+      radioFormat1T->setChecked(true);
+      break;
+
+    case IUnit::eCoordFormat2T:
+      radioFormat2T->setChecked(true);
+      break;
+
+    case IUnit::eCoordFormat3T:
+      radioFormat3T->setChecked(true);
+      break;
   }
 }
 
@@ -50,6 +62,12 @@ void CCoordFormatSetup::accept() {
     coordFormat = IUnit::eCoordFormat2;
   } else if (radioFormat3->isChecked()) {
     coordFormat = IUnit::eCoordFormat3;
+  } else if (radioFormat1T->isChecked()) {
+    coordFormat = IUnit::eCoordFormat1T;
+  } else if (radioFormat2T->isChecked()) {
+    coordFormat = IUnit::eCoordFormat2T;
+  } else if (radioFormat3T->isChecked()) {
+    coordFormat = IUnit::eCoordFormat3T;
   }
 
   IUnit::setCoordFormat(coordFormat);

@@ -301,7 +301,6 @@ class CCanvas : public QWidget {
 
   static QString generateKey(int count);
   void drawStatusMessages(QPainter& p);
-  void drawTrackStatistic(QPainter& p);
   void drawScale(QPainter& p, QRectF drawRect);
   void drawScale(QPainter& p)  // Default use, drawRect is introduced for correct printing
   {

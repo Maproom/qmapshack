@@ -260,7 +260,8 @@ void CDraw::card(QLabel& label, const QString& html) {
   for (QTextFrame* frame : frames) {
     widthMax = qMax(widthMax, doc.documentLayout()->frameBoundingRect(frame).width());
   }
-  const qint32 width = qCeil(widthMax) + 1;
+  const QMargins& margins = label.contentsMargins();
+  const qint32 width = qCeil(widthMax) + 1 + margins.left() + margins.right();
 
   // heightForWidth() is never less than the minimum height, which is the one of the last card
   label.setMinimumSize(0, 0);

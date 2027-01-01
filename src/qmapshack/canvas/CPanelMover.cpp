@@ -24,9 +24,6 @@
 
 #include "helpers/CSettings.h"
 
-/// Space [px] between panel and edge of the canvas, room for the frame the canvas draws around a label.
-constexpr qint32 kMargin = 5;
-
 CPanelMover::CPanelMover(QWidget& panel, const QString& key)
     : QObject(&panel), panel(panel), group("Canvas/Panels/" + key) {
   panel.installEventFilter(this);
@@ -128,13 +125,11 @@ void CPanelMover::moveToUserPlace() {
 }
 
 void CPanelMover::moveInside(const QPoint& pos) {
-  QWidget& canvas = *panel.parentWidget();
+  const QWidget& canvas = *panel.parentWidget();
   // the top left corner stays visible if the panel is larger than the canvas
-  const qint32 x = qMax(kMargin, qMin(pos.x(), canvas.width() - panel.width() - kMargin));
-  const qint32 y = qMax(kMargin, qMin(pos.y(), canvas.height() - panel.height() - kMargin));
+  const qint32 x = qMax(0, qMin(pos.x(), canvas.width() - panel.width()));
+  const qint32 y = qMax(0, qMin(pos.y(), canvas.height() - panel.height()));
   panel.move(x, y);
-  // the frame around a label is drawn by the canvas
-  canvas.update();
 }
 
 void CPanelMover::saveUserPlace() const {

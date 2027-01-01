@@ -61,8 +61,9 @@ Klicken Sie dann auf das nächste Element.
     :align: right
     ```
 
-    **Liegen mehrere Elemente dicht beieinander, klicken Sie dort auf die Karte.** QMapShack fächert sie auf. Klicken
-    Sie dann auf das gewünschte Element. Passiert nichts, zoomen Sie zuerst hinein.
+    **Liegen mehrere Elemente dicht beieinander, klicken Sie dort auf die Karte.** QMapShack listet sie auf. Klicken
+    Sie dann auf das gewünschte Element. Endet die Liste mit einer Zeile wie `+12 …`, passen nicht alle hinein: Zoomen
+    Sie zuerst hinein.
 
 Um ein Element auf der Karte zu finden, doppelklicken Sie im Bereich **Arbeitsplatz** darauf. Die Karte zoomt dorthin.
 

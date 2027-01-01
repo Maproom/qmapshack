@@ -56,8 +56,8 @@ Waypoints, routes and areas behave the same way. To close the toolbar, click the
     :align: right
     ```
 
-    **If several items are close together, click there.** QMapShack spreads them out. Then click the one you want. If
-    nothing happens, zoom in first.
+    **If several items are close together, click there.** QMapShack lists them. Then click the one you want. If the
+    list ends with a line like `+12 …`, not all of them fit: zoom in first.
 
 To find an item on the map, double-click it in the **Workspace** panel. The map zooms to it.
 

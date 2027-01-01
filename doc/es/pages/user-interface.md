@@ -57,8 +57,8 @@ Después haz clic en el siguiente elemento.
     :align: right
     ```
 
-    **Si varios elementos están muy juntos, haz clic ahí.** QMapShack los separa. Después haz clic en el que quieras. Si
-    no pasa nada, acerca primero el mapa.
+    **Si varios elementos están muy juntos, haz clic ahí.** QMapShack los muestra en una lista. Después haz clic en el
+    que quieras. Si la lista termina con una línea como `+12 …`, no caben todos: acerca primero el mapa.
 
 Para encontrar un elemento en el mapa, haz doble clic en su fila del panel **Espacio de trabajo**. El mapa hace zoom
 sobre él.

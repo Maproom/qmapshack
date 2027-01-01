@@ -58,8 +58,8 @@ Poi fai clic sull'elemento successivo.
     :align: right
     ```
 
-    **Se più elementi sono molto vicini, fai clic lì.** QMapShack li separa. Poi fai clic su quello che vuoi. Se non
-    succede nulla, ingrandisci prima la mappa.
+    **Se più elementi sono molto vicini, fai clic lì.** QMapShack li mostra in un elenco. Poi fai clic su quello
+    che vuoi. Se l'elenco termina con una riga come `+12 …`, non ci stanno tutti: ingrandisci prima la mappa.
 
 Per trovare un elemento sulla mappa, fai doppio clic sulla sua riga nel riquadro **Spazio di lavoro**. La mappa inquadra
 l'elemento.

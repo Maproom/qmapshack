@@ -54,6 +54,7 @@ class QMovie;
 class QLabel;
 class QTextBrowser;
 class CMapInfoBox;
+class CPanelMover;
 class CPlotWidget;
 struct SGisLine;
 struct IPoiItem;
@@ -382,6 +383,7 @@ class CCanvas : public QWidget {
   QLabel* poiLoadIndicator;
 
   QPointer<CColorLegend> colorLegend;
+  QPointer<CPanelMover> moverColorLegend;
 
   /// current accumulated angleDelta, used/required for zooming on trackpads
   int zoomAngleDelta = 0;
@@ -396,14 +398,19 @@ class CCanvas : public QWidget {
   QMetaObject::Connection profileGone;
   /// a label with a track
   QLabel* labelTrackStatistic;
+  CPanelMover* moverTrackStatistic;
 
   QLabel* labelTrackInfo;
+  CPanelMover* moverTrackInfo;
 
   /** @brief A status panel entry. The role stays unresolved so the panel can be re-rendered. */
   struct status_message_t {
     QString msg;
     std::optional<CUiTheme::Role> role;
   };
+
+  /** @brief Make a panel movable, all views follow when it is dropped */
+  CPanelMover* createPanelMover(QWidget& panel, const QString& key);
 
   void setStatus(const QString& key, const QString& msg, std::optional<CUiTheme::Role> role);
   void renderStatusMessages();

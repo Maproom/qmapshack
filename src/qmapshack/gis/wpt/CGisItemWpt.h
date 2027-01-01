@@ -230,6 +230,8 @@ class CGisItemWpt : public IGisItem {
   QString getInfo(quint32 feature) const override;
   /** @return The card of the bubble */
   QString getInfoCard() const;
+  /** @return The radius of the circle as key figure, empty without a circle */
+  QString getInfoRadius() const;
   QPointF getPosition() const { return QPointF(wpt.lon, wpt.lat); }
 
   qint32 getElevation() const { return wpt.ele; }

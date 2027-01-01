@@ -396,6 +396,15 @@ QString CGisItemWpt::getInfo(quint32 feature) const {
   return str + "</div>";
 }
 
+QString CGisItemWpt::getInfoRadius() const {
+  if (proximity == NOFLOAT) {
+    return QString();
+  }
+  QString val, unit;
+  IUnit::self().meter2distance(proximity, val, unit);
+  return getCardFigure(val + unit, tr("proximity"));
+}
+
 QString CGisItemWpt::getInfoCard() const {
   QString val, unit;
   QStringList figures;
@@ -404,8 +413,7 @@ QString CGisItemWpt::getInfoCard() const {
     figures << getCardFigure(val + unit, tr("elevation"));
   }
   if (proximity != NOFLOAT) {
-    IUnit::self().meter2distance(proximity, val, unit);
-    figures << getCardFigure(val + unit, tr("proximity"));
+    figures << getInfoRadius();
   }
   QString str = getCardHead(getIcon()) + getCardFigures(figures);
   if (!geocache.hasData) {

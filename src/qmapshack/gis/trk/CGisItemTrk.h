@@ -209,7 +209,7 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   QString getInfo(quint32 feature) const override;
   /** @return the summary as a table of values and the warnings below it */
   QString getInfoSummary() const;
-  /// get a summary of a selected range
+  /** @return The card of a selected range, empty without a range */
   QString getInfoRange() const;
   /** @return the statistics between two track points; ascent and descent NOFLOAT if the track's elevation is invalid */
   CTrackData::range_stats_t getRangeStats(const CTrackData::trkpt_t& pt1, const CTrackData::trkpt_t& pt2) const;

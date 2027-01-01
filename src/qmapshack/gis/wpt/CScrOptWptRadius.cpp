@@ -34,14 +34,7 @@ CScrOptWptRadius::CScrOptWptRadius(CGisItemWpt* wpt, const QPoint& point, IMouse
   setOrigin(point);
   label->setFont(CMainWindow::self().getMapFont());
 
-  qreal proximity = wpt->getProximity();
-  if (proximity == NOFLOAT) {
-    proximity = 0.;
-  }
-
-  QString val, unit;
-  IUnit::self().meter2distance(proximity, val, unit);
-  label->setText(QString("%1%2").arg(val, unit));
+  CDraw::card(*label, wpt->getInfoRadius());
 
   adjustSize();
 

@@ -912,6 +912,11 @@ void CCanvas::slotShowMapOverviewAdvisory(QPointer<CMapVRT> source) {
 }
 
 void CCanvas::slotCheckTrackOnFocus() {
+  if (QApplication::activePopupWidget() != nullptr) {
+    // it might be the menu of a panel deleted below, the timer tries again
+    return;
+  }
+
   const IGisItem::key_t& key = CGisItemTrk::getKeyUserFocus();
 
   // any changes?
@@ -971,14 +976,13 @@ void CCanvas::slotCheckTrackOnFocus() {
       };
       CPlotWidget* plot = plotTrackProfile;
       moverTrackProfile = createPanelMover(*plot, "trackProfile");
-      // a zoomed graph is shifted by dragging
       moverTrackProfile->setContentArea(
-          [plot](const QPoint& pos) { return plot->isZoomed() && plot->getGraphArea().contains(pos); },
-          tr("Drag to shift the graph. Drag the title to move the panel."));
-      moverTrackProfile->setToolTip(tr("Drag to move. Click to edit the track."));
+          [plot](const QPoint& pos) { return plot->getGraphArea().contains(pos); },
+          [plot]() { return plot->isZoomed(); },
+          tr("Click to edit the track. Zoom with the wheel, drag to shift the zoomed graph.\n"
+             "Drag the title to move the panel."));
       plot->getMenu()->addSeparator();
       plot->getMenu()->addAction(moverTrackProfile->getActionDefaultPosition());
-      connect(moverTrackProfile, &CPanelMover::sigClicked, plot, editTrk);
       connect(plot, &CPlotWidget::sigClicked, plot, editTrk);
     }
     setSizeTrackProfile();

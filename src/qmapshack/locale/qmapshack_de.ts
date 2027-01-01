@@ -2900,6 +2900,11 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <source>Follow the route for %1%2 or %3%4</source>
         <translation>Der Route für %1%2 oder %3%4 folgen</translation>
     </message>
+    <message>
+        <location filename="../gis/rte/CGisItemRte.cpp" line="426"/>
+        <source>Routed %1 with %2</source>
+        <translation>Berechnet %1 mit %2</translation>
+    </message>
 </context>
 <context>
     <name>CGisItemTrk</name>
@@ -3770,6 +3775,21 @@ Sie könne beide Parameter ändern, um den Filter anzupassen. Für den Abstand s
         <location filename="../gis/wpt/CGisItemWpt.cpp" line="1211"/>
         <source>not available</source>
         <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../gis/wpt/CGisItemWpt.cpp" line="404"/>
+        <source>elevation</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <location filename="../gis/wpt/CGisItemWpt.cpp" line="408"/>
+        <source>proximity</source>
+        <translation>Abstand</translation>
+    </message>
+    <message>
+        <location filename="../gis/wpt/CGisItemWpt.cpp" line="422"/>
+        <source>Log geocache</source>
+        <translation>Geocache loggen</translation>
     </message>
 </context>
 <context>
@@ -20743,13 +20763,13 @@ Das ist auch bekannt als &quot;Handlungsreisendenproblem&quot;. Allerdings werde
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="162"/>
-        <source>Reverse Route</source>
-        <translation>Route umkehren</translation>
+        <source>Reverse route.</source>
+        <translation>Route umkehren.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="176"/>
-        <source>Convert route to track</source>
-        <translation>Die Route in einen Track umwandeln</translation>
+        <source>Convert route to track.</source>
+        <translation>Die Route in einen Track umwandeln.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="190"/>
@@ -20991,8 +21011,8 @@ Das ist auch bekannt als &quot;Handlungsreisendenproblem&quot;. Allerdings werde
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="40"/>
-        <source>View details and edit properties of track.</source>
-        <translation>Details anzeigen und Trackeigenschaften bearbeiten.</translation>
+        <source>View details and edit.</source>
+        <translation>Details anzeigen und bearbeiten.</translation>
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="82"/>

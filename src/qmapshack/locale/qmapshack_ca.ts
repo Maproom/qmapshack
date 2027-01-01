@@ -20038,13 +20038,13 @@ Això és coneix com la solució al Problema del Viatjant de Comerç, però aqu�
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="162"/>
-        <source>Reverse Route</source>
-        <translation>Invertir ruta</translation>
+        <source>Reverse route.</source>
+        <translation>Invertir ruta.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="176"/>
-        <source>Convert route to track</source>
-        <translation>Convertir l&apos;itinerari a track</translation>
+        <source>Convert route to track.</source>
+        <translation>Convertir l&apos;itinerari a track.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="190"/>
@@ -20276,8 +20276,8 @@ Això és coneix com la solució al Problema del Viatjant de Comerç, però aqu�
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="40"/>
-        <source>View details and edit properties of track.</source>
-        <translation>Veure detalls del track I editar les propietats.</translation>
+        <source>View details and edit.</source>
+        <translation>Veure els detalls i editar.</translation>
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="43"/>

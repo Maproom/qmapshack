@@ -2890,6 +2890,11 @@ Questo filtro è progettato per rilevare e nascondere i nodi che soddisfano ques
         <source>Changed route points.</source>
         <translation>Cambiato punti itinerario.</translation>
     </message>
+    <message>
+        <location filename="../gis/rte/CGisItemRte.cpp" line="426"/>
+        <source>Routed %1 with %2</source>
+        <translation>Calcolato %1 con %2</translation>
+    </message>
 </context>
 <context>
     <name>CGisItemTrk</name>
@@ -3760,6 +3765,21 @@ Questo filtro è progettato per rilevare e nascondere i nodi che soddisfano ques
         <location filename="../gis/wpt/CGisItemWpt.cpp" line="1211"/>
         <source>not available</source>
         <translation type="unfinished">non disponibile</translation>
+    </message>
+    <message>
+        <location filename="../gis/wpt/CGisItemWpt.cpp" line="404"/>
+        <source>elevation</source>
+        <translation>quota</translation>
+    </message>
+    <message>
+        <location filename="../gis/wpt/CGisItemWpt.cpp" line="408"/>
+        <source>proximity</source>
+        <translation>prossimità</translation>
+    </message>
+    <message>
+        <location filename="../gis/wpt/CGisItemWpt.cpp" line="422"/>
+        <source>Log geocache</source>
+        <translation>Registra il geocache</translation>
     </message>
 </context>
 <context>
@@ -20551,13 +20571,13 @@ This is known as solving the Traveling Salesman Problem, however start and end a
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="162"/>
-        <source>Reverse Route</source>
-        <translation>Inverti l&apos;itinerario</translation>
+        <source>Reverse route.</source>
+        <translation>Inverti l&apos;itinerario.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="176"/>
-        <source>Convert route to track</source>
-        <translation>Converti l&apos;itinerario in traccia</translation>
+        <source>Convert route to track.</source>
+        <translation>Converti l&apos;itinerario in traccia.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="190"/>
@@ -20789,8 +20809,8 @@ This is known as solving the Traveling Salesman Problem, however start and end a
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="40"/>
-        <source>View details and edit properties of track.</source>
-        <translation>Visualizza i dettaglia e modifica le proprietà della traccia.</translation>
+        <source>View details and edit.</source>
+        <translation>Vedi e modifica i dettagli.</translation>
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="43"/>

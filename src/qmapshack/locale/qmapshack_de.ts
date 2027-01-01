@@ -274,6 +274,13 @@
         <source>Setup Map Background</source>
         <translation>Kartenhintergrund einstellen</translation>
     </message>
+    <message>
+        <location filename="../canvas/CCanvas.cpp" line="982"/>
+        <source>Click to edit the track. Zoom with the wheel, drag to shift the zoomed graph.
+Drag the title to move the panel.</source>
+        <translation>Klicken, um den Track zu bearbeiten. Mit dem Mausrad zoomen, den gezoomten Graphen durch Ziehen verschieben.
+Am Titel ziehen, um das Infofeld zu verschieben.</translation>
+    </message>
 </context>
 <context>
     <name>CCommandProcessor</name>
@@ -6568,6 +6575,19 @@ Abbrechen und bereits teilweise geschriebene Dateien entfernen?</translation>
     <message>
         <source>Build overviews on the underlying source file(s):</source>
         <translation type="vanished">Übersichtsebenen für die zugrunde liegenden Quelldatei(en) erstellen:</translation>
+    </message>
+</context>
+<context>
+    <name>CPanelMover</name>
+    <message>
+        <location filename="../canvas/CPanelMover.cpp" line="67"/>
+        <source>Drag to move, with Ctrl it does not snap to other panels. Right-click for the default position.</source>
+        <translation>Ziehen zum Verschieben, mit Strg ohne Einrasten an anderen Infofeldern. Rechtsklick für die Standardposition.</translation>
+    </message>
+    <message>
+        <location filename="../canvas/CPanelMover.cpp" line="68"/>
+        <source>Default Position</source>
+        <translation>Standardposition</translation>
     </message>
 </context>
 <context>
@@ -18463,6 +18483,16 @@ Dateiname: %1</translation>
         <location filename="../IMainWindow.ui" line="670"/>
         <source>Import QLandkarte GT database</source>
         <translation>QLandkarte GT Datenbank importieren</translation>
+    </message>
+    <message>
+        <location filename="../IMainWindow.ui" line="727"/>
+        <source>Reset Panel Positions</source>
+        <translation>Positionen der Infofelder zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../IMainWindow.ui" line="730"/>
+        <source>Move the track&apos;s panels on the map back to their default positions.</source>
+        <translation>Die Infofelder des Tracks auf der Karte zurück an ihre Standardpositionen setzen.</translation>
     </message>
 </context>
 <context>

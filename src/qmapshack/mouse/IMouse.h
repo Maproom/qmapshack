@@ -44,6 +44,8 @@ class IMouse : public QObject {
   virtual void doubleClicked(const QPoint& pos) {}
   virtual void dragFinished(const QPoint& pos) {}
   virtual void scaleChanged() {}
+  /// not scaleChanged(), as that aborts steps of the line editors
+  virtual void wheelZoomed() {}
   virtual void abortStep() {}
   virtual void unfocus() {}
 

@@ -25,47 +25,43 @@
 #include "helpers/CDraw.h"
 #include "mouse/IMouse.h"
 
-const QPoint CScrOptUnclutter::positions[9][8] = {
-    {},
+namespace {
+constexpr qint32 kIconSize = 22;
+constexpr qint32 kPadding = 4;
+constexpr qint32 kSpacing = 8;
+/// longer texts are cut, average characters
+constexpr qint32 kMaxChars = 40;
 
-    {QPoint(-50, -23)},
+QFont fontOf(const CScrOptUnclutter::item_t& item) {
+  QFont font = CMainWindow::self().getMapFont();
+  font.setBold(item.hasUserFocus);
+  return font;
+}
+}  // namespace
 
-    {QPoint(-30, 0), QPoint(30, 0)},
-
-    {QPoint(0, -30), QPoint(30, 30), QPoint(-30, 30)},
-
-    {QPoint(-30, -30), QPoint(30, -30), QPoint(-30, 30), QPoint(30, 30)},
-
-    {QPoint(-25, 40), QPoint(25, 40), QPoint(-40, -5), QPoint(40, -5), QPoint(0, -40)},
-
-    {QPoint(-40, -22), QPoint(40, -22), QPoint(-40, 22), QPoint(40, 22), QPoint(0, -55), QPoint(0, 55)},
-
-    {QPoint(-50, -23), QPoint(50, -23), QPoint(-45, 21), QPoint(45, 21), QPoint(-22, -55), QPoint(22, -55),
-     QPoint(0, 50)},
-
-    {QPoint(-50, -23), QPoint(50, -23), QPoint(-50, 23), QPoint(50, 23), QPoint(-22, -55), QPoint(22, -55),
-     QPoint(-22, 55), QPoint(22, 55)}};
-
-CScrOptUnclutter::CScrOptUnclutter(IMouse* mouse) : IScrOpt(mouse) { hide(); }
+CScrOptUnclutter::CScrOptUnclutter(IMouse* mouse) : IScrOpt(mouse) {
+  setMouseTracking(true);
+  // the keys stay with the map
+  setFocusPolicy(Qt::NoFocus);
+  hide();
+}
 
 CScrOptUnclutter::~CScrOptUnclutter() {}
 
 void CScrOptUnclutter::clear() {
-  mouse->showHand(false);
+  hide();
   items.clear();
 }
-
-void CScrOptUnclutter::mouseMove(const QPoint& pos) { mouse->showHand(selectItem(pos) != nullptr); }
 
 void CScrOptUnclutter::addItem(IGisItem* gisItem) {
   items << item_t();
   item_t& item = items.last();
   item.hasUserFocus = gisItem->hasUserFocus();
-  item.name = gisItem->getNameEx();
+  item.name = gisItem->getName();
+  // getNameEx() is "name @ project @ device"
+  item.project = gisItem->getNameEx().mid(item.name.size() + QString(" @ ").size());
   item.key = gisItem->getKey();
-  item.icon = gisItem->getDisplayIcon().scaled(22, 22, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-  item.area = item.icon.rect();
-  item.active = item.area.adjusted(-10, -10, 10, 10);
+  item.icon = gisItem->getDisplayIcon().scaled(kIconSize, kIconSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 }
 
 IGisItem::key_t CScrOptUnclutter::getItemKey(int index) {
@@ -75,46 +71,102 @@ IGisItem::key_t CScrOptUnclutter::getItemKey(int index) {
   return IGisItem::key_t();
 }
 
-const CScrOptUnclutter::item_t* CScrOptUnclutter::selectItem(const QPoint& point) {
-  for (const item_t& item : std::as_const(items)) {
-    if (item.active.contains(point) || item.text.contains(point)) {
+const CScrOptUnclutter::item_t* CScrOptUnclutter::selectItem(const QPoint& point) const {
+  for (const item_t& item : items) {
+    if (item.row.contains(point - pos())) {
       return &item;
     }
   }
   return nullptr;
 }
 
-void CScrOptUnclutter::draw(QPainter& p) {
-  const int N = items.size();
-  QFontMetrics fm(CMainWindow::self().getMapFont());
-  for (int cnt = 0; cnt < N; cnt++) {
-    item_t& item = items[cnt];
+void CScrOptUnclutter::open(const QPoint& point) {
+  const QFontMetrics fmProject(CMainWindow::self().getMapFont());
+  const qint32 widthFixed = kPadding + kIconSize + kSpacing + kSpacing + kPadding;
+  const qint32 widthMax =
+      qMin(kMaxChars * fmProject.averageCharWidth(), (mouse->getCanvas()->width() - widthFixed) / 2);
+  const qint32 heightRow = qMax(kIconSize, fmProject.height()) + kPadding;
 
-    if (item.text.isNull()) {
-      item.area.moveCenter(origin + positions[N][cnt]);
-      item.active.moveCenter(item.area.center());
-      item.text = fm.boundingRect(item.name);
-      if (cnt & 0x01) {
-        item.text.moveTopLeft(item.area.topRight() + QPoint(17, fm.height() / 2));
-      } else {
-        item.text.moveTopRight(item.area.topLeft() + QPoint(-17, fm.height() / 2));
-      }
-      item.text.adjust(-4, -3, 4, 3);
-    }
+  const qint32 rowsMax = qMax(2, (mouse->getCanvas()->height() - 2 * SCR_OPT_OFFSET) / heightRow);
+  cntMore = 0;
+  if (items.size() > rowsMax) {
+    // the last row tells how many are left out
+    cntMore = items.size() - rowsMax + 1;
+    items.resize(rowsMax - 1);
   }
 
-  for (const item_t& item : std::as_const(items)) {
-    p.setPen(Qt::NoPen);
-    p.setBrush(QColor(255, 255, 255, 255));
-    p.drawEllipse(item.area.center(), 20, 20);
-    p.drawRoundedRect(item.text, RECT_RADIUS, RECT_RADIUS);
+  qint32 width = 0;
+  for (item_t& item : items) {
+    const QFontMetrics fmName(fontOf(item));
+    item.name = fmName.elidedText(item.name, Qt::ElideRight, widthMax);
+    item.project = fmProject.elidedText(item.project, Qt::ElideRight, widthMax);
+    width = qMax(width, widthFixed + fmName.horizontalAdvance(item.name) + fmProject.horizontalAdvance(item.project));
+  }
+  for (qint32 i = 0; i < items.size(); i++) {
+    items[i].row = QRect(0, i * heightRow, width, heightRow);
+  }
 
-    p.setPen(QPen(item.hasUserFocus ? Qt::red : Qt::lightGray, 2));
-    p.setBrush(Qt::NoBrush);
-    p.drawRoundedRect(item.text, RECT_RADIUS, RECT_RADIUS);
-    p.drawEllipse(item.area.center(), 18, 18);
+  rowMouse = NOIDX;
+  setOrigin(point);
+  resize(width, (items.size() + (cntMore > 0 ? 1 : 0)) * heightRow);
+  moveTo(point);
+  // the track's info panel can be below
+  raise();
+  show();
+}
 
-    p.drawPixmap(item.area, item.icon);
-    CDraw::text(item.name, p, item.text, Qt::darkBlue);
+void CScrOptUnclutter::draw(QPainter& p) { CDraw::bubble(p, geometry(), origin); }
+
+void CScrOptUnclutter::mouseMoveEvent(QMouseEvent* e) {
+  const item_t* item = selectItem(mapToParent(e->pos()));
+  rowMouse = item == nullptr ? NOIDX : item - items.constData();
+  setCursor(item == nullptr ? Qt::ArrowCursor : Qt::PointingHandCursor);
+  update();
+  e->ignore();
+}
+
+void CScrOptUnclutter::leaveEvent(QEvent* e) {
+  rowMouse = NOIDX;
+  update();
+  IScrOpt::leaveEvent(e);
+}
+
+void CScrOptUnclutter::paintEvent(QPaintEvent* e) {
+  IScrOpt::paintEvent(e);
+
+  QPainter p(this);
+  USE_ANTI_ALIASING(p, true);
+  const QPalette& palette = QGuiApplication::palette();
+  for (qint32 i = 0; i < items.size(); i++) {
+    const item_t& item = items[i];
+    if (i == rowMouse) {
+      // a tint, the icon and the texts keep their colors
+      QColor color = palette.color(QPalette::Highlight);
+      color.setAlpha(80);
+      p.setPen(Qt::NoPen);
+      p.setBrush(color);
+      p.drawRoundedRect(item.row, RECT_RADIUS, RECT_RADIUS);
+    }
+
+    QRect rect = item.row.adjusted(kPadding, 0, -kPadding, 0);
+    QRect rectIcon = item.icon.rect();
+    rectIcon.moveCenter(QPoint(rect.left() + kIconSize / 2, rect.center().y()));
+    p.drawPixmap(rectIcon, item.icon);
+
+    rect.setLeft(rect.left() + kIconSize + kSpacing);
+    p.setFont(fontOf(item));
+    p.setPen(palette.color(QPalette::WindowText));
+    p.drawText(rect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, item.name);
+
+    rect.setLeft(rect.left() + p.fontMetrics().horizontalAdvance(item.name) + kSpacing);
+    p.setFont(CMainWindow::self().getMapFont());
+    p.setPen(palette.color(QPalette::PlaceholderText));
+    p.drawText(rect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, item.project);
+  }
+
+  if (cntMore > 0) {
+    const QRect& row = items.last().row;
+    p.drawText(row.translated(kPadding + kIconSize + kSpacing, row.height()), Qt::AlignLeft | Qt::AlignVCenter,
+               QString("+%1 %2").arg(cntMore).arg(QChar(0x2026)));
   }
 }

@@ -34,12 +34,19 @@
 #include "realtime/CRtWorkspace.h"
 #include "widgets/CFadingIcon.h"
 
+namespace {
+constexpr qint32 kMaxHighlights = 8;
+}
+
 CMouseNormal::CMouseNormal(CGisDraw* gis, CCanvas* canvas, CMouseAdapter* mouse) : IMouse(gis, canvas, mouse) {
   cursor = QCursor(QPixmap(":/cursors/cursorMoveMap.png"), 0, 0);
   screenUnclutter = new CScrOptUnclutter(this);
 }
 
-CMouseNormal::~CMouseNormal() {}
+CMouseNormal::~CMouseNormal() {
+  // the canvas deletes it: ~IScrOpt() would call unfocus() of this object
+  screenUnclutter->hide();
+}
 
 QString CMouseNormal::poiActionName(const IPoiItem& poi) {
   // One arg() call: a chained one would read a %2 in the name as its own marker.
@@ -80,8 +87,6 @@ void CMouseNormal::longPress(const QPoint& point) {
 }
 
 void CMouseNormal::mouseMoved(const QPoint& point) {
-  screenUnclutter->mouseMove(point);
-
   switch (stateItemSel) {
     case eStateIdle:
       CGisWorkspace::self().mouseMove(point);
@@ -115,7 +120,10 @@ void CMouseNormal::mouseMoved(const QPoint& point) {
   curPois.clear();
   canvas->findPoiCloseBy(point, curPois, posPoiHighlight);
 
-  canvas->displayInfo(point);
+  if (stateItemSel != eStateUnclutterMultiple) {
+    // it would cover the list
+    canvas->displayInfo(point);
+  }
   canvas->update();
 }
 
@@ -151,13 +159,20 @@ void CMouseNormal::leftClicked(const QPoint& point) {
     }
 
     case eStateHooverMultiple: {
-      screenUnclutter->setOrigin(point);
+      screenUnclutter->open(point);
+      timeListOpen.start();
       stateItemSel = eStateUnclutterMultiple;
       stopTracking();
       break;
     }
 
     case eStateUnclutterMultiple: {
+      if (timeListOpen.elapsed() < QApplication::doubleClickInterval() &&
+          (point - screenUnclutter->getOrigin()).manhattanLength() <=
+              QGuiApplication::styleHints()->mouseDoubleClickDistance()) {
+        // second click of a double click, the list can be below the mouse
+        break;
+      }
       const CScrOptUnclutter::item_t* scrOpt = screenUnclutter->selectItem(point);
       if (scrOpt != nullptr) {
         IGisItem* item = CGisWorkspace::self().getItemByKey(scrOpt->key);
@@ -197,6 +212,8 @@ void CMouseNormal::doubleClicked(const QPoint& point) {
 }
 
 void CMouseNormal::scaleChanged() { resetState(); }
+
+void CMouseNormal::wheelZoomed() { resetState(); }
 
 void CMouseNormal::resetState() {
   screenUnclutter->clear();
@@ -269,13 +286,16 @@ void CMouseNormal::draw(QPainter& p, CCanvas::redraw_e needsRedraw, const QRect&
       QList<IGisItem*> items;
       CGisWorkspace::self().getItemsByPos(mouse->getPoint(), items);
 
-      if (items.empty() || items.size() > 8) {
+      if (items.empty()) {
         stateItemSel = eStateIdle;
         break;
       }
 
       for (IGisItem* item : std::as_const(items)) {
-        item->drawHighlight(p);
+        // many tracks on the same road would slow down the mouse
+        if (screenUnclutter->size() < kMaxHighlights) {
+          item->drawHighlight(p);
+        }
         screenUnclutter->addItem(item);
       }
 

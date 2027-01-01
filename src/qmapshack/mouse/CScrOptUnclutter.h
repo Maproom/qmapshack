@@ -22,6 +22,7 @@
 #include "gis/IGisItem.h"
 #include "mouse/IScrOpt.h"
 
+/** @brief List of the items close to a click, to choose one. The canvas gets its mouse events, too. */
 class CScrOptUnclutter : public IScrOpt {
  public:
   CScrOptUnclutter(IMouse* mouse);
@@ -30,11 +31,10 @@ class CScrOptUnclutter : public IScrOpt {
   struct item_t {
     bool hasUserFocus;
     QString name;
+    QString project; /**< and device */
     IGisItem::key_t key;
     QPixmap icon;
-    QRect area;
-    QRect text;
-    QRect active;
+    QRect row;
   };
 
   virtual void clear();
@@ -42,14 +42,25 @@ class CScrOptUnclutter : public IScrOpt {
 
   void addItem(IGisItem* gisItem);
   IGisItem::key_t getItemKey(int index = 0);
-  const item_t* selectItem(const QPoint& point);
+  /** @return The item at @p point on the canvas, nullptr if there is none */
+  const item_t* selectItem(const QPoint& point) const;
+  /** @brief Show the list with a pointer to @p point on the canvas */
+  void open(const QPoint& point);
 
   void draw(QPainter& p) override;
-  void mouseMove(const QPoint& pos);
+
+ protected:
+  void paintEvent(QPaintEvent* e) override;
+  void mousePressEvent(QMouseEvent* e) override { e->ignore(); }
+  void mouseMoveEvent(QMouseEvent* e) override;
+  void leaveEvent(QEvent* e) override;
 
  private:
-  static const QPoint positions[9][8];
   QList<item_t> items;
+  /// items left out, as the list would not fit into the canvas
+  qint32 cntMore = 0;
+  /// row below the mouse
+  qint32 rowMouse = NOIDX;
 };
 
 #endif  // CSCROPTUNCLUTTER_H

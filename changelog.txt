@@ -9,6 +9,7 @@ V1.XX.X
 [QMS-1547] Track bubble and track info panel: one card with the key figures in one line
 [QMS-1548] Waypoint, route and area bubbles: same card as for tracks
 [QMS-1549] Bubbles for a track range and a waypoint's circle: key figures at a glance
+[QMS-1550] Several items at the clicked point: choose from a list
 
 V1.24.0
 [QMS-1166] Allow configuring custom keyboard shortcuts (part 2)

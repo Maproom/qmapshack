@@ -105,6 +105,8 @@ void CMouseAdapter::wheelEvent(QWheelEvent* e) {
   }
 }
 
+void CMouseAdapter::wheelZoomed() { delegate->wheelZoomed(); }
+
 void CMouseAdapter::keyPressEvent(QKeyEvent* e) {
   switch (e->key()) {
     case Qt::Key_Escape: {

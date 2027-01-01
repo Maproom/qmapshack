@@ -81,8 +81,7 @@ void CListTrkPts::setMouseFocus(qint32 idx) {
 
   QString info = trk->getInfoRange();
   if (!info.isEmpty()) {
-    QString msg = QString("%1\n%2").arg(tr("Range Info:"), info);
-    labelStats->setText(msg);
+    labelStats->setText(tr("Range Info:") + info);
   } else {
     labelStats->clear();
   }

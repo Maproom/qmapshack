@@ -682,57 +682,49 @@ QString CGisItemTrk::getInfoWarnings() const {
 }
 
 QString CGisItemTrk::getInfoRange() const {
-  QString str, val, unit;
-  if ((mouseRange1 == nullptr) || (mouseRange2 == nullptr) || (mouseRange1 == mouseRange2)) {
-    return str;
-  }
-
   const CTrackData::trkpt_t* pt1 = mouseRange1;
   const CTrackData::trkpt_t* pt2 = mouseRange2;
   if (!trk.getVisibleRange(pt1, pt2) || (pt1 == pt2)) {
-    return str;
+    return QString();
   }
 
   const CTrackData::range_stats_t& stats = getRangeStats(*pt1, *pt2);
+  QString val, unit;
+
+  // two lines with aligned columns: the bubble has to fit into a small graph
+  QString str = "<table cellspacing='0' cellpadding='0'><tr><td>";
   IUnit::self().meter2distance(stats.distance, val, unit);
-  str +=
-      QString("%4 %1%2 (%3%)").arg(val, unit).arg(stats.distance * 100 / totalDistance, 2, 'f', 0).arg(QChar(0x21A6));
-  if (stats.seconds != NOFLOAT) {
-    quint32 t = stats.seconds;
-    quint32 hh = t / 3600;
-    quint32 mm = (t % 3600) / 60;
-    quint32 ss = t % 60;
+  str += getCardFigure(
+      val + unit, totalDistance > 0 ? QString("%1%").arg(stats.distance * 100 / totalDistance, 0, 'f', 0) : QString());
+  str += "</td>";
 
-    str += QString("%4 %1:%2:%3")
-               .arg(hh, 2, 10, QChar('0'))
-               .arg(mm, 2, 10, QChar('0'))
-               .arg(ss, 2, 10, QChar('0'))
-               .arg(QChar(0x231a));
-
-    const qreal speed = stats.perSecond(stats.distance);
-    if (speed != NOFLOAT) {
-      IUnit::self().meter2speed(speed, val, unit);
-      str += QString(", %3 %1%2").arg(val, unit).arg(QChar(0x21A3));
-    }
+  const auto cell = [&str](const QString& figure) { str += "<td>&nbsp;&nbsp;&nbsp;" + figure + "</td>"; };
+  if ((stats.seconds != NOFLOAT) && (stats.seconds != 0)) {
+    const quint32 seconds = stats.seconds;
+    IUnit::self().meter2speed(stats.perSecond(stats.distance), val, unit);
+    cell(getCardFigure(getCardTime(seconds, seconds < 3600), val + unit));
   }
-  str += "\n";
+  str += "</tr>";
 
-  const auto climb = [&stats](qreal delta, const QChar& arrow) {
-    if (delta == NOFLOAT) {
-      return QString(arrow % " -\n");
-    }
-    QString val, unit, val2, unit2;
-    IUnit::self().slope2string(stats.slope(delta), val2, unit2);
-    IUnit::self().meter2elevation(delta, val, unit);
-    QString text = QString("%3 %1%2 (%4%5)").arg(val, unit).arg(arrow).arg(val2, unit2);
-    const qreal rate = stats.climbRate(delta);
-    if (rate != NOFLOAT) {
-      IUnit::self().meter2speed(rate, val, unit);
-      text += QString(", %1%2").arg(val, unit);
-    }
-    return text + "\n";
-  };
-  return str + climb(stats.ascent, QChar(0x2197)) + climb(stats.descent, QChar(0x2198));
+  if ((stats.ascent != NOFLOAT) && (stats.descent != NOFLOAT)) {
+    const auto climb = [&](qreal delta, const QChar& arrow) {
+      QStringList details;
+      if (const qreal slope = stats.slope(delta); slope != NOFLOAT) {
+        IUnit::self().slope2string(slope, val, unit);
+        details << val + unit;
+      }
+      if (const qreal rate = stats.climbRate(delta); rate != NOFLOAT) {
+        IUnit::self().meter2speed(rate, val, unit);
+        details << val + unit;
+      }
+      IUnit::self().meter2elevation(delta, val, unit);
+      return getCardFigure(arrow + val + unit, details.join(", "));
+    };
+    str += "<tr><td>" + climb(stats.ascent, QChar(0x2197)) + "</td>";
+    cell(climb(stats.descent, QChar(0x2198)));
+    str += "</tr>";
+  }
+  return str + "</table>";
 }
 
 CGisItemTrk::info_trkpt_t CGisItemTrk::getInfoTrkPt(const CTrackData::trkpt_t& pt) const {

@@ -34,7 +34,7 @@ CScrOptRangeTrk::CScrOptRangeTrk(const QPointF& point, CGisItemTrk* trk, IMouse*
   bool noRange = !trk->isRangeSelected();
 
   label->setFont(CMainWindow::self().getMapFont());
-  label->setText(noRange ? tr("No range selected") : trk->getInfoRange());
+  CDraw::card(*label, noRange ? tr("No range selected") : trk->getInfoRange());
   adjustSize();
 
   setOrigin(point.toPoint());

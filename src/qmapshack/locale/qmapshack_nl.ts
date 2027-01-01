@@ -19821,12 +19821,12 @@ This is known as solving the Traveling Salesman Problem, however start and end a
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="162"/>
-        <source>Reverse Route</source>
+        <source>Reverse route.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="176"/>
-        <source>Convert route to track</source>
+        <source>Convert route to track.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -20059,8 +20059,8 @@ This is known as solving the Traveling Salesman Problem, however start and end a
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="40"/>
-        <source>View details and edit properties of track.</source>
-        <translation>Bekijk details en bewerk eigenschappen van de track.</translation>
+        <source>View details and edit.</source>
+        <translation>Bekijk details en bewerk.</translation>
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="43"/>

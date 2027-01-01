@@ -19968,13 +19968,13 @@ This is known as solving the Traveling Salesman Problem, however start and end a
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="162"/>
-        <source>Reverse Route</source>
-        <translation>Inverser le sens de l&apos;itinéraire</translation>
+        <source>Reverse route.</source>
+        <translation>Inverser le sens de l&apos;itinéraire.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="176"/>
-        <source>Convert route to track</source>
-        <translation>Convertir l&apos;itinéraire en trace</translation>
+        <source>Convert route to track.</source>
+        <translation>Convertir l&apos;itinéraire en trace.</translation>
     </message>
     <message>
         <location filename="../gis/rte/IScrOptRte.ui" line="190"/>
@@ -20233,8 +20233,8 @@ This is known as solving the Traveling Salesman Problem, however start and end a
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="40"/>
-        <source>View details and edit properties of track.</source>
-        <translation>Voir les détails et éditer les paramètres de la trace.</translation>
+        <source>View details and edit.</source>
+        <translation>Voir les détails et éditer.</translation>
     </message>
     <message>
         <location filename="../gis/trk/IScrOptTrk.ui" line="54"/>

@@ -270,6 +270,13 @@
         <source>Setup Map Background</source>
         <translation>Configuración del Fondo del Mapa</translation>
     </message>
+    <message>
+        <location filename="../canvas/CCanvas.cpp" line="982"/>
+        <source>Click to edit the track. Zoom with the wheel, drag to shift the zoomed graph.
+Drag the title to move the panel.</source>
+        <translation>Haz clic para editar el track. Usa la rueda para hacer zoom y arrastra para desplazar el gráfico ampliado.
+Arrastra el título para mover el panel.</translation>
+    </message>
 </context>
 <context>
     <name>CCommandProcessor</name>
@@ -6413,6 +6420,19 @@ Estructura desconocida.</translation>
     <message>
         <source>Close</source>
         <translation type="obsolete">Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>CPanelMover</name>
+    <message>
+        <location filename="../canvas/CPanelMover.cpp" line="67"/>
+        <source>Drag to move, with Ctrl it does not snap to other panels. Right-click for the default position.</source>
+        <translation>Arrastra para mover; con Ctrl no se ajusta a otros paneles. Clic derecho para la posición predeterminada.</translation>
+    </message>
+    <message>
+        <location filename="../canvas/CPanelMover.cpp" line="68"/>
+        <source>Default Position</source>
+        <translation>Posición predeterminada</translation>
     </message>
 </context>
 <context>
@@ -18328,6 +18348,16 @@ Nombre de archivo %1</translation>
         <location filename="../IMainWindow.ui" line="670"/>
         <source>Import QLandkarte GT database</source>
         <translation>Importar base de datos de QLandKarteGT</translation>
+    </message>
+    <message>
+        <location filename="../IMainWindow.ui" line="727"/>
+        <source>Reset Panel Positions</source>
+        <translation>Restablecer las posiciones de los paneles</translation>
+    </message>
+    <message>
+        <location filename="../IMainWindow.ui" line="730"/>
+        <source>Move the track&apos;s panels on the map back to their default positions.</source>
+        <translation>Devuelve los paneles del track en el mapa a sus posiciones predeterminadas.</translation>
     </message>
 </context>
 <context>

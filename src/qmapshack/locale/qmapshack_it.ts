@@ -272,6 +272,13 @@
         <source>Setup Map Background</source>
         <translation>Impostazione sfondo mappa</translation>
     </message>
+    <message>
+        <location filename="../canvas/CCanvas.cpp" line="982"/>
+        <source>Click to edit the track. Zoom with the wheel, drag to shift the zoomed graph.
+Drag the title to move the panel.</source>
+        <translation>Clic per modificare la traccia. Usa la rotella per lo zoom e trascina per spostare il grafico ingrandito.
+Trascina il titolo per spostare il riquadro.</translation>
+    </message>
 </context>
 <context>
     <name>CCommandProcessor</name>
@@ -6415,6 +6422,19 @@ struttura sconosciuta.</translation>
     <message>
         <source>none</source>
         <translation type="obsolete">nessuna</translation>
+    </message>
+</context>
+<context>
+    <name>CPanelMover</name>
+    <message>
+        <location filename="../canvas/CPanelMover.cpp" line="67"/>
+        <source>Drag to move, with Ctrl it does not snap to other panels. Right-click for the default position.</source>
+        <translation>Trascina per spostare; con Ctrl non si aggancia agli altri riquadri. Clic destro per la posizione predefinita.</translation>
+    </message>
+    <message>
+        <location filename="../canvas/CPanelMover.cpp" line="68"/>
+        <source>Default Position</source>
+        <translation>Posizione predefinita</translation>
     </message>
 </context>
 <context>
@@ -18299,6 +18319,16 @@ Nome file: %1</translation>
         <location filename="../IMainWindow.ui" line="255"/>
         <source>Database</source>
         <translation>Database</translation>
+    </message>
+    <message>
+        <location filename="../IMainWindow.ui" line="727"/>
+        <source>Reset Panel Positions</source>
+        <translation>Ripristina le posizioni dei riquadri</translation>
+    </message>
+    <message>
+        <location filename="../IMainWindow.ui" line="730"/>
+        <source>Move the track&apos;s panels on the map back to their default positions.</source>
+        <translation>Riporta i riquadri della traccia sulla mappa alle posizioni predefinite.</translation>
     </message>
 </context>
 <context>

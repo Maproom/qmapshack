@@ -520,12 +520,18 @@ class IGisItem : public IWksItem {
  protected:
   /**
      @brief The parts every item's card has in common, as rich text. A part without content is empty.
-     @param iconPath  Resource path of the icon left of the name, can be empty
-     @return Icon, name and rating
+     @param icon    Icon left of the name, can be a null icon
+     @param figure  A single key figure to stand beside the name, several need getCardFigures()
+     @return Icon, name, rating and key figure
    */
-  QString getCardHead(const QString& iconPath) const;
+  QString getCardHead(const QIcon& icon, const QString& figure = QString()) const;
+  /**
+     @brief Cut long words, they can not wrap and would widen the card
+     @return @p text, scripts that wrap without blanks, e.g. Japanese, are not cut
+   */
+  static QString cutLongWords(const QString& text);
   /** @return Description, comment and links, long texts are shortened */
-  QString getCardText() const;
+  QString getCardText(bool showDescription = true) const;
   /** @return The small last line: @p parts and the keywords */
   QString getCardFoot(QStringList parts) const;
   /** @return The key figures in one line, slightly larger than the text. A table, CDraw::card() never breaks it. */

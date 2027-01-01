@@ -96,14 +96,16 @@ void CSvgtIcon::load(QSvgWidget* widget, const QString& path) {
   apply(widget);
 }
 
-QString CSvgtIcon::htmlImageSrc(const QString& resource, int px) {
+QString CSvgtIcon::htmlImageSrc(const QString& resource, int px) { return htmlImageSrc(QIcon(resource), px); }
+
+QString CSvgtIcon::htmlImageSrc(const QIcon& icon, int px) {
   // Render at the screen's device pixel ratio so the baked PNG stays crisp on HiDPI; the
   // <img> box is kept at px logical by the caller's width/height.
   qreal dpr = 1.0;
   if (const QScreen* screen = QGuiApplication::primaryScreen()) {
     dpr = screen->devicePixelRatio();
   }
-  const QImage img = QIcon(resource).pixmap(QSize(px, px), dpr).toImage();
+  const QImage img = icon.pixmap(QSize(px, px), dpr).toImage();
 
   QByteArray png;
   QBuffer buf(&png);

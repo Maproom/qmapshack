@@ -108,6 +108,8 @@ class CGisItemRte : public IGisItem, public IGisLine {
   const QString& getName() const override { return rte.name.isEmpty() ? noName : rte.name; }
 
   QString getInfo(quint32 feature) const override;
+  /** @return The card of the bubble */
+  QString getInfoCard() const;
   IScrOpt* getScreenOptions(const QPoint& origin, IMouse* mouse) override;
   QPointF getPointCloseBy(const QPoint& screenPos) override;
   void drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>& blockedAreas, CGisDraw* gis) override;

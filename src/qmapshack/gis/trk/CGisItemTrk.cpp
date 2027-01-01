@@ -408,7 +408,7 @@ QString CGisItemTrk::getInfoLimits() const {
 QString CGisItemTrk::getInfoCard(bool showText, bool showLimits) const {
   const QList<trkact_t>& acts = activities.getAllActivities().values();
   const bool hasIcon = (acts.size() == 1) && (acts.first() != CTrackData::trkpt_t::eAct20None);
-  QString str = getCardHead(hasIcon ? activities.getDescriptor(acts.first()).iconSvg : QString());
+  QString str = getCardHead(hasIcon ? QIcon(activities.getDescriptor(acts.first()).iconSvg) : QIcon());
   if (cntVisiblePoints == 0) {
     return str + (showText ? getCardText() : QString()) + getCardFoot({});
   }

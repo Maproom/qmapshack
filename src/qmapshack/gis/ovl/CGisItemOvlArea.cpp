@@ -385,6 +385,12 @@ QString CGisItemOvlArea::getInfo(quint32 feature) const {
   return str + "</div>";
 }
 
+QString CGisItemOvlArea::getInfoCard() const {
+  QString val, unit;
+  IUnit::self().meter2area(area.area, val, unit);
+  return getCardHead(QIcon("://icons/Area.svgt"), getCardFigure(val + unit)) + getCardText() + getCardFoot({});
+}
+
 void CGisItemOvlArea::getPolylineFromData(SGisLine& l) const {
   QMutexLocker lock(&mutexItems);
 

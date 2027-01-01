@@ -53,6 +53,8 @@ class CGisItemOvlArea : public IGisItem, public IGisLine {
 
   int getColorIdx() const { return colorIdx; }
   QString getInfo(quint32 feature) const override;
+  /** @return The card of the bubble */
+  QString getInfoCard() const;
   void getPolylineFromData(SGisLine& l) const override;
   void getPolylineDegFromData(QPolygonF& polygon) const override;
 

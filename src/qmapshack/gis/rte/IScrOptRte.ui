@@ -166,7 +166,7 @@
      <item>
       <widget class="QToolButton" name="toolReverse">
        <property name="toolTip">
-        <string>Reverse Route</string>
+        <string>Reverse route.</string>
        </property>
        <property name="text">
         <string>...</string>
@@ -187,7 +187,7 @@
      <item>
       <widget class="QToolButton" name="toolToTrack">
        <property name="toolTip">
-        <string>Convert route to track</string>
+        <string>Convert route to track.</string>
        </property>
        <property name="text">
         <string>...</string>
@@ -230,7 +230,7 @@
      </item>
     </layout>
    </item>
-   <item>
+   <item alignment="Qt::AlignmentFlag::AlignLeft">
     <widget class="QLabel" name="label">
      <property name="text">
       <string>TextLabel</string>

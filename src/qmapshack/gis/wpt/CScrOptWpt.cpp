@@ -32,8 +32,7 @@ CScrOptWpt::CScrOptWpt(CGisItemWpt* wpt, const QPoint& point, IMouse* parent) : 
   setupUi(this);
   setOrigin(point);
   label->setFont(CMainWindow::self().getMapFont());
-  label->setText(wpt->getInfo(IGisItem::eFeatureShowName | IGisItem::eFeatureShowLinks));
-  adjustSize();
+  CDraw::card(*label, wpt->getInfoCard());
 
   const bool isOnDevice = wpt->isOnDevice();
   toolProj->setDisabled(wpt->isGeocache() || isOnDevice);
@@ -44,12 +43,14 @@ CScrOptWpt::CScrOptWpt(CGisItemWpt* wpt, const QPoint& point, IMouse* parent) : 
   toolAddElevation->setDisabled(isOnDevice);
   toolBubble->setDisabled(isOnDevice);
   toolEditRadius->setDisabled(isOnDevice);
-  photoAlbum->reload(wpt->getImages());
   toolBubble->setChecked(wpt->hasBubble());
   bool radius = wpt->hasRadius();
   toolNogoArea->setEnabled(radius && !isOnDevice);
   toolNogoArea->setChecked(radius && wpt->isNogo());
   toolDelRadius->setEnabled(radius && !isOnDevice);
+
+  photoAlbum->reload(wpt->getImages());
+  adjustSize();
 
   anchor = wpt->getPointCloseBy(point);
   moveTo(anchor.toPoint());
@@ -70,8 +71,6 @@ CScrOptWpt::CScrOptWpt(CGisItemWpt* wpt, const QPoint& point, IMouse* parent) : 
   connect(toolSearchWeb, &QToolButton::clicked, this, &CScrOptWpt::slotSearchWeb);
 
   connect(label, &QLabel::linkActivated, this, &CScrOptWpt::slotLinkActivated);
-
-  adjustSize();
 }
 
 CScrOptWpt::~CScrOptWpt() {}

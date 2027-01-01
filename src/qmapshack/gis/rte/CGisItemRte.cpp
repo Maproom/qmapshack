@@ -219,6 +219,8 @@ void CGisItemRte::deriveSecondaryData() {
     int i = 0;
     rte.descent = 0;
     rte.ascent = 0;
+    rte.minElevation = NOINT;
+    rte.maxElevation = -NOINT;
 
     for (rtept_t& rtept : rte.pts) {
       setElevation(ele[i++].y(), rtept.fakeSubpt, lastEle);
@@ -397,6 +399,35 @@ QString CGisItemRte::getInfo(quint32 feature) const {
   str += getRatingKeywordInfo();
 
   return str + "</div>";
+}
+
+QString CGisItemRte::getInfoCard() const {
+  QString val, unit;
+  QStringList figures;
+  if (rte.totalDistance != NOFLOAT) {
+    IUnit::self().meter2distance(rte.totalDistance, val, unit);
+    figures << getCardFigure(val + unit);
+  }
+  // without elevation data ascent and descent are 0
+  if (rte.maxElevation != -NOINT) {
+    IUnit::self().meter2elevation(rte.ascent, val, unit);
+    figures << getCardFigure(QChar(0x2197) + val + unit);
+    IUnit::self().meter2elevation(rte.descent, val, unit);
+    figures << getCardFigure(QChar(0x2198) + val + unit);
+  }
+  if (rte.totalTime != 0) {
+    figures << getCardFigure(getCardTime(rte.totalTime, rte.totalTime < 3600));
+  }
+
+  QStringList foot;
+  if (!rte.lastRoutedWith.isEmpty()) {
+    // the routers add the calculation time as second line
+    const QString& router = removeHtml(rte.lastRoutedWith).section('\n', 0, 0);
+    foot << tr("Routed %1 with %2")
+                .arg(IUnit::datetime2string(rte.lastRoutedTime, IUnit::eTimeFormatShortPlusSecs, boundingRect.center()),
+                     cutLongWords(router).toHtmlEscaped());
+  }
+  return getCardHead(QIcon("://icons/Route.svgt")) + getCardFigures(figures) + getCardText() + getCardFoot(foot);
 }
 
 IScrOpt* CGisItemRte::getScreenOptions(const QPoint& origin, IMouse* mouse) {

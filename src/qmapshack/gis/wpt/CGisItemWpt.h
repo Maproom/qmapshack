@@ -228,6 +228,8 @@ class CGisItemWpt : public IGisItem {
   const QString& getName() const override { return wpt.name.isEmpty() ? noName : wpt.name; }
 
   QString getInfo(quint32 feature) const override;
+  /** @return The card of the bubble */
+  QString getInfoCard() const;
   QPointF getPosition() const { return QPointF(wpt.lon, wpt.lat); }
 
   qint32 getElevation() const { return wpt.ele; }

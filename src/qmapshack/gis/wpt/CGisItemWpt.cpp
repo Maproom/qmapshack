@@ -396,6 +396,46 @@ QString CGisItemWpt::getInfo(quint32 feature) const {
   return str + "</div>";
 }
 
+QString CGisItemWpt::getInfoCard() const {
+  QString val, unit;
+  QStringList figures;
+  if (wpt.ele != NOINT) {
+    IUnit::self().meter2elevation(wpt.ele, val, unit);
+    figures << getCardFigure(val + unit, tr("elevation"));
+  }
+  if (proximity != NOFLOAT) {
+    IUnit::self().meter2distance(proximity, val, unit);
+    figures << getCardFigure(val + unit, tr("proximity"));
+  }
+  QString str = getCardHead(getIcon()) + getCardFigures(figures);
+  if (!geocache.hasData) {
+    return str + getCardText() + getCardFoot({});
+  }
+
+  str += QString("<div>%1 (%2, D %3, T %4)</div>")
+             .arg(cutLongWords(geocache.name).toHtmlEscaped(), geocache.container.toHtmlEscaped(),
+                  QString::number(geocache.difficulty, 'f', 1), QString::number(geocache.terrain, 'f', 1));
+  // the description of a geocache repeats the line above
+  str += getCardText(false);
+  if (geocache.service == eGcCom) {
+    str += QString("<div><a href='https://www.geocaching.com/play/geocache/%1/log'>%2</a></div>")
+               .arg(wpt.name.toHtmlEscaped(), tr("Log geocache"));
+  }
+
+  QStringList foot;
+  const QPointF& pos = getPosition() * DEG_TO_RAD;
+  const QDateTime& lastFound = geocache.getLastFound();
+  if (lastFound.isValid()) {
+    foot << tr("Last found: %1").arg(IUnit::datetime2string(lastFound, IUnit::eTimeFormatShortPlusSecs, pos));
+  }
+  const IGisProject* project = getParentProject();
+  if (project != nullptr && project->getTime().isValid()) {
+    foot << tr("Project created: %1")
+                .arg(IUnit::datetime2string(project->getTime(), IUnit::eTimeFormatShortPlusSecs, pos));
+  }
+  return str + getCardFoot(foot);
+}
+
 IScrOpt* CGisItemWpt::getScreenOptions(const QPoint& origin, IMouse* mouse) {
   if (closeToRadius) {
     if (scrOptRadius.isNull()) {

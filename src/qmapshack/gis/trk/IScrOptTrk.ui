@@ -37,7 +37,7 @@
      <item>
       <widget class="QToolButton" name="toolEditDetails">
        <property name="toolTip">
-        <string>View details and edit properties of track.</string>
+        <string>View details and edit.</string>
        </property>
        <property name="text">
         <string>...</string>

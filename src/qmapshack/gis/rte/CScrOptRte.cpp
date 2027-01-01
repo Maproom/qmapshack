@@ -29,7 +29,7 @@ CScrOptRte::CScrOptRte(CGisItemRte* rte, const QPoint& point, IMouse* parent) : 
   setupUi(this);
   setOrigin(point);
   label->setFont(CMainWindow::self().getMapFont());
-  label->setText(rte->getInfo(IGisItem::eFeatureShowName | IGisItem::eFeatureShowLinks));
+  CDraw::card(*label, rte->getInfoCard());
   adjustSize();
 
   toolInstruction->setEnabled(rte->isCalculated());

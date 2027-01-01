@@ -21,6 +21,7 @@
 
 #include <QString>
 
+class QIcon;
 class QSvgWidget;
 
 /**
@@ -50,6 +51,8 @@ void load(QSvgWidget* widget, const QString& path);
    same in a QLabel, QTextBrowser/QTextEdit or a print. @p px is the logical box size.
  */
 QString htmlImageSrc(const QString& resource, int px = 16);
+/** @brief The same for any icon, e.g. the raster icon of a waypoint */
+QString htmlImageSrc(const QIcon& icon, int px = 16);
 }  // namespace CSvgtIcon
 
 #endif  // CSVGTICON_H

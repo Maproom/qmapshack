@@ -7,6 +7,7 @@ V1.XX.X
 [QMS-1542] Fix: Terrain slope from DEM files is wrong and slow to read
 [QMS-1546] On-screen options: one modern look for toolbars and bubbles
 [QMS-1547] Track bubble and track info panel: one card with the key figures in one line
+[QMS-1548] Waypoint, route and area bubbles: same card as for tracks
 
 V1.24.0
 [QMS-1166] Allow configuring custom keyboard shortcuts (part 2)

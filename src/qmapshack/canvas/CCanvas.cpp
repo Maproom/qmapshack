@@ -189,11 +189,11 @@ CCanvas::CCanvas(QWidget* parent, const QString& storedKey) : QWidget(parent) {
 
   labelTrackStatistic = new CPanelLabel(this);
   labelTrackStatistic->hide();
-  moverTrackStatistic = createPanelMover(*labelTrackStatistic, "trackSummary");
+  moverTrackStatistic = createPanelMover(*labelTrackStatistic, "trackSummary", CPanelLabel::kShadow);
 
   labelTrackInfo = new CPanelLabel(this);
   labelTrackInfo->hide();
-  moverTrackInfo = createPanelMover(*labelTrackInfo, "trackInfoTable");
+  moverTrackInfo = createPanelMover(*labelTrackInfo, "trackInfoTable", CPanelLabel::kShadow);
 
   mapInfoBox = new CMapInfoBox(this);
 
@@ -999,9 +999,9 @@ void CCanvas::slotCheckTrackOnFocus() {
   }
 }
 
-CPanelMover* CCanvas::createPanelMover(QWidget& panel, const QString& key) {
-  CPanelMover* mover = new CPanelMover(panel, key);
-  connect(mover, &CPanelMover::sigMoved, this, &CCanvas::updatePanels);
+CPanelMover* CCanvas::createPanelMover(QWidget& panel, const QString& key, qint32 shadow) {
+  CPanelMover* mover = new CPanelMover(panel, key, shadow);
+  connect(mover, &CPanelMover::sigPlaceChanged, this, &CCanvas::updatePanels);
   return mover;
 }
 
@@ -1068,8 +1068,9 @@ void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {
     labelTrackInfo->adjustSize();
 
     const int x = rect().width() - labelTrackInfo->width() - 10;
-    // above the summary, unless the user has moved that one
-    const bool isStacked = trackStatisticIsVisible && !moverTrackStatistic->hasUserPlace();
+    // above the summary, unless the user has moved that one away
+    const bool isStacked = trackStatisticIsVisible && (!moverTrackStatistic->hasUserPlace() ||
+                                                       moverTrackStatistic->isFollowing(*moverTrackInfo, Qt::Vertical));
     const int y = rect().height() - (isStacked ? labelTrackStatistic->height() : 0) - labelTrackInfo->height() - 50;
 
     moverTrackInfo->place({x, y});

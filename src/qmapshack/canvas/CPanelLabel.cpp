@@ -24,8 +24,6 @@
 
 // Space [px] between the text and the edge of the sheet.
 constexpr qint32 kPadding = 5;
-// Space [px] around the sheet for its shadow.
-constexpr qint32 kShadow = 5;
 
 CPanelLabel::CPanelLabel(QWidget* parent) : QLabel(parent) {
   constexpr qint32 kMargin = kPadding + kShadow;

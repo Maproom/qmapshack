@@ -18,14 +18,32 @@
 
 #include "canvas/CPanelMover.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QMouseEvent>
 #include <QWidget>
 
 #include "helpers/CSettings.h"
 
+/// The group of all panels in the settings.
+constexpr const char* kGroup = "Canvas/Panels";
+
 CPanelMover::CPanelMover(QWidget& panel, const QString& key)
-    : QObject(&panel), panel(panel), group("Canvas/Panels/" + key) {
+    : QObject(&panel), panel(panel), group(QString("%1/%2").arg(kGroup, key)) {
+  actionDefaultPosition = new QAction(QIcon("://icons/PanelReset.svgt"), tr("Default Position"), this);
+  connect(actionDefaultPosition, &QAction::triggered, this, [this]() {
+    SETTINGS;
+    cfg.remove(group);
+    emit sigMoved();
+  });
+
+  if (panel.contextMenuPolicy() == Qt::DefaultContextMenu) {
+    panel.addAction(actionDefaultPosition);
+    panel.setContextMenuPolicy(Qt::ActionsContextMenu);
+  }
+
+  setToolTip(tr("Drag to move. Right-click for the default position."));
+  panel.setCursor(Qt::SizeAllCursor);
   panel.installEventFilter(this);
 }
 
@@ -33,7 +51,9 @@ void CPanelMover::place(const QPoint& posDefault) {
   if (isDragged) {
     return;
   }
-  if (hasUserPlace()) {
+  const bool isUserPlace = hasUserPlace();
+  actionDefaultPosition->setEnabled(isUserPlace);
+  if (isUserPlace) {
     moveToUserPlace();
   } else {
     panel.move(posDefault);
@@ -43,6 +63,27 @@ void CPanelMover::place(const QPoint& posDefault) {
 bool CPanelMover::hasUserPlace() const {
   SETTINGS;
   return cfg.contains(group + "/corner");
+}
+
+void CPanelMover::resetAll() {
+  SETTINGS;
+  cfg.remove(kGroup);
+}
+
+bool CPanelMover::hasAnyUserPlace() {
+  SETTINGS;
+  cfg.beginGroup(kGroup);
+  return !cfg.childGroups().isEmpty();
+}
+
+void CPanelMover::setToolTip(const QString& text) {
+  toolTip = text;
+  panel.setToolTip(text);
+}
+
+void CPanelMover::setContentArea(const std::function<bool(const QPoint&)>& isContent, const QString& toolTip) {
+  this->isContent = isContent;
+  toolTipContent = toolTip;
 }
 
 bool CPanelMover::eventFilter(QObject* watched, QEvent* e) {
@@ -72,10 +113,13 @@ bool CPanelMover::eventFilter(QObject* watched, QEvent* e) {
 
 bool CPanelMover::mousePress(const QMouseEvent& e) {
   if (e.button() != Qt::LeftButton) {
-    return false;
+    // the right button opens the panel's menu, not the one of the map below
+    return e.button() == Qt::RightButton;
   }
   const QPoint& pos = e.position().toPoint();
+  showHint(pos, true);
   if (isContent && isContent(pos)) {
+    isPressed = false;
     return false;
   }
   posPress = pos;
@@ -86,6 +130,9 @@ bool CPanelMover::mousePress(const QMouseEvent& e) {
 
 bool CPanelMover::mouseMove(const QMouseEvent& e) {
   if (!isPressed || !(e.buttons() & Qt::LeftButton)) {
+    if (e.buttons() == Qt::NoButton) {
+      showHint(e.position().toPoint(), false);
+    }
     return false;
   }
   const QPoint& delta = e.position().toPoint() - posPress;
@@ -101,7 +148,11 @@ bool CPanelMover::mouseMove(const QMouseEvent& e) {
 }
 
 bool CPanelMover::mouseRelease(const QMouseEvent& e) {
-  if (!isPressed || e.button() != Qt::LeftButton) {
+  if (e.button() != Qt::LeftButton) {
+    return e.button() == Qt::RightButton;
+  }
+  showHint(e.position().toPoint(), false);
+  if (!isPressed) {
     return false;
   }
   isPressed = false;
@@ -113,6 +164,15 @@ bool CPanelMover::mouseRelease(const QMouseEvent& e) {
     emit sigClicked();
   }
   return true;
+}
+
+void CPanelMover::showHint(const QPoint& pos, bool isButtonDown) {
+  if (!isContent) {
+    return;
+  }
+  const bool isOnContent = isContent(pos);
+  panel.setToolTip(isOnContent ? toolTipContent : toolTip);
+  panel.setCursor(!isOnContent ? Qt::SizeAllCursor : isButtonDown ? Qt::ClosedHandCursor : Qt::OpenHandCursor);
 }
 
 void CPanelMover::moveToUserPlace() {

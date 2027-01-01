@@ -23,6 +23,7 @@
 #include <QPoint>
 #include <functional>
 
+class QAction;
 class QMouseEvent;
 class QWidget;
 
@@ -47,17 +48,28 @@ class CPanelMover : public QObject {
   /** @return true if the user has chosen a place for the panel */
   bool hasUserPlace() const;
 
+  /** @brief Forget the user's places of all panels; the caller places them again */
+  static void resetAll();
+  /** @return true if the user has chosen a place for any panel */
+  static bool hasAnyUserPlace();
+
+  void setToolTip(const QString& text);
+
   /**
      @brief Leave the mouse to the panel where @p isContent returns true
 
      @param isContent   gets the position in panel coordinates
+     @param toolTip     shown there instead of the panel's tooltip
    */
-  void setContentArea(const std::function<bool(const QPoint&)>& isContent) { this->isContent = isContent; }
+  void setContentArea(const std::function<bool(const QPoint&)>& isContent, const QString& toolTip);
+
+  /** @return the action to forget the user's place, for a panel with a context menu of its own */
+  QAction* getActionDefaultPosition() const { return actionDefaultPosition; }
 
   bool eventFilter(QObject* watched, QEvent* e) override;
 
  signals:
-  /** @brief The user has dropped the panel at a new place */
+  /** @brief The user has dropped the panel at a new place, or wants the default one back */
   void sigMoved();
   /** @brief The user has clicked the panel without dragging it, not sent for the content area */
   void sigClicked();
@@ -66,6 +78,8 @@ class CPanelMover : public QObject {
   bool mousePress(const QMouseEvent& e);
   bool mouseMove(const QMouseEvent& e);
   bool mouseRelease(const QMouseEvent& e);
+  /** @brief Show by cursor and tooltip what dragging does at @p pos */
+  void showHint(const QPoint& pos, bool isButtonDown);
 
   void moveToUserPlace();
   /** @brief Move the panel, but not out of the canvas */
@@ -75,6 +89,9 @@ class CPanelMover : public QObject {
   QWidget& panel;
   const QString group;  //< the panel's group in the settings
 
+  QAction* actionDefaultPosition;
+  QString toolTip;
+  QString toolTipContent;
   std::function<bool(const QPoint&)> isContent;
 
   QPoint posPress;  //< where the mouse holds the panel, in panel coordinates

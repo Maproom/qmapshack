@@ -127,6 +127,8 @@ class CCanvas : public QWidget {
   };
 
   static void triggerCompleteUpdate(CCanvas::redraw_e flags);
+  /** @brief Place the panels of the track in all views again */
+  static void updatePanels();
 
   void abortMouse();
   void resetMouse();
@@ -410,7 +412,7 @@ class CCanvas : public QWidget {
     std::optional<CUiTheme::Role> role;
   };
 
-  /** @brief Make a panel movable, all views follow when it is dropped */
+  /** @brief Make a panel movable, all views follow */
   CPanelMover* createPanelMover(QWidget& panel, const QString& key);
 
   void setStatus(const QString& key, const QString& msg, std::optional<CUiTheme::Role> role);

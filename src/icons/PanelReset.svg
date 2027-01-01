@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   version="1.1"
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   id="svg12"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><style id="current-color-scheme">.paper-ink{fill:#ffffff;color:#000080}.ink{color:#000080}</style>
+  <defs
+     id="defs16" />
+  <g
+     transform="translate(-1.5738,-1.5738) scale(1.049180)"
+     id="g10">
+    <path
+       id="rect2"
+       style="stroke:currentColor;stroke-width:5;stroke-linejoin:round"
+       d="m 8,8 h 48 c 2.216,0 4,1.784 4,4 v 40 c 0,2.216 -1.784,4 -4,4 H 8 C 5.784,56 4,54.216 4,52 V 12 C 4,9.784 5.784,8 8,8 Z" class="paper-ink"/>
+    <path
+       id="rect4"
+       style="fill:currentColor"
+       d="m 34,35 h 18 c 0.554,0 1,0.446 1,1 v 12 c 0,0.554 -0.446,1 -1,1 H 34 c -0.554,0 -1,-0.446 -1,-1 V 36 c 0,-0.554 0.446,-1 1,-1 z" class="ink"/>
+    <path
+       d="M 14,18 22,25"
+       style="fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round"
+       id="path6" class="ink"/>
+    <path
+       d="M 31,33 16,31 28,19 Z"
+       style="fill:currentColor"
+       id="path8" class="ink"/>
+  </g>
+</svg>

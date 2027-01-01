@@ -973,7 +973,11 @@ void CCanvas::slotCheckTrackOnFocus() {
       moverTrackProfile = createPanelMover(*plot, "trackProfile");
       // a zoomed graph is shifted by dragging
       moverTrackProfile->setContentArea(
-          [plot](const QPoint& pos) { return plot->isZoomed() && plot->getGraphArea().contains(pos); });
+          [plot](const QPoint& pos) { return plot->isZoomed() && plot->getGraphArea().contains(pos); },
+          tr("Drag to shift the graph. Drag the title to move the panel."));
+      moverTrackProfile->setToolTip(tr("Drag to move. Click to edit the track."));
+      plot->getMenu()->addSeparator();
+      plot->getMenu()->addAction(moverTrackProfile->getActionDefaultPosition());
       connect(moverTrackProfile, &CPanelMover::sigClicked, plot, editTrk);
       connect(plot, &CPlotWidget::sigClicked, plot, editTrk);
     }
@@ -993,13 +997,15 @@ void CCanvas::slotCheckTrackOnFocus() {
 
 CPanelMover* CCanvas::createPanelMover(QWidget& panel, const QString& key) {
   CPanelMover* mover = new CPanelMover(panel, key);
-  connect(mover, &CPanelMover::sigMoved, this, []() {
-    const QList<CCanvas*>& canvases = CMainWindow::self().findChildren<CCanvas*>();
-    for (CCanvas* canvas : canvases) {
-      canvas->slotUpdateTrackInfo(false);
-    }
-  });
+  connect(mover, &CPanelMover::sigMoved, this, &CCanvas::updatePanels);
   return mover;
+}
+
+void CCanvas::updatePanels() {
+  const QList<CCanvas*>& canvases = CMainWindow::self().findChildren<CCanvas*>();
+  for (CCanvas* canvas : canvases) {
+    canvas->slotUpdateTrackInfo(false);
+  }
 }
 
 void CCanvas::slotUpdateTrackInfo(bool updateVisuals) {

@@ -718,6 +718,18 @@
     <enum>QAction::MenuRole::NoRole</enum>
    </property>
   </action>
+  <action name="actionResetPanelPositions">
+   <property name="icon">
+    <iconset resource="resources.qrc">
+     <normaloff>:/icons/PanelReset.svgt</normaloff>:/icons/PanelReset.svgt</iconset>
+   </property>
+   <property name="text">
+    <string>Reset Panel Positions</string>
+   </property>
+   <property name="toolTip">
+    <string>Move the track's panels on the map back to their default positions.</string>
+   </property>
+  </action>
   <action name="actionProfileIsWindow">
    <property name="checkable">
     <bool>true</bool>

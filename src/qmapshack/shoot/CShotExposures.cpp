@@ -99,6 +99,7 @@
 #include "realtime/CRtSelectSource.h"
 #include "realtime/CRtWorkspace.h"
 #include "shoot/CShotContext.h"
+#include "shoot/CShotPrivacy.h"
 #include "shoot/CShotRegistry.h"
 #include "units/CCoordFormatSetup.h"
 #include "units/CTimeZoneSetup.h"
@@ -434,7 +435,8 @@ SHOT_EXPOSE("MapPathSetup", "Where map files are looked for", CMapPathSetup, [](
   static QStringList paths;
   static QString cachePath;
   paths = CMapDraw::getMapPaths();
-  cachePath = CMapDraw::getCacheRoot();
+  // the label's text sets the dialog's width, so it has to be neutral from the start
+  cachePath = CShotPrivacy::neutral(CMapDraw::getCacheRoot());
   return new CMapPathSetup(paths, cachePath);
 });
 SHOT_EXPOSE("DemPathSetup", "Where elevation files are looked for", CDemPathSetup,

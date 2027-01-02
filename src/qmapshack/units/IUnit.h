@@ -141,8 +141,6 @@ class IUnit : public QObject {
 
   static bool validateCoordString(const QString& str, qreal& lon, qreal& lat, QString& msg);
 
-  static const QStringList coordFormats;
-
  protected:
   IUnit(const type_e& type, const QString& baseUnit, const qreal baseFactor, const QString& speedUnit,
         const qreal speedFactor, const QString& elevationUnit, const qreal elevationFactor, QObject* parent);
@@ -157,14 +155,6 @@ class IUnit : public QObject {
 
  private:
   static const IUnit* m_self;
-
-  static const QRegularExpression reCoord1;
-  static const QRegularExpression reCoord1T;
-  static const QRegularExpression reCoord2;
-  static const QRegularExpression reCoord2T;
-  static const QRegularExpression reCoord3;
-  static const QRegularExpression reCoord3T;
-  static const QRegularExpression reCoord4;
 
   enum unit_type_e { eUnitTypeTime, eUnitTypeDistance, eUnitTypeSpeed, eUnitTypeArea };
 

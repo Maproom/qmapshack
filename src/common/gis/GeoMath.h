@@ -45,8 +45,18 @@ struct pointDP : public point3D {
   qint32 idx;
 };
 
-void GPS_Math_DegMin_To_Deg(bool sign, const qint32 d, const qreal m, qreal& deg);
-void GPS_Math_DegMinSec_To_Deg(bool sign, const qint32 d, const qint32 m, const qreal s, qreal& deg);
+/**
+   @brief Parse a position, latitude first
+
+   Accepts N|S and E|W|O in front of or behind the values, or signed degrees.
+   Minutes, seconds, fractions and a comma between both values are optional.
+
+   @param str  the text to parse
+   @param lon  the longitude [°], unchanged on failure
+   @param lat  the latitude [°], unchanged on failure
+   @return True if the text is a valid position
+ */
+bool GPS_Math_Str_To_Deg(const QString& str, qreal& lon, qreal& lat);
 bool GPS_Math_Deg_To_DegMin(qreal v, qint32* deg, qreal* min);
 /// use for long distances
 qreal GPS_Math_Distance(const qreal u1, const qreal v1, const qreal u2, const qreal v2, qreal& a1, qreal& a2);

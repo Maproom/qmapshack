@@ -201,8 +201,8 @@ bool CGisItemTrk::saveTwoNav(const QString& filename) {
 
       list << "T";
       list << "A";
-      list << (trkpt.lat > 0 ? QString("%1%2N") : QString("%1%2S")).arg(trkpt.lat, 0, 'f').arg(QChar(186));
-      list << (trkpt.lon > 0 ? QString("%1%2E") : QString("%1%2W")).arg(trkpt.lon, 0, 'f').arg(QChar(186));
+      list << (trkpt.lat > 0 ? QString("%1%2N") : QString("%1%2S")).arg(qAbs(trkpt.lat), 0, 'f').arg(QChar(186));
+      list << (trkpt.lon > 0 ? QString("%1%2E") : QString("%1%2W")).arg(qAbs(trkpt.lon), 0, 'f').arg(QChar(186));
       list << writeCompeTime(trkpt.time, true);
       list << "s";
       list << QString("%1").arg(trkpt.ele == NOINT ? 0 : trkpt.ele);
@@ -359,8 +359,9 @@ bool CGisItemTrk::readTwoNav(const QString& filename) {
           return false;
         }
 
-        QString lat = values[2].replace(QChar(186), "");
-        QString lon = values[3].replace(QChar(186), "");
+        // old versions wrote a minus sign in addition to S and W
+        QString lat = values[2].remove(QChar(186)).remove('-');
+        QString lon = values[3].remove(QChar(186)).remove('-');
         IUnit::strToDeg(lat + " " + lon, pt.lon, pt.lat);
 
         pt.time = readCompeTime(values[4] + " " + values[5], true);
@@ -436,8 +437,8 @@ void CGisItemWpt::saveTwoNav(QTextStream& out, const QDir& dir) {
   list << "W";
   list << name;
   list << "A";
-  list << (wpt.lat > 0 ? QString("%1%2N") : QString("%1%2S")).arg(wpt.lat, 0, 'f').arg(QChar(186));
-  list << (wpt.lon > 0 ? QString("%1%2E") : QString("%1%2W")).arg(wpt.lon, 0, 'f').arg(QChar(186));
+  list << (wpt.lat > 0 ? QString("%1%2N") : QString("%1%2S")).arg(qAbs(wpt.lat), 0, 'f').arg(QChar(186));
+  list << (wpt.lon > 0 ? QString("%1%2E") : QString("%1%2W")).arg(qAbs(wpt.lon), 0, 'f').arg(QChar(186));
   list << writeCompeTime(wpt.time, false);
   list << QString("%1").arg(wpt.ele == NOINT ? 0 : wpt.ele);
 
@@ -569,8 +570,9 @@ bool CTwoNavProject::loadWpts(const QString& filename, const QDir& dir) {
 
         wpt.name = values[1];
 
-        QString lat = values[3].replace(QChar(186), "");
-        QString lon = values[4].replace(QChar(186), "");
+        // old versions wrote a minus sign in addition to S and W
+        QString lat = values[3].remove(QChar(186)).remove('-');
+        QString lon = values[4].remove(QChar(186)).remove('-');
         IUnit::strToDeg(lat + " " + lon, wpt.lon, wpt.lat);
 
         wpt.time = readCompeTime(values[5] + " " + values[6], false);

@@ -26,12 +26,6 @@
    </item>
    <item>
     <widget class="QLabel" name="labelWarning">
-     <property name="text">
-      <string>Bad position format. Must be: 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-or
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</string>
-     </property>
      <property name="wordWrap">
       <bool>true</bool>
      </property>

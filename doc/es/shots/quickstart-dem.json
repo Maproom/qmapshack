@@ -109,9 +109,9 @@
         {
             "id": "quickstart-dem/quickstart-dem-status-bar",
             "rect": [
-                850,
+                780,
                 778,
-                350,
+                420,
                 22
             ],
             "scenario": "dem-on",

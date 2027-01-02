@@ -14666,19 +14666,34 @@ Los %3 archivo(s) de origen originales siguen en %4; bórralos tú mismo cuando 
         <translation>Formato de coordenadas...</translation>
     </message>
     <message>
-        <location filename="../units/ICoordFormatSetup.ui" line="36"/>
-        <source>N48° 53.660 E013° 31.113</source>
-        <translation>N48° 53.660 E013° 31.113</translation>
-    </message>
-    <message>
         <location filename="../units/ICoordFormatSetup.ui" line="29"/>
         <source>N48.8943° E013.51855°</source>
         <translation>N48.8943° E013.51855°</translation>
     </message>
     <message>
         <location filename="../units/ICoordFormatSetup.ui" line="22"/>
-        <source>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</source>
-        <translation>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</translation>
+        <source>N48°53&apos;39.60&quot; E013°31&apos;06.78&quot;</source>
+        <translation>N48°53&apos;39.60&quot; E013°31&apos;06.78&quot;</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="36"/>
+        <source>N48°53.660&apos; E013°31.113&apos;</source>
+        <translation>N48°53.660&apos; E013°31.113&apos;</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="43"/>
+        <source>48°53&apos;39.60&quot;N 013°31&apos;06.78&quot;E</source>
+        <translation>48°53&apos;39.60&quot;N 013°31&apos;06.78&quot;E</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="50"/>
+        <source>48.8943°N 013.51855°E</source>
+        <translation>48.8943°N 013.51855°E</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="57"/>
+        <source>48°53.660&apos;N 013°31.113&apos;E</source>
+        <translation>48°53.660&apos;N 013°31.113&apos;E</translation>
     </message>
 </context>
 <context>
@@ -19115,17 +19130,6 @@ Se descartarán todas las modificaciones realizadas.</translation>
         <source>Enter new position</source>
         <translation>Introducir la nueva posición</translation>
     </message>
-    <message>
-        <location filename="../helpers/IPositionDialog.ui" line="30"/>
-        <source>Bad position format. Must be: 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-or
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Formato de posición incorrecto. Debe ser: 
-&quot;[N|S] ggg mm.sss [W|E] ggg mm.sss&quot;
-o
-&quot;[N|S] ggg.ggg [W|E] ggg.ggg&quot;</translation>
-    </message>
 </context>
 <context>
     <name>IPrintDialog</name>
@@ -22572,14 +22576,19 @@ simplemente escribe la nueva hora/fecha.</translation>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="825"/>
-        <source>Bad position format. Must be: &quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot; or &quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Formato de coordenadas incorrecto. Debe ser: &quot;[N|S] ggg mm.sss [W|E] ggg mm.sss&quot; o &quot;[N|S] ggg.ggg [W|E] ggg.ggg&quot;</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Invalid position.</source>
+        <translation>Posición no válida.</translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="831"/>
-        <source>Position values out of bounds. </source>
-        <translation>Los valores de posición están fuera de los límites.</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Valid formats</source>
+        <translation>Formatos válidos</translation>
+    </message>
+    <message>
+        <location filename="../units/IUnit.cpp" line="772"/>
+        <source>Valid values</source>
+        <translation>Valores válidos</translation>
     </message>
 </context>
 <context>

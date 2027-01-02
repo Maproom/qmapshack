@@ -14800,19 +14800,34 @@ Die %3 ursprünglichen Quelldatei(en) befinden sich weiterhin in %4 - löschen S
         <translation>Koordinatenformat...</translation>
     </message>
     <message>
-        <location filename="../units/ICoordFormatSetup.ui" line="36"/>
-        <source>N48° 53.660 E013° 31.113</source>
-        <translation></translation>
-    </message>
-    <message>
         <location filename="../units/ICoordFormatSetup.ui" line="29"/>
         <source>N48.8943° E013.51855°</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../units/ICoordFormatSetup.ui" line="22"/>
-        <source>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</source>
-        <translation></translation>
+        <source>N48°53&apos;39.60&quot; E013°31&apos;06.78&quot;</source>
+        <translation>N48°53&apos;39.60&quot; E013°31&apos;06.78&quot;</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="36"/>
+        <source>N48°53.660&apos; E013°31.113&apos;</source>
+        <translation>N48°53.660&apos; E013°31.113&apos;</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="43"/>
+        <source>48°53&apos;39.60&quot;N 013°31&apos;06.78&quot;E</source>
+        <translation>48°53&apos;39.60&quot;N 013°31&apos;06.78&quot;E</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="50"/>
+        <source>48.8943°N 013.51855°E</source>
+        <translation>48.8943°N 013.51855°E</translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="57"/>
+        <source>48°53.660&apos;N 013°31.113&apos;E</source>
+        <translation>48°53.660&apos;N 013°31.113&apos;E</translation>
     </message>
 </context>
 <context>
@@ -19269,18 +19284,6 @@ Alle Änderungen werden verloren gehen.</translation>
         <source>Enter new position</source>
         <translation>Neue Position eingeben</translation>
     </message>
-    <message>
-        <location filename="../helpers/IPositionDialog.ui" line="30"/>
-        <source>Bad position format. Must be: 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-or
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Falsches Positionsformat. Muss entweder 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-oder
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;
-sein</translation>
-    </message>
 </context>
 <context>
     <name>IPrintDialog</name>
@@ -22725,14 +22728,19 @@ einfach ein.</translation>
         <translation>Fehler</translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="825"/>
-        <source>Bad position format. Must be: &quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot; or &quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Falsches Positionsformat. Muss entweder &quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot; oder &quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot; sein.</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Invalid position.</source>
+        <translation>Ungültige Position.</translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="831"/>
-        <source>Position values out of bounds. </source>
-        <translation>Position außerhalb der gültigen Werte.</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Valid formats</source>
+        <translation>Gültige Formate</translation>
+    </message>
+    <message>
+        <location filename="../units/IUnit.cpp" line="772"/>
+        <source>Valid values</source>
+        <translation>Gültige Werte</translation>
     </message>
 </context>
 <context>

@@ -14203,19 +14203,34 @@ The %3 original source file(s) are still in %4 - delete them yourself once you&a
         <translation>Formát souřadnic...</translation>
     </message>
     <message>
-        <location filename="../units/ICoordFormatSetup.ui" line="36"/>
-        <source>N48° 53.660 E013° 31.113</source>
-        <translation>N48° 53.660 E013° 31.113</translation>
-    </message>
-    <message>
         <location filename="../units/ICoordFormatSetup.ui" line="29"/>
         <source>N48.8943° E013.51855°</source>
         <translation>N48.8943° E013.51855°</translation>
     </message>
     <message>
         <location filename="../units/ICoordFormatSetup.ui" line="22"/>
-        <source>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</source>
-        <translation>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</translation>
+        <source>N48°53&apos;39.60&quot; E013°31&apos;06.78&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="36"/>
+        <source>N48°53.660&apos; E013°31.113&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="43"/>
+        <source>48°53&apos;39.60&quot;N 013°31&apos;06.78&quot;E</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="50"/>
+        <source>48.8943°N 013.51855°E</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="57"/>
+        <source>48°53.660&apos;N 013°31.113&apos;E</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -18381,17 +18396,6 @@ Any modifications done will be discarded.</source>
         <source>Enter new position</source>
         <translation>Zadat novou polohu</translation>
     </message>
-    <message>
-        <location filename="../helpers/IPositionDialog.ui" line="30"/>
-        <source>Bad position format. Must be: 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-or
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Špatný polohový formát. Musí být: 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-nebo
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</translation>
-    </message>
 </context>
 <context>
     <name>IPrintDialog</name>
@@ -21746,14 +21750,19 @@ simply type the new time/date.</source>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="825"/>
-        <source>Bad position format. Must be: &quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot; or &quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Špatný polohový formát. Musí být: &quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot; nebo &quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Invalid position.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="831"/>
-        <source>Position values out of bounds. </source>
-        <translation>Polohy mimo platné hodnoty. </translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Valid formats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/IUnit.cpp" line="772"/>
+        <source>Valid values</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

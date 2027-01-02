@@ -79,13 +79,13 @@ void CActivityTrk::release() {
   cfg.endGroup();  // Activities
 }
 
-QMenu* CActivityTrk::getMenu(const IGisItem::key_t& key, QWidget* parent, bool execute) {
+QMenu* CActivityTrk::getMenu(const IGisItem::key_t& key, QWidget* parent) {
   QList<IGisItem::key_t> keys;
   keys << key;
-  return getMenu(keys, parent, execute);
+  return getMenu(keys, parent);
 }
 
-QMenu* CActivityTrk::getMenu(const QList<IGisItem::key_t>& keys, QWidget* parent, bool execute) {
+QMenu* CActivityTrk::getMenu(const QList<IGisItem::key_t>& keys, QWidget* parent) {
   QMenu* menu = new QMenu(tr("Set Track Activity"), parent);
   menu->setIcon(QIcon("://icons/Activity.svgt"));
   QAction* act;
@@ -101,12 +101,6 @@ QMenu* CActivityTrk::getMenu(const QList<IGisItem::key_t>& keys, QWidget* parent
     act->setObjectName("actionActivity_" + QString::number(desc.activity));
     auto func = [keys, desc]() { CGisWorkspace::self().slotActivityTrkByKey(keys, desc.activity); };
     QAction::connect(act, &QAction::triggered, &CGisWorkspace::self(), func);
-  }
-
-  if (execute) {
-    menu->exec(QCursor::pos());
-    delete menu;
-    return nullptr;
   }
 
   return menu;

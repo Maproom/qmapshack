@@ -11,6 +11,7 @@ V1.XX.X
 [QMS-1549] Bubbles for a track range and a waypoint's circle: key figures at a glance
 [QMS-1550] Several items at the clicked point: choose from a list
 [QMS-1556] Track panels on the map: move them with the mouse, they snap to each other
+[QMS-1560] Fix: Menu of a track or waypoint bubble leaves parts of the bubble on the map
 
 V1.24.0
 [QMS-1166] Allow configuring custom keyboard shortcuts (part 2)

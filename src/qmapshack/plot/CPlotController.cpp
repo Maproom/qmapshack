@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include "CMainWindow.h"
@@ -577,7 +578,7 @@ void CPlotController::openBubble(const QPoint& pos) {
   bubble = new CScrOptRangeTrk(pos, &trk, nullptr, widget);
   updateBubble();
 
-  // each option ends the range
+  // each option ends the range, a canceled menu does not
   const auto option = [this](QToolButton* button, const std::function<void()>& action) {
     connect(button, &QToolButton::clicked, this, [this, action]() {
       action();
@@ -587,7 +588,12 @@ void CPlotController::openBubble(const QPoint& pos) {
   option(bubble->toolHidePoints, [this]() { trk.hideSelectedPoints(); });
   option(bubble->toolShowPoints, [this]() { trk.showSelectedPoints(); });
   option(bubble->toolCopy, [this]() { trk.copySelectedPoints(); });
-  option(bubble->toolActivity, [this]() { CActivityTrk::getMenu(trk.getKey(), widget, true); });
+  connect(bubble->toolActivity, &QToolButton::clicked, this, [this]() {
+    const std::unique_ptr<QMenu> menu(CActivityTrk::getMenu(trk.getKey(), widget));
+    if (menu->exec(QCursor::pos()) != nullptr) {
+      slotStopRange();
+    }
+  });
 
   // inside the widget; its pointer leaves the bubble above or below the click
   const QRect rect = bubble->geometry();

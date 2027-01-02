@@ -351,7 +351,8 @@ class CGisWorkspace : public QWidget, private Ui::IGisWorkspace {
    */
   void combineTrkByKey(const QList<IGisItem::key_t>& keys, const QList<IGisItem::key_t>& keysPreSel);
 
-  void colorTrkByKey(const QList<IGisItem::key_t>& keys);
+  /** @return false if no color was selected */
+  bool colorTrkByKey(const QList<IGisItem::key_t>& keys);
 
   /** @return a menu of all scenarios for these tracks; the scenario is checked if all have the same */
   QMenu* getScenarioMenu(const QList<IGisItem::key_t>& keys, QWidget* parent);
@@ -381,7 +382,8 @@ class CGisWorkspace : public QWidget, private Ui::IGisWorkspace {
 
   void addEleToWptTrkByKey(const QList<IGisItem::key_t>& keys);
 
-  void searchWebByKey(const IGisItem::key_t& key);
+  /** @return false if nothing was selected */
+  bool searchWebByKey(const IGisItem::key_t& key);
 
   /**
      @brief Select a project via dialog

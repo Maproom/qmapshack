@@ -219,22 +219,30 @@ void CMouseSelect::slotCombineTrk() const {
 
 void CMouseSelect::slotActivityTrk() const {
   QMutexLocker lock(&mutex);
-  CActivityTrk::getMenu(itemKeys, CMainWindow::self().getBestWidgetForParent(), true);
-  canvas->resetMouse();
+  QWidget* parent = CMainWindow::self().getBestWidgetForParent();
+  const std::unique_ptr<QMenu> menu(CActivityTrk::getMenu(itemKeys, parent));
+  if (menu->exec(QCursor::pos()) != nullptr) {
+    canvas->resetMouse();
+  }
+  canvas->update();  // the items are not highlighted while the menu is open
 }
 
 void CMouseSelect::slotColorTrk() const {
   QMutexLocker lock(&mutex);
-  CGisWorkspace::self().colorTrkByKey(itemKeys);
-  canvas->resetMouse();
+  if (CGisWorkspace::self().colorTrkByKey(itemKeys)) {
+    canvas->resetMouse();
+  }
+  canvas->update();  // the items are not highlighted while the menu is open
 }
 
 void CMouseSelect::slotScenarioTrk() const {
   QMutexLocker lock(&mutex);
   QWidget* parent = CMainWindow::self().getBestWidgetForParent();
   const std::unique_ptr<QMenu> menu(CGisWorkspace::self().getScenarioMenu(itemKeys, parent));
-  menu->exec(QCursor::pos());
-  canvas->resetMouse();
+  if (menu->exec(QCursor::pos()) != nullptr) {
+    canvas->resetMouse();
+  }
+  canvas->update();  // the items are not highlighted while the menu is open
 }
 
 void CMouseSelect::slotSymWpt() const {

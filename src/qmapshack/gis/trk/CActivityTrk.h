@@ -79,15 +79,14 @@ class CActivityTrk {
 
      @param keys      a list of keys the selected will be applied to
      @param parent    the parent widget of the menu
-     @param execute   set true to execute the menu at current cursor position and to destroy it afterwards
 
-     @return  A pointer to the menu. Will be nullptr if (execute == true).
+     @return  A pointer to the menu.
    */
-  static QMenu* getMenu(const QList<IGisItem::key_t>& keys, QWidget* parent, bool execute = false);
+  static QMenu* getMenu(const QList<IGisItem::key_t>& keys, QWidget* parent);
   /**
      @brief Convenience wrapper to getMenu(const QList<IGisItem::key_t>& keys,...)
    */
-  static QMenu* getMenu(const IGisItem::key_t& key, QWidget* parent, bool execute = false);
+  static QMenu* getMenu(const IGisItem::key_t& key, QWidget* parent);
   /**
      @brief Get constant reference to activity descriptor table
      @return The constant reference to the descriptor table.

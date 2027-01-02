@@ -20,6 +20,7 @@
 
 #include <QtWidgets>
 #include <limits>
+#include <memory>
 
 #include "CMainWindow.h"
 #include "gis/trk/CEnergyCyclingDialog.h"
@@ -521,7 +522,10 @@ void CDetailsTrk::slotChangeReadOnlyMode(bool on) {
   updateData();
 }
 
-void CDetailsTrk::slotSetActivities() { CActivityTrk::getMenu(trk.getKey(), this, true); }
+void CDetailsTrk::slotSetActivities() {
+  const std::unique_ptr<QMenu> menu(CActivityTrk::getMenu(trk.getKey(), this));
+  menu->exec(QCursor::pos());
+}
 
 void CDetailsTrk::slotShowHistory() {
   if (!listHistory->isVisible()) {

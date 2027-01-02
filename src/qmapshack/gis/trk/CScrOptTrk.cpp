@@ -18,6 +18,8 @@
 
 #include "gis/trk/CScrOptTrk.h"
 
+#include <memory>
+
 #include "CMainWindow.h"
 #include "gis/CGisWorkspace.h"
 #include "gis/prj/IGisProject.h"
@@ -161,23 +163,25 @@ void CScrOptTrk::slotRange() {
 
 void CScrOptTrk::slotActivity() {
   CScrOptSemaphoreLocker lock(*this);
-  hide();
-  CActivityTrk::getMenu(key, this, true);
-  close();
+  const std::unique_ptr<QMenu> menu(CActivityTrk::getMenu(key, this));
+  if (menu->exec(QCursor::pos()) != nullptr) {
+    close();
+  }
 }
 
 void CScrOptTrk::slotColor() {
   CScrOptSemaphoreLocker lock(*this);
-  hide();
-  CGisWorkspace::self().colorTrkByKey({key});
-  close();
+  if (CGisWorkspace::self().colorTrkByKey({key})) {
+    close();
+  }
 }
 
 void CScrOptTrk::slotScenario() {
   CScrOptSemaphoreLocker lock(*this);
-  hide();
-  CGisWorkspace::self().getScenarioMenu({key}, this)->exec(QCursor::pos());
-  close();
+  const std::unique_ptr<QMenu> menu(CGisWorkspace::self().getScenarioMenu({key}, this));
+  if (menu->exec(QCursor::pos()) != nullptr) {
+    close();
+  }
 }
 
 void CScrOptTrk::slotCopyWithWpt() {
@@ -232,7 +236,10 @@ void CScrOptTrk::slotTags() {
 void CScrOptTrk::draw(QPainter& p) {
   IGisItem* item = CGisWorkspace::self().getItemByKey(key);
   if (nullptr == item) {
-    close();
+    // not while a menu is open: its slot still uses this object
+    if (isNotLocked()) {
+      close();
+    }
     return;
   }
   item->drawHighlight(p);

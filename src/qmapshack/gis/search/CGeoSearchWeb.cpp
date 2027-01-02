@@ -19,6 +19,7 @@
 #include "gis/search/CGeoSearchWeb.h"
 
 #include <QtWidgets>
+#include <memory>
 
 #include "CMainWindow.h"
 #include "gis/search/CGeoSearchWebConfigDialog.h"
@@ -109,7 +110,7 @@ CGeoSearchWeb::~CGeoSearchWeb() {
   cfg.endGroup();  // Search
 }
 
-QMenu* CGeoSearchWeb::getMenu(const QPointF& pt, QWidget* parent, bool execute) const {
+QMenu* CGeoSearchWeb::getMenu(const QPointF& pt, QWidget* parent) const {
   QMenu* menu = new QMenu(tr("Search Web for Position"), parent);
   menu->setIcon(QIcon("://icons/SearchWeb.svgt"));
 
@@ -128,19 +129,12 @@ QMenu* CGeoSearchWeb::getMenu(const QPointF& pt, QWidget* parent, bool execute) 
   action->setObjectName("actionConfigureServices");
   connect(action, &QAction::triggered, this, &CGeoSearchWeb::slotConfigureServices);
 
-  if (execute) {
-    menu->exec(QCursor::pos());
-    delete menu;
-    return nullptr;
-  }
-
   return menu;
 }
 
-void CGeoSearchWeb::search(const QPointF& pt) {
-  QMenu* menu = getMenu(pt, CMainWindow::self().getBestWidgetForParent());
-  menu->exec(QCursor::pos());
-  delete menu;
+bool CGeoSearchWeb::search(const QPointF& pt) const {
+  const std::unique_ptr<QMenu> menu(getMenu(pt, CMainWindow::self().getBestWidgetForParent()));
+  return menu->exec(QCursor::pos()) != nullptr;
 }
 
 void CGeoSearchWeb::slotSearchWeb(int serviceId, const QPointF pt) const {

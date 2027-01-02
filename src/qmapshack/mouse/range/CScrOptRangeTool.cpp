@@ -19,6 +19,7 @@
 #include "mouse/range/CScrOptRangeTool.h"
 
 #include <QtWidgets>
+#include <memory>
 
 #include "CMainWindow.h"
 #include "canvas/CCanvas.h"
@@ -216,7 +217,10 @@ void CScrOptRangeTool::slotShowPoints() {
 
 void CScrOptRangeTool::slotActivity() {
   // mutex will be locked triggering a menu item
-  CActivityTrk::getMenu(trk.getKey(), &CGisWorkspace::self(), true);
+  const std::unique_ptr<QMenu> menu(CActivityTrk::getMenu(trk.getKey(), &CGisWorkspace::self()));
+  if (menu->exec(QCursor::pos()) == nullptr) {
+    return;
+  }
   actions[int(actionActivity)]();
   canvas->slotTriggerCompleteUpdate(CCanvas::eRedrawGis);
 }

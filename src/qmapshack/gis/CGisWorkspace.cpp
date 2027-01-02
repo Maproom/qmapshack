@@ -253,6 +253,7 @@ void CGisWorkspace::slotActivityTrkByKey(const QList<IGisItem::key_t>& keys, trk
     for (IGisProject* project : std::as_const(projects)) {
       project->blockUpdateItems(false);
     }
+    CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
   }
 }
 
@@ -592,13 +593,19 @@ IGisProject* CGisWorkspace::copyItemsByKey(const QList<IGisItem::key_t>& keys) {
   return project;
 }
 
-void CGisWorkspace::searchWebByKey(const IGisItem::key_t& key) {
-  QMutexLocker lock(&IGisItem::mutexItems);
-
-  CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
-  if (wpt != nullptr) {
-    CGeoSearchWeb::self().getMenu(wpt->getPosition(), this, true);
+bool CGisWorkspace::searchWebByKey(const IGisItem::key_t& key) {
+  QPointF pos;
+  {
+    // not while the menu is open: the map could not be drawn
+    QMutexLocker lock(&IGisItem::mutexItems);
+    const CGisItemWpt* wpt = dynamic_cast<CGisItemWpt*>(getItemByKey(key));
+    if (wpt == nullptr) {
+      return false;
+    }
+    pos = wpt->getPosition();
   }
+
+  return CGeoSearchWeb::self().search(pos);
 }
 
 void CGisWorkspace::changeWptSymByKey(const QList<IGisItem::key_t>& keys, const QString& sym) {
@@ -938,9 +945,9 @@ void CGisWorkspace::combineTrkByKey(const QList<IGisItem::key_t>& keys, const QL
   emit sigChanged();
 }
 
-void CGisWorkspace::colorTrkByKey(const QList<IGisItem::key_t>& keys) {
+bool CGisWorkspace::colorTrkByKey(const QList<IGisItem::key_t>& keys) {
   if (keys.isEmpty()) {
-    return;
+    return false;
   }
 
   qint32 colorIdx = IGisItem::selectColor(this);
@@ -964,7 +971,9 @@ void CGisWorkspace::colorTrkByKey(const QList<IGisItem::key_t>& keys) {
     for (IGisProject* project : std::as_const(projects)) {
       project->blockUpdateItems(false);
     }
+    CCanvas::triggerCompleteUpdate(CCanvas::eRedrawGis);
   }
+  return colorIdx != NOIDX;
 }
 
 QMenu* CGisWorkspace::getScenarioMenu(const QList<IGisItem::key_t>& keys, QWidget* parent) {

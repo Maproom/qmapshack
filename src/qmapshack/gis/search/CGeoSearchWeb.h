@@ -47,8 +47,9 @@ class CGeoSearchWeb : public QObject {
    */
   static QString displayIconPath(const QString& icon);
 
-  QMenu* getMenu(const QPointF& pt, QWidget* parent, bool execute = false) const;
-  void search(const QPointF& pt);
+  QMenu* getMenu(const QPointF& pt, QWidget* parent) const;
+  /** @return false if nothing was selected */
+  bool search(const QPointF& pt) const;
 
  private slots:
   void slotConfigureServices();

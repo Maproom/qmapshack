@@ -154,9 +154,9 @@ void CScrOptWpt::slotAddElevation() {
 
 void CScrOptWpt::slotSearchWeb() {
   CScrOptSemaphoreLocker lock(*this);
-  hide();
-  CGisWorkspace::self().searchWebByKey(key);
-  close();
+  if (CGisWorkspace::self().searchWebByKey(key)) {
+    close();
+  }
 }
 
 void CScrOptWpt::slotTags() {
@@ -169,7 +169,10 @@ void CScrOptWpt::slotTags() {
 void CScrOptWpt::draw(QPainter& p) {
   IGisItem* item = CGisWorkspace::self().getItemByKey(key);
   if (nullptr == item) {
-    close();
+    // not while a menu is open: its slot still uses this object
+    if (isNotLocked()) {
+      close();
+    }
     return;
   }
   item->drawHighlight(p);

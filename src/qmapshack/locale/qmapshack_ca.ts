@@ -14279,19 +14279,34 @@ El fitxer(s) original %3 encara existeix com a %4 - es podrà esborrar manualmen
         <translation>Format de les coordenades...</translation>
     </message>
     <message>
-        <location filename="../units/ICoordFormatSetup.ui" line="22"/>
-        <source>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</source>
-        <translation>N48° 53&apos; 39.6&quot; E13° 31&apos; 6.78&quot;</translation>
-    </message>
-    <message>
         <location filename="../units/ICoordFormatSetup.ui" line="29"/>
         <source>N48.8943° E013.51855°</source>
         <translation>N48.8943° E013.51855°</translation>
     </message>
     <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="22"/>
+        <source>N48°53&apos;39.60&quot; E013°31&apos;06.78&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../units/ICoordFormatSetup.ui" line="36"/>
-        <source>N48° 53.660 E013° 31.113</source>
-        <translation>N48° 53.660 E013° 31.113</translation>
+        <source>N48°53.660&apos; E013°31.113&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="43"/>
+        <source>48°53&apos;39.60&quot;N 013°31&apos;06.78&quot;E</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="50"/>
+        <source>48.8943°N 013.51855°E</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/ICoordFormatSetup.ui" line="57"/>
+        <source>48°53.660&apos;N 013°31.113&apos;E</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -18512,17 +18527,6 @@ Es descartaran les modificacions realitzades.</translation>
         <source>Enter new position</source>
         <translation>Introduir la nova posició</translation>
     </message>
-    <message>
-        <location filename="../helpers/IPositionDialog.ui" line="30"/>
-        <source>Bad position format. Must be: 
-&quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot;
-or
-&quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Format amb possicions incorrectes. Ha de ser: 
-«[N|S] ddd mm.sss [W|E] ddd mm.sss»
-o
-«[N|S] ddd.ddd [W|E] ddd.ddd»</translation>
-    </message>
 </context>
 <context>
     <name>IPrintDialog</name>
@@ -21899,14 +21903,19 @@ tecleja directament la data/hora que vulguis.</translation>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="825"/>
-        <source>Bad position format. Must be: &quot;[N|S] ddd mm.sss [W|E] ddd mm.sss&quot; or &quot;[N|S] ddd.ddd [W|E] ddd.ddd&quot;</source>
-        <translation>Format amb possicions incorrectes. Ha de ser: «[N|S] ddd mm.sss [W|E] ddd mm.sss» o «[N|S] ddd.ddd [W|E] ddd.ddd»</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Invalid position.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../units/IUnit.cpp" line="831"/>
-        <source>Position values out of bounds. </source>
-        <translation>Els valors de la posició estan fora dels límits.</translation>
+        <location filename="../units/IUnit.cpp" line="768"/>
+        <source>Valid formats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../units/IUnit.cpp" line="772"/>
+        <source>Valid values</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

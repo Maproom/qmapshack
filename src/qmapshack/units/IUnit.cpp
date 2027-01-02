@@ -422,45 +422,6 @@ const char* IUnit::tblTimezone[] = {"Africa/Abidjan",
 
 const int N_TIMEZONES = sizeof(IUnit::tblTimezone) / sizeof(const char*);
 
-const QRegularExpression IUnit::reCoord1(
-    QRegularExpression::anchoredPattern("^\\s*([NS])\\s*(0?90(?=\\D+[\\.0]+[^\\.\\d])|0?[0-8]?\\d)[\\s°º]\\s*([0-5]?"
-                                        "\\d(?:\\.\\d+)?)(?:[\\s'′’]\\s*,?|,?)\\s*([EWO])\\s*(180(?=\\D+[\\.0]+(?:[^\\."
-                                        "\\d]|$))|1[0-7]\\d|0?\\d?\\d)[\\s°º]\\s*([0-5]?\\d(?:\\.\\d+)?)['′’]?\\s*$"));
-
-const QRegularExpression IUnit::reCoord1T(QRegularExpression::anchoredPattern(
-    "^\\s*(0?90(?=\\D+[\\.0]+[^\\.\\d])|0?[0-8]?\\d)[\\s°º]\\s*([0-5]?\\d(?:\\.\\d+)?)['′’]?\\s*([NS])\\s*,?\\s*(180(?="
-    "\\D+[\\.0]+[^\\.\\d])|1[0-7]\\d|0?\\d?\\d)[\\s°º]\\s*([0-5]?\\d(?:\\.\\d+)?)['′’]?\\s*([EWO])\\s*$"));
-
-const QRegularExpression IUnit::reCoord2(QRegularExpression::anchoredPattern(
-    "^\\s*([NS])\\s*(0?90(?:\\.0+)?|0?[0-8]?\\d(?:\\.\\d+)?)(?:[\\s°º]\\s*,?|,?)\\s*([EWO])\\s*(180(?:\\.0+)?|1[0-7]"
-    "\\d(?:\\.\\d+)?|0?\\d?\\d(?:\\.\\d+)?)[°º]?\\s*$"));
-
-const QRegularExpression IUnit::reCoord2T(
-    QRegularExpression::anchoredPattern("^\\s*(0?90(?:\\.0+)?|0?[0-8]?\\d(?:\\.\\d+)?)[°º]?\\s*([NS])\\s*,?\\s*(180(?:"
-                                        "\\.0+)?|1[0-7]\\d(?:\\.\\d+)?|0?\\d?\\d(?:\\.\\d+)?)[°º]?\\s*([EWO])\\s*$"));
-
-const QRegularExpression IUnit::reCoord3(QRegularExpression::anchoredPattern(
-    "^\\s*([NS])\\s*(0?90(?=\\D+0+\\D+[\\.0]+[^\\.\\d])|0?[0-8]?\\d)[\\s°º]\\s*([0-5]?\\d)[\\s'′’]\\s*([0-5]?\\d(?:\\."
-    "\\d+)?)(?:[\\s\"″”]\\s*,?|,?)\\s*([EWO])\\s*(180(?=\\D+0+\\D+[\\.0]+(?:[^\\.\\d]|$))|1[0-7]\\d|0?\\d?\\d)[\\s°º]"
-    "\\s*([0-5]?\\d)[\\s'′’]\\s*([0-5]?\\d(?:\\.\\d+)?)[\"″”]?\\s*"));
-
-const QRegularExpression IUnit::reCoord3T(QRegularExpression::anchoredPattern(
-    "^\\s*(0?90(?=\\D+0+\\D+[\\.0]+[^\\.\\d])|0?[0-8]?\\d)[\\s°º]\\s*([0-5]?\\d)[\\s'′’]\\s*([0-5]?\\d(?:\\.\\d+)?)["
-    "\"″”]?\\s*([NS])\\s*,?\\s*(180(?=\\D+0+\\D+[\\.0]+[^\\.\\d])|1[0-7]\\d|0?\\d?\\d)[\\s°º]\\s*([0-5]?\\d)[\\s'′’]"
-    "\\s*([0-5]?\\d(?:\\.\\d+)?)[\"″”]?\\s*([EWO])\\s*$"));
-
-const QRegularExpression IUnit::reCoord4(QRegularExpression::anchoredPattern(
-    "^\\s*([+−-]?(?:0?90(?:\\.0+)?|0?[0-8]?\\d(?:\\.\\d+)?))(?:[°º]\\s*|[°º]?\\s*,\\s*|\\s+|(?=[+−-]))([+−-]?(?:180(?:"
-    "\\.0+)?|1[0-7]\\d(?:\\.\\d+)?|0?\\d?\\d(?:\\.\\d+)?))[°º]?\\s*$"));
-
-const QStringList IUnit::coordFormats = {"{N|S} ddd mm[.mmm] {W|E} ddd mm[.mmm]",
-                                         "{N|S} ddd[.ddd] {W|E} ddd[.ddd]",
-                                         "{N|S} ddd mm ss[.ss] {W|E} ddd mm ss[.ss]",
-                                         "ddd mm[.mmm] {N|S} ddd mm[.mmm] {W|E}",
-                                         "ddd[.ddd] {N|S} ddd[.ddd] {W|E}",
-                                         "ddd mm ss[.ss] {N|S} ddd mm ss[.ss] {W|E}",
-                                         "[+|-]ddd[.ddd] [+|-]ddd[.ddd]"};
-
 IUnit::IUnit(const type_e& type, const QString& baseUnit, const qreal baseFactor, const QString& speedUnit,
              const qreal speedFactor, const QString& elevationUnit, const qreal elevationFactor, QObject* parent)
     : QObject(parent),
@@ -792,123 +753,21 @@ void IUnit::degToStr(const qreal& x, const qreal& y, QString& str) {
 }
 
 bool IUnit::validateCoordString(const QString& str, qreal& lon, qreal& lat, QString& msg) {
-  {
-    const QRegularExpressionMatch& match = reCoord1.match(str);
-    if (match.hasMatch()) {
-      bool signLat = match.captured(1) == "S";
-      int degLat = match.captured(2).toInt();
-      qreal minLat = match.captured(3).toDouble();
-
-      GPS_Math_DegMin_To_Deg(signLat, degLat, minLat, lat);
-
-      bool signLon = match.captured(4) == "W";
-      int degLon = match.captured(5).toInt();
-      qreal minLon = match.captured(6).toDouble();
-
-      GPS_Math_DegMin_To_Deg(signLon, degLon, minLon, lon);
-      return true;
-    }
+  if (GPS_Math_Str_To_Deg(str, lon, lat)) {
+    return true;
   }
 
-  {
-    const QRegularExpressionMatch& match = reCoord1T.match(str);
-    if (match.hasMatch()) {
-      int degLat = match.captured(1).toInt();
-      qreal minLat = match.captured(2).toDouble();
-      bool signLat = match.captured(3) == "S";
-
-      GPS_Math_DegMin_To_Deg(signLat, degLat, minLat, lat);
-
-      int degLon = match.captured(4).toInt();
-      qreal minLon = match.captured(5).toDouble();
-      bool signLon = match.captured(6) == "W";
-
-      GPS_Math_DegMin_To_Deg(signLon, degLon, minLon, lon);
-      return true;
-    }
-  }
-
-  {
-    const QRegularExpressionMatch& match = reCoord2.match(str);
-    if (match.hasMatch()) {
-      bool signLat = match.captured(1) == "S";
-      qreal absLat = match.captured(2).toDouble();
-      lat = signLat ? -absLat : absLat;
-
-      bool signLon = match.captured(3) == "W";
-      qreal absLon = match.captured(4).toDouble();
-      lon = signLon ? -absLon : absLon;
-      return true;
-    }
-  }
-
-  {
-    const QRegularExpressionMatch& match = reCoord2T.match(str);
-    if (match.hasMatch()) {
-      qreal absLat = match.captured(1).toDouble();
-      bool signLat = match.captured(2) == "S";
-      lat = signLat ? -absLat : absLat;
-
-      qreal absLon = match.captured(3).toDouble();
-      bool signLon = match.captured(4) == "W";
-      lon = signLon ? -absLon : absLon;
-      return true;
-    }
-  }
-
-  {
-    const QRegularExpressionMatch& match = reCoord3.match(str);
-    if (match.hasMatch()) {
-      bool signLat = match.captured(1) == "S";
-      int degLat = match.captured(2).toInt();
-      int minLat = match.captured(3).toInt();
-      qreal secLat = match.captured(4).toFloat();
-
-      GPS_Math_DegMinSec_To_Deg(signLat, degLat, minLat, secLat, lat);
-
-      bool signLon = match.captured(5) == "W";
-      int degLon = match.captured(6).toInt();
-      int minLon = match.captured(7).toInt();
-      qreal secLon = match.captured(8).toFloat();
-
-      GPS_Math_DegMinSec_To_Deg(signLon, degLon, minLon, secLon, lon);
-      return true;
-    }
-  }
-
-  {
-    const QRegularExpressionMatch& match = reCoord3T.match(str);
-    if (match.hasMatch()) {
-      int degLat = match.captured(1).toInt();
-      int minLat = match.captured(2).toInt();
-      qreal secLat = match.captured(3).toFloat();
-      bool signLat = match.captured(4) == "S";
-
-      GPS_Math_DegMinSec_To_Deg(signLat, degLat, minLat, secLat, lat);
-
-      int degLon = match.captured(5).toInt();
-      int minLon = match.captured(6).toInt();
-      qreal secLon = match.captured(7).toFloat();
-      bool signLon = match.captured(8) == "W";
-
-      GPS_Math_DegMinSec_To_Deg(signLon, degLon, minLon, secLon, lon);
-      return true;
-    }
-  }
-
-  {
-    const QRegularExpressionMatch& match = reCoord4.match(str);
-    if (match.hasMatch()) {
-      // replace typographic minus by hyphen minus
-      lat = match.captured(1).replace("−", "-").toDouble();
-      lon = match.captured(2).replace("−", "-").toDouble();
-      return true;
-    }
-  }
+  static const QStringList formats = {"{N|S} ddd mm[.mmm] {W|E} ddd mm[.mmm]",
+                                      "{N|S} ddd[.ddd] {W|E} ddd[.ddd]",
+                                      "{N|S} ddd mm ss[.ss] {W|E} ddd mm ss[.ss]",
+                                      "ddd mm[.mmm] {N|S} ddd mm[.mmm] {W|E}",
+                                      "ddd[.ddd] {N|S} ddd[.ddd] {W|E}",
+                                      "ddd mm ss[.ss] {N|S} ddd mm ss[.ss] {W|E}",
+                                      "[+|-]ddd[.ddd] [+|-]ddd[.ddd]"};
 
   msg = tr("Invalid position.") % "\n" % tr("Valid formats");
-  for (const QString& item : coordFormats) {
-    msg += "\n• " % item;
+  for (const QString& format : formats) {
+    msg += "\n• " % format;
   }
   msg += "\n" % tr("Valid values") % "\n• 0° ≤ ddd[.ddd] ≤ 90° N|S" % "\n• 0° ≤ ddd[.ddd] ≤ 180° W|E" %
          "\n• 0' ≤ mm[.mmm] < 60'" % "\n• 0\" ≤ ss[.ss] < 60\"";

@@ -418,22 +418,6 @@ const char* IUnit::tblTimezone[] = {"Africa/Abidjan",
 
 const int N_TIMEZONES = sizeof(IUnit::tblTimezone) / sizeof(const char*);
 
-const QRegularExpression IUnit::reCoord1(QRegularExpression::anchoredPattern(
-    "^\\s*([N|S]){1}\\W*([0-9]+)\\W*([0-9]+\\.[0-9]+)\\W?\\s+([E|W|O]){1}\\W*([0-9]+)\\W*([0-9]+\\.[0-9]+)\\W?\\s*$"));
-
-const QRegularExpression IUnit::reCoord2(QRegularExpression::anchoredPattern(
-    "^\\s*([N|S]){1}\\s*([0-9]+\\.[0-9]+)\\W*\\s+([E|W|O]){1}\\s*([0-9]+\\.[0-9]+)\\W*\\s*$"));
-
-const QRegularExpression IUnit::reCoord3(
-    QRegularExpression::anchoredPattern("^\\s*([-0-9]+\\.[0-9]+)\\s+([-0-9]+\\.[0-9]+)\\s*$"));
-
-const QRegularExpression IUnit::reCoord4(QRegularExpression::anchoredPattern(
-    "^\\s*([N|S]){1}\\s*([0-9]+)\\W+([0-9]+)\\W+([0-9]+\\.[0-9]+)\\W*([E|W|O]){1}\\W*([0-9]+)\\W+([0-9]+)\\W+([0-9]+\\."
-    "[0-9]+)\\W*\\s*$"));
-
-const QRegularExpression IUnit::reCoord5(
-    QRegularExpression::anchoredPattern("^\\s*([-0-9]+\\.[0-9]+)([N|S])\\s+([-0-9]+\\.[0-9]+)([W|E])\\s*$"));
-
 IUnit::IUnit(const type_e& type, const QString& baseunit, const qreal basefactor, const QString& speedunit,
              const qreal speedfactor, QObject* parent)
     : QObject(parent),
@@ -652,88 +636,17 @@ bool IUnit::degToStr(const qreal& x, const qreal& y, QString& str) {
 }
 
 bool IUnit::strToDeg(const QString& str, qreal& lon, qreal& lat) {
-  const QRegularExpressionMatch& match1 = reCoord1.match(str);
-  const QRegularExpressionMatch& match2 = reCoord2.match(str);
-  const QRegularExpressionMatch& match3 = reCoord3.match(str);
-  const QRegularExpressionMatch& match4 = reCoord4.match(str);
-  const QRegularExpressionMatch& match5 = reCoord5.match(str);
-  if (match2.hasMatch()) {
-    bool signLat = match2.captured(1) == "S";
-    qreal absLat = match2.captured(2).toDouble();
-    lat = signLat ? -absLat : absLat;
-
-    bool signLon = match2.captured(3) == "W";
-    qreal absLon = match2.captured(4).toDouble();
-    lon = signLon ? -absLon : absLon;
-  } else if (match1.hasMatch()) {
-    bool signLat = match1.captured(1) == "S";
-    int degLat = match1.captured(2).toInt();
-    qreal minLat = match1.captured(3).toDouble();
-
-    GPS_Math_DegMin_To_Deg(signLat, degLat, minLat, lat);
-
-    bool signLon = match1.captured(4) == "W";
-    int degLon = match1.captured(5).toInt();
-    qreal minLon = match1.captured(6).toDouble();
-
-    GPS_Math_DegMin_To_Deg(signLon, degLon, minLon, lon);
-  } else if (match3.hasMatch()) {
-    lat = match3.captured(1).toDouble();
-    lon = match3.captured(2).toDouble();
-  } else if (match4.hasMatch()) {
-    bool signLat = match4.captured(1) == "S";
-    int degLat = match4.captured(2).toInt();
-    int minLat = match4.captured(3).toInt();
-    qreal secLat = match4.captured(4).toFloat();
-
-    GPS_Math_DegMinSec_To_Deg(signLat, degLat, minLat, secLat, lat);
-
-    bool signLon = match4.captured(5) == "W";
-    int degLon = match4.captured(6).toInt();
-    int minLon = match4.captured(7).toInt();
-    qreal secLon = match4.captured(8).toFloat();
-
-    GPS_Math_DegMinSec_To_Deg(signLon, degLon, minLon, secLon, lon);
-  } else if (match5.hasMatch()) {
-    bool signLon = match5.captured(4) == "W";
-    bool signLat = match5.captured(2) == "S";
-    lat = match5.captured(1).toDouble();
-    lon = match5.captured(3).toDouble();
-
-    if (signLon) {
-      lon = -lon;
-    }
-    if (signLat) {
-      lat = -lat;
-    }
-  } else {
+  if (!GPS_Math_Str_To_Deg(str, lon, lat)) {
     QMessageBox::warning(
         &CMainWindow::self(), tr("Error"),
         tr("Bad position format. Must be: \"[N|S] ddd mm.sss [W|E] ddd mm.sss\" or \"[N|S] ddd.ddd [W|E] ddd.ddd\""),
         QMessageBox::Ok, QMessageBox::NoButton);
     return false;
   }
-
-  if (fabs(lon) > 180.0 || fabs(lat) > 90.0) {
-    QMessageBox::warning(&CMainWindow::self(), tr("Error"), tr("Position values out of bounds. "), QMessageBox::Ok,
-                         QMessageBox::NoButton);
-    return false;
-  }
-
   return true;
 }
 
 bool IUnit::isValidCoordString(const QString& str) {
-  if (reCoord1.match(str).hasMatch()) {
-    return true;
-  } else if (reCoord2.match(str).hasMatch()) {
-    return true;
-  } else if (reCoord3.match(str).hasMatch()) {
-    return true;
-  } else if (reCoord4.match(str).hasMatch()) {
-    return true;
-  } else if (reCoord5.match(str).hasMatch()) {
-    return true;
-  }
-  return false;
+  qreal lon, lat;
+  return GPS_Math_Str_To_Deg(str, lon, lat);
 }

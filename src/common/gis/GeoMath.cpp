@@ -33,11 +33,73 @@ pointDP::pointDP() : used(true), idx(NOIDX) {}
 
 pointDP::pointDP(const qreal& x, const qreal& y, const qreal& z) : point3D(x, y, z), used(true), idx(NOIDX) {}
 
-void GPS_Math_DegMinSec_To_Deg(bool sign, const qint32 d, const qint32 m, const qreal s, qreal& deg) {
-  deg = qAbs(d) + qreal(m) / 60.0 + s / 3600;
-  if (sign) {
+/**
+   @brief Convert one coordinate of a match in GPS_Math_Str_To_Deg() to degrees
+   @param match  the match with the named groups <axis>Dir, <axis>Deg, <axis>Min and <axis>Sec
+   @param axis   "lat" or "lon"
+   @param max    the largest valid absolute value [°]
+   @param deg    the resulting value [°]
+   @return False if a value is out of range
+ */
+static bool matchToDeg(const QRegularExpressionMatch& match, const QString& axis, qreal max, qreal& deg) {
+  const QString& strDeg = match.captured(axis + "Deg");
+  const QString& strMin = match.captured(axis + "Min");
+  const QString& strSec = match.captured(axis + "Sec");
+
+  // only the last value may have a fraction
+  if ((!strMin.isEmpty() && strDeg.contains('.')) || (!strSec.isEmpty() && strMin.contains('.'))) {
+    return false;
+  }
+
+  const qreal min = strMin.toDouble();
+  const qreal sec = strSec.toDouble();
+  deg = strDeg.toDouble() + min / 60.0 + sec / 3600.0;
+  if (min >= 60.0 || sec >= 60.0 || qAbs(deg) > max) {
+    return false;
+  }
+
+  const QString& dir = match.captured(axis + "Dir");
+  if (dir == "S" || dir == "W") {
     deg = -deg;
   }
+  return true;
+}
+
+bool GPS_Math_Str_To_Deg(const QString& str, qreal& lon, qreal& lat) {
+  // possessive, else a number could be split into two values
+  static const QString num = R"(\d++(?:\.\d++)?+)";
+  // degrees, optionally followed by minutes and seconds
+  static const QString value =
+      QString(R"((?<%2Deg>%1)(?:(?: ?° ?| )(?<%2Min>%1)(?:(?: ?' ?| )(?<%2Sec>%1) ?"?| ?'?)| ?°?))").arg(num);
+  static const QString lat_ = value.arg("lat");
+  static const QString lon_ = value.arg("lon");
+
+  static const QRegularExpression regexps[] = {
+      // N45°58'35" E7°39'31"
+      QRegularExpression("^(?<latDir>[NS]) ?" + lat_ + " ?,? ?(?<lonDir>[EWO]) ?" + lon_ + "$"),
+      // 45°58'35"N 7°39'31"E
+      QRegularExpression("^" + lat_ + " ?(?<latDir>[NS]) ?,? ?" + lon_ + " ?(?<lonDir>[EWO])$"),
+      // 45.976 -7.658
+      QRegularExpression(
+          QString(R"(^(?<latDeg>[+-]?%1)(?: ?°? ?, ?| ?° ?| |(?=[+-]))(?<lonDeg>[+-]?%1) ?°?$)").arg(num)),
+  };
+
+  // reduce typographic characters to the plain ones
+  static const QRegularExpression reMinute("[′’]");
+  static const QRegularExpression reSecond("''|[″”]");
+  QString text = str.simplified();
+  text.replace("−", "-").replace("º", "°").replace(reMinute, "'").replace(reSecond, "\"");
+
+  for (const QRegularExpression& re : regexps) {
+    const QRegularExpressionMatch& match = re.match(text);
+    qreal degLat, degLon;
+    if (match.hasMatch() && matchToDeg(match, "lat", 90.0, degLat) && matchToDeg(match, "lon", 180.0, degLon)) {
+      lat = degLat;
+      lon = degLon;
+      return true;
+    }
+  }
+  return false;
 }
 
 bool GPS_Math_Deg_To_DegMin(qreal v, qint32* deg, qreal* min) {
@@ -45,13 +107,6 @@ bool GPS_Math_Deg_To_DegMin(qreal v, qint32* deg, qreal* min) {
   *min = (qAbs(v) - *deg) * 60.0;
 
   return v < 0;
-}
-
-void GPS_Math_DegMin_To_Deg(bool sign, const qint32 d, const qreal m, qreal& deg) {
-  deg = qAbs(d) + m / 60.0;
-  if (sign) {
-    deg = -deg;
-  }
 }
 
 // from http://www.movable-type.co.uk/scripts/LatLongVincenty.html

@@ -100,21 +100,23 @@ class CKnownExtension {
    * @brief Convert a value to a string
 
      @param value         the value to convert
-     @param withName      set true to prepend the value with the extension's name
      @param key           the key used to retrieve the extension via CKnownExtension::get()
 
      @return A string.
    */
-  QString toString(qreal value, bool withName, const QString& key) const;
+  QString toString(qreal value, const QString& key) const;
 
   /**
-     @brief Get the short name of the extension
+     @brief Get the short name of the extension, with an asterisk if the value is derived by QMapShack
 
      @param altName alternative name if the extension does not have a short name
 
      @return A string.
    */
   QString getName(const QString& altName) const;
+
+  /** @brief Like getName(), but never with an asterisk */
+  QString getPlainName(const QString& altName) const;
 
  private:
   static bool registerNS(const QString& ns);

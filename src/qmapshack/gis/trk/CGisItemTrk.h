@@ -733,8 +733,8 @@ class CGisItemTrk : public IGisItem, public IGisLine {
   void updateSurface();
 
   enum limit_type_e { eLimitTypeMin, eLimitTypeMax };
-  void drawLimitLabels(limit_type_e type, const QString& label, const QPointF& pos, QPainter& p,
-                       const QFontMetricsF& fm, QList<QRectF>& blockedAreas);
+  void drawLimitLabel(limit_type_e type, const QString& name, const QString& value, const QPointF& pos, QPainter& p,
+                      const QFontMetricsF& fm, QList<QRectF>& blockedAreas);
 
   /**
      @brief Tell the point of focus to all plots and the detail dialog

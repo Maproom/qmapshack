@@ -44,7 +44,6 @@ class CDraw {
   static QPen penBorderBlue;
   static QPen penBorderGray;
   static QPen penBorderBlack;
-  static QPen penBorderRed;
   static QBrush brushBackSemiBlue;
 
   /**
@@ -127,12 +126,11 @@ class CDraw {
      @param pointerPos        The position of the pointer's head
      @param pointerBaseWidth  The width of the pointer
      @param pointerBasePos    The (relative) location of the pointer (in percent / pixels)
-     @param pen               The border, none by default
 
      @return Top left corner of content rectangle.
    */
   static QPoint bubble(QPainter& p, const QRect& contentRect, const QPoint& pointerPos, int pointerBaseWidth,
-                       float pointerBasePos, const QPen& pen = Qt::NoPen);
+                       float pointerBasePos);
 
   /**
      @brief Draw a cartoon bubble

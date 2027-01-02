@@ -286,7 +286,7 @@ QString CTrkPtModel::text(const CTrackData::trkpt_t& trkpt, qint32 column) const
     const QString& key = valueKeys[column - CTableTrk::eColMax];
     const CKnownExtension& ext = CKnownExtension::get(key);
     const qreal value = ext.valueFunc(trkpt);
-    return value == NOFLOAT ? "-" : ext.toString(value, false, key);
+    return value == NOFLOAT ? "-" : ext.toString(value, key);
   }
 
   QString val, unit;

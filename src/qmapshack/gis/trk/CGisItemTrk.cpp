@@ -380,8 +380,8 @@ QString CGisItemTrk::getInfoLimits() const {
     const CKnownExtension& ext = CKnownExtension::get(key);
     const limits_t& limit = extrema[key];
 
-    const QString& labelMin = ext.toString(limit.min, false, key);
-    const QString& labelMax = ext.toString(limit.max, false, key);
+    const QString& labelMin = ext.toString(limit.min, key);
+    const QString& labelMax = ext.toString(limit.max, key);
 
     if (!labelMin.isEmpty() && !labelMax.isEmpty()) {
       cells << "<td valign='middle'><b><small>" + ext.getName(key).toHtmlEscaped() + "</small></b></td>" +
@@ -1956,7 +1956,7 @@ void CGisItemTrk::drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>
       gis->convertRad2Px(posMin);
       gis->convertRad2Px(posMax);
 
-      p.setPen(Qt::white);
+      p.setPen(QPen(Qt::white, 2));
       p.setBrush(Qt::darkGreen);
       p.drawEllipse(posMin, 5, 5);
       p.setBrush(Qt::darkRed);
@@ -1991,12 +1991,26 @@ void CGisItemTrk::drawItem(QPainter& p, const QPolygonF& viewport, QList<QRectF>
   }
 }
 
-void CGisItemTrk::drawLimitLabels(limit_type_e type, const QString& label, const QPointF& pos, QPainter& p,
-                                  const QFontMetricsF& fm, QList<QRectF>& blockedAreas) {
-  const QString& fullLabel = (type == eLimitTypeMin ? tr("min.") : tr("max.")) % " " % label;
-  QRectF rect = fm.boundingRect(fullLabel);
+void CGisItemTrk::drawLimitLabel(limit_type_e type, const QString& name, const QString& value, const QPointF& pos,
+                                 QPainter& p, const QFontMetricsF& fm, QList<QRectF>& blockedAreas) {
+  constexpr qint32 kGap = 4;
+  constexpr qint32 kPaddingX = 6;
+  constexpr qint32 kPaddingY = 2;
+
+  const QFont& font = CMainWindow::self().getMapFont();
+  QFont fontBold(font);
+  fontBold.setBold(true);
+  QFont fontSmall(font);
+  fontSmall.setPointSizeF(QFontInfo(font).pointSizeF() * 0.85);
+
+  const QString& prefix = type == eLimitTypeMin ? tr("min") : tr("max");
+  const qreal xName = QFontMetricsF(fontSmall).horizontalAdvance(prefix) + kGap;
+  const qreal xValue = xName + fm.horizontalAdvance(name) + kGap;
+  const qreal width = xValue + QFontMetricsF(fontBold).horizontalAdvance(value);
+
+  QRectF rect(0, 0, qCeil(width), qCeil(fm.height()));
   rect.moveBottomLeft(pos.toPoint() + QPoint(10, -10));
-  rect.adjust(-4, -2, 4, 2);
+  rect.adjust(-kPaddingX, -kPaddingY, kPaddingX, kPaddingY);
 
   qint32 baseWidth = 10;
   qint32 basePos = 10;
@@ -2020,13 +2034,20 @@ void CGisItemTrk::drawLimitLabels(limit_type_e type, const QString& label, const
     }
   }
 
-  CDraw::bubble(p, rect.toRect(), pos.toPoint(), baseWidth, basePos,
-                (key == keyUserFocus) ? CDraw::penBorderRed : CDraw::penBorderGray);
+  CDraw::bubble(p, rect.toRect(), pos.toPoint(), baseWidth, basePos);
 
   // no CDraw::text() here: its white halo is for text over map tiles and would glow on the bubble
+  const QPointF baseline = rect.topLeft() + QPointF(kPaddingX, kPaddingY + fm.ascent());
+  QColor colorDim = QGuiApplication::palette().color(QPalette::WindowText);
+  colorDim.setAlphaF(0.65);
+  p.setPen(colorDim);
+  p.setFont(fontSmall);
+  p.drawText(baseline, prefix);
   p.setPen(CUiTheme::foreground(type == eLimitTypeMin ? CUiTheme::Role::eOk : CUiTheme::Role::eError));
-  p.setFont(CMainWindow::self().getMapFont());
-  p.drawText(rect, Qt::AlignCenter, fullLabel);
+  p.setFont(font);
+  p.drawText(baseline + QPointF(xName, 0), name);
+  p.setFont(fontBold);
+  p.drawText(baseline + QPointF(xValue, 0), value);
 
   blockedAreas << rect;
 }
@@ -2488,15 +2509,16 @@ void CGisItemTrk::drawLabel(QPainter& p, const QPolygonF&, QList<QRectF>& blocke
       gis->convertRad2Px(posMin);
       gis->convertRad2Px(posMax);
 
-      QString labelMin = ext.toString(limit.min, true, key);
-      QString labelMax = ext.toString(limit.max, true, key);
+      const QString& name = ext.getPlainName(key);
+      const QString& valueMin = ext.toString(limit.min, key);
+      const QString& valueMax = ext.toString(limit.max, key);
 
-      if (!labelMin.isEmpty()) {
-        drawLimitLabels(eLimitTypeMin, labelMin, posMin, p, fm, blockedAreas);
+      if (!valueMin.isEmpty()) {
+        drawLimitLabel(eLimitTypeMin, name, valueMin, posMin, p, fm, blockedAreas);
       }
 
-      if (!labelMax.isEmpty()) {
-        drawLimitLabels(eLimitTypeMax, labelMax, posMax, p, fm, blockedAreas);
+      if (!valueMax.isEmpty()) {
+        drawLimitLabel(eLimitTypeMax, name, valueMax, posMax, p, fm, blockedAreas);
       }
     }
   }

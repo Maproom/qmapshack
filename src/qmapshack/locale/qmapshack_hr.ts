@@ -2953,6 +2953,16 @@ Možeš izmijeniti oba parametra kako biste prilagodili ponašanje filtera. Za u
         <translation>maks.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>max</source>
+        <translation>maks</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="434"/>
         <source>Length: %1%2</source>
         <translation>Duljina: %1%2</translation>

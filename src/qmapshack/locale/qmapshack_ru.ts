@@ -2955,6 +2955,16 @@ You can modify both parameters to customize the behavior of the filter. For the 
         <translation>макс.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>min</source>
+        <translation>мин</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>max</source>
+        <translation>макс</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="434"/>
         <source>Length: %1%2</source>
         <translation>Длина: %1%2</translation>

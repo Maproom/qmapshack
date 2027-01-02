@@ -3104,6 +3104,16 @@ Questo filtro è progettato per rilevare e nascondere i nodi che soddisfano ques
         <translation>max.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>max</source>
+        <translation>max</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="434"/>
         <source>Length: %1%2</source>
         <translation>Lunghezza: %1%2</translation>

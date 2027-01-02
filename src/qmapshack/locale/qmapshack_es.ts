@@ -3051,6 +3051,16 @@ Se pueden modificar ambos parámetros para personalizar el comportamiento. Para 
         <translation>max.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>max</source>
+        <translation>max</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="434"/>
         <source>Length: %1%2</source>
         <translation>Distancia: %1%2</translation>

@@ -2922,6 +2922,16 @@ Podeu modificar els dos paràmetres per personalitzar el comportament del filtre
         <translation>màx.</translation>
     </message>
     <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>min</source>
+        <translation>mín</translation>
+    </message>
+    <message>
+        <location filename="../gis/trk/CGisItemTrk.cpp" line="2006"/>
+        <source>max</source>
+        <translation>màx</translation>
+    </message>
+    <message>
         <location filename="../gis/trk/CGisItemTrk.cpp" line="434"/>
         <source>Length: %1%2</source>
         <translation>Llargada: %1%2</translation>

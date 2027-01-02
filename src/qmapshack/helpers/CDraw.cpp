@@ -37,7 +37,6 @@
 QPen CDraw::penBorderBlue(QColor(10, 10, 150, 220), 2);
 QPen CDraw::penBorderGray(Qt::lightGray, 2);
 QPen CDraw::penBorderBlack(QColor(0, 0, 0, 200), 2);
-QPen CDraw::penBorderRed(Qt::red, 2);
 QBrush CDraw::brushBackSemiBlue(QColor(127, 127, 255, 127));
 
 QImage CDraw::createBasicArrow(const QBrush& brush, qreal scale) {
@@ -277,7 +276,7 @@ QPoint CDraw::bubble(QPainter& p, const QRect& contentRect, const QPoint& pointe
 }
 
 QPoint CDraw::bubble(QPainter& p, const QRect& contentRect, const QPoint& pointerPos, int pointerBaseWidth,
-                     float pointerBasePos, const QPen& pen) {
+                     float pointerBasePos) {
   QPainterPath bubblePath;
   bubblePath.addRoundedRect(contentRect, RECT_RADIUS, RECT_RADIUS);
 
@@ -307,7 +306,7 @@ QPoint CDraw::bubble(QPainter& p, const QRect& contentRect, const QPoint& pointe
 
   drawShadow(p, bubblePath);
 
-  p.setPen(pen);
+  p.setPen(Qt::NoPen);
   p.setBrush(bubbleBackground());
   p.drawPolygon(bubblePath.toFillPolygon());
 

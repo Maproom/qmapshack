@@ -256,17 +256,15 @@ const CKnownExtension CKnownExtension::get(const QString& key) {
 bool CKnownExtension::isKnown(const QString& key) { return knownExtensions.contains(key); }
 
 QString CKnownExtension::getName(const QString& altName) const {
-  bool hasNoName = nameShortText.isEmpty();
-  QString name = hasNoName ? altName : nameShortText;
-
-  if (derivedQMS && !hasNoName) {
-    name += "*";
-  }
-
-  return name;
+  const QString& name = getPlainName(altName);
+  return derivedQMS && !nameShortText.isEmpty() ? name + "*" : name;
 }
 
-QString CKnownExtension::toString(qreal value, bool withName, const QString& key) const {
+QString CKnownExtension::getPlainName(const QString& altName) const {
+  return nameShortText.isEmpty() ? altName : nameShortText;
+}
+
+QString CKnownExtension::toString(qreal value, const QString& key) const {
   QString str;
   if (key == CKnownExtension::internalProgress) {
     return str;
@@ -291,10 +289,6 @@ QString CKnownExtension::toString(qreal value, bool withName, const QString& key
     str = QString::number(value * factor, 'f', 0) + unit;
   } else {
     str = QString("%1%2").arg(value * factor).arg(unit);
-  }
-
-  if (withName) {
-    str = getName(key) + " " + str;
   }
 
   return str;
